@@ -1,30 +1,27 @@
 {
   "variants": {
-    "facing=up": {
-      "model": "mi:block/fast_wireless_bridge"
-    },
-    "facing=down": {
-      "model": "mi:block/fast_wireless_bridge",
-      "x": 180
-    },
     "facing=north": {
-      "model": "mi:block/fast_wireless_bridge",
-      "x": 90
-    },
-    "facing=south": {
-      "model": "mi:block/fast_wireless_bridge",
-      "x": 90,
-      "y": 180
+      "model": "mi:block/fast_wireless_bridge"
     },
     "facing=east": {
       "model": "mi:block/fast_wireless_bridge",
-      "x": 90,
       "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/fast_wireless_bridge",
+      "y": 180
     },
     "facing=west": {
       "model": "mi:block/fast_wireless_bridge",
-      "x": 90,
       "y": 270
+    },
+    "facing=up": {
+      "model": "mi:block/fast_wireless_bridge",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mi:block/fast_wireless_bridge",
+      "x": 90
     }
   }
 }

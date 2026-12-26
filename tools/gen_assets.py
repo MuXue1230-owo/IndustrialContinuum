@@ -751,6 +751,8 @@ def main():
     art_utilities.apply(mi_style.Writer(ASSETS))  # 独立能源设备与施工辅助设备
     import art_facilities  # noqa: E402
     art_facilities.apply(mi_style.Writer(ASSETS))  # 排烟、排污、洁净室与结构附件
+    import art_instruments  # noqa: E402
+    art_instruments.apply(mi_style.Writer(ASSETS))  # 环境采样、相量测量、定向天线和设备小面板
     import art_items  # noqa: E402
     from art_items.plc import FACTORY_BLOCKS
     from art_hand import draw
