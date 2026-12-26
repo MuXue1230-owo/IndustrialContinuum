@@ -162,8 +162,20 @@ def antenna(w, fast):
     w.block(name, tex, parts, states={"variants": rot6("mi:block/" + name)})
 
 
+def compressor_dial():
+    # 南侧曲轴箱上的机械压力表。红弧标出量程末端，不表示实时压力。
+    img = plain_steel(IRON, 73)
+    for radius, color in ((7.5, BLACK), (6.7, STEEL_LT), (5.9, CERAMIC)):
+        circle(img, 7.5, 7.5, 0, radius, color)
+    plot(img, [(3, 9), (3, 7), (4, 5), (5, 4), (7, 3), (8, 3)], GRAPHITE_DK)
+    plot(img, [(10, 4), (11, 5), (12, 6), (12, 7), (12, 9)], (199, 62, 38))
+    plot(img, [(5, 6), (6, 7), (7, 8), (8, 9), (9, 10)], BLACK)
+    fill(img, (7, 8, 8, 9), GRAPHITE_DK)
+    return img
+
+
 def controls():
-    # 小型机床共用的小面板，确保缩至六像素宽时还能区分显示窗与按钮。
+    # 小型机床共用的小面板，用色块区分显示窗与按钮。
     img = plain_steel(STEEL_DK, 71)
     groove(img, (2, 2, 13, 8))
     fill(img, (3, 3, 12, 7), BLACK)
@@ -199,7 +211,8 @@ def service_hatch():
 
 
 def apply(w):
-    w.tex("gas_compressor_front", controls())
+    w.tex("gas_compressor_front", compressor_dial())
+    w.tex("machine_tool_panel", controls())
     w.tex("maintenance_port_conn", service_hatch())
     environment(w)
     pmu(w)

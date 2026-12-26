@@ -6,7 +6,7 @@
     "steel": "mi:block/machine_tool_steel",
     "tool": "mi:block/machine_tool_cutter",
     "stock": "mi:block/machine_tool_stock",
-    "panel": "mi:block/gas_compressor_front",
+    "panel": "mi:block/machine_tool_panel",
     "motor": "mi:block/electric_motor_body",
     "body": "mi:block/drill_press_body",
     "particle": "mi:block/machine_tool_bed"
@@ -169,6 +169,74 @@
         },
         "down": {
           "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        11.5,
+        2.4
+      ],
+      "to": [
+        10,
+        15.0,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     },

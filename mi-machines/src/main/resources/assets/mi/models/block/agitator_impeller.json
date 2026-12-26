@@ -6,7 +6,7 @@
     "steel": "mi:block/machine_tool_steel",
     "tool": "mi:block/machine_tool_cutter",
     "stock": "mi:block/machine_tool_stock",
-    "panel": "mi:block/gas_compressor_front",
+    "panel": "mi:block/machine_tool_panel",
     "motor": "mi:block/electric_motor_body",
     "blade": "mi:block/agitator_blade",
     "particle": "mi:block/machine_tool_bed"

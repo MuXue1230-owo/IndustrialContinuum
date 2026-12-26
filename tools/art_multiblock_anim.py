@@ -155,11 +155,16 @@ def engine_flywheel():
 
 
 # ---------------------------------------------------------------- 模块
+def panel(x, y, z, width=4, height=3.5):
+    """操作面朝北，窄边与背面沿用支架材质，避免把整张屏幕挤进薄边。"""
+    return box((x, y, z - 0.6), (x + width, y + height, z), "frame", over={"north": "panel"}, uv_full=True)
+
+
 def lathe_static():
     return [box((0, 0, 3), (16, 3, 13), "frame"),
             box((1, 3, 5), (15, 4, 11), "ways"),
             box((0, 4, 3), (5, 14, 13), "body", over={"up": "frame"}),
-            box((1, 9, 2.4), (4, 12.5, 3), "panel", uv_full=True),
+            panel(1, 9, 3, width=3),
             box((12, 4, 5.5), (15, 11, 10.5), "body", over={"up": "frame"}),
             box((10.4, 8.2, 7.2), (12, 9.8, 8.8), "steel"),
             box((6, 4, 9.6), (10.5, 7, 13), "body"),
@@ -185,7 +190,7 @@ def mill_static():
             box((4, 2, 2), (12, 5, 10), "body"),
             box((4, 11, 3.5), (12, 16, 10), "body"),
             box((6.5, 10.5, 5.5), (9.5, 11, 8.5), "steel"),
-            box((12, 12, 5), (12.6, 15, 8), "panel", uv_full=True)]
+            panel(7.5, 11.75, 3.5)]
 
 
 def mill_cutter():
@@ -208,6 +213,7 @@ def drill_static():
             box((4, 6, 3), (12, 7, 11), "ways"),
             box((6.5, 6, 11), (9.5, 7, 12), "frame"),
             box((4, 11, 3), (12, 15.5, 14), "body"),
+            panel(6, 11.5, 3),
             box((5.5, 12, 14), (10.5, 15, 16), "motor"),
             box((7, 9.5, 6), (9, 11, 8), "steel"),
             box((12, 11.8, 6.6), (14.6, 12.4, 7.2), "steel"),
@@ -227,6 +233,7 @@ def grinder_static():
             box((6.5, 1.5, 6.5), (9.5, 5, 9.5), "frame"),
             box((4.5, 5, 5), (11.5, 12, 11), "body", over={"east": "end", "west": "end"}),
             box((5.5, 4.5, 5.5), (10.5, 12.5, 10.5), "body", over={"east": "end", "west": "end"}),
+            panel(6, 7, 5),
             # 砂轮罩（上半圈）
             box((0.4, 8.5, 3.4), (4, 13.6, 12.6), "guard"),
             box((12, 8.5, 3.4), (15.6, 13.6, 12.6), "guard"),
@@ -248,6 +255,7 @@ def grinder_wheels():
 
 def agitator_static():
     e = [box((1, 12, 1), (15, 13, 15), "frame"),
+         panel(6, 9.5, 1),  # 吊在前横梁上，避开两层桨叶
          box((4, 13, 4), (12, 14, 12), "steel"),
          box((5, 14, 5), (11, 16, 11), "motor"),
          box((6, 0, 6), (10, 1.5, 10), "frame"),
@@ -300,9 +308,8 @@ def apply(w):
     ways = w.tex("machine_tool_ways", t_ways())
     tool = w.tex("machine_tool_cutter", t_tool())
     stock = w.tex("machine_tool_stock", t_stock())
-    panel = MB + "gas_compressor_front"
     motor = MB + "electric_motor_body"
-    common = {"frame": frame, "ways": ways, "steel": steel, "tool": tool, "stock": stock, "panel": panel, "motor": motor}
+    common = {"frame": frame, "ways": ways, "steel": steel, "tool": tool, "stock": stock, "panel": MB + "machine_tool_panel", "motor": motor}
 
     # 蒸汽锤锤头、蒸汽机飞轮：只有部件模型（控制器方块模型不变）
     hm = {"ram": w.tex("steam_hammer_ram", t_ram()), "steel": steel, "rod": shaft, "particle": steel}

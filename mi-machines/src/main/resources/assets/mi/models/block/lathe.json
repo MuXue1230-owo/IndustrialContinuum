@@ -6,7 +6,7 @@
     "steel": "mi:block/machine_tool_steel",
     "tool": "mi:block/machine_tool_cutter",
     "stock": "mi:block/machine_tool_stock",
-    "panel": "mi:block/gas_compressor_front",
+    "panel": "mi:block/machine_tool_panel",
     "motor": "mi:block/electric_motor_body",
     "body": "mi:block/lathe_body",
     "chuck": "mi:block/lathe_chuck",
@@ -131,7 +131,7 @@
           ]
         },
         "south": {
-          "texture": "#panel",
+          "texture": "#frame",
           "uv": [
             0,
             0,
@@ -140,7 +140,7 @@
           ]
         },
         "east": {
-          "texture": "#panel",
+          "texture": "#frame",
           "uv": [
             0,
             0,
@@ -149,7 +149,7 @@
           ]
         },
         "west": {
-          "texture": "#panel",
+          "texture": "#frame",
           "uv": [
             0,
             0,
@@ -158,7 +158,7 @@
           ]
         },
         "up": {
-          "texture": "#panel",
+          "texture": "#frame",
           "uv": [
             0,
             0,
@@ -167,7 +167,7 @@
           ]
         },
         "down": {
-          "texture": "#panel",
+          "texture": "#frame",
           "uv": [
             0,
             0,

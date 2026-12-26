@@ -163,7 +163,7 @@ def compressor_static():
     """立式单缸压缩机：曲轴箱 + 十字头导框 + 气缸 + 缸盖；北面出气，南面进气，南面曲轴箱上一块压力表。"""
     e = [box((1, 0, 2), (15, 2, 14), "base"),
          box((3, 2, 4), (13, 8.5, 12), "body"),
-         box((5, 3, 12), (11, 8, 12.6), "front", uv_full=True),
+         box((5, 3, 12), (11, 8, 12.6), "base", over={"south": "front"}, uv_full=True),
          box((4.5, 11, 4.5), (11.5, 15, 11.5), "cylinder"),
          box((5, 15, 5), (11, 16, 11), "head"),
          box((7, 12, 0), (9, 14, 4.5), "pipe", uv_full=True), box((7, 12, 11.5), (9, 14, 16), "pipe", uv_full=True),
