@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "powered=false": {
       "model": "mi:block/lv_supercapacitor"
+    },
+    "powered=true": {
+      "model": "mi:block/lv_supercapacitor_on"
     }
   }
 }

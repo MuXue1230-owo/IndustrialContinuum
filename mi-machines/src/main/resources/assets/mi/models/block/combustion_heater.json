@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "mi:block/combustion_heater"
+    "side": "mi:block/combustion_heater",
+    "top": "mi:block/combustion_heater_top",
+    "bottom": "mi:block/machine_casing"
   }
 }

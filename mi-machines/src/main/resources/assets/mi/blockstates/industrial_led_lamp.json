@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "mi:block/industrial_led_lamp"
+    },
+    "lit=true": {
+      "model": "mi:block/industrial_led_lamp_on"
     }
   }
 }

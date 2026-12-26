@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "mi:block/electric_heater"
+    },
+    "lit=true": {
+      "model": "mi:block/electric_heater_on"
     }
   }
 }

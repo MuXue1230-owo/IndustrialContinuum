@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/industrial_led_lamp",
+  "textures": {
+    "all": "mi:block/industrial_led_lamp_on"
+  }
+}

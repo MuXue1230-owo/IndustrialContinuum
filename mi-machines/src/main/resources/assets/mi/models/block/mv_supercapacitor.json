@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "mi:block/mv_supercapacitor"
+    "side": "mi:block/mv_supercapacitor",
+    "top": "mi:block/mv_supercapacitor_top",
+    "bottom": "mi:block/machine_casing"
   }
 }

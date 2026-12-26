@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "mi:block/auto_builder"
+    "side": "mi:block/auto_builder",
+    "top": "mi:block/auto_builder_top",
+    "bottom": "mi:block/machine_casing"
   }
 }

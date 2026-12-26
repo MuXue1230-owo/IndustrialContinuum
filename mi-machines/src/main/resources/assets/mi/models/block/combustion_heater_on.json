@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/combustion_heater",
+  "textures": {
+    "side": "mi:block/combustion_heater_on"
+  }
+}

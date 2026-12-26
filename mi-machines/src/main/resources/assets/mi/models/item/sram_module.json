@@ -43,7 +43,7 @@
     "contact": "minecraft:block/gold_block",
     "ic": "minecraft:block/polished_blackstone",
     "edge": "minecraft:block/iron_block",
-    "label": "minecraft:block/smooth_quartz"
+    "label": "minecraft:block/quartz_block_bottom"
   },
   "elements": [
     {"from": [1, 5, 7], "to": [15, 11, 9], "faces": {"north": {"texture": "#pcb"}, "south": {"texture": "#pcb"}, "east": {"texture": "#pcb"}, "west": {"texture": "#pcb"}, "up": {"texture": "#pcb"}, "down": {"texture": "#pcb"}}},

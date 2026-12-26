@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/lv_supercapacitor",
+  "textures": {
+    "side": "mi:block/lv_supercapacitor_on"
+  }
+}

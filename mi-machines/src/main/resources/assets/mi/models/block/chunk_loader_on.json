@@ -1,0 +1,7 @@
+{
+  "parent": "mi:block/chunk_loader",
+  "textures": {
+    "side": "mi:block/chunk_loader_on",
+    "top": "mi:block/chunk_loader_top_on"
+  }
+}

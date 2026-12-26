@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/electric_heater",
+  "textures": {
+    "side": "mi:block/electric_heater_on"
+  }
+}

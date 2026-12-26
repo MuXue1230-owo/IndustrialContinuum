@@ -747,6 +747,8 @@ def main():
     art_machines_anim.apply(mi_style.Writer(ASSETS))  # 单方块机器的动画部件
     import art_multiblock_anim  # noqa: E402
     art_multiblock_anim.apply(mi_style.Writer(ASSETS))  # 多方块运动件、机床和搅拌器模块
+    import art_utilities  # noqa: E402
+    art_utilities.apply(mi_style.Writer(ASSETS))  # 独立能源设备与施工辅助设备
     import art_items  # noqa: E402
     from art_items.plc import FACTORY_BLOCKS
     from art_hand import draw

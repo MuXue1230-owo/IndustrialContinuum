@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "mi:block/combustion_heater"
+    },
+    "lit=true": {
+      "model": "mi:block/combustion_heater_on"
     }
   }
 }
