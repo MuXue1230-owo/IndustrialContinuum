@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "powered=false": {
       "model": "mi:block/chimney"
+    },
+    "powered=true": {
+      "model": "mi:block/chimney_on"
     }
   }
 }

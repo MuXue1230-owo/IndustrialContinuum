@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "mi:block/safety_valve"
+    "side": "mi:block/safety_valve",
+    "top": "mi:block/safety_valve_top",
+    "bottom": "mi:block/machine_casing"
   }
 }

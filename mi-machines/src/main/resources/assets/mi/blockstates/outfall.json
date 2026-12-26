@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "powered=false": {
       "model": "mi:block/outfall"
+    },
+    "powered=true": {
+      "model": "mi:block/outfall_on"
     }
   }
 }

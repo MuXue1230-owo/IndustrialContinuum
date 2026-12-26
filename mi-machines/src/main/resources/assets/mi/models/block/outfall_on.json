@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/outfall",
+  "textures": {
+    "side": "mi:block/outfall_on"
+  }
+}

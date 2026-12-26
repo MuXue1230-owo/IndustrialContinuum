@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "mi:block/outfall"
+    "side": "mi:block/outfall",
+    "top": "mi:block/outfall_top",
+    "bottom": "mi:block/machine_casing"
   }
 }

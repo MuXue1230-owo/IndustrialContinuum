@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/cleanroom_controller",
+  "textures": {
+    "front": "mi:block/cleanroom_controller_front_on"
+  }
+}

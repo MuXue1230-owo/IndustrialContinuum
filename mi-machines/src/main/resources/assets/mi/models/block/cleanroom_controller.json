@@ -1,12 +1,8 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/orientable",
   "textures": {
-    "up": "mi:block/cleanroom_controller_front",
-    "down": "mi:block/cleanroom_controller",
-    "north": "mi:block/cleanroom_controller",
-    "south": "mi:block/cleanroom_controller",
-    "east": "mi:block/cleanroom_controller",
-    "west": "mi:block/cleanroom_controller",
-    "particle": "mi:block/cleanroom_controller"
+    "front": "mi:block/cleanroom_controller_front",
+    "top": "mi:block/clean_wall",
+    "side": "mi:block/cleanroom_controller"
   }
 }

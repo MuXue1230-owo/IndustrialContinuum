@@ -1,0 +1,7 @@
+{
+  "parent": "mi:block/chimney",
+  "textures": {
+    "side": "mi:block/chimney_on",
+    "particle": "mi:block/chimney_on"
+  }
+}
