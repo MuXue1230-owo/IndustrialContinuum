@@ -1,15 +1,14 @@
-"""生成 MI Core 的客户端资源（占位贴图、方块状态、模型）。
+"""生成 MI Core 的客户端资源（贴图、方块状态、模型）及配套数据。
 
 用法（在仓库根目录）：  python tools/gen_assets.py
 - 材料物品模型：读取 mi-material 的 data/*/mi/material/*.json，为每个自动生成的物品写一个继承形态模板的模型；
   形态模板贴图是灰度的，游戏里按材料颜色着色。新增材料后重新运行即可。
-- 方块与工具贴图是程序生成的占位图，美术资源到位后直接覆盖同名 PNG。
+- 独立设备的外观由 mi_style 和 art_* 模块生成。新增设备请同时提供模型、物品模型和方块状态。
 需要 Pillow。
 """
 import json
 import os
 import random
-import zlib
 
 from PIL import Image, ImageDraw
 
@@ -329,55 +328,32 @@ def ore_tier(n):
         return "iron"
     return "stone"
 
-# 后加的单方块：名字 → (底色, "facing" | "small" | "cube")
-SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_controller": ((50, 70, 120), "cube"), "data_cable": ((80, 160, 220), "small"),
-                 "temperature_sensor": ((220, 90, 60), "facing"), "pressure_sensor": ((90, 160, 220), "facing"),
-                 "level_sensor": ((60, 200, 200), "facing"), "inventory_sensor": ((200, 160, 60), "facing"),
-                 "power_sensor": ((230, 220, 70), "facing"), "flow_sensor": ((80, 170, 240), "facing"),
-                 "rpm_sensor": ((240, 150, 50), "facing"), "counter_sensor": ((120, 220, 130), "facing"),
-                 "structure_sensor": ((170, 180, 200), "facing"), "lv_breaker": ((200, 110, 60), "small"),
-                 "mv_breaker": ((150, 70, 40), "small"), "hv_breaker": ((70, 130, 230), "small"), "ehv_breaker": ((150, 90, 230), "small"), "overvoltage_protector": ((230, 200, 60), "cube"),
-                 "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing"),
-                 "item_funnel": ((190, 150, 70), "facing"), "factory_controller": ((40, 56, 90), "cube"),
-                 "telemetry_board": ((70, 76, 86), "hfacing"),
-                 "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube"),
-                 "grid_tie_converter": ((60, 150, 120), "cube"), "power_coupler": ((200, 150, 60), "facing"),
-                 "lv_dc_breaker": ((60, 110, 200), "small"), "mv_dc_breaker": ((60, 110, 200), "small"),
-                 "hv_dc_breaker": ((60, 110, 200), "small"), "ehv_dc_breaker": ((60, 110, 200), "small"),
-                 "rectifier_cabinet": ((220, 150, 50), "hfacing"), "inverter_cabinet": ((70, 170, 120), "hfacing"),
-                 "dc_generator": ((210, 120, 60), "hfacing"), "power_valve": ((150, 150, 160), "cube"),
-                 "synchroscope": ((230, 230, 220), "cube"), "sync_check_relay": ((60, 200, 120), "cube"),
-                 "generator_protection": ((200, 60, 50), "cube")}
-SIMPLE_BLOCKS["chunk_loader"] = ((90, 200, 170), "cube")
-SIMPLE_BLOCKS["water_wheel"] = ((150, 110, 70), "cube")  # 水车、大水车：art_kinetic 画成木轮部件
-SIMPLE_BLOCKS["large_water_wheel"] = ((150, 110, 70), "cube")
-SIMPLE_BLOCKS["legacy_placeholder"] = ((200, 60, 200), "cube")  # 遗留占位方块：不掉自己，拆时掉旧数据里的物品
-SIMPLE_BLOCKS["auto_builder"] = ((230, 180, 50), "cube")
-SIMPLE_BLOCKS["cleanroom_controller"] = ((225, 230, 236), "hfacing")
-for _n, _c in {"uhv_breaker": (230, 90, 140), "uhv_dc_breaker": (60, 110, 200), "flywheel": (120, 130, 150),
-               "lv_supercapacitor": (60, 160, 200), "mv_supercapacitor": (40, 120, 200),
-               "electric_heater": (220, 80, 40), "combustion_heater": (90, 60, 50)}.items():
-    SIMPLE_BLOCKS[_n] = (_c, "small" if _n.endswith("breaker") else "cube")
-# 传送带三档（快速、极速）：占位资源，mi_style 会覆盖成和普通传送带同款的模型
-SIMPLE_BLOCKS["fast_conveyor"] = ((90, 80, 40), "belt")
-SIMPLE_BLOCKS["express_conveyor"] = ((40, 70, 100), "belt")
-SIMPLE_BLOCKS["gas_compressor"] = ((90, 150, 190), "hfacing")  # 气体压缩机
-SIMPLE_BLOCKS["chimney"] = ((120, 110, 104), "cube")  # 烟囱（环境工程）
-SIMPLE_BLOCKS["outfall"] = ((70, 110, 130), "cube")  # 排污口
-SIMPLE_BLOCKS["environment_monitor"] = ((80, 170, 110), "cube")  # 环境监测仪
-# 规格 4.4 阶段 4b：高量程 / 铂铑 / 光学测温，振动传感器（只追加在末尾，前面方块的纹理随机种子不变）
-for _n, _c in {"high_temperature_sensor": (240, 140, 40), "ultra_high_temperature_sensor": (230, 230, 240), "pyrometer_sensor": (200, 120, 60),
-               "vibration_sensor": (20, 90, 110), "precise_vibration_sensor": (40, 160, 170)}.items():
-    SIMPLE_BLOCKS[_n] = (_c, "facing")
-SIMPLE_BLOCKS["industrial_led_lamp"] = ((240, 240, 228), "cube")  # 工业 LED 灯
-SIMPLE_BLOCKS["thermoelectric_generator"] = ((170, 90, 50), "cube")  # 温差发电模块
-SIMPLE_BLOCKS["phasor_measurement_unit"] = ((50, 120, 150), "cube")  # 同步相量测量装置
-SIMPLE_BLOCKS["microwave_relay"] = ((200, 205, 210), "facing")  # 微波中继
+# 独立设备的掉落及采掘标签。模型由对应的美术模块负责，避免重建时写入临时色块和错误朝向。
+SIMPLE_BLOCKS = [
+    "basic_controller", "factory_builder", "programmable_controller", "data_cable",
+    "temperature_sensor", "pressure_sensor", "level_sensor", "inventory_sensor", "power_sensor",
+    "flow_sensor", "rpm_sensor", "counter_sensor", "structure_sensor",
+    "lv_breaker", "mv_breaker", "hv_breaker", "ehv_breaker", "overvoltage_protector",
+    "conveyor", "sorter", "robotic_arm", "item_funnel", "factory_controller", "telemetry_board",
+    "hand_assembly_bench", "hand_crusher", "grid_tie_converter", "power_coupler",
+    "lv_dc_breaker", "mv_dc_breaker", "hv_dc_breaker", "ehv_dc_breaker", "rectifier_cabinet",
+    "inverter_cabinet", "dc_generator", "power_valve", "synchroscope", "sync_check_relay",
+    "generator_protection", "chunk_loader", "water_wheel", "large_water_wheel", "legacy_placeholder",
+    "auto_builder", "cleanroom_controller", "uhv_breaker", "uhv_dc_breaker", "flywheel",
+    "lv_supercapacitor", "mv_supercapacitor", "electric_heater", "combustion_heater",
+    "fast_conveyor", "express_conveyor", "gas_compressor", "chimney", "outfall", "environment_monitor",
+    "high_temperature_sensor", "ultra_high_temperature_sensor", "pyrometer_sensor", "vibration_sensor",
+    "precise_vibration_sensor", "industrial_led_lamp", "thermoelectric_generator",
+    "phasor_measurement_unit", "microwave_relay",
+]
+# 独立维护战利品表的方块也必须保留在镐子采掘标签中。
+EXTRA_PICKAXE_BLOCKS = [
+    "maintenance_port", "mining_rig_controller", "mining_drill_module", "network_port",
+    "fast_network_port", "network_switch", "fast_network_switch", "network_trunk",
+    "optical_trunk", "fast_wireless_bridge",
+]
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
-BLOCK_COLORS = {"sectioning_stage": (170, 190, 210), "microscopy_station": (230, 230, 210), "spectrometer": (150, 110, 200), "five_axis_spindle": (90, 150, 210), "high_density_battery_module": (120, 220, 150), "igbt_valve": (120, 125, 140), "safety_valve": (190, 60, 50), "intake_screen": (90, 170, 160), "iron_turbine_rotor": (110, 104, 100), "catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
-                "substation_breaker": (200, 110, 60), "energy_meter": (230, 220, 70),
-                "assembly_robot": (230, 170, 60), "soldering_unit": (230, 120, 50), "test_bench": (80, 200, 160)}
 ITEMS["hss_tool"] = ((180, 190, 200), 6, "rod")
 ITEMS["machined_shaft"] = ((170, 175, 185), 6, "rod")
 ITEMS["steel_ball"] = ((200, 205, 215), 6, "lump")
@@ -481,10 +457,6 @@ def main():
     save(frame(3), os.path.join(tex, "steel_frame.png"))
     save(noise_tile((222, 210, 170), 14, 4), os.path.join(tex, "insulation.png"))
     save(glass(), os.path.join(tex, "industrial_glass.png"))
-    save(noise_tile((228, 232, 236), 3, 70, border=(176, 184, 192)), os.path.join(tex, "clean_wall.png"))
-    cg = glass()
-    ImageDraw.Draw(cg).rectangle([0, 0, 15, 15], outline=(220, 226, 232, 255))
-    save(cg, os.path.join(tex, "clean_glass.png"))
     cob = bricks(6)
     cob = Image.blend(cob, Image.new("RGBA", (16, 16), (90, 60, 45, 255)), 0.45)
     save(cob, os.path.join(tex, "coke_oven_bricks.png"))
@@ -495,12 +467,6 @@ def main():
     save(controller_front(5), os.path.join(tex, "prototype_controller_front.png"))
     save(wrench(), os.path.join(ASSETS, "textures", "item", "wrench.png"))
     save(blueprint(), os.path.join(ASSETS, "textures", "item", "engineering_blueprint.png"))
-
-    # 后加的方块：配了颜色就用，没配就按名字取一个稳定的颜色
-    for i, b in enumerate(blocks):
-        if not os.path.exists(os.path.join(tex, f"{b}.png")):
-            rgb = BLOCK_COLORS.get(b, tuple(60 + (zlib.crc32(b.encode()) >> k) % 150 for k in (0, 8, 16)))
-            save(noise_tile(rgb, 12, 60 + i, border=tuple(max(0, c - 50) for c in rgb)), os.path.join(tex, f"{b}.png"))
 
     for b in blocks:
         model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{b}"}}
@@ -588,52 +554,27 @@ def main():
             "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}})
     write_json(os.path.join(ASSETS, "models", "item", "valve.json"), {"parent": "mi:block/valve"})
 
-    # 后加的单方块：六向朝向（正面单独贴图）、细小方块（线缆类）、普通方块
-    for i, (n, (rgb, kind)) in enumerate(SIMPLE_BLOCKS.items()):
-        border = tuple(max(0, c - 50) for c in rgb)
-        save(noise_tile(rgb, 10, 80 + i, border=border), os.path.join(tex, f"{n}.png"))
-        if kind == "facing":
-            img = controller_front(80 + i)
-            ImageDraw.Draw(img).rectangle([5, 5, 10, 10], outline=rgb + (255,))
-            save(img, os.path.join(tex, f"{n}_front.png"))
-            write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"), {
-                "parent": "minecraft:block/orientable_vertical",
-                "textures": {"front": f"mi:block/{n}_front", "side": f"mi:block/{n}"}})
-            write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {
-                f"facing={f}": dict({"model": f"mi:block/{n}"}, **r) for f, r in {
-                    "up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
-                    "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}})
-        elif kind in ("belt", "hfacing"):
-            img = controller_front(80 + i)
-            ImageDraw.Draw(img).line([(8, 3), (8, 12)], fill=(240, 240, 240, 255))
-            ImageDraw.Draw(img).line([(5, 6), (8, 3), (11, 6)], fill=(240, 240, 240, 255))
-            save(img, os.path.join(tex, f"{n}_front.png"))
-            if kind == "belt":
-                side = {"texture": "#side"}
-                model = {"parent": "minecraft:block/block", "textures": {"top": f"mi:block/{n}_front", "side": f"mi:block/{n}",
-                                                                          "particle": f"mi:block/{n}"},
-                         "elements": [{"from": [0, 0, 0], "to": [16, 4, 16], "faces": {
-                             "up": {"texture": "#top"}, "down": side, "north": side, "south": side, "east": side, "west": side}}]}
-            else:
-                model = {"parent": "minecraft:block/cube", "textures": {"up": f"mi:block/{n}_front", "down": f"mi:block/{n}",
-                         "north": f"mi:block/{n}", "south": f"mi:block/{n}", "east": f"mi:block/{n}", "west": f"mi:block/{n}",
-                         "particle": f"mi:block/{n}"}}
-            write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"), model)
-            # 贴图箭头朝上（-z 方向，即北），按朝向旋转
-            write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {
-                f"facing={f}": dict({"model": f"mi:block/{n}"}, **({"y": y} if y else {}))
-                for f, y in {"north": 0, "east": 90, "south": 180, "west": 270}.items()}})
-        elif kind == "small":
-            faces = {f: {"texture": "#all"} for f in ("north", "south", "east", "west", "up", "down")}
-            write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"), {
-                "parent": "minecraft:block/block", "textures": {"all": f"mi:block/{n}", "particle": f"mi:block/{n}"},
-                "elements": [{"from": [5, 5, 5], "to": [11, 11, 11], "faces": faces}]})
-            write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {"": {"model": f"mi:block/{n}"}}})
+    # art_acdc 和 art_compat 只画部分模型。这里补齐三种整方块、设备朝向和物品引用。
+    cubes = ("power_valve", "sync_check_relay", "generator_protection")
+    for n in cubes:
+        write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"),
+                   {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{n}"}})
+    cabinets = ("rectifier_cabinet", "inverter_cabinet")
+    for n in (*cubes, *cabinets, "power_coupler", "grid_tie_converter", "synchroscope"):
+        model = f"mi:block/{n}"
+        write_json(os.path.join(ASSETS, "models", "item", f"{n}.json"), {"parent": model})
+        if n == "synchroscope":
+            continue  # art_acdc 按 lit 切换两套模型
+        if n == "power_coupler":  # 轴端默认朝上
+            variants = {f"facing={f}": {"model": model, **rot} for f, rot in {
+                "up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
+                "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}
+        elif n in cabinets:
+            variants = {f"facing={f}": {"model": model, **({"y": y} if y else {})}
+                        for f, y in {"north": 0, "east": 90, "south": 180, "west": 270}.items()}
         else:
-            write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"),
-                       {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{n}"}})
-            write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {"": {"model": f"mi:block/{n}"}}})
-        write_json(os.path.join(ASSETS, "models", "item", f"{n}.json"), {"parent": f"mi:block/{n}"})
+            variants = {"": {"model": model}}
+        write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": variants})
 
     # 可放置的液体：方块状态 + 只有粒子贴图的模型（渲染由流体本身负责）；桶用 NeoForge 的流体容器模型
     liquids = list(LIQUIDS)
@@ -689,7 +630,7 @@ def main():
     # c:ores 等通用标签由 tools/unify.py 写
 
     # 战利品表与挖掘工具标签
-    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox", "valve", "dot_matrix_display"] + list(SIMPLE_BLOCKS)
+    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox", "valve", "dot_matrix_display"] + SIMPLE_BLOCKS
     drops = [d for d in drops if d != "legacy_placeholder"]
     for b in drops:
         loot = self_drop(b)
@@ -698,7 +639,7 @@ def main():
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), loot)
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"),
                {"values": [{"id": f"mi:{b}", "required": False} if b in COMPAT_BLOCKS else f"mi:{b}"
-                           for b in drops + list(ORES) if b not in ("hand_assembly_bench",)]})
+                           for b in drops + list(ORES) + EXTRA_PICKAXE_BLOCKS if b != "hand_assembly_bench"]})
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "axe.json"), {"values": ["mi:hand_assembly_bench"]})
     # 洁净室的墙：泛洪碰到这些方块就停（门开着算漏）
     write_json(os.path.join(DATA, "mi", "tags", "block", "cleanroom_walls.json"), {"values": [
