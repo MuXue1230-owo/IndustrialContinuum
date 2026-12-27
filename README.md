@@ -2,9 +2,11 @@
 
 Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · Mojmap + Parchment 2024.11.17 · ModDevGradle 2.0.149 · Gradle 9.2.1（Wrapper）
 
-当前版本 **0.8.0**（[更新记录](CHANGELOG.md)，原名 Modern Industry；保留 `mod_id = mi` 兼容既有存档与附属）。从手摇破碎台和砖砌熔炉起步，建造多方块钢厂、交直流并网电站与石化电子产线，完成 10 项逆向工程实验室研发，用可编程控制器、16 MHz / 256 MiB 硬件平台、GBR888 彩显与自制 BIOS 协调全厂生产。
+当前版本 **0.8.1**（[更新记录](CHANGELOG.md)，原名 Modern Industry；保留 `mod_id = mi` 兼容既有存档与附属）。从手摇破碎台和砖砌熔炉起步，建造多方块钢厂、交直流并网电站与石化电子产线，完成 10 项逆向工程实验室研发，用可编程控制器、16 MHz / 256 MiB 硬件平台、GBR888 彩显与自制 BIOS 协调全厂生产。
 
-**从 0.7.0 升级**　停服并完整备份世界，在副本上同步替换客户端和服务端 JAR（文件名已由 `modern-industry-neoforge-*.jar` 更名为 `industrial-continuum-neoforge-0.8.0.jar`，请务必移除旧 JAR 避免重复加载）。世界数据版本仍为 `1`，`mod_id` 保持 `mi`；旧存档未标记零件的电缆、热管与动力设备沿用标称参数，已有 Patchouli 手册保持兼容。
+**从 0.8.0 升级**　停服并备份世界，在客户端和服务端替换原 JAR。新版已内置设备外观更新，试用过 `InCon-0.8.0-Workshop.zip` 的玩家可以停用它。存档、配方与 PLC 程序格式保持不变。
+
+**从 0.7.0 升级**　停服并完整备份世界，在副本上同步替换客户端和服务端 JAR（文件名已由 `modern-industry-neoforge-*.jar` 更名为 `industrial-continuum-neoforge-0.8.1.jar`，请务必移除旧 JAR 避免重复加载）。世界数据版本仍为 `1`，`mod_id` 保持 `mi`；旧存档未标记零件的电缆、热管与动力设备沿用标称参数，已有 Patchouli 手册保持兼容。
 
 **从 0.6.0 升级**　停服并完整备份世界，在副本上同步更新客户端和服务端。旧物品按 8 级处理，无取样的在制批次按旧流程完成。若安装了配套 MI-P，请给[分级产品](docs/mi-p.md)预留多个出料格。
 
@@ -16,16 +18,16 @@ Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · Mojmap + Parchment 2024.11.1
 
 ## 下载与验证
 
-从 [GitHub Releases](https://github.com/MuXue1230-owo/IndustrialContinuum/releases) 下载。客户端和服务端的 `mods` 目录只放 `industrial-continuum-neoforge-0.8.0.jar`。`mi-plc-cli.jar` 是单独运行的[编译和存档迁移工具](mi-plc/README.md#升级旧世界)，请放在游戏目录外。
+从 [GitHub Releases](https://github.com/MuXue1230-owo/IndustrialContinuum/releases) 下载。客户端和服务端的 `mods` 目录只放 `industrial-continuum-neoforge-0.8.1.jar`。`mi-plc-cli.jar` 是单独运行的[编译和存档迁移工具](mi-plc/README.md#升级旧世界)，请放在游戏目录外。
 
 从 0.5.0 起，GitHub Actions 为两个 JAR 和 `SHA256SUMS` 出具[构建来源证明](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)。清单记录版本标签、源码提交、构建链接和文件摘要。使用已登录的 [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify)，在下载目录打开 PowerShell。以下命令同时核对仓库、发布工作流、主分支和标签指向的提交。
 
 ```powershell
 $repo = 'MuXue1230-owo/IndustrialContinuum'
-$tag = 'v0.8.0'
+$tag = 'v0.8.1'
 $sha = gh api "repos/$repo/git/ref/tags/$tag" --jq '.object.sha'
 if ($LASTEXITCODE -ne 0 -or $sha -notmatch '^[0-9a-f]{64}$') { throw 'Cannot resolve release tag' }
-$file = 'industrial-continuum-neoforge-0.8.0.jar'
+$file = 'industrial-continuum-neoforge-0.8.1.jar'
 gh attestation verify $file --repo $repo --signer-workflow "$repo/.github/workflows/release.yml" `
     --source-ref refs/heads/main --source-digest $sha --signer-digest $sha --deny-self-hosted-runners
 if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }

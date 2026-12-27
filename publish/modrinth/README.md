@@ -1,16 +1,18 @@
-# Industrial Continuum (InCon) 0.8.0 · Modrinth
+# Industrial Continuum (InCon) 0.8.1 · Modrinth
 
 [现有项目](https://modrinth.com/mod/industrial-continuum) 的 ID 为 `fB8IEdjj`。沿用原项目、版本历史和审核状态。
 
-- 版本为 `0.8.0`，频道为 Release。上传 [GitHub Release](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/tag/v0.8.0) 中的 `industrial-continuum-neoforge-0.8.0.jar`。核对文件校验和，游戏端只装模组 JAR。
+- 版本为 `0.8.1`，频道为 Release。上传 [GitHub Release](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/tag/v0.8.1) 中的 `industrial-continuum-neoforge-0.8.1.jar`。核对文件校验和，游戏端只装模组 JAR。
 - 游戏版本为 Minecraft Java 1.21.1，加载器为 NeoForge 21.1.268+，Java 21。客户端和服务端都需要安装。许可证沿用 LGPL-3.0-only。
 - [简介](summary.txt) 分中英两行，项目页按同一栏目并列展示[英文正文](description.en.md)和[中文正文](description.zh.md)，截图和链接各保留一份。升级、迁移、当版变化和已知限制放在[版本更新记录](version-changelog.md)及 GitHub 发行说明。
-- 项目链接包括[源码](https://github.com/MuXue1230-owo/IndustrialContinuum)、[问题反馈](https://github.com/MuXue1230-owo/IndustrialContinuum/issues)与[玩家手册](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.0/docs/manual.en.md)。
+- 项目链接包括[源码](https://github.com/MuXue1230-owo/IndustrialContinuum)、[问题反馈](https://github.com/MuXue1230-owo/IndustrialContinuum/issues)与[玩家手册](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.1/docs/manual.en.md)。
 - 保留代码、资产和文本的 AI 内容披露。游戏内的控制器不依赖生成式 AI。图库使用游戏原始截图。
 
 ## 发布与校验
 
-在公开仓库的 `main` 提交通过 CI 后，从该分支运行 [Release 工作流](https://github.com/MuXue1230-owo/IndustrialContinuum/actions/workflows/release.yml)，版本填 `0.8.0`。工作流构建并验证模组、离线工具和清单，检查标签与提交一致，逐文件核对草稿下载后公开 GitHub Release；若仓库 Secrets 中已配置 `MODRINTH_TOKEN`，还会自动核验来源证明并直传模组 JAR 至 Modrinth（并校验 SHA-512 一致、同步 Wiki 链接）；若已配置 `VSCODE_SYNC_TOKEN`，则同时向 [IndustrialContinuum-PLC-VSCode](https://github.com/MuXue1230-owo/IndustrialContinuum-PLC-VSCode) 派发 `incon-released` 事件自动创建 SDK 同步 PR。
+在公开仓库的 `main` 通过 CI 后，运行 [Release 工作流](https://github.com/MuXue1230-owo/IndustrialContinuum/actions/workflows/release.yml)，版本填 `0.8.1`。工作流验证模组、离线工具和清单的来源，核对标签指向和草稿下载后公开 GitHub Release。配置 `MODRINTH_TOKEN` 时，工作流会把同一份模组 JAR 同步到原 Modrinth 项目，核对版本、平台和 SHA-512，更新手册链接。重跑时会核验同版本的现有文件，避免重复上传。
+
+只有需要更新 PLC SDK 时才启用 `sync_vscode`。若同时配置 `VSCODE_SYNC_TOKEN`，工作流会向[插件仓库](https://github.com/MuXue1230-owo/IndustrialContinuum-PLC-VSCode)请求 SDK 同步 PR。0.8.1 只更新外观和说明，关闭此选项。
 
 依照[玩家验证步骤](../../README.md#下载与验证)检查发行版下载。Modrinth 只上传校验过的模组 JAR，使用版本更新记录作为该版的变更说明。上传后核对下载件与 GitHub 上的 JAR 一致。离线工具和清单留在 GitHub。
 

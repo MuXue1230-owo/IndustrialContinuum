@@ -4,7 +4,7 @@
 
 客户端和服务端安装同一版本，无需其他前置模组。
 
-[中文玩家手册](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.0/docs/manual.md) · [English manual](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.0/docs/manual.en.md) · [设施参考](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.0/docs/manual-reference.md) · [PLC 编程全书](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.0/docs/plc.md)
+[中文玩家手册](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.1/docs/manual.md) · [English manual](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.1/docs/manual.en.md) · [设施参考](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.1/docs/manual-reference.md) · [PLC 编程全书](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.1/docs/plc.md)
 
 ## 首次游玩
 
@@ -36,4 +36,4 @@
 
 选装 **Patchouli** 即可在游戏内获赠绿皮《工业基础入门》并自动解锁**全部七本中英双语手册**：《工业基础入门》、《高级工程师指南》（55 座设施 3D 投影与 10 大研发）、《PLC基础入门》、《PLC高阶控制指南》、《PLC编程：MI-C语言精通》、《PLC编程：MI-CISC语言精通》（204 条指令表）、《PLC编程：MI-RISC语言精通》（53 条指令表）。搭配 JEI / EMI 查配方与结构，Jade 看实时参数，机械动力接入轴功率。
 
-[兼容说明](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.0/docs/compat.md) · [MI-P 选材与质检](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.0/docs/mi-p.md) · [PLC 示例](https://github.com/MuXue1230-owo/IndustrialContinuum/tree/v0.8.0/mi-plc/examples) · [图库](https://modrinth.com/mod/industrial-continuum/gallery) · [源码](https://github.com/MuXue1230-owo/IndustrialContinuum) · [问题反馈](https://github.com/MuXue1230-owo/IndustrialContinuum/issues)
+[兼容说明](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.1/docs/compat.md) · [MI-P 选材与质检](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.1/docs/mi-p.md) · [PLC 示例](https://github.com/MuXue1230-owo/IndustrialContinuum/tree/v0.8.1/mi-plc/examples) · [图库](https://modrinth.com/mod/industrial-continuum/gallery) · [源码](https://github.com/MuXue1230-owo/IndustrialContinuum) · [问题反馈](https://github.com/MuXue1230-owo/IndustrialContinuum/issues)

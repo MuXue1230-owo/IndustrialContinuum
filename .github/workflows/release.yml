@@ -10,6 +10,10 @@ on:
         description: Version from gradle.properties, without the v prefix
         required: true
         type: string
+      sync_vscode:
+        description: Request an SDK sync PR in the VS Code extension repository
+        type: boolean
+        default: true
 
 permissions: {}
 
@@ -252,13 +256,11 @@ jobs:
 
           LOCAL_SHA512=$(sha512sum "$MOD" | cut -d' ' -f1)
           UA="MuXue1230-owo/IndustrialContinuum/$VERSION (github-actions)"
-          EXISTING=$(curl -fsS -H "User-Agent: $UA" \
+          # Versions awaiting project approval may be invisible to anonymous requests.
+          EXISTING=$(curl -fsS -H "User-Agent: $UA" -H "Authorization: $MODRINTH_TOKEN" \
             "https://api.modrinth.com/v2/project/$PROJECT_ID/version" |
-            jq -r --arg v "$VERSION" '[.[] | select(.version_number == $v)][0].id // empty')
-          if [ -n "$EXISTING" ]; then
-            echo "::notice::Modrinth version $VERSION already exists ($EXISTING); skipping upload."
-            exit 0
-          fi
+            jq -c --arg v "$VERSION" '[.[] | select(.version_number == $v)] |
+              if length > 1 then error("multiple versions with this number") else .[0] // empty end')
 
           PAYLOAD=$(jq -cn \
             --arg project_id "$PROJECT_ID" \
@@ -279,13 +281,22 @@ jobs:
               file_parts: ["file"],
               primary_file: "file"
             }')
-          RESP=$(curl -fsS -X POST "https://api.modrinth.com/v2/version" \
-            -H "Authorization: $MODRINTH_TOKEN" \
-            -H "User-Agent: $UA" \
-            -F "data=$PAYLOAD" \
-            -F "file=@$MOD;type=application/java-archive")
-          REMOTE_SHA512=$(jq -er '.files[0].hashes.sha512' <<< "$RESP")
-          test "$REMOTE_SHA512" = "$LOCAL_SHA512"
+          if [ -n "$EXISTING" ]; then
+            echo "::notice::Checking existing Modrinth version $VERSION before resuming."
+            RESP="$EXISTING"
+          else
+            RESP=$(curl -fsS -X POST "https://api.modrinth.com/v2/version" \
+              -H "Authorization: $MODRINTH_TOKEN" \
+              -H "User-Agent: $UA" \
+              --form-string "data=$PAYLOAD" \
+              -F "file=@$MOD;type=application/java-archive")
+          fi
+          jq -e --arg project "$PROJECT_ID" --arg v "$VERSION" --arg mc "$MC_VERSION" \
+            --arg file "$MOD" --arg hash "$LOCAL_SHA512" '
+            .project_id == $project and .version_number == $v and .version_type == "release" and
+            .loaders == ["neoforge"] and .game_versions == [$mc] and
+            (.files | length == 1) and .files[0].primary and
+            .files[0].filename == $file and .files[0].hashes.sha512 == $hash' <<< "$RESP" >/dev/null
 
           WIKI="https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/manual.en.md"
           curl -fsS -X PATCH "https://api.modrinth.com/v2/project/$PROJECT_ID" \
@@ -298,6 +309,7 @@ jobs:
           echo "Published Modrinth version $VERSION ($VER_ID): https://modrinth.com/mod/industrial-continuum/version/$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
 
   sync-vscode:
+    if: inputs.sync_vscode
     needs: [publish]
     runs-on: ubuntu-latest
     timeout-minutes: 5
