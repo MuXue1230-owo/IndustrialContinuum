@@ -1,7 +1,11 @@
 package io.github.muxue1230.mi.api.multiblock;
 
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * 控制器被破坏时接收结构内部库存（多方块框架 11.2 第 2 条）：
@@ -26,4 +30,20 @@ public interface DropSink {
      * @param temperature 0.1 K
      */
     void fluid(Fluid fluid, long amount, int temperature);
+
+    /**
+     * 拆除时整份移交流体。Core 保留温度、压力与纯度。旧接收器只接收种类、数量与温度。
+     * 两个重载只能调用其一。@since 0.9.0
+     */
+    @ApiStatus.Experimental
+    default void fluid(TemperedFluid portion) {
+        if (!portion.isEmpty()) fluid(portion.fluid(), portion.amount(), portion.temperature());
+    }
+
+    /** 拆除通知，含气体和不足一桶的余量。仅供观察，不能据此再次发放流体。@since 0.9.0 */
+    @ApiStatus.Experimental
+    @FunctionalInterface
+    interface SpillListener {
+        void spilled(ServerLevel level, BlockPos controller, TemperedFluid portion);
+    }
 }

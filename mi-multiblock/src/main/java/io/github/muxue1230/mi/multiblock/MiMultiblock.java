@@ -5,6 +5,7 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlock;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
+import io.github.muxue1230.mi.multiblock.block.FluidSpills;
 import io.github.muxue1230.mi.multiblock.item.WrenchItem;
 import io.github.muxue1230.mi.multiblock.world.StructureWorld;
 import io.github.muxue1230.mi.multiblock.world.StructureWorlds;
@@ -40,6 +41,7 @@ public final class MiMultiblock {
         events.registerServerReloadListener(MiConstants.id("lines"), io.github.muxue1230.mi.multiblock.composite.LineRegistry.INSTANCE);
         events.onServerStopped(server -> MiApi.rooms().clear());
         events.onBlockChanged((level, pos, oldState, newState) -> {
+            FluidSpills.changed(level, pos, oldState, newState);
             StructureWorld w = StructureWorlds.getIfPresent(level);
             if (w != null) w.onBlockChanged(pos, oldState, newState);
         });

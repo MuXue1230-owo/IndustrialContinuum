@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.multiblock.block;
 
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.capability.CapabilitySet;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.machine.MachineStatus;
 import io.github.muxue1230.mi.api.machine.ReasonCode;
 import io.github.muxue1230.mi.api.multiblock.DropSink;
@@ -41,7 +42,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -714,18 +714,29 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
 
         @Override
         public void fluid(Fluid fluid, long amount, int temperature) {
-            if (fluid != Fluids.EMPTY) FluidSpills.fire(level, controller, fluid, amount);
-            long blocks = amount / 1000; // 不足一格的余量损失，避免复制
-            if (blocks <= 0 || fluid == Fluids.EMPTY) return;
+            fluid(new TemperedFluid(fluid, amount, temperature));
+        }
+
+        @Override
+        public void fluid(TemperedFluid portion) {
+            if (portion.isEmpty()) return;
+            FluidSpills.fire(level, controller, portion);
+            long blocks = portion.amount() / 1000; // 不足一格的余量损失，避免复制
+            if (blocks <= 0 || footprint.isEmpty()) return;
+            Fluid fluid = portion.fluid();
             List<BlockPos> spots = new ArrayList<>(footprint);
             spots.sort(Comparator.comparingInt(BlockPos::getY));
             world.defer(() -> {
                 long left = blocks;
-                BlockState block = (fluid instanceof FlowingFluid ff ? ff.getSource(false) : fluid.defaultFluidState()).createLegacyBlock();
+                var source = fluid instanceof FlowingFluid ff ? ff.getSource(false) : fluid.defaultFluidState();
+                BlockState block = source.createLegacyBlock();
+                if (!block.getFluidState().isSource()) return; // Gases have no collectible source.
+                var placed = new TemperedFluid(source.getType(), 1000, portion.temperature(), portion.pressure(), portion.purity());
                 for (BlockPos p : spots) {
                     if (left <= 0) break;
-                    if (level.isLoaded(p) && level.getBlockState(p).isAir()) {
-                        level.setBlock(p, block, net.minecraft.world.level.block.Block.UPDATE_ALL);
+                    if (level.isLoaded(p) && level.getBlockState(p).isAir()
+                            && level.setBlock(p, block, net.minecraft.world.level.block.Block.UPDATE_ALL)) {
+                        if (level.getBlockState(p) == block) SpilledSources.get(level).put(p, placed);
                         left--;
                     }
                 }

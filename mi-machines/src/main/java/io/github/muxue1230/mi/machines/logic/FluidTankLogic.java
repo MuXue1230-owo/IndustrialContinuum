@@ -393,7 +393,7 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
     @Override
     public void onDismantled(StructureContext ctx, DropSink drops) {
         for (TemperedTank t : layers) {
-            if (!t.isEmpty()) drops.fluid(t.fluid(), t.amount(), t.temperature());
+            if (!t.isEmpty()) drops.fluid(t.content());
         }
         layers.clear();
     }

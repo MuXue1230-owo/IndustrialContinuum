@@ -12,6 +12,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /** 把 MI 端口暴露为 NeoForge 能力（多方块框架 6.1）。 */
@@ -34,6 +35,11 @@ final class MiCapabilities {
         for (NeoForgeFluids.Handle fh : NeoForgeFluids.all()) {
             if (fh.bucket() != null) event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new BucketState(stack), fh.bucket());
         }
+        // Untagged vanilla buckets continue to use their normal provider.
+        event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) ->
+                stack.has(MiDataComponents.TEMPERATURE.get()) && stack.has(MiDataComponents.PRESSURE.get())
+                        && stack.has(MiDataComponents.PURITY.get()) ? new BucketState(stack) : null,
+                Items.WATER_BUCKET, Items.LAVA_BUCKET);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, io.github.muxue1230.mi.machines.env.MiEnvironment.VENT_BLOCK_ENTITY.get(),
                 (be, side) -> new VentFluidHandler(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.CONVEYOR_BLOCK_ENTITY.get(),

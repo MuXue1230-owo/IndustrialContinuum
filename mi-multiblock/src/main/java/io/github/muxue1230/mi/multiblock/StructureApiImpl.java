@@ -1,6 +1,9 @@
 package io.github.muxue1230.mi.multiblock;
 
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.Subscription;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.multiblock.DropSink;
 import io.github.muxue1230.mi.api.multiblock.StructureApi;
 import io.github.muxue1230.mi.api.multiblock.StructureContext;
 import io.github.muxue1230.mi.api.multiblock.StructureListener;
@@ -9,6 +12,7 @@ import io.github.muxue1230.mi.api.multiblock.StructureLogicFactory;
 import io.github.muxue1230.mi.api.multiblock.StructureRef;
 import io.github.muxue1230.mi.api.multiblock.StructureState;
 import io.github.muxue1230.mi.core.MiCore;
+import io.github.muxue1230.mi.multiblock.block.FluidSpills;
 import io.github.muxue1230.mi.multiblock.definition.StructureDefinition;
 import io.github.muxue1230.mi.multiblock.world.StructureInstance;
 import io.github.muxue1230.mi.multiblock.world.StructureWorlds;
@@ -87,6 +91,16 @@ public final class StructureApiImpl implements StructureApi {
     public Optional<StructureLogic> logicAt(ServerLevel level, BlockPos pos) {
         return lookup(level, pos).filter(i -> i.controller().state() == StructureState.FORMED
                 && !i.suspended() && !i.needsFullCheck()).map(i -> i.controller().logic());
+    }
+
+    @Override
+    public Subscription onFluidSpill(DropSink.SpillListener listener) {
+        return FluidSpills.subscribe(listener);
+    }
+
+    @Override
+    public Optional<TemperedFluid> spilledFluidAt(ServerLevel level, BlockPos pos) {
+        return FluidSpills.at(level, pos);
     }
 
     @Override

@@ -1,8 +1,10 @@
 package io.github.muxue1230.mi.neoforge.gametest;
 
+import io.github.muxue1230.mi.api.MiApi;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.material.PurityGrade;
+import io.github.muxue1230.mi.api.multiblock.DropSink;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.api.unit.Units;
 import io.github.muxue1230.mi.core.registry.MiDataComponents;
@@ -12,11 +14,21 @@ import io.github.muxue1230.mi.machines.MiBlocks;
 import io.github.muxue1230.mi.machines.MiFluids;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.logic.FluidTankLogic;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
+import io.github.muxue1230.mi.multiblock.block.SpilledSources;
+import io.github.muxue1230.mi.neoforge.FluidItemState;
 import io.github.muxue1230.mi.process.ProcessEvaluator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BucketPickup;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -43,6 +55,73 @@ import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.put;
 @PrefixGameTestTemplate(false)
 public final class FluidPurityGameTests {
     private FluidPurityGameTests() {}
+
+    @GameTest(template = TEMPLATE)
+    public static void oldDropReceiverAcceptsTemperedPortions(GameTestHelper h) {
+        var seen = new ArrayList<TemperedFluid>();
+        DropSink legacy = new DropSink() {
+            public void item(ItemStack item) { h.fail("Unexpected item"); }
+            public void fluid(Fluid fluid, long amount, int temperature) {
+                seen.add(new TemperedFluid(fluid, amount, temperature));
+            }
+        };
+        legacy.fluid(TemperedFluid.EMPTY);
+        legacy.fluid(new TemperedFluid(Fluids.WATER, 739, 3456, Units.bar(4), PurityGrade.ELECTRONIC));
+        check(h, seen.equals(List.of(new TemperedFluid(Fluids.WATER, 739, 3456))), "Legacy fallback " + seen);
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void tankSpillRetainsExactStateOnBucketPickup(GameTestHelper h) {
+        spill(h, MiFluids.TRICHLOROSILANE.get());
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void vanillaWaterSpillRetainsExactStateOnBucketPickup(GameTestHelper h) {
+        spill(h, Fluids.WATER);
+    }
+
+    private static void spill(GameTestHelper h, Fluid liquid) {
+        var level = h.getLevel();
+        var api = MiApi.structures();
+        var ctrl = new BlockPos(4, 2, 1);
+        var be = build(h, "fluid_tank", ctrl, F, new int[]{1});
+        fluidIn(h, ctrl, -1, 0, 0);
+        fluidOut(h, ctrl, 1, 0, 0);
+        form(h, be, "储罐");
+        var pos = be.getBlockPos();
+        var tank = (FluidTankLogic) be.logic();
+        var input = new TemperedFluid(liquid, 1599, 2983, 87500, PurityGrade.ELECTRONIC);
+        var steam = new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 1200, 6532, Units.bar(9), PurityGrade.INDUSTRIAL);
+        check(h, tank.fill(input, false) == 1599 && tank.fill(steam, false) == 1200, "Fill failed");
+        var seen = new ArrayList<TemperedFluid>();
+        var spots = api.membersAt(level, pos);
+        try (var sub = api.onFluidSpill((world, at, contents) -> {
+            if (world == level && at.equals(pos)) seen.add(contents);
+        })) {
+            level.destroyBlock(pos, false);
+        }
+        check(h, seen.size() == 2 && seen.containsAll(List.of(input, steam)), "Spill state " + seen);
+        h.runAfterDelay(2, () -> {
+            var sources = spots.stream().filter(p -> api.spilledFluidAt(level, p).isPresent()).toList();
+            check(h, sources.size() == 1, "Only full liquid buckets become sources " + sources);
+            var source = sources.getFirst();
+            var expected = input.withAmount(1000);
+            var registries = level.registryAccess();
+            var saved = SpilledSources.get(level).save(new CompoundTag(), registries);
+            check(h, SpilledSources.load(saved, registries).read(source).equals(expected), "Saved spill lost state");
+            var state = level.getBlockState(source);
+            var bucket = ((BucketPickup) state.getBlock()).pickupBlock(null, level, source, state);
+            var handler = bucket.getCapability(Capabilities.FluidHandler.ITEM);
+            check(h, handler != null && FluidItemState.fromStack(handler.getFluidInTank(0)).equals(expected),
+                    "Bucket lost state " + bucket.getComponents());
+            check(h, api.spilledFluidAt(level, source).isEmpty(), "Collected fluid still recorded");
+            put(h, source, state);
+            check(h, api.spilledFluidAt(level, source).isEmpty(), "New source inherited a previous spill");
+            put(h, source, Blocks.AIR.defaultBlockState());
+            h.succeed();
+        });
+    }
 
     static TemperedFluid tcs(long mb, PurityGrade g) {
         return new TemperedFluid(MiFluids.TRICHLOROSILANE.get(), mb, Temperature.ofCelsius(25), Units.ATMOSPHERE_PA, g);

@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.api.multiblock;
 
+import io.github.muxue1230.mi.api.Subscription;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +47,18 @@ public interface StructureApi {
      */
     @ApiStatus.Experimental
     default Optional<StructureLogic> logicAt(ServerLevel level, BlockPos pos) {
+        return Optional.empty();
+    }
+
+    /** 在实际放置源方块之前，观察每份拆除流体的完整状态。卸载时关闭句柄。@since 0.9.0 */
+    @ApiStatus.Experimental
+    default Subscription onFluidSpill(DropSink.SpillListener listener) {
+        throw new UnsupportedOperationException("Spill notifications not supported");
+    }
+
+    /** 查询拆除后仍留在原位置的流体源。仅服务端主线程，不加载区块，流动格和自然水源返回空。@since 0.9.0 */
+    @ApiStatus.Experimental
+    default Optional<TemperedFluid> spilledFluidAt(ServerLevel level, BlockPos pos) {
         return Optional.empty();
     }
 
