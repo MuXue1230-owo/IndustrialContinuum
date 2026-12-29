@@ -371,7 +371,7 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         // 挂起（区块未加载）的时间不能算作运行时间，否则恢复后第一次调度会补算最多 MAX_DT 的产量
         inst.restartClock(level.getGameTime());
         if (logic != null) {
-            logic.onFormed(context);
+            logic.onResumed(context);
             applyPendingConfig();
         }
         setChanged();

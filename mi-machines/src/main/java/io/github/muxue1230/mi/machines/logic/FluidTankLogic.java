@@ -4,6 +4,7 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.capability.StructureCapability;
 import io.github.muxue1230.mi.api.fluid.FluidProperties;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.VesselSafety;
 import io.github.muxue1230.mi.api.fluid.VesselStrength;
 import io.github.muxue1230.mi.api.machine.DataPointSink;
 import io.github.muxue1230.mi.api.machine.ReasonCode;
@@ -77,7 +78,7 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
     private double insulation;
     /** 罐壁上装了几个安全阀（成型时统计）。 */
     private int valves;
-    private boolean ruptured;
+    private final VesselSafety safety = new VesselSafety();
     private double lastHeaterWatts;
     /**
      * 爆缸：罐里的东西全部放掉并计入排放，按罐里气体的量爆炸（每满 4 m³ 气体威力 +1，最小 1、最大 4 = TNT），
@@ -92,7 +93,6 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
             relief.vent(ctx.level(), ctx.controllerPos(), t.fluid(), t.amount());
         }
         layers.clear();
-        ruptured = true;
         ctx.fault(RUPTURED);
         ctx.setActive(false);
         ctx.markDirty();
@@ -110,16 +110,14 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
 
     /** 是否已经爆缸（重新成型前一直锁定）。 */
     public boolean ruptured() {
-        return ruptured;
+        return safety.ruptured();
     }
 
-    /** 安全阀累计泄放量 mB。 */
-    private long vented;
     private final io.github.muxue1230.mi.machines.env.ReliefVent relief = new io.github.muxue1230.mi.machines.env.ReliefVent();
 
     public FluidTankLogic(CompoundTag p) {
         this.perSegment = p.contains("capacity_per_segment") ? p.getLong("capacity_per_segment") : 16 * Units.CUBIC_METER_MB;
-        this.maxPressure = Units.bar(p.contains("max_pressure_bar") ? p.getDouble("max_pressure_bar") : 16);
+        this.maxPressure = Math.max(1, Units.bar(p.contains("max_pressure_bar") ? p.getDouble("max_pressure_bar") : 16));
         this.lossPerSegment = p.contains("loss_per_segment") ? p.getDouble("loss_per_segment") : 1.0;
         this.insulatedLoss = p.contains("insulated_loss_factor") ? p.getDouble("insulated_loss_factor") : 0.1;
         this.heaterWatts = p.contains("heater_watts") ? p.getDouble("heater_watts") : 2000;
@@ -134,12 +132,16 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
         switch (field) {
             case "SP" -> heaterSp = Temperature.ofCelsius(Math.clamp(value, 20.0, 500.0));
             case "HEAT" -> manualHeat = value < 0 ? -1 : Math.clamp(value, 0.0, 100.0);
-            case "RELIEF" -> reliefSetting = Math.clamp(Units.bar(value), Units.bar(1), maxPressure);
+            case "RELIEF" -> reliefSetting = clampSetting(Units.bar(value));
             default -> {
                 return false;
             }
         }
         return true;
+    }
+
+    private long clampSetting(long pascals) {
+        return Math.clamp(pascals, Math.min(Units.bar(1), maxPressure), maxPressure);
     }
 
     @Override
@@ -223,12 +225,17 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
 
     @Override
     public void onFormed(StructureContext ctx) {
+        safety.repair();
+        onResumed(ctx);
+    }
+
+    @Override
+    public void onResumed(StructureContext ctx) {
         resize(ctx.segmentCount());
         int glass = ctx.memberCount(MiBlocks.INDUSTRIAL_GLASS.get());
         int ins = ctx.memberCount(MiBlocks.INSULATION.get());
         insulation = glass + ins == 0 ? 0 : ins / (double) (glass + ins);
         valves = ctx.memberCount(MiBlocks.SAFETY_VALVE.get());
-        ruptured = false;
     }
 
     /** 罐壁上的安全阀个数。 */
@@ -248,7 +255,7 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
     @Override
     public void tick(StructureContext ctx, int dt) {
         resize(ctx.segmentCount());
-        if (ruptured) {
+        if (ruptured()) {
             ctx.fault(RUPTURED);
             return;
         }
@@ -274,24 +281,25 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
         for (FluidPortBlockEntity p : in) {
             TemperedFluid c = p.tank().content();
             if (c.isEmpty()) continue;
-            if (valves > 0 && c.pressure() > reliefSetting) {
-                long n = relieve(ctx, p, c);
-                if (n > 0) moved = true;
-                continue;
+            long stored = totalAmount();
+            // 第五种流体不能入罐或泄放。满罐泄放与无阀超压判定仍要执行。
+            if (stored < capacity && layers.size() >= MAX_LAYERS && amountOf(c.fluid()) == 0
+                    && (valves > 0 || c.pressure() <= maxPressure)) continue;
+            boolean gas = valves > 0 && c.pressure() > reliefSetting && FluidPropertiesManager.INSTANCE.get(c.fluid()).gaseous();
+            var intake = safety.receiveTank(ctx, maxPressure, valves > 0 ? reliefSetting : 0, gas, c, stored, capacity, false);
+            if (intake.action() == VesselSafety.Action.RUPTURE) {
+                rupture(ctx, c);
+                return;
             }
-            if (c.pressure() > maxPressure) {
-                if (c.pressure() > Math.max(maxPressure, VesselStrength.get().burstPressure(ctx, maxPressure))) {
-                    rupture(ctx, c);
-                    return;
-                }
+            if (intake.action() == VesselSafety.Action.BLOCK) {
                 blocked = true;
                 continue;
             }
-            long n = fill(c, false);
-            if (n > 0) {
-                p.tank().drain(null, n, false);
-                moved = true;
-            }
+            if (intake.consumed() == 0) continue;
+            if (!intake.retained().isEmpty()) fill(intake.retained(), false);
+            p.tank().drain(null, intake.consumed(), false);
+            if (intake.released() > 0) relief.vent(ctx.level(), p.getBlockPos(), c.fluid(), intake.released());
+            moved = true;
         }
         for (int i = 0; i < out.size(); i++) {
             double frac = maxY > minY ? (outY.get(i) - minY) / (double) (maxY - minY) : 0;
@@ -315,36 +323,9 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
         ctx.markDirty();
     }
 
-    /**
-     * 安全阀：把进料口里超压的流体压到耐压再入罐。气体按 耐压/进料压力 折算，入罐 n mB 要从进料口取
-     * n × 进料压力/耐压 mB，差额从安全阀排掉；罐满收不下时不取料，也就不排。@return 消耗的进料 mB
-     */
-    private long relieve(StructureContext ctx, FluidPortBlockEntity port, TemperedFluid c) {
-        long limit = Math.min(maxPressure, reliefSetting);
-        boolean gas = FluidPropertiesManager.INSTANCE.get(c.fluid()).gaseous();
-        long keep = gas ? Math.max(1, (long) Math.floor(c.amount() * (double) limit / c.pressure())) : c.amount();
-        long n = fill(c.withAmount(keep).withPressure(limit), false);
-        if (n <= 0) {
-            // 罐满后继续高压灌入：进料全部从安全阀排掉
-            if (totalAmount() < capacity) return 0;
-            port.tank().drain(null, c.amount(), false);
-            vented += c.amount();
-            relief.vent(ctx.level(), port.getBlockPos(), c.fluid(), c.amount());
-            return c.amount();
-        }
-        long used = gas ? Math.min(c.amount(), (long) Math.ceil(n * (double) c.pressure() / limit)) : n;
-        port.tank().drain(null, used, false);
-        long out = used - n;
-        if (out > 0) {
-            vented += out;
-            relief.vent(ctx.level(), port.getBlockPos(), c.fluid(), out);
-        }
-        return used;
-    }
-
     /** 安全阀累计泄放量 mB。 */
     public long vented() {
-        return vented;
+        return safety.vented();
     }
 
     /** 散热（保温层降低）与加热夹套。 */
@@ -406,7 +387,8 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
         if (!layers.isEmpty()) sink.put("temperature", Temperature.toCelsius(layers.getFirst().temperature()));
         if (insulation > 0) sink.put("insulation", Math.round(insulation * 100));
         if (lastHeaterWatts > 0) sink.put("heater_w", Math.round(lastHeaterWatts));
-        if (vented > 0) sink.put("vented", vented);
+        if (vented() > 0) sink.put("vented", vented());
+        sink.put("ruptured", ruptured() ? 1 : 0);
         sink.put("safety_valve", valves > 0 ? 1 : 0);
         sink.put("sp", Math.round(Temperature.toCelsius(heaterSp)));
         sink.put("heat", manualHeat < 0 ? -1 : Math.round(manualHeat));
@@ -421,9 +403,8 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
         for (TemperedTank t : layers) list.add(t.save());
         tag.put("layers", list);
         tag.putDouble("insulation", insulation);
-        tag.putLong("vented", vented);
+        safety.save(tag);
         tag.putInt("valves", valves);
-        tag.putBoolean("ruptured", ruptured);
         tag.putInt("heater_sp", heaterSp);
         tag.putDouble("manual_heat", manualHeat);
         tag.putLong("relief_setting", reliefSetting);
@@ -441,7 +422,7 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
         // 与存档一致，heater_sp 是 0.1 K，控制面 SP 的输入才是摄氏度。
         if (tag.contains("heater_sp")) writeControl("SP", Temperature.toCelsius(tag.getInt("heater_sp")));
         if (tag.contains("manual_heat")) writeControl("HEAT", tag.getDouble("manual_heat"));
-        if (tag.contains("relief_setting")) reliefSetting = Math.clamp(tag.getLong("relief_setting"), Units.bar(1), maxPressure);
+        if (tag.contains("relief_setting")) reliefSetting = clampSetting(tag.getLong("relief_setting"));
     }
 
     @Override
@@ -461,13 +442,12 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
             if (!t.isEmpty()) layers.add(t);
         }
         insulation = tag.getDouble("insulation");
-        vented = tag.getLong("vented");
+        safety.load(tag);
         // 旧存档的储罐自带安全阀：重新成型前照旧泄放
         valves = tag.contains("valves") ? tag.getInt("valves") : 1;
-        ruptured = tag.getBoolean("ruptured");
         heaterSp = tag.contains("heater_sp") ? tag.getInt("heater_sp") : heaterTarget;
         manualHeat = tag.contains("manual_heat") ? tag.getDouble("manual_heat") : -1;
-        reliefSetting = tag.contains("relief_setting") ? Math.clamp(tag.getLong("relief_setting"), Units.bar(1), maxPressure) : maxPressure;
+        reliefSetting = tag.contains("relief_setting") ? clampSetting(tag.getLong("relief_setting")) : maxPressure;
         sortLayers();
     }
 }

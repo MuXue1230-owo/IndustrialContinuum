@@ -10,8 +10,15 @@ import net.minecraft.nbt.CompoundTag;
  * 大多数「按配方加工」的设施不需要自己实现，结构 JSON 里写 {@code "logic": "mi:process_machine"} 即可。
  */
 public interface StructureLogic extends DataPointProvider {
-    /** 成型（或从 SUSPENDED / INVALIDATED 恢复）。业务状态在恢复时保持不变。 */
+    /** 首次或修复后成型。未单独实现 onResumed 的逻辑在恢复时仍会进入这里。 */
     default void onFormed(StructureContext ctx) {}
+
+    /**
+     * 存档激活或区块恢复，原有结构未拆除。需要区分重载与维修的设备应在这里重建缓存并保留故障。
+     * @since 0.9.0
+     */
+    @org.jetbrains.annotations.ApiStatus.Experimental
+    default void onResumed(StructureContext ctx) { onFormed(ctx); }
 
     /**
      * @param dt 距上次调用经过的 tick 数（按 {@link #tickInterval()} 分桶，超预算顺延时会更大），用于保证产量不丢
