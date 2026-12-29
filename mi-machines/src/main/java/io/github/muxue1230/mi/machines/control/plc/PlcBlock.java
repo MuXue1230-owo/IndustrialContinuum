@@ -256,6 +256,7 @@ public class PlcBlock extends Block implements EntityBlock {
         private long scans;
         private final OrderBook orders = new OrderBook();
         private final PlcRoom room = new PlcRoom(this);
+        private final PlcEventInputs eventInputs = new PlcEventInputs();
         private String orderError = "";
 
         public PlcRoom room() { return room; }
@@ -785,6 +786,7 @@ public class PlcBlock extends Block implements EntityBlock {
 
         private void invalidateRuntime() {
             invalidateForecast();
+            eventInputs.reset();
             epoch++;
             bootGeneration++;
             if (runtime != null || booting()) safeStop();
@@ -1418,6 +1420,7 @@ public class PlcBlock extends Block implements EntityBlock {
             if (on && (reviewRequired || quarantined() || temperature > PlcSupply.SHUTDOWN_C)) return;
             if (running != on) {
                 invalidateForecast();
+                eventInputs.reset();
                 epoch++;
             }
             if (!on && spi != null && !booting()) spi.reset();
@@ -1483,6 +1486,7 @@ public class PlcBlock extends Block implements EntityBlock {
 
         @Override
         public void setRemoved() {
+            eventInputs.reset();
             epoch++;
             room.interrupt();
             if (level instanceof ServerLevel server) PlcScans.leave(server, this);
@@ -1668,6 +1672,7 @@ public class PlcBlock extends Block implements EntityBlock {
         private void safeStop() { safeStop(null); }
 
         private void safeStop(@Nullable Map<String, DataLabeled> targets) {
+            eventInputs.reset();
             if (spi != null) spi.reset();
             if (runtime == null || !(level instanceof ServerLevel server)) return;
             var io = new WorldIo(server, server.getGameTime());
@@ -1828,6 +1833,7 @@ public class PlcBlock extends Block implements EntityBlock {
                     trip(frame.fault().code().name() + " PC=0x" + Integer.toHexString(frame.fault().pc()));
                     locateStop(active.identity(), active.machine().faultSourcePc());
                 } else {
+                    eventInputs.commit();
                     if (!frame.outputs().isEmpty()) {
                         var unavailable = new java.util.LinkedHashSet<>(frame.missing());
                         frame.outputs().forEach((key, value) -> {
@@ -1954,6 +1960,7 @@ public class PlcBlock extends Block implements EntityBlock {
             public double read(String device, @Nullable String field) {
                 if (device.equalsIgnoreCase("redstone") && field == null) return level.getBestNeighborSignal(worldPosition);
                 DataLabeled d = find(device);
+                if (PlcEventInputs.isEventField(field)) return eventInputs.read(level, d, field);
                 return d == null ? Double.NaN : readDevice(d, field);
             }
 
@@ -2582,6 +2589,7 @@ public class PlcBlock extends Block implements EntityBlock {
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
+            eventInputs.reset();
             if (tag.getBoolean(io.github.muxue1230.mi.core.config.MiConfigurable.CONFIG_ONLY_KEY)) {
                 readConfig(tag, registries);
                 return;

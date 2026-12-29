@@ -7,6 +7,7 @@ import io.github.muxue1230.mi.api.inventory.InventoryView;
 import io.github.muxue1230.mi.api.machine.MachineStatus;
 import io.github.muxue1230.mi.api.multiblock.StructureState;
 import io.github.muxue1230.mi.api.plc.PlcApi;
+import io.github.muxue1230.mi.api.plc.PlcEvent;
 import io.github.muxue1230.mi.api.plc.PlcCall;
 import io.github.muxue1230.mi.api.plc.PlcCommand;
 import io.github.muxue1230.mi.api.plc.PlcContext;
@@ -50,6 +51,17 @@ public final class MiDataCommands {
     public static void register() {
         PlcApi plc = MiApi.plc();
         var events = io.github.muxue1230.mi.platform.MiPlatform.get().events();
+        plc.subscribe(PlcEventInputs::publish);
+        events.onServerStopped(server -> PlcEventInputs.clearSources());
+        MiApi.storage().addListener(event -> {
+            var stack = event.stack();
+            if (stack.isEmpty()) return;
+            int code = switch (event.kind()) {
+                case STORE -> PlcEvent.STORE;
+                case RETRIEVE -> PlcEvent.RETRIEVE;
+            };
+            plc.postEvent(new PlcEvent(event.level(), event.warehouse(), code, stack.getCount(), itemNumber(stack.getItem())));
+        });
         events.onLevelUnload(PlcInventory::unload);
         events.onLevelTickEnd(PlcInventory::expire);
         reg(plc, "order_count", MiDataCommands::orderCount);

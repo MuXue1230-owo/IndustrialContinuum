@@ -7,6 +7,7 @@ import io.github.muxue1230.mi.core.config.MiServerConfig;
 import io.github.muxue1230.mi.logistics.pipe.ValveBlock;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.control.plc.BasicFirmware;
+import io.github.muxue1230.mi.machines.control.plc.PlcEventInputs;
 import io.github.muxue1230.mi.machines.control.plc.ProgramPackage;
 import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
@@ -207,6 +208,7 @@ public class BasicControllerBlock extends Block implements EntityBlock {
         private List<DataLabeled> devices = List.of();
         private List<String> missing = List.of();
         private BasicFirmware firmware = BasicFirmware.EMPTY;
+        private final PlcEventInputs eventInputs = new PlcEventInputs();
         private String buildError = "", runtimeError = "";
 
         public ControllerBE(BlockPos pos, BlockState state) {
@@ -230,6 +232,7 @@ public class BasicControllerBlock extends Block implements EntityBlock {
 
         @Override
         public void setBindings(Map<String, String> map) {
+            eventInputs.reset();
             bindings.clear();
             if (map != null) map.forEach((k, v) -> {
                 if (k != null && !k.isBlank() && v != null && !v.isBlank()) bindings.put(k.trim(), v.trim());
@@ -329,6 +332,12 @@ public class BasicControllerBlock extends Block implements EntityBlock {
             return missing;
         }
 
+        @Override
+        public void setRemoved() {
+            eventInputs.reset();
+            super.setRemoved();
+        }
+
         void tick(ServerLevel level) {
             long now = level.getGameTime();
             if (now - lastScan < Math.max(1, MiServerConfig.plcScanPeriodTicks)) return;
@@ -340,10 +349,15 @@ public class BasicControllerBlock extends Block implements EntityBlock {
                 cachedAt = now;
                 validateBindings();
             }
-            if (!bindFault.isEmpty()) return;
+            if (!bindFault.isEmpty()) {
+                eventInputs.reset();
+                return;
+            }
             try {
                 missing = firmware.scan(now, name -> sample(level, name), (key, value) -> act(level, now, key, value));
+                eventInputs.commit();
             } catch (RuntimeException fault) {
+                eventInputs.reset();
                 runtimeError = diagnostic(fault);
                 setSignal(level, 0);
                 setChanged();
@@ -356,6 +370,15 @@ public class BasicControllerBlock extends Block implements EntityBlock {
             String rawDev = dot > 0 ? name.substring(0, dot) : name;
             String dev = resolveAlias(rawDev);
             String field = dot > 0 ? name.substring(dot + 1) : null;
+            if (PlcEventInputs.isEventField(field)) {
+                DataLabeled source = null;
+                for (var d : devices) {
+                    if (!d.label().equals(dev)) continue;
+                    if (source != null) return Double.NaN;
+                    source = d;
+                }
+                return eventInputs.read(level, source, field);
+            }
             for (DataLabeled d : devices) {
                 if (!d.label().equals(dev)) continue;
                 if (field != null) return io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity.readDevice(d, field);
@@ -480,6 +503,7 @@ public class BasicControllerBlock extends Block implements EntityBlock {
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
+            eventInputs.reset();
             if (tag.getBoolean(io.github.muxue1230.mi.core.config.MiConfigurable.CONFIG_ONLY_KEY)) {
                 readConfig(tag, registries);
                 return;
