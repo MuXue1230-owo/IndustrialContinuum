@@ -51,6 +51,15 @@ public class StorageApi {
         listeners.add(listener);
     }
 
+    /**
+     * 方块或世界卸载时传入注册时保存的监听者。一次注销一个注册，未注册时返回 false。
+     * 正在分发的事件继续使用原快照。保留 addListener 的 void 签名供旧版二进制调用。
+     * @since 0.9.0
+     */
+    public boolean removeListener(StorageEvent.Listener listener) {
+        return listeners.remove(listener);
+    }
+
     /** MI: Storage 调用：发出入出库事件。没装 Storage 时没人调用，等同 no-op。 */
     public void fire(StorageEvent event) {
         for (StorageEvent.Listener l : listeners) l.on(event);

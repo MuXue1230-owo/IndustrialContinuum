@@ -1,9 +1,14 @@
 package io.github.muxue1230.mi.api.multiblock;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import org.jetbrains.annotations.ApiStatus;
 
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /** 多方块框架对外入口，经 {@link io.github.muxue1230.mi.api.MiApi#structures()} 获取。 */
@@ -16,6 +21,32 @@ public interface StructureApi {
 
     /** 添加结构事件监听器（成型、失效、拆除）。 */
     void addListener(StructureListener listener);
+
+    /**
+     * 由已加载的成员或控制器查归属。只在服务端主线程调用，不加载区块。以框架最近一次复验为准。
+     * 挂起时可查已加载成员的归属，控制器卸载或结构失效后返回空。旧实现默认不支持查询。
+     * @since 0.9.0
+     */
+    @ApiStatus.Experimental
+    default Optional<StructureRef> structureAt(ServerLevel level, BlockPos pos) {
+        return Optional.empty();
+    }
+
+    /** 所属结构的全部索引坐标（含控制器）的不可变快照。挂起时其中可能有未加载的坐标。@since 0.9.0 */
+    @ApiStatus.Experimental
+    default Set<BlockPos> membersAt(ServerLevel level, BlockPos pos) {
+        return Set.of();
+    }
+
+    /**
+     * 仅返回已成型、已通过复验的活跃逻辑。适合用 instanceof 取本模组的逻辑。
+     * 不要缓存、跨线程传递或自行调用生命周期方法。
+     * @since 0.9.0
+     */
+    @ApiStatus.Experimental
+    default Optional<StructureLogic> logicAt(ServerLevel level, BlockPos pos) {
+        return Optional.empty();
+    }
 
     /**
      * 新建一个多方块控制器方块，和 MI 自己的控制器是同一个类：扳手右键结构里任意一格都会成型或报错（控制器之外的成员也算）、

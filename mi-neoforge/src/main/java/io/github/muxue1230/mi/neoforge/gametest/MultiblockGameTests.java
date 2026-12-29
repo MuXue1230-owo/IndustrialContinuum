@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.neoforge.gametest;
 
+import io.github.muxue1230.mi.api.MiApi;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.multiblock.StructureState;
 import io.github.muxue1230.mi.machines.MiBlocks;
@@ -201,6 +202,21 @@ public final class MultiblockGameTests {
         // 外壳的 formed 外观属性已设置；控制器正后方一格的外壳（z+1 处为空气，取 z+2）
         BlockPos casing = helper.absolutePos(ctrl.offset(0, 0, 2));
         check(helper, helper.getLevel().getBlockState(casing).getValue(MiBlockStateProperties.FORMED), "成员外壳应为 formed=true");
+        var api = MiApi.structures();
+        var level = helper.getLevel();
+        var ref = api.structureAt(level, casing).orElseThrow();
+        var members = api.membersAt(level, casing);
+        check(helper, ref.structureId().equals(MiConstants.id("prototype_chamber"))
+                && ref.controllerPos().equals(be.getBlockPos()) && ref.state() == StructureState.FORMED
+                && members.containsAll(java.util.List.of(casing, be.getBlockPos()))
+                && members.size() == be.instance().members().size()
+                && api.logicAt(level, casing).orElseThrow() == be.logic(), "成员应指向同一个控制器与逻辑");
+        var other = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        check(helper, other != null && api.structureAt(other, casing).isEmpty(), "不同维度的索引不能串线");
+        var far = new BlockPos(29000000, 80, 29000000);
+        check(helper, !level.isLoaded(far) && api.structureAt(level, far).isEmpty()
+                && api.membersAt(level, far).isEmpty() && api.logicAt(level, far).isEmpty()
+                && !level.isLoaded(far), "查询不得加载区块");
 
         // MB-07：换成同标签的另一种外壳，结构保持成型
         helper.getLevel().setBlock(casing, MiBlocks.STEEL_FRAME.get().defaultBlockState(), 3);
@@ -210,9 +226,13 @@ public final class MultiblockGameTests {
             helper.getLevel().setBlock(casing, Blocks.STONE.defaultBlockState(), 3);
             helper.runAfterDelay(2, () -> {
                 check(helper, be.state() == StructureState.INVALIDATED, "拆除成员后应失效，实际 " + be.state());
+                check(helper, api.structureAt(level, casing).isEmpty() && api.membersAt(level, casing).isEmpty()
+                        && api.logicAt(level, be.getBlockPos()).isEmpty() && members.contains(casing),
+                        "失效后不再返回归属，旧坐标快照保持不变");
                 helper.getLevel().setBlock(casing, MiBlocks.MACHINE_CASING.get().defaultBlockState(), 3);
                 check(helper, be.tryForm(null, true), "修复后应能重新成型：" + be.lastErrors());
                 check(helper, be.state() == StructureState.FORMED, "修复后应为 FORMED");
+                check(helper, api.structureAt(level, casing).orElseThrow().equals(ref), "修复后索引未恢复");
                 helper.succeed();
             });
         });
@@ -322,6 +342,8 @@ public final class MultiblockGameTests {
 
         world.onChunkUnload(new ChunkPos(member));
         check(helper, be.state() == StructureState.SUSPENDED && inst.suspended(), "成员区块卸载后应挂起");
+        check(helper, MiApi.structures().structureAt(level, abs).orElseThrow().state() == StructureState.SUSPENDED
+                && MiApi.structures().logicAt(level, abs).isEmpty(), "挂起时只能查归属，不能操作逻辑");
 
         helper.startSequence()
                 // 不发区块加载事件：靠巡检恢复
@@ -339,6 +361,7 @@ public final class MultiblockGameTests {
                     BlockState st = level.getBlockState(abs);
                     level.removeBlockEntity(abs);
                     check(helper, world.live(id) == null, "控制器卸载后实例应移出运行时");
+                    check(helper, MiApi.structures().structureAt(level, abs).isEmpty(), "不能返回旧控制器");
                     BlockEntity loaded = BlockEntity.loadStatic(abs, st, tag, level.registryAccess());
                     check(helper, loaded != null, "控制器应能从存档恢复");
                     level.setBlockEntity(loaded);
@@ -348,6 +371,8 @@ public final class MultiblockGameTests {
                         throw new GameTestAssertException("重新加载的控制器应恢复成型");
                     if (nb.instance() == null || nb.instance().id() != id)
                         throw new GameTestAssertException("应沿用存档里的实例 ID " + id);
+                    if (MiApi.structures().logicAt(level, abs).orElse(null) != nb.logic())
+                        throw new GameTestAssertException("复验后应取到重新加载的逻辑");
                 })
                 .thenSucceed();
     }

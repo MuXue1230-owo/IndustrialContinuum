@@ -6,16 +6,23 @@ import io.github.muxue1230.mi.api.multiblock.StructureContext;
 import io.github.muxue1230.mi.api.multiblock.StructureListener;
 import io.github.muxue1230.mi.api.multiblock.StructureLogic;
 import io.github.muxue1230.mi.api.multiblock.StructureLogicFactory;
+import io.github.muxue1230.mi.api.multiblock.StructureRef;
+import io.github.muxue1230.mi.api.multiblock.StructureState;
 import io.github.muxue1230.mi.core.MiCore;
 import io.github.muxue1230.mi.multiblock.definition.StructureDefinition;
+import io.github.muxue1230.mi.multiblock.world.StructureInstance;
+import io.github.muxue1230.mi.multiblock.world.StructureWorlds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
 
 /** {@link StructureApi} 的实现：业务逻辑绑定与结构事件。 */
 public final class StructureApiImpl implements StructureApi {
@@ -49,6 +56,37 @@ public final class StructureApiImpl implements StructureApi {
     @Override
     public void addListener(StructureListener listener) {
         listeners.add(listener);
+    }
+
+    private static Optional<StructureInstance> lookup(ServerLevel level, BlockPos pos) {
+        if (!level.getServer().isSameThread() || !level.isInWorldBounds(pos) || !level.isLoaded(pos))
+            return Optional.empty();
+        var world = StructureWorlds.getIfPresent(level);
+        if (world == null) return Optional.empty();
+        var instance = world.structureAt(pos);
+        if (instance == null || !instance.members().containsKey(pos.asLong())) return Optional.empty();
+        var controller = instance.controller();
+        if (controller.isRemoved() || controller.instance() != instance || !controller.state().holdsIndex()
+                || !level.isLoaded(controller.getBlockPos())) return Optional.empty();
+        return Optional.of(instance);
+    }
+
+    @Override
+    public Optional<StructureRef> structureAt(ServerLevel level, BlockPos pos) {
+        return lookup(level, pos).map(i -> new StructureRef(i.definition().id(),
+                i.controller().getBlockPos(), i.controller().state()));
+    }
+
+    @Override
+    public Set<BlockPos> membersAt(ServerLevel level, BlockPos pos) {
+        return lookup(level, pos).map(i -> i.members().keySet().longStream().mapToObj(BlockPos::of)
+                .collect(Collectors.toUnmodifiableSet())).orElseGet(Set::of);
+    }
+
+    @Override
+    public Optional<StructureLogic> logicAt(ServerLevel level, BlockPos pos) {
+        return lookup(level, pos).filter(i -> i.controller().state() == StructureState.FORMED
+                && !i.suspended() && !i.needsFullCheck()).map(i -> i.controller().logic());
     }
 
     @Override

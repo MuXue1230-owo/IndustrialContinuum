@@ -112,12 +112,16 @@ public final class AddonApiGameTests {
             e.stack().shrink(3);
             bus.addListener(later -> seen.add(10));
         });
-        bus.addListener(e -> seen.add(e.stack().getCount()));
+        StorageEvent.Listener second = e -> seen.add(e.stack().getCount());
+        bus.addListener(second);
         bus.fire(event);
         check(h, seen.equals(List.of(5, 5)) && stack.getCount() == 4
                 && event.warehouse().equals(new BlockPos(3, 2, 1)), "A listener changed the provider's data");
         bus.fire(new StorageEvent(StorageEvent.Kind.RETRIEVE, h.getLevel(), pos, stack));
         check(h, seen.equals(List.of(5, 5, 4, 4, 10)), "Listener registration must affect the next event only");
+        check(h, bus.removeListener(second) && !bus.removeListener(second), "Listener removal must be idempotent");
+        bus.fire(event);
+        check(h, seen.equals(List.of(5, 5, 4, 4, 10, 5, 10, 10)), "A removed listener received another event");
         h.succeed();
     }
 
