@@ -2,18 +2,23 @@ package io.github.muxue1230.mi.neoforge.gametest;
 
 import io.github.muxue1230.mi.api.MiApi;
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.control.DataLabeled;
 import io.github.muxue1230.mi.api.plc.PlcEvent;
+import io.github.muxue1230.mi.api.port.ItemEndpoint;
 import io.github.muxue1230.mi.api.storage.StorageEvent;
+import io.github.muxue1230.mi.core.MiCore;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -85,6 +90,49 @@ public final class PlcEventGameTests {
         }).thenWaitUntil(() -> h.assertTrue(basic.signal() == 15, "BASIC missed STORE " + basic.missing()))
           .thenWaitUntil(() -> h.assertTrue(basic.signal() == 6, "BASIC missed RETRIEVE"))
           .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void storageAccessPortCanDrivePlcFromCommittedTransfers(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("mi_storage")) {
+            h.succeed();
+            return;
+        }
+        var level = h.getLevel();
+        var rack = h.absolutePos(RACK);
+        var port = h.absolutePos(RACK.east());
+        var blocks = BuiltInRegistries.BLOCK;
+        put(h, rack, blocks.get(ResourceLocation.fromNamespaceAndPath("mi_storage", "rack_controller")).defaultBlockState());
+        put(h, port, blocks.get(ResourceLocation.fromNamespaceAndPath("mi_storage", "access_port")).defaultBlockState());
+        check(h, level.getBlockEntity(rack) instanceof DataLabeled, "Missing networked Storage rack");
+        ((DataLabeled) level.getBlockEntity(rack)).setLabel("rack");
+        put(h, h.absolutePos(CABLE), MiControl.DATA_CABLE.get().defaultBlockState());
+        var plc = PlcGameTests.plc(h, CABLE.north(), PROGRAM);
+        plc.setRunning(false);
+        h.runAfterDelay(8, () -> {
+            var io = level.getCapability(Capabilities.ItemHandler.BLOCK, port, null);
+            var iron = new ItemStack(Items.IRON_INGOT, 5);
+            check(h, io != null && plc.step(level) && plc.missing().isEmpty(), "Access port or PLC not ready");
+            // 散件存取口只能往现有同种托盘补货，先让货架宿主建托。
+            var host = (ItemEndpoint) level.getBlockEntity(rack);
+            check(h, host.insert(iron.copyWithCount(1), false).isEmpty() && plc.step(level)
+                    && plc.variables().get("code") == 1 && plc.variables().get("qty") == 1, "First pallet " + plc.variables());
+            check(h, io.insertItem(0, iron.copy(), true).isEmpty(), "Access port refused a simulated top-up");
+            check(h, plc.step(level) && plc.variables().get("code") == 0, "Simulated insertion generated an event");
+            check(h, io.insertItem(0, iron.copy(), false).isEmpty() && plc.step(level)
+                    && plc.variables().get("code") == 1 && plc.variables().get("qty") == 5
+                    && plc.variables().get("depth") == 1 && MiApi.inventory().available(level, rack, iron) == 6,
+                    "Real Storage insert " + plc.variables());
+            check(h, io.extractItem(0, 2, true).getCount() == 2, "Access port refused a simulated withdrawal");
+            check(h, plc.step(level) && plc.variables().get("code") == 0, "Simulated extraction generated an event");
+            check(h, io.extractItem(0, 2, false).getCount() == 2 && plc.step(level)
+                    && plc.variables().get("code") == 2 && plc.variables().get("qty") == 2
+                    && plc.variables().get("depth") == 1 && MiApi.inventory().available(level, rack, iron) == 4,
+                    "Real Storage extract " + plc.variables());
+            check(h, plc.step(level) && plc.variables().get("code") == 0, "Duplicate Storage event");
+            MiCore.LOGGER.info("[MI-COMPAT-RUN] Storage rack + access port -> PLC: 1 + 5 in, 2 out, 4 left");
+            h.succeed();
+        });
     }
 
     @GameTest(template = TEMPLATE)

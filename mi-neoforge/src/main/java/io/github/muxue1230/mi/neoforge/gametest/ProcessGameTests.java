@@ -1517,7 +1517,8 @@ public final class ProcessGameTests {
             }
         });
         var cold = storage.condition(coldId).orElseThrow();
-        check(helper, !storage.installed(), "没装 MI: Storage");
+        check(helper, storage.installed() == net.neoforged.fml.ModList.get().isLoaded("mi_storage"),
+                "Storage 安装标记须与实际加载的提供者一致，单独注册存储条件不能改变标记");
         check(helper, cold.test(new io.github.muxue1230.mi.api.storage.StorageEnvironment(Temperature.ofCelsius(-20), 0.5, java.util.Set.of()), new ItemStack(Items.ICE)),
                 "−20 °C 库房满足冷冻条件");
 
