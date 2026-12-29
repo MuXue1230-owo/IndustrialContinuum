@@ -353,6 +353,8 @@ SCAN 4
 
 在已有的 Minecraft 1.21.1、NeoForge 和 Java 21 项目中加入下列依赖。公开 Maven 仓库可匿名下载。运行时请安装提供对应 API 的 Industrial Continuum（`mod_id = mi`），避免把接口类打进自己的模组。
 
+使用[仓储事件、带状态的拆罐、容器安全和结构查询](mi-api/README.md#仓储与容器接入)需要 **mi-api 0.9.0 和 Core 0.8.2 开发构建**。面向已发布的 Core 0.8.1 时，仍使用 `mi-api:0.8.0`，旧版附属可以继续在新版 Core 上运行。
+
 ```groovy
 repositories {
     maven {
@@ -361,7 +363,7 @@ repositories {
     }
 }
 dependencies {
-    compileOnly 'io.github.muxue1230.mi:mi-api:0.8.0'
+    compileOnly 'io.github.muxue1230.mi:mi-api:0.9.0'
 }
 ```
 

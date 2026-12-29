@@ -1,6 +1,11 @@
 # 为 Industrial Continuum (InCon) 开发衍生模组
 
-这份指南使用 Minecraft 1.21.1、NeoForge 21.1.268 和 Java 21。已发布的编译依赖是 `io.github.muxue1230.mi:mi-api:0.8.0`。Core 0.8.0 内置 0.8.1，已有衍生模组可以继续按 0.8.0 编译。模组版本、API 版本和世界数据版本分别管理。
+这份指南使用 Minecraft 1.21.1、NeoForge 21.1.268 和 Java 21。模组版本、API 版本和世界数据版本分别管理。
+
+| 目标 | 编译依赖 | 运行时 |
+| --- | --- | --- |
+| 使用[仓储与容器新接口](#仓储与容器接入) | `io.github.muxue1230.mi:mi-api:0.9.0` | 使用包含这些接口的 Core 0.8.2 开发构建。在本仓库根目录运行 `./gradlew :mi-neoforge:jar`，取 `mi-neoforge/build/libs/industrial-continuum-neoforge-0.8.2.jar`。 |
+| 兼容已发布的 Core 0.8.1 | `io.github.muxue1230.mi:mi-api:0.8.0` | Core 0.8.1 内置 API 0.8.1。原有调用方可继续使用，下方蓝冰示例保留旧依赖。 |
 
 ## 动手做一个衍生模组
 
@@ -20,7 +25,7 @@ repositories {
     }
 }
 dependencies {
-    compileOnly 'io.github.muxue1230.mi:mi-api:0.8.0'
+    compileOnly 'io.github.muxue1230.mi:mi-api:0.9.0'
     // 仅开发运行时需要。用 -Pmi_core_jar=/path/to/industrial-continuum-neoforge-....jar 指定本体。
     if (providers.gradleProperty('mi_core_jar').isPresent()) {
         runtimeOnly files(rootProject.file(providers.gradleProperty('mi_core_jar').get()))
@@ -28,13 +33,13 @@ dependencies {
 }
 ```
 
-在 `META-INF/neoforge.mods.toml` 中声明本体依赖。将 `your_mod` 换成自己的 mod ID。以下范围针对使用 0.8.0 的示例，填写自己测过的本体版本。
+在 `META-INF/neoforge.mods.toml` 中声明本体依赖。将 `your_mod` 换成自己的 mod ID。以下范围针对直接调用 0.9.0 新方法的附属，填写自己测过的本体版本。
 
 ```toml
 [[dependencies.your_mod]]
 modId = "mi"
 type = "required"
-versionRange = "[0.6.0,0.9.0)"
+versionRange = "[0.8.2,0.9.0)"
 ordering = "AFTER"
 side = "BOTH"
 ```
@@ -61,6 +66,95 @@ side = "BOTH"
 2. 用 `reserve(level, pos, template, count, ttlTicks)` 申请临时预留。预留只做记账，其他系统仍可能取走实物。重启或到期后重新查询，不能把预留 ID 当作存档中的货物。
 3. 在原维度 `commit`，成功后接收返回的物品。短缺时检查结果中未能退回的物品，妥善安置后再重试。只读提供者会返回 `UNSUPPORTED`。放弃时在原维度 `release`，不要把失败的提交当成交付。即使只有一个调用方，也应在 0.8.0 上主动复制可变物品。
 
+## 仓储与容器接入
+
+以下示例使用 mi-api 0.9.0。世界访问和事件推送放在服务端主线程。服务端包括单人世界的内置服务器。
+
+### 让货架驱动 PLC 和基础控制器
+
+仓库在**真实转移成功后**调用原有的 `MiApi.storage().fire(new StorageEvent(kind, level, warehouse, transferred))`。传入实际转移的那一堆物品。模拟、拒收或零数量时不发事件。Core 自动转发给 PLC，同一次转移不要再手动调用 `postEvent`。
+
+给接入信息线的货架控制器设置标签 `rack`，同一网络接入 PLC。烧录并运行下列 ST，让它先扫描一次，再通过存取口补 5 件、取 2 件。
+
+```st
+SCAN 1
+VAR code : INT; qty : INT; product : INT; depth : INT; lost : INT; END_VAR
+code := rack.mi_event;
+qty := rack.mi_event_value;
+product := rack.mi_event_item;
+depth := rack.mi_event_depth;
+lost := rack.mi_event_lost;
+```
+
+两次转移如果发生在同一轮扫描之间，接下来两轮依次读到 `(code, qty, depth) = (1, 5, 2)` 和 `(2, 2, 1)`。再下一轮无事件时各字段归零。物品编号与 `mi:item_id` 一致，只在本次运行中有效。基础控制器可以在同一网络上单独响应，不会抢走 PLC 的消息。
+
+```text
+IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15
+IF rack.mi_event = 2 AND rack.mi_event_value = 2 THEN SIGNAL 6
+```
+
+每个读者从首次扫描到事件字段时开始接收。每次成功扫描对同一设备最多消费一条，同一轮的各字段属于同一条消息。每台来源设备只保留最近 32 条，`mi_event_lost` 报告该读者上次消费后错过的条数。断开并被扫描发现后再接线不会补发，重载世界也不会重放。发现丢失时重新读取实际库存。满仓判断应结合库存与容量，入库量只代表本次转移。
+
+Java 侧可以独立监听，或为其他设备定义自己的正整数事件码。1、2 分别保留给入库、出库，0 表示无事件。订阅覆盖所有维度，按需过滤 `level()` 和 `source()`。下面的两个句柄应在设备挂载时保存，卸载时释放。
+
+```java
+StorageEvent.Listener onTransfer = this::onTransfer;
+MiApi.storage().addListener(onTransfer);
+Subscription events = MiApi.plc().subscribe(this::onDeviceEvent);
+
+// 其他设备完成一次动作后，向其所在信息网报告读数。返回值不代表玩家程序已经处理。
+MiApi.plc().postEvent(new PlcEvent(level, devicePos, 7, reading));
+
+// 卸载时，使用原监听对象。重复关闭订阅不会影响其他订阅。
+MiApi.storage().removeListener(onTransfer);
+events.close();
+```
+
+### 从货架成员找到控制器
+
+```java
+var structures = MiApi.structures();
+var owner = structures.structureAt(level, pos); // Optional<StructureRef>
+var controller = owner.map(StructureRef::controllerPos);
+var members = structures.membersAt(level, pos);
+var rack = structures.logicAt(level, pos).filter(MyRackLogic.class::isInstance)
+        .map(MyRackLogic.class::cast);
+```
+
+查询依赖 Core 多方块索引，单方块设备需先接入多方块框架。`owner` 包含结构定义 ID、控制器坐标和当前状态。`members` 是含控制器的不可变坐标快照。挂起时，已加载的成员和控制器仍可查询归属，成员快照中可能有未加载坐标。控制器卸载或结构失效后返回空。只有已成型且复验通过的结构返回逻辑。请只在当前调用中使用它，不要缓存或自行调用生命周期方法。
+
+### 拆罐时交出整份流体
+
+在 `StructureLogic.onDismantled` 中对每层调用一次 `drops.fluid(portion)`，其中 `portion` 是包含流体、mB、0.1 K、绝对 Pa 和纯度的 `TemperedFluid`。交出后清空对应库存。旧三参数重载仍可调用，只实现了旧签名的接收器会得到种类、数量与温度。
+
+`MiApi.structures().onFluidSpill((level, controller, portion) -> { ... })` 在放置前报告整份流体，结束监听时关闭返回的 `Subscription`。这个通知包含气体和尾量，只供观察。每 1,000 mB 可放置一格液体源，仍受可用空间限制。`spilledFluidAt(level, pos)` 只返回原位保留的拆除源，流动格、自然水源或已被移除的源返回空。玩家用桶取走受支持的源时，桶会携带完整状态。
+
+### 球罐超压与维修
+
+每个罐持有一个 [VesselSafety](src/main/java/io/github/muxue1230/mi/api/fluid/VesselSafety.java)。下面的单流体示例使用 1.6 bar 额定压力、1.3 bar 整定压力和 100‰ 泄放比例。超过整定值时先按剩余空间确定接收量，再向下取整泄放 10%。高于额定压力时拒收来料，排空原有库存并锁定。
+
+```java
+private final VesselSafety safety = new VesselSafety();
+private static final VesselSafety.FixedValve VALVE =
+        new VesselSafety.FixedValve(Units.bar(1.6), Units.bar(1.3), 100);
+private TemperedFluid stock = TemperedFluid.EMPTY;
+
+long receive(TemperedFluid feed, long capacity, boolean simulate) {
+    if (!stock.isEmpty() && feed.fluid() != stock.fluid()) return 0;
+    var result = safety.receive(VALVE, feed, stock.amount(), capacity, simulate);
+    if (!simulate) {
+        if (result.action() == VesselSafety.Action.RUPTURE) stock = TemperedFluid.EMPTY;
+        else stock = stock.mix(result.retained());
+        // 此处由宿主记录 result.released() 对环境的影响，并在状态改变时置脏。
+    }
+    return result.consumed();
+}
+```
+
+上游只扣 `consumed()`。破裂时它等于 0，`released()` 是旧库存量。模拟不会改动计数或锁定。维修成功后调用 `safety.repair()`，只解锁一次。将 `safety.save(tag)` 和 `safety.load(tag)` 用于原有的 `vented`、`ruptured` 字段，库存与退回上游的溢流量由宿主单独管理。需要区分区块恢复和实际维修时，重写 `StructureLogic.onResumed`，只重建缓存。
+
+Core 分层罐用 `receiveTank`。有阀时气体按压比折算，液体降压，满罐继续超压进料时全部泄放。无阀传入整定压力 0，超过耐压后按现有 `VesselStrength` 判断阻塞或爆破，兼容 Physics 的强度实现。分层罐的 `vented` 只累计阀门排放，球罐的定比策略还会累计损毁时排空的库存。
+
 ## 兼容范围
 
 - **0.8 系列基础约定**涵盖 `MiConstants.id`、模组命名空间、`unit` 的数值换算和饱和运算、`EnergyPort` 现有必选方法、`DataPointProvider` 与 `DataPointSink`。补丁保持既有调用方式。对外部实现者增加能力时提供默认方法或单独接口。
@@ -78,7 +172,7 @@ side = "BOTH"
 
 ### 和 Physics 联测
 
-CI 固定使用 [Physics b9aa2040](https://github.com/MuXue1230-owo/ModernIndustry-Physics/commit/b9aa20403446ee17b42001929a7c0d0a052950a3e40952bc4fd6cb804adda66d)，避免两边同时开发时把不匹配的版本当成 API 回归。使用这个提交构建的 `mi-physics-neoforge-0.0.1.jar`，在 Core 根目录运行以下命令。
+CI 固定使用 [Physics 341f9f95](https://github.com/MuXue1230-owo/ModernIndustry-Physics/commit/341f9f95df734305085414548b563463a009b46b521e2eeedbe2301c8a52de25)，避免两边同时开发时把不匹配的版本当成 API 回归。使用这个提交构建的 `mi-physics-neoforge-0.0.1.jar`，在 Core 根目录运行以下命令。
 
 ```sh
 ./gradlew :mi-neoforge:runGameTestServer "-Pmi_test_physics_jar=/absolute/path/to/mi-physics-neoforge-0.0.1.jar"
@@ -95,6 +189,6 @@ CI 固定使用 [Physics b9aa2040](https://github.com/MuXue1230-owo/ModernIndust
 ./gradlew :mi-neoforge:runGameTestServer "-Pmi_test_storage_jar=/absolute/path/to/storage.jar" -Pmi_test_icebox_jar=mi-api/examples/icebox/build/libs/mi-icebox-1.0.0.jar
 ```
 
-检查日志中的 `[MI-COMPAT-RUN] Storage provider` 和两条 `[MI-COMPAT-RUN] IceboxGameTests`。前者只在 NeoForge 加载了指定文件且仓储提供者向 Core 报到时出现。仅有消费方注册条件无法通过这项检查。没有 Storage 文件时可单独运行[蓝冰示例](examples/icebox/README.md)，检查条件、库存预留与 PLC 回执。两种运行都不会凭空建一座库房。
+检查日志中的 `[MI-COMPAT-RUN] Storage provider` 和两条 `[MI-COMPAT-RUN] IceboxGameTests`。装有 `mi_storage` 时，还应看到 `Storage rack + access port -> PLC: 1 + 5 in, 2 out, 4 left`。这项测试放置实际货架和存取口，先建托再补货，校验库存、模拟操作和 PLC 程序每次读到的数量。没有 Storage 文件时可单独运行[蓝冰示例](examples/icebox/README.md)，检查条件、库存预留与 PLC 回执。
 
 做端到端验收时，用 Storage 的真实入库口分别投入带自定义名的蓝冰与普通蓝冰，核对封闭、温度达标与超温三种情况。再按原物品组件预留和提取，确认入出库事件各对应一次实际转移。对未提取的批次保存、卸载区块、重读后再查数量。只通过注册检查仍需完成这些验证。Physics 使用专用测试世界，请单独运行。
