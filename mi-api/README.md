@@ -4,7 +4,7 @@
 
 | 目标 | 编译依赖 | 运行时 |
 | --- | --- | --- |
-| 使用[仓储与容器新接口](#仓储与容器接入) | `io.github.muxue1230.mi:mi-api:0.9.0` | 使用包含这些接口的 Core 0.8.2 开发构建。在本仓库根目录运行 `./gradlew :mi-neoforge:jar`，取 `mi-neoforge/build/libs/industrial-continuum-neoforge-0.8.2.jar`。 |
+| 使用[仓储与容器新接口](#仓储与容器接入) | `io.github.muxue1230.mi:mi-api:0.9.0` | 安装 [Core 0.8.2](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/tag/v0.8.2) 的 `industrial-continuum-neoforge-0.8.2.jar`。 |
 | 兼容已发布的 Core 0.8.1 | `io.github.muxue1230.mi:mi-api:0.8.0` | Core 0.8.1 内置 API 0.8.1。原有调用方可继续使用，下方蓝冰示例保留旧依赖。 |
 
 ## 动手做一个衍生模组

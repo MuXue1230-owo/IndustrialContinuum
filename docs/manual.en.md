@@ -314,7 +314,8 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 | High-Pressure Pipe | 400 °C | 250 bar | 2,000 mB/s | Matches Gas Compressor output |
 
 - Exceeding pipe temperature burns through, exceeding pressure bursts, freezing plugs liquid lines, and corrosive fluids advance corrosion 1 stage per 8 m³ (leaking past stage 3).
-- **Fluid Tanks** (modular 3×1×4, 16 m³/section, 16 bar rated) stratify up to 4 fluids by density, accept insulation in glass cells and heating jackets in the tail roof. Always fit a **Safety Relief Valve** on pressurized tanks: without one, overpressure blocks above 16 bar and bursts above 64 bar.
+- **Fluid Tanks** (modular 3×1×4, 16 m³/section, 16 bar rated) stratify up to 4 fluids by density, accept insulation in glass cells and heating jackets in the tail roof. Fit a **Safety Relief Valve** on pressurized tanks. Without one, intake blocks above 16 bar and the tank ruptures above the burst pressure (64 bar by default). Isolate the inlet, repair the structure and form it again with a wrench. Reloading the world or chunk preserves damage.
+- **Dismantling a tank**　Drain it first. Each free cell in the original footprint can hold a 1,000 mB liquid source. Collecting that source with a bucket preserves temperature, pressure and purity. Gas, partial buckets and liquid that cannot be placed are lost.
 - **Gas Compressor** (MV 100 kW): compresses gas from back to front up to 2–250 bar (default 150 bar, `.pressure` writable); use High-Pressure Pipe on the outlet.
 
 ## 6 Logistics
@@ -326,6 +327,8 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 - **Golden Rule**: **inserting into ordinary chests/barrels requires a Logistics Funnel**; belts and arms cannot push directly into chests, though multiblock item outputs still push directly into adjacent containers.
 
 ## 7 Control
+
+**Storage events**　With a compatible storage add-on, name the rack `rack` and connect its controller to your data cable. Run `IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15` on a Basic Controller. After its first scan, deposit five items in a single transfer. The controller should output a signal of 15. Event code 2 means withdrawal, and 0 means no event. Each reader can consume one transfer per source per scan. Check actual stock after reconnecting or when `rack.mi_event_lost` is positive.
 
 Data cables join sensors, actuators and controllers into one data domain addressed as `label.field` (name devices via name tag or GUI). Link distant sites with facing **Microwave Relays** (256-block line of sight; opaque blocks or unloaded chunks break the link). Right-click a cable with a **Network Monitor** to list all devices and primary readings, or sneak-right-click a controller to inspect all exposed points.
 

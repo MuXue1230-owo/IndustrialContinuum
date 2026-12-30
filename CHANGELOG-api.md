@@ -3,7 +3,7 @@
 版本按 semver，以 `MiConstants.API_VERSION` 为准，独立于模组版本。1.0 之前次版本号可以有破坏性变更，在这里单列。
 新接口统一标 `@ApiStatus.Experimental`，评审冻结后去掉；准备移除的标 `@Deprecated(forRemoval = true)` 并至少保留一个次版本。实现包（`mi-core`、`mi-logistics` 等）不承诺兼容。
 
-## 0.9.0（Core 0.8.2 开发构建）
+## 0.9.0（随 Core 0.8.2 提供）
 
 使用 `io.github.muxue1230.mi:mi-api:0.9.0`。新增接口的调用示例见[仓储与容器接入](mi-api/README.md#仓储与容器接入)。Core 0.8.1 内置的 API 不含这些方法。保留已发布的 0.8.0 签名和旧实现的默认行为，世界数据版本仍为 1。
 
