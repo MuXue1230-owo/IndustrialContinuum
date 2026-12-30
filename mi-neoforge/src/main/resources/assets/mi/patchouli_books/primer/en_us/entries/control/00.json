@@ -6,15 +6,19 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Data cables join sensors, actuators and controllers into one data domain addressed as $(#155A63)label.field$() (name devices via name tag or GUI). Link distant sites with facing $(l)Microwave Relays$() (256-block line of sight; opaque blocks or unloaded chunks break the link). Right-click a cable with a $(l)Network Monitor$() "
+      "text": "$(l)Storage events$()　With a compatible storage add-on, name the rack $(#155A63)rack$() and connect its controller to your data cable. Run $(#155A63)IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15$() on a Basic Controller. After its first scan, deposit five items in a single transfer. "
     },
     {
       "type": "patchouli:text",
-      "text": "to list all devices and primary readings, or sneak-right-click a controller to inspect all exposed points.$(br2)$(l)14 Sensors$(): Temperature (600 °C), High-Range Temp (1300 °C), Pt-Rh Temp (1800 °C), Optical Pyrometer (Overworld-only, facilities to 1300 °C in 10 °C steps), Vibration (0.5–10.5 mm/s wear velocity, floor 2), High-Sensitivity Vibration (0.01 precision, no floor), Pressure (bar), Level (mB), "
+      "text": "The controller should output a redstone signal of 15.$(br2)Event code 2 means withdrawal, and 0 means no event. Each reader can consume one transfer per source per scan. Check actual stock after reconnecting or when $(#155A63)rack.mi_event_lost$() is positive.$(br2)Data cables join sensors, actuators and controllers into one data domain addressed as $(#155A63)label.field$() "
     },
     {
       "type": "patchouli:text",
-      "text": "Inventory (total count, integrates AE2/RS2/storage mods), Power (W/J), Flow (mB/s), Speed (rpm), Item Counter and Structure Status (0–5)."
+      "text": "(name devices via name tag or GUI). Link distant sites with facing $(l)Microwave Relays$() (256-block line of sight; opaque blocks or unloaded chunks break the link). Right-click a cable with a $(l)Network Monitor$() to list all devices and primary readings, or sneak-right-click a controller to inspect all exposed points.$(br2)$(l)14 Sensors$(): Temperature (600 °C), High-Range Temp (1300 °C), "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Pt-Rh Temp (1800 °C), Optical Pyrometer (Overworld-only, facilities to 1300 °C in 10 °C steps), Vibration (0.5–10.5 mm/s wear velocity, floor 2), High-Sensitivity Vibration (0.01 precision, no floor), Pressure (bar), Level (mB), Inventory (total count, integrates AE2/RS2/storage mods), Power (W/J), Flow (mB/s), Speed (rpm), Item Counter and Structure Status (0–5)."
     },
     {
       "type": "patchouli:text",

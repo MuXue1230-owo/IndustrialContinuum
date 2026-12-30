@@ -328,7 +328,9 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 
 ## 7 Control
 
-**Storage events**　With a compatible storage add-on, name the rack `rack` and connect its controller to your data cable. Run `IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15` on a Basic Controller. After its first scan, deposit five items in a single transfer. The controller should output a signal of 15. Event code 2 means withdrawal, and 0 means no event. Each reader can consume one transfer per source per scan. Check actual stock after reconnecting or when `rack.mi_event_lost` is positive.
+**Storage events**　With a compatible storage add-on, name the rack `rack` and connect its controller to your data cable. Run `IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15` on a Basic Controller. After its first scan, deposit five items in a single transfer. The controller should output a redstone signal of 15.
+
+Event code 2 means withdrawal, and 0 means no event. Each reader can consume one transfer per source per scan. Check actual stock after reconnecting or when `rack.mi_event_lost` is positive.
 
 Data cables join sensors, actuators and controllers into one data domain addressed as `label.field` (name devices via name tag or GUI). Link distant sites with facing **Microwave Relays** (256-block line of sight; opaque blocks or unloaded chunks break the link). Right-click a cable with a **Network Monitor** to list all devices and primary readings, or sneak-right-click a controller to inspect all exposed points.
 

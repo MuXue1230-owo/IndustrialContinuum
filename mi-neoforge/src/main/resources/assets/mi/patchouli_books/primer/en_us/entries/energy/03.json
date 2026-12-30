@@ -18,11 +18,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Exceeding pipe temperature burns through, exceeding pressure bursts, freezing plugs liquid lines, and corrosive fluids advance corrosion 1 stage per 8 m³ (leaking past stage 3)."
+      "text": "$(li)Exceeding pipe temperature burns through, exceeding pressure bursts, freezing plugs liquid lines, and corrosive fluids advance corrosion 1 stage per 8 m³ (leaking past stage 3).$(li)$(l)Fluid Tanks$() (modular 3×1×4, 16 m³/section, 16 bar rated) stratify up to 4 fluids by density, accept insulation in glass cells and heating jackets in the tail roof. Fit a $(l)Safety Relief Valve$() "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Fluid Tanks$() (modular 3×1×4, 16 m³/section, 16 bar rated) stratify up to 4 fluids by density, accept insulation in glass cells and heating jackets in the tail roof. Always fit a $(l)Safety Relief Valve$() on pressurized tanks: without one, overpressure blocks above 16 bar and bursts above 64 bar."
+      "text": "on pressurized tanks. Without one, intake blocks above 16 bar and the tank ruptures above the burst pressure (64 bar by default). Isolate the inlet, repair the structure and form it again with a wrench. Reloading the world or chunk preserves damage."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Dismantling a tank$()　Drain it first. Each free cell in the original footprint can hold a 1,000 mB liquid source. Collecting that source with a bucket preserves temperature, pressure and purity. Gas, partial buckets and liquid that cannot be placed are lost."
     },
     {
       "type": "patchouli:text",
