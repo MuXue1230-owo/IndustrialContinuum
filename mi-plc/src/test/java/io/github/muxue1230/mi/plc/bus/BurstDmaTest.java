@@ -46,6 +46,7 @@ class BurstDmaTest {
         b.write(0x8000, 2, 0);
         b.write(0xb808, 4, 0xb002);
         assertEquals(37, chip.commit(card, Spi.MEDIA, pins, 2));
+        assertEquals(count, chip.lastFrames());
         assertEquals(DMA_DONE, b.read(GO, 4));
         assertEquals(1 << IRQ_DMA, irq.pending());
         assertEquals(37, b.read(0x9ffe, 2));
@@ -57,6 +58,7 @@ class BurstDmaTest {
         assertEquals(0x7f7e, chip.media().transfer(WORD + 63, 3));
         assertEquals(0, card.pendingFrames());
         assertNull(chip.commit(card, Spi.MEDIA, pins, 3));
+        assertEquals(0, chip.lastFrames());
     }
 
     @Test void rejectedSecondPageRomAndInvalidLengthsNeverReachADevice() {
@@ -90,6 +92,7 @@ class BurstDmaTest {
         begin(SPI1_BURST, 0x8000, 0x8000, 6);
         assertEquals(-1, chip.commit(card, Spi.MEDIA, pins, 10));
         assertEquals(DMA_REJECTED, b.read(GO, 4));
+        assertEquals(2, chip.lastFrames());
         assertEquals(SECTORS, b.read(0x8000, 2));
         assertEquals(-1, b.read(0x8002, 4));
         assertFalse(chip.media().poll(100));

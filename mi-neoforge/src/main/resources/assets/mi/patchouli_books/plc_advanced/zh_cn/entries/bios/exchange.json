@@ -1,0 +1,26 @@
+{
+  "name": "同一张固件的双机联调",
+  "icon": "mi:network_switch",
+  "category": "mi:bios",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "准备两台工厂中控，各装 64 KiB SRAM、X0 网卡和 X1 模拟量卡。主片仍烧入上节的 $(#155A63)boot-loader.c$()，两台 B 槽烧入下页相同的 $(#155A63)boot-exchange.c$()。用数据线接入同一交换机，甲南面留空，乙南面放红石块。这个例子不需要 LIB。"
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "c",
+      "source": "#!MI-PLC 2\n#@language c\n#@target bios\n#@name Exchange analog samples before handoff\n#include <miplcstd.h>\n\n/* Both stations run the same image. Set X1 redstone to 0..7 on one and\n * 8..15 on the other. Each X0 network card sends one two-byte sample. */\nvoid scan(void) {\n    int sample = mi_bios_spi(1, MI_ADC_READ);\n    if (sample < 0) { mi_bios_hold(20); return; }\n    int address = sample < 2048 ? 1 : 2;\n    if (mi_bios_spi(0, MI_NIC_ADDRESS | address) != address ||\n        mi_bios_spi(0, MI_NIC_PEER | (3 - address)) != 3 - address) {\n        mi_bios_hold(21);\n        return;\n    }\n    mi_bios_spi(0, MI_NIC_PUSH | (sample >> 8));\n    mi_bios_spi(0, MI_NIC_PUSH | (sample & 255));\n    if (mi_bios_spi(0, MI_NIC_SEND) != 2) { mi_bios_hold(22); return; }\n    for (int i = 0; i < 24; i++) {\n        if (mi_bios_spi(0, MI_NIC_LENGTH) != 2) continue;\n        int high = mi_bios_spi(0, MI_NIC_POP);\n        int low = mi_bios_spi(0, MI_NIC_POP);\n        if (high < 0 || high > 15 || low < 0) { mi_bios_hold(24); return; }\n        volatile uint16_t *data = (volatile uint16_t *)0x10000;\n        data[0] = (uint16_t)(high * 256 + low);\n        data[1] = (uint16_t)sample;\n        mi_bios_keep(0x10000, 4);\n        return;\n    }\n    mi_bios_hold(23);\n}\n",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "同时供电。南侧红石强度 0 至 7 的一台设地址 1，8 至 15 的一台设地址 2。各发两个字节，交换成功后单步两台主片。甲应读到 $(#155A63)sample=0$()、$(#155A63)reply=4095$()，乙恰好相反。断电，拆掉中间一段线，再一起通电。两张 B 片均应报告 $(#155A63)BIOS_HOLD 22$()。接回电缆并重新冷启动。$(br2)在电脑上运行 $(#155A63)java -jar build/libs/mi-plc-cli.jar cluster examples/network.micluster$()。这个场景先将一个方向延迟 4 刻，"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "再故意丢掉一包。发端已经交付网卡，收端等不到数据，停在 23。对比物理断线时发送直接失败的 22。最后恢复线路并检查新一轮的读数。"
+    }
+  ]
+}

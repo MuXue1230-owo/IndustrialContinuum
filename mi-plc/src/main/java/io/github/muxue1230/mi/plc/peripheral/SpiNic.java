@@ -14,12 +14,15 @@ public final class SpiNic {
     private final byte[] tx = new byte[MTU];
     private final ArrayDeque<byte[]> rx = new ArrayDeque<>();
     private int local, peer, used, cursor;
+    private long binding;
 
     @FunctionalInterface
     public interface Channel {
         boolean send(SpiNic source, byte[] frame);
     }
 
+    /** A delayed frame cannot follow a different binding, even if an address is reused. */
+    public long binding() { return binding; }
     public int local() { return local; }
     public int peer() { return peer; }
     public int queued() { return rx.size(); }
@@ -35,6 +38,7 @@ public final class SpiNic {
     }
 
     public void reset() {
+        binding++;
         local = peer = used = cursor = 0;
         rx.clear();
     }
@@ -48,6 +52,7 @@ public final class SpiNic {
                 if (data != 0 && data == (op == ADDRESS ? peer : local)) yield -1;
                 if (data != (op == ADDRESS ? local : peer)) {
                     // Never carry a partial TX or an old RX through an address change.
+                    binding++;
                     used = cursor = 0;
                     rx.clear();
                     if (op == ADDRESS) local = data;

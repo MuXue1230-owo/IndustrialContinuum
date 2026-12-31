@@ -377,6 +377,81 @@ public final class PlcNetworkGameTests {
         coldBoot(h, true);
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 105)
+    public static void handbookStationsExchangeBeforeHandoffAndColdStartAfterCableRepair(GameTestHelper h)
+            throws java.io.IOException {
+        String loader = ManualGameTests.program("plc_advanced", "zh_cn", "bios/preboot", "c", 0);
+        String firmware = ManualGameTests.program("plc_advanced", "en_us", "bios/exchange", "c", 0);
+        check(h, firmware.equals(ManualGameTests.program("plc_advanced", "zh_cn", "bios/exchange", "c", 0)),
+                "The exchange example must be identical on both cards");
+        var left = coldBoard(h, 1, true, loader, null);
+        var right = coldBoard(h, 7, false, loader, null);
+        var at = left.getBlockPos();
+        var level = h.getLevel();
+        var regs = level.registryAccess();
+        var stations = new PlcBlockEntity[]{left, right};
+        for (int i = 1; i < 6; i++)
+            put(h, at.east(i), (i == 3 ? MiControl.NETWORK_SWITCH.get() : MiControl.DATA_CABLE.get()).defaultBlockState());
+        put(h, right.getBlockPos().south(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        h.runAfterDelay(4, () -> {
+            for (var host : stations) {
+                host.removeItem(host.libRomSlot(), 1);
+                String error = host.installBios(firmware);
+                check(h, error.isEmpty() && host.runtime() == null && !host.booting(), "Offline burn " + error);
+                host.accept(20000, 0);
+            }
+        });
+        Runnable losePower = () -> {
+            for (var host : stations) {
+                var off = host.saveWithFullMetadata(regs);
+                off.putLong("energy", 0);
+                host.loadWithComponents(off, regs);
+            }
+        };
+        Runnable power = () -> {
+            for (var host : stations) {
+                var off = host.saveWithFullMetadata(regs);
+                check(h, host.runtime() == null && off.getBoolean("power_loss"), "Power not removed " + host.fault()
+                        + " stored=" + off.getLong("energy") + " running=" + host.running());
+                host.accept(20000, 0);
+            }
+        };
+        Runnable verify = () -> {
+            for (var host : stations) {
+                check(h, !host.running() && host.runtime() != null && host.step(level), "Boot " + host.bootFault());
+                var v = host.variables();
+                check(h, v.getOrDefault("reply", -1d) == (host == left ? 4095 : 0)
+                        && v.getOrDefault("sample", -1d) == (host == left ? 0 : 4095)
+                        && v.getOrDefault("boots", -1d) == 1, "Incorrect ADC handoff " + v);
+            }
+        };
+        h.runAfterDelay(26, () -> {
+            verify.run();
+            put(h, at.east(2), Blocks.AIR.defaultBlockState());
+            losePower.run();
+        });
+        h.runAfterDelay(32, power::run);
+        h.runAfterDelay(52, () -> {
+            check(h, DataNetwork.route(level, left, right) == null, "Cable still connected");
+            for (var host : stations)
+                check(h, host.bootFault().equals("BIOS_HOLD 22") && host.runtime() == null && !host.step(level),
+                        "Disconnected cable " + host.bootFault() + " / " + host.fault() + " boot=" + host.booting()
+                                + " runtime=" + (host.runtime() != null) + " frames=" + host.saveWithFullMetadata(regs).getInt("bios_frames"));
+            for (var host : stations) {
+                host.loadWithComponents(host.saveWithFullMetadata(regs), regs);
+                check(h, !host.booting() && host.bootFault().equals("BIOS_HOLD 22"), "Reload replayed B slot");
+            }
+            put(h, at.east(2), MiControl.DATA_CABLE.get().defaultBlockState());
+            losePower.run();
+        });
+        h.runAfterDelay(58, power::run);
+        h.runAfterDelay(83, () -> {
+            verify.run();
+            System.out.println("[mi-bench] pair=risc_2,cisc_3 adc=0,4095 cable-hold=22,22 repaired=ok");
+            h.succeed();
+        });
+    }
+
     private static void coldBoot(GameTestHelper h, boolean binary) throws java.io.IOException {
         var loader = ManualGameTests.program("plc_advanced", "zh_cn", "bios/preboot", "c", 0);
         var firmware = ManualGameTests.program("plc_advanced", "zh_cn", "bios/preboot", "c", 1);

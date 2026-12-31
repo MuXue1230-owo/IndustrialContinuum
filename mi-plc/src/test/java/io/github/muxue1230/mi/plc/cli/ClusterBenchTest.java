@@ -29,6 +29,165 @@ class ClusterBenchTest {
         return run(expected, "cluster", file("rack.micluster", source).toString());
     }
 
+    @Test void realBoardsHandoffWithLatencyLossPowerAndCableFaults() throws IOException {
+        var messages = run(0, "cluster", "examples/network.micluster");
+        assertTrue(messages.contains("scans=47 assertions=28"), messages);
+        assertTrue(messages.contains("west.@X0_RECEIVED=6"));
+        assertTrue(messages.contains("east.@X0_RECEIVED=4"));
+        for (var file : List.of("boot-loader.c", "boot-exchange.c"))
+            Files.copy(Path.of("examples", file), dir.resolve(file));
+        String example = Files.readString(Path.of("examples/network.micluster"));
+        String reverse = example.replace("station west risc_2 boot-loader.c\nstation east cisc_3 boot-loader.c",
+                "station east cisc_3 boot-loader.c\nstation west risc_2 boot-loader.c");
+        assertEquals(messages.lines().sorted().toList(), cluster(0, reverse).lines().sorted().toList());
+        String separated = example.substring(0, example.indexOf("link 1"))
+                .replace("fast-nic bus", "fast-nic north");
+        assertTrue(cluster(0, separated + "expect 16 *.@HOLD 22\nexpect 16 *.@X0_RECEIVED 0").contains("scans=0"));
+    }
+
+    @Test void inFlightPacketCannotSurviveAnOutage() throws IOException {
+        for (var name : List.of("boot-loader.c", "boot-exchange.c"))
+            Files.copy(Path.of("examples", name), dir.resolve(name));
+        var plan = """
+                ticks 38
+                station low risc_2 boot-loader.c
+                station high cisc_3 boot-loader.c
+                card low.X1 adc=0
+                card high.X1 adc=15
+                card *.X0 nic
+                bios * boot-exchange.c
+                link 1 low.X0 delay=6
+                expect 6 low.@X0_SENT 2
+                link 8 high.X0 down
+                link 9 high.X0 up
+                expect 9 low.@X0_LOST 1
+                expect 35 high.@X0_RECEIVED 0
+                expect 35 high.@HOLD 23
+                expect 35 low.reply 4095
+                """;
+        cluster(0, plan);
+        cluster(0, plan.replace("link 8 high.X0 down", "power 8 high off")
+                .replace("link 9 high.X0 up", "power 9 high on")
+                .replace("expect 35 high.@HOLD 23", "expect 38 high.@HOLD 23"));
+    }
+
+    @Test void addressReuseAndDuplicateEndpointsNeverRedirectQueuedFrames() throws IOException {
+        Files.copy(Path.of("examples/boot-loader.c"), dir.resolve("boot-loader.c"));
+        String bios = Files.readString(Path.of("examples/boot-exchange.c"));
+        file("exchange.c", bios);
+        file("rebind.c", bios.replace("    for (int i =", """
+                    mi_bios_spi(0, MI_NIC_ADDRESS | 7);
+                    mi_bios_spi(0, MI_NIC_ADDRESS | 2);
+                """ + "    for (int i ="));
+        var plan = """
+                ticks 36
+                station a risc_2 boot-loader.c
+                station b cisc_3 boot-loader.c
+                card a.X1 adc=0
+                card b.X1 adc=15
+                card *.X0 nic
+                bios a exchange.c
+                bios b rebind.c
+                link 1 a.X0 delay=8
+                """;
+        cluster(0, plan + """
+                expect 6 a.@X0_SENT 2
+                expect 35 a.@X0_LOST 1
+                expect 35 b.@X0_RECEIVED 0
+                expect 35 b.@HOLD 23
+                """);
+        cluster(0, plan.replace("card *.X0", "station c risc_2 boot-loader.c\ncard c.X1 adc=14\n"
+                + "bios c exchange.c\ncard *.X0") + "expect 6 a.@X0_SENT 0\nexpect 8 a.@HOLD 22");
+    }
+
+    @Test void sixtyFourStationsShareAddressesOnlyOnDistinctSegments() throws IOException {
+        for (var name : List.of("boot-loader.c", "boot-exchange.c"))
+            Files.copy(Path.of("examples", name), dir.resolve(name));
+        var plan = new StringBuilder("ticks 15\n");
+        for (int i = 0; i < 64; i++) {
+            int signal = (i % 2) * 8 + (i / 2) % 8;
+            plan.append("station s").append(i).append(i % 2 == 0 ? " risc_2" : " cisc_3").append(" boot-loader.c\n")
+                    .append("card s").append(i).append(".X0 nic pair").append(i / 2).append('\n')
+                    .append("card s").append(i).append(".X1 adc=").append(signal).append('\n')
+                    .append("expect 15 s").append(i).append(".reply ").append((signal ^ 8) * 273).append('\n');
+        }
+        plan.append("bios * boot-exchange.c\nexpect 15 *.@READY 1\nexpect 15 *.@X0_RECEIVED 2\n");
+        assertTrue(cluster(0, plan.toString()).contains("assertions=192"));
+    }
+
+    @Test void pinChangesAndMailboxReceiptsAgreeWithTheSingleBoardRunner() throws IOException {
+        var program = file("pin.st", """
+                SCAN 1
+                v := CALL("mi:spi", SLOT := 0, FRAME := 4096);
+                p := CALL("mi:spi", SLOT := 0, FRAME := 8196);
+                d := CALL("mi:spi", SLOT := 0, FRAME := 14335);
+                """);
+        run(0, "test", program.toString(), "--cpu", "risc_2,cisc_3", "--x0", "adc=5", "--scans", "4",
+                "--expect", "v.RX=1365", "--expect", "v.CLOCKS=64", "--expect", "@X0_DUTY=2047",
+                "--expect", "@X0_PERIOD=4", "--expect", "@FAILED=0");
+        var plan = """
+                ticks 8
+                station cell[1..64] risc_2 pin.st
+                card cell*.X0 adc=5
+                pin 5 cell*.X0 12
+                expect 4 *.v.RX 1365
+                expect 4 *.@X0_PWM 0
+                expect 6 *.v.RX 3276
+                expect 6 *.@X0_PWM 15
+                expect 7 *.@REPLIES 1
+                expect 8 *.@CALLS 6
+                expect 8 *.@REPLIES 0
+                expect 8 *.@X0_FRAMES 6
+                """;
+        assertTrue(cluster(0, plan).contains("scans=512 assertions=512"));
+        var missing = plan.substring(0, plan.indexOf("card ")).replace("[1..64]", "")
+                + "expect 4 cell.@FAILED 3\nexpect 4 cell.v.OK 0\n";
+        cluster(0, missing);
+        file("world.st", "SCAN 1\ns := CALL(\"mi:plc_status\", DEVICE := \"line\");");
+        assertTrue(cluster(2, "ticks 4\nstation pump risc_3 world.st\ncard pump.X0 nic\nwatch 2 pump.s.OK")
+                .contains("requires a world device"));
+    }
+
+    @Test void coldPowerKeepsOnlyCommittedFramAndSealedMedia() throws IOException {
+        file("count.st", """
+                SCAN 1
+                VAR RETAIN n : INT := 5; END_VAR
+                VAR k : INT; END_VAR
+                n := n + 1;
+                k := k + 1;
+                """);
+        Files.copy(Path.of("examples/media.c"), dir.resolve("media.c"));
+        cluster(0, """
+                ticks 22
+                station disk cisc_3 count.st
+                station spare risc_3 count.st
+                card disk.X0 media
+                bios disk media.c
+                expect 5 disk.@BOARD_TICKS 5
+                expect 5 disk.@X0_FRAMES 262
+                expect 8 disk.n 8
+                power 9 * off
+                expect 10 *.@POWER 0
+                power 13 * on
+                expect 17 disk.@X0_FRAMES 329
+                expect 17 disk.@BOARD_TICKS 3
+                expect 18 disk.k 3
+                expect 18 disk.n 11
+                expect 18 spare.k 6
+                expect 18 spare.n 19
+                """);
+    }
+
+    @Test void rackRejectsBadCardsUnobservablePinsAndConflictingEventsBeforeScanning() throws IOException {
+        file("counter.st", "n := n + 1;");
+        var base = "ticks 8\nstation p risc_2 counter.st\ncard p.X0 nic plant\nwatch 4 p.n\n";
+        for (String row : List.of("card p.X0 media", "card p.X2 nic", "card p.X1 media zone", "bios p ../outside.c",
+                "card p.X1 unknown", "link 3 p.X0 delay=0", "link 1 p.X1 up", "link 2 p.X0 down\nlink 2 p.X0 up",
+                "pin 2 p.X0 4", "watch 3 p.@X0_ADC", "expect 2 p.@X1_LINK 1", "power 3 p zero",
+                "power 7 p on\npower 7 p off", "watch 4 p.@UNDEFINED"))
+            assertTrue(cluster(1, base + row).contains("rack.micluster:"), row);
+    }
+
     @Test void shippedExampleRunsInBothOrdersAndAsActualRomMedia() throws IOException {
         Path rack = Path.of("examples", "rack.micluster");
         var plan = Files.readString(rack);

@@ -1,0 +1,52 @@
+# Two real reset programs, then two ordinary MAIN scans on the same SRAM.
+ticks 78
+station west risc_2 boot-loader.c
+station east cisc_3 boot-loader.c
+bios * boot-exchange.c
+card west.X0 nic bus
+card east.X0 fast-nic bus
+card west.X1 adc=3
+card east.X1 adc=15
+
+# Delay one direction. Both receivers get exactly one payload.
+link 1 east.X0 delay=4
+expect 6 *.@X0_SENT 2
+expect 6 *.@BOOTING 1
+expect 7 east.@X0_RECEIVED 2
+expect 7 west.@X0_RECEIVED 0
+expect 10 west.@X0_RECEIVED 2
+expect 15 *.@READY 1
+expect 15 west.reply 4095
+expect 15 east.reply 819
+watch 15 *.@BOARD_TICKS
+
+# Power loss resets volatile buffers. Drop the next accepted westbound-to-east packet.
+power 17 * off
+expect 17 *.@POWER 0
+pin 18 west.X1 5
+link 18 west.X0 drop
+power 19 * on
+expect 24 west.@X0_LOST 1
+expect 49 west.reply 4095
+expect 49 east.@HOLD 23
+expect 49 east.@SCANS 0
+
+# With a cut cable, SEND itself fails. No application is allowed to start.
+power 50 * off
+link 50 east.X0 down
+power 51 * on
+expect 57 *.@HOLD 22
+expect 57 *.@READY 0
+watch 57 *.@X0_BLOCKED
+
+# Restore the cable and cold start. No old packet can complete the new exchange.
+power 59 * off
+link 59 east.X0 up
+power 60 * on
+expect 78 *.@READY 1
+expect 78 west.sample 1365
+expect 78 east.reply 1365
+expect 78 west.reply 4095
+expect 78 *.@X0_QUEUED 0
+watch 78 *.@X0_SENT
+watch 78 *.@X0_RECEIVED

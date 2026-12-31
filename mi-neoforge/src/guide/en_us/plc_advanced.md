@@ -306,6 +306,16 @@ Cut power and remove UPS so both go cold. Insert blank 32 KiB B ROMs and flash `
 
 A sends `4D 49 00 FF`, B increments the first two bytes and replies `4E 4A`, and both hand off 4 bytes at `0x10000` via `mi_bios_keep(0x10000, 4)`. Step once: A reads `reply=20042, sample=4095`, B reads `reply=19785, sample=0`. Unplugging the link holds A at `BIOS_HOLD 2` and B at `BIOS_HOLD 3`; saving mid-SPI reports `BIOS_INTERRUPTED` on reload.
 
+### exchange mi:network_switch Boot two boards together
+
+Equip two factory controllers with 64 KiB SRAM, NICs in X0 and analog cards in X1. Keep the previous `boot-loader.c` on MAIN. Burn the same `boot-exchange.c` below onto both B ROMs. Cable them to one switch. Leave the south side of A empty and place a redstone block south of B. No LIB is needed.
+
+@example boot-exchange.c
+
+Power both boards together. Signal 0 through 7 selects address 1 and 8 through 15 selects address 2. Each sends two bytes. Step both MAIN programs after handoff. A should read `sample=0` and `reply=4095`. B should show the reverse. Remove power, cut the cable and cold start both. Each B ROM should report `BIOS_HOLD 22`. Reconnect and cold start again.
+
+Run `java -jar build/libs/mi-plc-cli.jar cluster examples/network.micluster` on your computer. One direction takes four ticks. A later test drops one accepted packet. The receiver times out with hold 23. A cable cut instead fails at SEND with hold 22. The final checks after power is restored use new samples.
+
 ### takeover mi:cpu_1 Resident Mode & Three Handoffs
 
 Writing `MI_BOARD_CONTROL` (`0xF390`) selects how a B chip hands off (or retains) the board:

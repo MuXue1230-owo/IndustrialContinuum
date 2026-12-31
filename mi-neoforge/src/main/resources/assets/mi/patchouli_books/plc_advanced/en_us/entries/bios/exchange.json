@@ -1,0 +1,26 @@
+{
+  "name": "Boot two boards together",
+  "icon": "mi:network_switch",
+  "category": "mi:bios",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Equip two factory controllers with 64 KiB SRAM, NICs in X0 and analog cards in X1. Keep the previous $(#155A63)boot-loader.c$() on MAIN. Burn the same $(#155A63)boot-exchange.c$() below onto both B ROMs. Cable them to one switch. Leave the south side of A empty and place a redstone block south of B. No LIB is needed."
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "c",
+      "source": "#!MI-PLC 2\n#@language c\n#@target bios\n#@name Exchange analog samples before handoff\n#include <miplcstd.h>\n\n/* Both stations run the same image. Set X1 redstone to 0..7 on one and\n * 8..15 on the other. Each X0 network card sends one two-byte sample. */\nvoid scan(void) {\n    int sample = mi_bios_spi(1, MI_ADC_READ);\n    if (sample < 0) { mi_bios_hold(20); return; }\n    int address = sample < 2048 ? 1 : 2;\n    if (mi_bios_spi(0, MI_NIC_ADDRESS | address) != address ||\n        mi_bios_spi(0, MI_NIC_PEER | (3 - address)) != 3 - address) {\n        mi_bios_hold(21);\n        return;\n    }\n    mi_bios_spi(0, MI_NIC_PUSH | (sample >> 8));\n    mi_bios_spi(0, MI_NIC_PUSH | (sample & 255));\n    if (mi_bios_spi(0, MI_NIC_SEND) != 2) { mi_bios_hold(22); return; }\n    for (int i = 0; i < 24; i++) {\n        if (mi_bios_spi(0, MI_NIC_LENGTH) != 2) continue;\n        int high = mi_bios_spi(0, MI_NIC_POP);\n        int low = mi_bios_spi(0, MI_NIC_POP);\n        if (high < 0 || high > 15 || low < 0) { mi_bios_hold(24); return; }\n        volatile uint16_t *data = (volatile uint16_t *)0x10000;\n        data[0] = (uint16_t)(high * 256 + low);\n        data[1] = (uint16_t)sample;\n        mi_bios_keep(0x10000, 4);\n        return;\n    }\n    mi_bios_hold(23);\n}\n",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Power both boards together. Signal 0 through 7 selects address 1 and 8 through 15 selects address 2. Each sends two bytes. Step both MAIN programs after handoff. A should read $(#155A63)sample=0$() and $(#155A63)reply=4095$(). B should show the reverse. Remove power, cut the cable and cold start both. Each B ROM should report $(#155A63)BIOS_HOLD 22$(). Reconnect and cold start again."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Run $(#155A63)java -jar build/libs/mi-plc-cli.jar cluster examples/network.micluster$() on your computer. One direction takes four ticks. A later test drops one accepted packet. The receiver times out with hold 23. A cable cut instead fails at SEND with hold 22. The final checks after power is restored use new samples."
+    }
+  ]
+}

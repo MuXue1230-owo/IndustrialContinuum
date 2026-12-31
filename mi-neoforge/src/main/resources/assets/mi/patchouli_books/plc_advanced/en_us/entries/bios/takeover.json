@@ -2,7 +2,7 @@
   "name": "Resident Mode & Three Handoffs",
   "icon": "mi:cpu_1",
   "category": "mi:bios",
-  "sortnum": 4,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",

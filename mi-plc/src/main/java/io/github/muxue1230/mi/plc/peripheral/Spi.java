@@ -56,6 +56,7 @@ public final class Spi {
         private int period = 20, duty;
         private long origin;
         private boolean interrupt;
+        private int lastFrames;
         private final SpiNic nic = new SpiNic();
         private final SpiNic.Channel channel;
         private SpiHid hid;
@@ -79,6 +80,7 @@ public final class Spi {
             duty = 0;
             origin = 0;
             interrupt = false;
+            lastFrames = 0;
             nic.reset();
             if (hid != null) hid.disconnect();
             if (media != null) media.reset();
@@ -127,22 +129,30 @@ public final class Spi {
             };
         }
 
+        /** Number of frames actually clocked by the last commit, including a rejected command. */
+        public int lastFrames() { return lastFrames; }
+
         public Integer commit(ExpansionWindow window, int type, Pins pins, long now) {
             return commit(window, type, pins, now, SpiHid::transfer);
         }
 
         public Integer commit(ExpansionWindow window, int type, Pins pins, long now, Input input) {
+            lastFrames = 0;
             var writes = window.drainOutputs();
             if (writes.containsKey(IRQ_ENABLE)) interrupt = (writes.get(IRQ_ENABLE) & 1) != 0;
             if (type == MEDIA && media().poll(now)) window.sample(Map.of(STATUS, ALARM), interrupt);
             if (window.burst()) {
                 Input batch = input == null ? null : input.burst();
-                int result = window.complete(frame -> transfer(type, frame, pins, now, batch));
+                int result = window.complete(frame -> {
+                    lastFrames++;
+                    return transfer(type, frame, pins, now, batch);
+                });
                 reply(window, result);
                 return result;
             }
             var tx = writes.get(TX);
             if (tx == null) return null;
+            lastFrames = 1;
             int result = transfer(type, tx, pins, now, input);
             reply(window, result);
             return result;

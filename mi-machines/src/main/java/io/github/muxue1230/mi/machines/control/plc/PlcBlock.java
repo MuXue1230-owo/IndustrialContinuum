@@ -1607,7 +1607,10 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
             }
             if (powerFault) {
                 powerFault = false;
-                if (bootFault.isEmpty()) reloadRom();
+                // A firmware HOLD lasts until the next cold power edge. Never replay on a chunk
+                // reload or clear a fault that requires the operator to review pending I/O.
+                if (bootFault.isEmpty() || (bootFault.startsWith("BIOS_HOLD ") && !reviewRequired && !quarantined()))
+                    reloadRom();
             }
             if (temperature > PlcSupply.SHUTDOWN_C) {
                 if (bootFault.isEmpty()) trip("FAULT_OVERHEAT");

@@ -307,6 +307,16 @@ END_IF;
 
 甲发 `4D 49 00 FF`，乙加一回送 `4E 4A`，双方把结果与 ADC 写进 `0x10000` 并调 `mi_bios_keep(0x10000, 4)` 移交主片。各单步一次：甲得 `reply=20042, sample=4095`，乙得 `reply=19785, sample=0`。拔线冷启动则甲停 `BIOS_HOLD 2`、乙停 `BIOS_HOLD 3`；未决 SPI 存档重载会报 `BIOS_INTERRUPTED`。
 
+### exchange mi:network_switch 同一张固件的双机联调
+
+准备两台工厂中控，各装 64 KiB SRAM、X0 网卡和 X1 模拟量卡。主片仍烧入上节的 `boot-loader.c`，两台 B 槽烧入下页相同的 `boot-exchange.c`。用数据线接入同一交换机，甲南面留空，乙南面放红石块。这个例子不需要 LIB。
+
+@example boot-exchange.c
+
+同时供电。南侧红石强度 0 至 7 的一台设地址 1，8 至 15 的一台设地址 2。各发两个字节，交换成功后单步两台主片。甲应读到 `sample=0`、`reply=4095`，乙恰好相反。断电，拆掉中间一段线，再一起通电。两张 B 片均应报告 `BIOS_HOLD 22`。接回电缆并重新冷启动。
+
+在电脑上运行 `java -jar build/libs/mi-plc-cli.jar cluster examples/network.micluster`。这个场景先将一个方向延迟 4 刻，再故意丢掉一包。发端已经交付网卡，收端等不到数据，停在 23。对比物理断线时发送直接失败的 22。最后恢复线路并检查新一轮的读数。
+
 ### takeover mi:cpu_1 常驻固件与三种交接
 
 通过写主板控制寄存器 `MI_BOARD_CONTROL`（`0xF390`），B 槽固件可灵活控制主板移交行为：

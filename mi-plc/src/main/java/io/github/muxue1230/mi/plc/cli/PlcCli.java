@@ -57,9 +57,10 @@ public final class PlcCli {
             C/ASM   --module FILE.mrasm|FILE.mcasm
             Machine --central  --rom BYTES  --ram BYTES  --nvram BYTES  --rescue-rom FILE
                     --ram accepts a total up to 268435456 or up to four comma-separated chip sizes
+            SPI     --x0 media|hid|nic|fast-nic|adc=0..15  --x1 media|hid|nic|fast-nic|adc=0..15
+                    MAIN --expect @X0_RX=4095   cluster: card A.X0 nic line, link 8 A.X0 down
             B chip  #@target bios, --scans N powers N more board ticks. --main-rom FILE  --main-capacity BYTES
                     --lib-rom FILE or --rescue-rom FILE
-                    --x0 media|hid|nic|fast-nic|adc=0..15  --x1 media|hid|nic|fast-nic|adc=0..15
                     --expect @HOLD=0 --expect @VIDEO=1 --expect @TTY_BYTES=0 --expect @FRAMES=3 --expect @INPUT_MASK=0
                     --expect @RESIDENT=1 --expect @CPU_HZ=16000000 --expect @RAM_BYTES=268435456 --expect @BOARD_CONTROL=4
                     --expect @RAM_HZ=4000000 --expect @VIDEO_FORMAT=2 --expect @VIDEO_BASE=268500992 --expect @PC=4096
@@ -264,13 +265,13 @@ public final class PlcCli {
         return build;
     }
 
-    private Bios post(CpuModel model, byte[] image) throws IOException {
+    private Bios post(CpuModel model, byte[] image, BiosPreview.Socket[] sockets) throws IOException {
         var hw = new Hardware(model.hardware, options.rom, options.chips(),
                 options.nvram == 0 ? List.of() : List.of(options.nvram));
         var rescue = options.rescueRom == null ? null : Options.bytes(options.rescueRom, 262144);
         var post = Bios.post(hw, image, null, new byte[2048], new Bios.Options(f -> true, f -> true, rescue,
-                options.sockets[0] == null ? null : options.sockets[0].card(),
-                options.sockets[1] == null ? null : options.sockets[1].card()));
+                sockets[0] == null ? null : sockets[0].card(),
+                sockets[1] == null ? null : sockets[1].card()));
         if (!post.ready()) throw post.failure();
         return post.machine();
     }
@@ -282,7 +283,17 @@ public final class PlcCli {
                 throw new ImageException(ImageException.Code.MISSING_LIBRARY, lib.getKey());
             }
         }
-        return new PlcMachine(bios, profiles, options.central);
+        boolean rack = bios.devices().slot(0) != null || bios.devices().slot(1) != null;
+        var plc = new PlcMachine(bios, profiles, options.central || rack);
+        if (rack) {
+            if (plc.layout().contract().target().equals("plc"))
+                throw new IllegalArgumentException("SPI expansion requires a central controller");
+            var fees = new LinkedHashMap<Integer, Integer>();
+            for (var box : bios.cpu().boot().metadata().mailboxes())
+                if (box.name().equals("mi:spi")) fees.put(box.id(), io.github.muxue1230.mi.plc.peripheral.Spi.CLOCKS);
+            if (!fees.isEmpty()) plc.commandCosts(fees);
+        }
+        return plc;
     }
 
     record StationImage(Path file, CpuModel cpu, byte[] image, NativeProgram program) {}
@@ -299,9 +310,16 @@ public final class PlcCli {
         return new StationImage(file, cpu, build.image(), build);
     }
 
-    PlcMachine bootStation(StationImage image) throws IOException {
+    BoardBios.Result firmware(StationImage reset, StationImage main, byte[] lib, BenchHardware rack) throws IOException {
+        stationFile = reset.file();
+        var bios = post(reset.cpu(), reset.image(), rack.specs);
+        return BoardBios.start(bios, options.rom, main.image(), lib, profiles,
+                reset.program() != null && reset.program().ir() != null);
+    }
+
+    PlcMachine bootStation(StationImage image, BenchHardware rack) throws IOException {
         stationFile = image.file();
-        var bios = post(image.cpu(), image.image());
+        var bios = post(image.cpu(), image.image(), rack.specs);
         if (bios.layout().contract().target().equals("bios"))
             throw new IllegalArgumentException("A station requires a program ROM");
         var plc = machine(bios);
@@ -316,7 +334,7 @@ public final class PlcCli {
     }
 
     private boolean inspect(String action, CpuModel model, byte[] image) throws IOException {
-        var bios = post(model, image);
+        var bios = post(model, image, options.sockets);
         if (action.equals("disasm")) {
             disassemble(bios.cpu().boot().firmware().text(model.hardware.isa()));
             return true;
@@ -326,9 +344,8 @@ public final class PlcCli {
             return BiosPreview.run(action, model, image, bios, options, profiles, out, err,
                     active != null && active.ir() != null);
         }
-        if (options.mainRom != null || options.mainCapacity != 0 || options.libRom != null
-                || options.sockets[0] != null || options.sockets[1] != null) {
-            throw new IllegalArgumentException("Use B-chip media and socket options with #@target bios");
+        if (options.mainRom != null || options.mainCapacity != 0 || options.libRom != null) {
+            throw new IllegalArgumentException("Use B-chip media options with #@target bios");
         }
         var plc = machine(bios);
         summary(model, plc, image.length);
@@ -345,7 +362,7 @@ public final class PlcCli {
         out.printf(Locale.ROOT, "%s MIRM=%d B TEXT=%d B user=%d B RAM=%d B RETAIN=%d B scan=%d tick budget=%d cycles maxSegment=%d%n",
                 model.id, bytes, cpu.boot().firmware().text(model.hardware.isa()).size(), layout.programBytes(),
                 plc.ramUsed(), cpu.boot().firmware().retainBytes(), layout.scanTicks(),
-                model.defaults().budget(options.central), max);
+                model.defaults().budget(options.central || options.sockets[0] != null || options.sockets[1] != null), max);
     }
 
     private int assemble(String source, SourceLanguage language) throws IOException {
@@ -433,11 +450,24 @@ public final class PlcCli {
             if (!checked.add(port.slot())) throw new IllegalArgumentException("Duplicate output " + port.name());
             assertions.put(key, port);
         }
+        var bus = new BenchNetwork();
+        var bench = new BenchHardware();
+        boolean fitted = false;
+        for (int i = 0; i < options.sockets.length; i++) if (options.sockets[i] != null) {
+            bench.install(bus, i, options.sockets[i], "");
+            fitted = true;
+        }
         int period = plc.layout().scanTicks();
         long total = 0;
         double joules = 0;
         for (int i = 1; i <= options.scans; i++) {
-            var s = plc.scan((long) period * i, inputs, profiles);
+            long now = (long) period * i;
+            if (fitted) bus.begin(now);
+            var s = plc.scan(now, inputs, profiles, 0, bench.replies());
+            if (fitted && s.success() && !bench.finish(plc, s, now)) {
+                err.printf("scan=%d requires a world device, no receipt available%n", i);
+                return false;
+            }
             total += s.cycles();
             joules += s.watts() * period * 0.05;
             if (!action.equals("analyze") || !s.success()) {
@@ -475,6 +505,8 @@ public final class PlcCli {
                 actual = real ? (double) Float.intBitsToFloat(raw) : raw;
             } else if (key.equals(cpu.boot().target().isa() == Target.Isa.RISC ? "@R0" : "@EAX")) {
                 actual = cpu.register(0);
+            } else if (key.startsWith("@")) {
+                actual = bench.observe(key, (long) options.scans * period);
             } else {
                 actual = plc.symbol(key);
                 real = plc.layout().symbols().get(key).type() == Scalar.Type.REAL;

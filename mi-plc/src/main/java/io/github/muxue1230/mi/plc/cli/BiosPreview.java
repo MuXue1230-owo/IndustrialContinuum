@@ -72,8 +72,8 @@ final class BiosPreview {
                 var spec = opts.sockets[i];
                 if (spec == null) continue;
                 var window = loaded.devices().slot(i);
-                transactions += window.pendingFrames();
                 cards[i].commit(window, spec.type(), spec.pins(), tick);
+                transactions += cards[i].lastFrames();
             }
             result = result.resume(tick);
         }
