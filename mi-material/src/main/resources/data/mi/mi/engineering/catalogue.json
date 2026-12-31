@@ -523,6 +523,7 @@
     "items": [
       "catalyst_bed",
       "fe_ni_catalyst",
+      "spent_polymer_catalyst",
       "polymerization_catalyst"
     ]
   },
@@ -679,6 +680,7 @@
       "red_mud",
       "slag",
       "slag_powder",
+      "mineral_fertilizer",
       "soil_conditioner",
       "steel_slag",
       "tailings",
@@ -958,6 +960,8 @@
       "blast_furnace_controller",
       "brick_furnace_controller",
       "caster_controller",
+      "air_separation_unit_controller",
+      "continuous_reactor_controller",
       "chemical_reactor_controller",
       "chunk_loader",
       "cleanroom_controller",
@@ -1270,6 +1274,18 @@
   "coke_oven_gas": {
     "fluid": "mi:coke_oven_gas",
     "thermal_w_mk": 0.023
+  },
+  "nitrogen": {
+    "fluid": "mi:nitrogen",
+    "thermal_w_mk": 0.026
+  },
+  "oxygen": {
+    "fluid": "mi:oxygen",
+    "thermal_w_mk": 0.027
+  },
+  "argon": {
+    "fluid": "mi:argon",
+    "thermal_w_mk": 0.018
   },
   "compressed_air": {
     "fluid": "mi:compressed_air",

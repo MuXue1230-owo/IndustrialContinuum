@@ -215,6 +215,14 @@ Industrial chains reward integration: 1 raw iron via crushing → flotation → 
   - Supplying polymerization catalyst polymerizes ethylene/propylene internally into pellets (90% catalyst recovery). With ≥ 5 trays at ≥ 60 °C, the tower also rectifies industrial trichlorosilane to electronic grade (1,000 → 900 mB).
 - **Chemical Reactor** (3×3×4, 2 module slots, 20 bar relief valve): handles standalone polymerization, naphtha → butadiene → synthetic rubber, TiCl₄ / V₂O₅, catalysts, flotation reagent, copper-clad boards, cutting fluid, Haber ammonia, tungsten chemistry, EAF dust zinc recovery, plastic pyrolysis, seawater concentration and vanadium electrolyte.
 
+**From air separation to continuous processing**
+
+1. Drain the supply line. Change the compressor from its 150 bar default to 8 bar before connecting the blower. Run brine through the cold side of a heat pump and cooling water through the hot side. Insulate the route to the cold box and deliver brine at −5 °C or colder. Reserve separate tanks for nitrogen, oxygen and argon. Return the 20 °C brine from the byproduct port to the pump.
+2. Supply MV and try 1,000 mB of air with 250 mB of brine. After 80 ticks expect 780 mB high-purity nitrogen, 210 mB oxygen and 10 mB argon. With all four stages occupied, budget 96 kW for one charge every 20 ticks. If discharge stops, check the small argon tank and the return line first.
+3. Compress nitrogen and electrolytic hydrogen separately to 14 bar. Equip the continuous reactor with a heating jacket and leave an iron ingot in the input. Each 250 mB of high-purity nitrogen and 750 mB of hydrogen yield 500 mB of ammonia. Mix ammonia, oxygen, water and gypsum in an agitated line for fertilizer you can use directly on crops. Use the argon in a heated line for electronic-grade polysilicon deposition.
+4. To switch products, press D, select Ports and hold the feed. When the in-process count reaches zero, reconnect the pipes and resume feeding. A PLC can write `HOLD_FEED` and read `IN_FLIGHT` and `FLOW_STAGES`. A power cut pauses the line with the contents still inside.
+5. Fit an agitator and cooling coil for polyethylene or rubber. Each charge returns one spent catalyst. Regenerate four spent charges with 200 mB hydrogen in an ordinary stirred chemical reactor. You get three fresh charges back, so add one for every four used.
+
 ### T3
 
 - **Direct Reduction Furnace** (3×3×6 refractory): reduces 4 iron concentrate → 3 sponge iron using 500 mB natural gas (30 kW LV + 250 mB flue gas) or 1,000 mB hydrogen (40 kW), feeding the EAF without coke; also reduces tungsten oxide to tungsten powder.

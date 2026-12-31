@@ -154,6 +154,22 @@ Start with distillation. For diesel build five trays and separate side outlets. 
 
 Look in the internal feed tank for missing naphtha. The plant reserves it for cracking. Supply steam and check the coil. Cracking stops below 780 °C. If ethylene disappears, look for polymerization catalyst in the item input. The plant may be keeping it for polymerization.
 
+## air_separation_unit
+
+Use two inlets, three gas outlets, a dedicated brine return and one MV input. Set the air compressor to 8 bar. Feed 1,000 mB of air. Chill 250 mB of brine to −5 °C or below and insulate the run to the cold box.
+
+At 24 kW one charge takes 80 ticks. Expect 780 mB nitrogen, 210 mB oxygen and 10 mB argon. Feed the 20 °C return back to the heat pump. If a tank fills, all four streams wait together.
+
+With steady feed and 96 kW, one charge can leave every 20 ticks after startup. Before disconnecting, hold the feed and wait until In process reaches zero.
+
+## continuous_reactor
+
+Fit a heating jacket. Place one iron ingot in the item input. Use separate compressors for high-purity nitrogen and hydrogen. Set both to 14 bar and feed 250 and 750 mB respectively. Expect 500 mB of ammonia and the ingot still in the input.
+
+Test a second line with an agitator and a cooling coil. Feed one catalyst and 1,000 mB of butadiene at 8–20 bar. Collect twelve rubber and one spent catalyst. Reclaim three catalysts from four spent charges and 200 mB hydrogen in the original stirred chemical reactor.
+
+For fertilizer, mix gypsum with ammonia, oxygen and water. Take a stack to your farm and use it like bone meal.
+
 ## chemical_reactor
 
 Start with a mixer and make copper-clad boards. Load two polyethylene pellets and one copper plate. Feed 50 mB of sulfuric acid through a separate port. Ten seconds at 4 kW should yield two boards.

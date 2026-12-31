@@ -1,0 +1,103 @@
+{
+  "kind": "fixed",
+  "controller": "mi:continuous_reactor_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    },
+    "W": {
+      "any_of": [
+        "mi:machine_casing",
+        "mi:industrial_glass"
+      ]
+    },
+    "S": "mi:steel_frame",
+    "1": {
+      "slot": "module_1"
+    },
+    "2": {
+      "slot": "module_2"
+    }
+  },
+  "slots": {
+    "module_1": {
+      "modules": [
+        "mi:agitator",
+        "mi:heating_jacket",
+        "mi:cooling_coil",
+        "mi:catalyst_bed"
+      ],
+      "required": false
+    },
+    "module_2": {
+      "modules": [
+        "mi:agitator",
+        "mi:heating_jacket",
+        "mi:cooling_coil",
+        "mi:catalyst_bed"
+      ],
+      "required": false
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "SCS",
+        "CCC",
+        "CCC",
+        "SCS"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "P1P",
+        "P2P",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CWC",
+        "WCW",
+        "WCW",
+        "CWC"
+      ]
+    },
+    {
+      "rows": [
+        "SPS",
+        "PCP",
+        "PCP",
+        "SPS"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 0,
+      "max": 5
+    },
+    "fluid": {
+      "min": 0,
+      "max": 6
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:continuous_reactor",
+    "tick_interval": 4,
+    "residence_stages": 4,
+    "relief_pressure_bar": 20
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "name": "连续反应器",
+  "icon": "mi:continuous_reactor_controller",
+  "category": "mi:facilities",
+  "sortnum": 57,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:continuous_reactor_controller",
+      "title": "连续反应器",
+      "link_recipe": false,
+      "text": "同一配方最多四份错峰进料。加热夹套用于合成氨和沉积多晶硅，搅拌器配冷却盘管用于聚合。切换工艺前先停止进料，让在途物料走完。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "连续反应器",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:continuous_reactor_controller[facing=south]",
+          "C": "mi:agitator"
+        },
+        "pattern": [
+          [
+            "ABA",
+            "BBB",
+            "BBB",
+            "ABA"
+          ],
+          [
+            "BBB",
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "BCB",
+            "BCB",
+            "B0B"
+          ],
+          [
+            "ABA",
+            "BBB",
+            "BBB",
+            "ABA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)首次试车$()$(br)先装加热夹套，在物品输入口放一块铁锭。高纯氮气和氢气各接一台压缩机，都设为 14 bar，分别送入 250 和 750 mB。检查氨气出口是否收到 500 mB，铁锭应留在原位。$(br2)第二条线装搅拌器和冷却盘管。每份聚合催化剂配 1,000 mB、8–20 bar 的丁二烯。收取十二份合成橡胶和一份失活催化剂。把四份失活催化剂和 200 mB 氢气送回装有搅拌器的普通反应釜，"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "回收三份新催化剂。$(br2)也可以用搅拌器将石膏、氨气、氧气和水做成矿质氮肥，拿到农田像骨粉一样使用。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)结构：3×4×4（宽×深×高）；控制器：连续反应器控制器$(li)端口：物品 0–5，流体 0–6，能源 1–1$(li)模块槽 2 个：搅拌器、五氧化二钒催化床、冷却盘管、加热套"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)铁锭（不消耗） ×1 + 氮气 250 mB（≥高纯） + 氢气 750 mB → 氨 500 mB @4 bar（8 s，16 kW 电，≥12 bar，加热套）$(li)三氯氢硅 1000 mB（≥电子级） + 氢气 500 mB + 氩气 100 mB（≥高纯） → 多晶硅 ×2 + 氯气 250 mB（24 s，30 kW 电，加热套）$(li)石膏 ×1 + 氨 250 mB + 氧气 200 mB + 水 100 mB → 矿质氮肥 ×6（6 s，9 kW 电，搅拌器）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)聚合催化剂 ×1 + 乙烯 2000 mB → 聚乙烯粒 ×16 + 失活聚合催化剂 ×1（28 s，16 kW 电，≥10 bar，搅拌器，冷却盘管）$(li)聚合催化剂 ×1 + 丁二烯 1000 mB → 合成橡胶 ×12 + 失活聚合催化剂 ×1（28 s，16 kW 电，≥8 bar，搅拌器，冷却盘管）"
+    }
+  ]
+}

@@ -36,6 +36,12 @@ public final class MiFluids {
     public static final FluidHandle HIGH_PRESSURE_STEAM = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("high_pressure_steam", 0xF4F4F8, Temperature.ofCelsius(400)));
     /** 压缩空气：鼓风机产出，转炉鼓风。 */
+    public static final FluidHandle NITROGEN = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("nitrogen", 0xABC6EB, Temperature.ofCelsius(25)));
+    public static final FluidHandle OXYGEN = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("oxygen", 0x82D0F3, Temperature.ofCelsius(25)));
+    public static final FluidHandle ARGON = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("argon", 0xCBB0D6, Temperature.ofCelsius(25)));
     public static final FluidHandle COMPRESSED_AIR = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("compressed_air", 0xCFE3F0, Temperature.ofCelsius(25)));
 

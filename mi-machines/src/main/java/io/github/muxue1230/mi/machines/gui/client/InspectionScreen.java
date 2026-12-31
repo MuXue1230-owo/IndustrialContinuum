@@ -19,7 +19,7 @@ final class InspectionScreen extends Screen {
     private final FacilityMenu menu;
     private int x, y, w, h, visible, offset;
     private boolean ports;
-    private Button prev, next, pin, auto, tab;
+    private Button prev, next, pin, auto, tab, feed;
 
     InspectionScreen(FacilityScreen parent) {
         super(tr("title"));
@@ -46,6 +46,9 @@ final class InspectionScreen extends Screen {
         visible = Math.max(1, (h - 90) / 15);
         prev = action(Component.literal("<"), 7, 23, 17, () -> browse(-1));
         next = action(Component.literal(">"), w - 24, 23, 17, () -> browse(1));
+        feed = action(tr("hold"), 7, h - 23, 116,
+                () -> send(report().getBoolean("hold") ? FacilityMenu.RESUME_FEED : FacilityMenu.HOLD_FEED));
+        feed.visible = false;
         pin = action(tr("pin"), 7, h - 23, 74, () -> send(FacilityMenu.PIN));
         auto = action(tr("auto"), 84, h - 23, 64, () -> send(FacilityMenu.AUTO));
         tab = action(tr("ports"), w - 148, h - 23, 79, () -> { ports = !ports; offset = 0; });
@@ -116,6 +119,8 @@ final class InspectionScreen extends Screen {
         boolean isPin = pinned && view.getInt("pin") == view.getInt("index");
         boolean tune = view.contains("knob");
         pin.visible = auto.visible = !ports && count > 0;
+        feed.visible = ports && view.contains("in_flight");
+        if (feed.visible) feed.setMessage(tr(view.getBoolean("hold") ? "resume" : "hold"));
         prev.visible = next.visible = tune || pin.visible;
         prev.active = tune ? view.getDouble("value") > 0 : count > 1;
         next.active = tune ? view.getDouble("value") < view.getDouble("max") : count > 1;
@@ -143,6 +148,8 @@ final class InspectionScreen extends Screen {
         String hint = ports ? tr("position").getString() :
                 tr(view.getBoolean("current") ? "current" : "preview", view.getInt("batches")).getString()
                         + " · " + (pinned ? "#" + view.getInt("pin") : tr("auto").getString()) + " · " + view.getInt("duration") + " t";
+        if (view.contains("in_flight")) hint = tr("in_flight", view.getInt("in_flight")).getString() + " · " +
+                (ports ? tr("position").getString() : tr("ports_feed").getString() + " · " + view.getInt("duration") + " t");
         if (tune) hint = "REFLUX".equals(view.getString("knob"))
                 ? tr("stages", view.getInt("stages"), view.getInt("active")).getString() : tr("governor").getString();
         g.drawString(font, font.plainSubstrByWidth(hint, w - 18), x + 10, y + 43, GuiDraw.TEXT, false);

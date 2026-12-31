@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "GBP",
+    "SXS"
+  ],
+  "key": {
+    "I": {
+      "item": "mi:insulation"
+    },
+    "C": {
+      "item": "mi:cooling_coil"
+    },
+    "G": {
+      "item": "mi:gas_compressor"
+    },
+    "B": {
+      "item": "mi:advanced_control_board"
+    },
+    "P": {
+      "item": "mi:stainless_steel_fluid_pipe"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "X": {
+      "item": "mi:plate_heat_exchanger"
+    }
+  },
+  "result": {
+    "id": "mi:air_separation_unit_controller",
+    "count": 1
+  }
+}

@@ -507,6 +507,8 @@ The general-purpose vessel of the chemical industry: ammonia, flotation reagent,
 | Arc Furnace Dust ×8 + Technical Dossier (Low-acid leach) (not consumed) ×1 + Sulfuric Acid 350 mB | Zinc Dust ×4 + Slag ×2 | 20 s | 6 kW electric | heating jacket |
 | Arc Furnace Dust ×8 + Technical Dossier (Fast recovery) (not consumed) ×1 + Sulfuric Acid 500 mB | Zinc Dust ×4 + Slag ×2 | 14 s | 9 kW electric | heating jacket |
 | Arc Furnace Dust ×4 + Sulfuric Acid 250 mB | Zinc Dust ×2 + Slag ×1 | 10 s | 6 kW electric | heating jacket |
+| Coke Dust ×4 + Water 100 mB | Carbon Electrode ×1 | 20 s | 12 kW electric | heating jacket, agitator |
+| Crude Oil 1000 mB + Water 100 mB | Coke Dust ×1 + Fuel Oil 300 mB | 15 s | 24 kW electric | heating jacket, agitator |
 | Diesel 100 mB + Sulfuric Acid 50 mB | Flotation Reagent 200 mB | 5 s | 4 kW electric | agitator |
 | Steel Plate ×2 + Molten Zinc 36 mB (≥420 °C) | Galvanized Steel Plate ×2 | 5 s | 4 kW electric | — |
 | Steel Plate ×8 + Zinc Ingot ×1 | Galvanized Steel Plate ×8 | 20 s | 8 kW electric | heating jacket |
@@ -516,8 +518,9 @@ The general-purpose vessel of the chemical industry: ammonia, flotation reagent,
 | Polymerization Catalyst ×1 + Ethylene 1000 mB | Polyethylene Pellets ×8 + Polymerization Catalyst ×1 (90%) | 20 s | 16 kW electric | ≥10 bar, agitator, cooling coil |
 | Aluminum Dust ×1 + Titanium Tetrachloride 100 mB | Polymerization Catalyst ×4 | 10 s | 4 kW electric | agitator |
 | Polymerization Catalyst ×1 + Propylene 1000 mB | Polypropylene Pellets ×8 + Polymerization Catalyst ×1 (90%) | 20 s | 16 kW electric | ≥10 bar, agitator, cooling coil |
-| Trichlorosilane 1000 mB + Hydrogen 500 mB | Polysilicon ×2 + Chlorine 250 mB | 30 s | 30 kW electric | heating jacket |
+| Trichlorosilane 1000 mB (≥Electronic Grade) + Hydrogen 500 mB | Polysilicon ×2 + Chlorine 250 mB | 30 s | 30 kW electric | heating jacket |
 | Steel Plate ×8 + Zinc Dust ×1 + Technical Dossier (Shared-shell casting) (not consumed) ×1 + Technical Dossier (Fast recovery) (not consumed) ×1 | Galvanized Steel Plate ×8 | 16 s | 10 kW electric | heating jacket |
+| Spent Polymerization Catalyst ×4 + Hydrogen 200 mB | Polymerization Catalyst ×3 | 12 s | 8 kW electric | agitator |
 | Polymerization Catalyst ×1 + Technical Dossier (Staged polymerization) (not consumed) ×1 + Butadiene 1000 mB | Synthetic Rubber ×12 + Polymerization Catalyst ×1 (80%) | 36 s | 14 kW electric | agitator, cooling coil |
 | Polymerization Catalyst ×1 + Technical Dossier (Lean polymerization) (not consumed) ×1 + Butadiene 900 mB | Synthetic Rubber ×12 + Polymerization Catalyst ×1 (80%) | 40 s | 12 kW electric | agitator, cooling coil |
 | Polymerization Catalyst ×1 + Technical Dossier (Rapid polymerization) (not consumed) ×1 + Butadiene 1000 mB | Synthetic Rubber ×12 + Polymerization Catalyst ×1 (80%) | 28 s | 18 kW electric | agitator, cooling coil |
@@ -899,6 +902,33 @@ A modular multiblock miner positioned beside an ore deposit. Configure its box v
 - Structure: Modular: head + drill 1–4 + tail, cross-section 3×3; controller: Stationary Mining Rig Controller
 - Ports: Item 1–3, Energy 0–1, Shaft 0–1, Maintenance 0–1, Data 0–1
 - Wear part: Cutter Pick ×4, lasts 1000 batches
+
+## Air Separation Unit
+
+Feed compressed air at 6–20 bar and brine at −5 °C or colder. Give nitrogen, oxygen and argon separate outlets. Return the warm brine through a byproduct port to the cold side of a heat pump. Each of the four occupied stages draws 24 kW.
+
+- Structure: 3×3×4 (W×D×H); controller: Air Separation Unit Controller
+- Ports: Fluid 0–8, Energy 1–1
+
+| Input | Output | Time | Energy | Conditions |
+|---|---|---|---|---|
+| Compressed Air 1000 mB + Brine 250 mB (≤-5 °C) | Nitrogen 780 mB (High Purity) @3 bar + Oxygen 210 mB (High Purity) @3 bar + Argon 10 mB (High Purity) @3 bar + Brine 250 mB | 4 s | 24 kW electric | ≥6 bar |
+
+## Continuous Reactor
+
+Stagger up to four charges of the same recipe. A heating jacket supports ammonia and silicon, an agitator with a cooling coil handles polymers. Stop the feed and let the line drain before changing chemistry.
+
+- Structure: 3×4×4 (W×D×H); controller: Continuous Reactor Controller
+- Ports: Item 0–5, Fluid 0–6, Energy 1–1
+- 2 module slot(s): Agitator, Vanadium Pentoxide Catalyst Bed, Cooling Coil, Heating Jacket
+
+| Input | Output | Time | Energy | Conditions |
+|---|---|---|---|---|
+| Iron Ingot (not consumed) ×1 + Nitrogen 250 mB (≥High Purity) + Hydrogen 750 mB | Ammonia 500 mB @4 bar | 8 s | 16 kW electric | ≥12 bar, heating jacket |
+| Trichlorosilane 1000 mB (≥Electronic Grade) + Hydrogen 500 mB + Argon 100 mB (≥High Purity) | Polysilicon ×2 + Chlorine 250 mB | 24 s | 30 kW electric | heating jacket |
+| Gypsum ×1 + Ammonia 250 mB + Oxygen 200 mB + Water 100 mB | Mineral Fertilizer ×6 | 6 s | 9 kW electric | agitator |
+| Polymerization Catalyst ×1 + Ethylene 2000 mB | Polyethylene Pellets ×16 + Spent Polymerization Catalyst ×1 | 28 s | 16 kW electric | ≥10 bar, agitator, cooling coil |
+| Polymerization Catalyst ×1 + Butadiene 1000 mB | Synthetic Rubber ×12 + Spent Polymerization Catalyst ×1 | 28 s | 16 kW electric | ≥8 bar, agitator, cooling coil |
 
 ## Hand Crusher (single block)
 

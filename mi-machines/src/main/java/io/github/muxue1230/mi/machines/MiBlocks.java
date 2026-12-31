@@ -122,6 +122,8 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> BRICK_FURNACE_CONTROLLER = controller("brick_furnace_controller");
     public static final RegistryRef<ControllerBlock> OIL_PUMP_CONTROLLER = controller("oil_pump_controller");
     public static final RegistryRef<ControllerBlock> PETROCHEMICAL_PLANT_CONTROLLER = controller("petrochemical_plant_controller");
+    public static final RegistryRef<ControllerBlock> AIR_SEPARATION_UNIT_CONTROLLER = controller("air_separation_unit_controller");
+    public static final RegistryRef<ControllerBlock> CONTINUOUS_REACTOR_CONTROLLER = controller("continuous_reactor_controller");
     public static final RegistryRef<ControllerBlock> CHEMICAL_REACTOR_CONTROLLER = controller("chemical_reactor_controller");
     /** T3：直接还原竖炉、高压变电站。 */
     public static final RegistryRef<ControllerBlock> DIRECT_REDUCTION_FURNACE_CONTROLLER = controller("direct_reduction_furnace_controller");

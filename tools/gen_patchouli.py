@@ -500,6 +500,9 @@ def facilities(code, lang):
         fac = next((f for f in SL.FACILITIES if lang.get(f"mi.structure.mi.{f}") == title), None)
         if fac:
             pages.append(multiblock_page(fac, short))
+        # The original hand crusher page followed the first 55 structures. New plants
+        # are appended to the registry, but come before the hand crusher in the reference.
+        n = 55 if not fac else n + int(n >= 55)
         steps = trials.pop(fac or "hand_crusher")
         steps[0] = f"$(l){T['trial']}$()$(br)" + steps[0]
         pages += text_pages(steps, PAGE_LINES)

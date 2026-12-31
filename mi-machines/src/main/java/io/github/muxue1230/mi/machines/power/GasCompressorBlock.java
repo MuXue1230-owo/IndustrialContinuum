@@ -148,7 +148,7 @@ public class GasCompressorBlock extends ProfiledBlock implements EntityBlock {
                 long n = Math.min(fluid.amount(), BUFFER_MB - intake.amount());
                 if (n <= 0) return 0;
                 if (!simulate) {
-                    intake = intake.isEmpty() ? fluid.withAmount(n) : intake.withAmount(intake.amount() + n);
+                    intake = mixGas(intake, fluid.withAmount(n));
                     setChanged();
                 }
                 return n;
@@ -183,6 +183,12 @@ public class GasCompressorBlock extends ProfiledBlock implements EntityBlock {
             if (side == facing()) return discharge;
             if (side == facing().getOpposite()) return inlet;
             return null;
+        }
+
+        /** Mixing must not upgrade a low-purity lot or pressurise stored gas for free. */
+        private static TemperedFluid mixGas(TemperedFluid a, TemperedFluid b) {
+            if (a.isEmpty()) return b;
+            return a.mix(b).withPressure(Math.min(a.pressure(), b.pressure()));
         }
 
         public TemperedFluid intake() { return intake; }
@@ -285,7 +291,7 @@ public class GasCompressorBlock extends ProfiledBlock implements EntityBlock {
                     electric.extract(mb * per, false);
                     TemperedFluid batch = intake.withAmount(mb).withPressure(Math.max(target, intake.pressure()));
                     intake = intake.amount() == mb ? TemperedFluid.EMPTY : intake.withAmount(intake.amount() - mb);
-                    outlet = outlet.isEmpty() ? batch : outlet.withAmount(outlet.amount() + mb).withPressure(batch.pressure());
+                    outlet = mixGas(outlet, batch);
                     compressed += mb;
                     running = true;
                     setChanged();

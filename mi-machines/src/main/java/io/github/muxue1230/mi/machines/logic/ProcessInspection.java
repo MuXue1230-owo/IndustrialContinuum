@@ -47,6 +47,10 @@ public final class ProcessInspection {
         int count = choices.size();
         data.putInt("total", count);
         data.putInt("pin", machine.selectedRecipe());
+        if (machine.continuous()) {
+            data.putInt("in_flight", machine.inFlight());
+            data.putBoolean("hold", machine.feedHeld());
+        }
         if (count == 0) {
             selected = null;
             return data;
@@ -76,7 +80,8 @@ public final class ProcessInspection {
                 table.amount(label("storage"), machine.storageCapacity() - machine.stored(), ProcessMachineLogic.storedPerBatch(r), "");
             table.inputs(r, ports);
         }
-        var env = machine.inspectEnvironment(ctx, ports, r, n);
+        int occupied = running && machine.continuous() ? machine.inFlight() : n;
+        var env = machine.inspectEnvironment(ctx, ports, r, occupied);
         var c = r.conditions();
         c.minTemperature().ifPresent(t -> table.temperature(label("temp"), env.temperature(), t, true));
         c.maxTemperature().ifPresent(t -> table.temperature(label("temp"), env.temperature(), t, false));
@@ -88,10 +93,11 @@ public final class ProcessInspection {
         c.requiredCapabilities().forEach((cap, need) ->
                 table.amount(Component.literal(cap.id().getPath()), env.capabilities().getOrZero(cap), need, ""));
         for (var use : r.energy()) if (use.power() > 0) {
-            long have = env.availablePower(use.medium());
+            long power = use.power() * occupied;
+            long have = env.availablePower(use.medium()) * occupied;
             table.row(Component.translatable("mi.check.power", Component.translatableWithFallback(
                     "mi.energy_medium." + use.medium().id().getPath(), use.medium().id().getPath())),
-                    Units.formatPower(have) + " / " + Units.formatPower(use.power()), have >= use.power());
+                    Units.formatPower(have) + " / " + Units.formatPower(power), have >= power);
         }
         table.outputs(r, ports, n);
         return data;

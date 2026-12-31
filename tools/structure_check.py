@@ -94,6 +94,11 @@ def check_special(name, d, known):
 
 
 def check_structure(name, d):
+    # ProcessMachineLogic caps payable work at its requested interval. Never let
+    # StructureWorld round the cadence up and silently derate a whole line.
+    period = d.get("parameters", {}).get("tick_interval", 4)
+    if d.get("logic") == "mi:process_machine" and period not in (1, 2, 4, 10, 20):
+        err(f"{name}：tick_interval={period} 不在结构调度周期内")
     keys = d.get("keys", {})
     for k in keys:
         if len(k) != 1 or k in RESERVED:

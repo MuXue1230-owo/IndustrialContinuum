@@ -1,0 +1,68 @@
+{
+  "name": "Air Separation Unit",
+  "icon": "mi:air_separation_unit_controller",
+  "category": "mi:facilities",
+  "sortnum": 56,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:air_separation_unit_controller",
+      "title": "Air Separation Unit",
+      "link_recipe": false,
+      "text": "Feed compressed air at 6–20 bar and brine at −5 °C or colder. Give nitrogen, oxygen and argon separate outlets."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Air Separation Unit",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "B": "mi:insulation",
+          "0": "mi:air_separation_unit_controller[facing=south]",
+          "C": "mi:cooling_coil",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "ABA",
+            "BCB",
+            "ADA"
+          ],
+          [
+            "AAA",
+            "ACA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Swap the shown casing for ports where needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)First run$()$(br)Use two inlets, three gas outlets, a dedicated brine return and one MV input. Set the air compressor to 8 bar. Feed 1,000 mB of air. Chill 250 mB of brine to −5 °C or below and insulate the run to the cold box.$(br2)At 24 kW one charge takes 80 ticks. Expect 780 mB nitrogen, 210 mB oxygen and 10 mB argon. Feed the 20 °C return back to the heat pump. If a tank fills, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "all four streams wait together.$(br2)With steady feed and 96 kW, one charge can leave every 20 ticks after startup. Before disconnecting, hold the feed and wait until In process reaches zero."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Return the warm brine through a byproduct port to the cold side of a heat pump. Each of the four occupied stages draws 24 kW.$(li)Structure: 3×3×4 (W×D×H); controller: Air Separation Unit Controller$(li)Ports: Fluid 0–8, Energy 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Compressed Air 1000 mB + Brine 250 mB (≤-5 °C) → Nitrogen 780 mB (High Purity) @3 bar + Oxygen 210 mB (High Purity) @3 bar + Argon 10 mB (High Purity) @3 bar + Brine 250 mB (4 s, 24 kW electric, ≥6 bar)"
+    }
+  ]
+}

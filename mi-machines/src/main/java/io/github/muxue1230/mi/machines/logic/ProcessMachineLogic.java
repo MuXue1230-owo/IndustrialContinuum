@@ -85,6 +85,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     private final @Nullable PressQuality pressQuality;
     private final ProductionQuality quality = new ProductionQuality();
     private @Nullable ProductionLot lot;
+    private final @Nullable ResidenceTrain train;
     private final int parallel;
     private final boolean parallelPerSegment;
     private final java.util.Set<ResourceLocation> batchCapabilities = new java.util.HashSet<>();
@@ -136,6 +137,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         ResourceLocation proc = ResourceLocation.tryParse(p.getString("process"));
         this.process = proc != null ? proc : MiConstants.id("none");
         this.pressQuality = PressQuality.forProcess(process);
+        this.train = p.getInt("residence_stages") > 1 ? new ResidenceTrain(p.getInt("residence_stages")) : null;
         this.parallel = Math.max(1, p.contains("parallel") ? p.getInt("parallel") : 1);
         this.parallelPerSegment = p.getBoolean("parallel_per_segment");
         for (net.minecraft.nbt.Tag t : p.getList("batch_capabilities", net.minecraft.nbt.Tag.TAG_STRING)) {
@@ -177,6 +179,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     }
 
     private int maxBatches(StructureContext ctx) {
+        if (train != null) return 1;
         return parallelPerSegment ? Math.max(1, ctx.segmentCount()) : parallel;
     }
 
@@ -217,14 +220,17 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         if (storageCapacity > 0 && stored > 0) stored = Math.max(0, stored - storageReleasePerMinute * seconds / 60.0);
 
         ProcessRecipe current = currentRecipe(rm);
-        if (progress.recipeId() != null && current == null) resetBatch(); // 配方被数据包删除
+        if (progress.recipeId() != null && current == null) {
+            if (train != null) train.clear();
+            resetBatch();
+        } // 配方被数据包删除
 
         // 没有在做的批次：找一条投料齐全的配方
         ProcessRecipe startable = null;
         int startBatches = 0;
         ReasonCode blockReason = null;
         boolean wantHeat = current != null;
-        if (current == null && quota != 0) {
+        if (current == null && quota != 0 && (train == null || !train.hold)) {
             for (RecipeHolder<ProcessRecipe> h : recipes(rm)) {
                 ProcessRecipe r = h.value();
                 int n = availableBatches(r, ports, maxBatches(ctx, r, k));
@@ -274,7 +280,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
 
         if (startable != null) {
-            batchPressure = ports.inputPressure(); // 投料后进料口可能空了：本批的工艺压力按投料时算
+            batchPressure = train == null ? ports.inputPressure() : ResidenceTrain.gasPressure(startable, ports); // 投料后进料口可能空了：本批的工艺压力按投料时算
             if (pressQuality != null) pressQuality.admit(startable, startBatches, ports);
             lot = ProductionLot.begin(process);
             if (charge != null) AlloyFurnace.take(ports, charge, lot);
@@ -313,7 +319,9 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             if (torque > 0) ports.setShaftLoad(torque);
             // 用能源的配方每次最多推进一个周期，避免空闲后累积的 dt 一次透支能源口
             int step = current.energy().isEmpty() ? dt : Math.min(dt, tickInterval);
-            Env actual = env(ctx, ports, current, batches, step);
+            if (train != null) admitNext(ctx, rm, ports, current, step);
+            int occupied = inFlight();
+            Env actual = env(ctx, ports, current, occupied, step);
             ProcessEvaluator.Check check = ProcessEvaluator.check(current, actual);
             if (!check.ok()) {
                 ctx.blocked(check.reason());
@@ -325,10 +333,14 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             double rpmRatio = rpmFactor(current, ports);
             double speed = check.speed() * rpmRatio;
             int done = progress.advance(step, speed, current.duration());
-            for (ProcessRecipe.EnergyUse use : current.energy()) {
-                ports.drawEnergy(use.medium(), Math.round(use.power() * batches * step / 20.0 * speed));
-            }
             double advanced = done > 0 ? current.duration() - before : progress.progress() - before;
+            for (ProcessRecipe.EnergyUse use : current.energy()) {
+                long work = train == null ? Math.round(use.power() * (double) batches * step * speed / 20)
+                        : Math.round(use.power() * (double) occupied * advanced / 20);
+                ports.drawEnergy(use.medium(), work);
+            }
+            if (train != null) train.advance(advanced, rpmRatio, check.speed(), ProductionLot.wear(wear),
+                    actual.temperature(), actual.cleanliness(), current);
             if (pressQuality != null) pressQuality.measure(advanced, rpmRatio, check.speed());
             if (lot != null) lot.observe(advanced, rpmRatio, check.speed(), ProductionLot.wear(wear),
                     actual.temperature(), actual.pressure(), actual.cleanliness(), current.conditions());
@@ -346,7 +358,16 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
                 if (pressQuality != null) pressQuality.commit();
                 quality.commit(lot);
                 for (WearPart w : wear) if (w.perBatch()) w.state().apply(batches, w.overheat() ? overheat : 1.0);
+                var recipeId = progress.recipeId();
+                var next = train == null ? null : train.promote();
                 resetBatch();
+                if (next != null) {
+                    progress.select(recipeId);
+                    finished = progress.advance(1, next.work, current.duration()) > 0;
+                    batchPressure = next.pressure;
+                    batches = 1;
+                    lot = next.lot;
+                }
                 ctx.running();
             } else {
                 ctx.blocked(ReasonCode.OUTPUT_FULL);
@@ -356,9 +377,31 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         ports.autoPush();
     }
 
+    private void admitNext(StructureContext ctx, RecipeManager rm, PortSet ports, ProcessRecipe r, int step) {
+        if (train == null || quota == 0 || !train.space(progress.progress(), r.duration())) return;
+        if (pinnedRecipe > 0 && recipes(rm).stream().noneMatch(h -> h.id().equals(progress.recipeId()))) return;
+        if (availableBatches(r, ports, 1) < 1) return;
+        long pressure = ResidenceTrain.gasPressure(r, ports);
+        var env = env(ctx, ports, r, batches + train.following() + 1, step);
+        var actual = new Env(env.temperature(), env.capabilities(), env.power(), pressure, env.cleanliness(),
+                r.conditions().minInputPurity().isPresent() ? inputPurity(r, ports) : env.inputPurity());
+        if (!ProcessEvaluator.check(r, actual).ok()) return;
+        var portion = ProductionLot.begin(process);
+        consumeInputs(r, ports, 1, portion);
+        train.admit(pressure, portion);
+        if (quota > 0) quota--;
+        started++;
+        ctx.markDirty();
+    }
+
     @Override
     public boolean writeControl(String field, double value) {
         switch (field) {
+            case "HOLD_FEED" -> {
+                if (train == null || !Double.isFinite(value)) return false;
+                train.hold = value > 0;
+                return true;
+            }
             case "SP" -> {
                 if (thermal == null) return false;
                 double targetC = Temperature.toCelsius(Temperature.ofKelvin(thermal.target()));
@@ -757,6 +800,9 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     }
 
     int activeBatches() { return batches; }
+    int inFlight() { return train == null ? batches : batches + train.following(); }
+    boolean continuous() { return train != null; }
+    public boolean feedHeld() { return train != null && train.hold; }
 
     private Env env(StructureContext ctx, PortSet ports, ProcessRecipe r, int batches, int step) {
         Map<EnergyMedium, Long> power = new HashMap<>();
@@ -776,8 +822,10 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         if (r.conditions().minInputPurity().isPresent()) {
             purity = lot == null ? inputPurity(r, ports) : lot.admittedPurity();
         }
-        return new Env(thermal != null ? temperature() : Temperature.AMBIENT, caps, power,
-                Math.max(ports.inputPressure(), batches > 0 && progress.recipeId() != null ? batchPressure : 0), clean, purity);
+        boolean active = batches > 0 && progress.recipeId() != null;
+        long pressure = train == null ? Math.max(ports.inputPressure(), active ? batchPressure : 0)
+                : active ? batchPressure : ResidenceTrain.gasPressure(r, ports);
+        return new Env(thermal != null ? temperature() : Temperature.AMBIENT, caps, power, pressure, clean, purity);
     }
 
     /** 进料口里配方原料的最低纯度：没带纯度组件的物品按粗制算。 */
@@ -835,6 +883,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         sink.put("recipe_select", pinnedRecipe);
         sink.put("quota", quota);
         sink.put("batches_done", started);
+        if (train != null) train.data(sink, batches);
         if (pressQuality != null) pressQuality.data(sink);
         quality.data(sink);
         if (thermal != null) {
@@ -866,6 +915,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     @Override
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.put("progress", progress.save());
+        if (train != null) train.save(tag);
         if (pressQuality != null) pressQuality.save(tag, registries);
         quality.save(tag);
         if (lot != null) lot.save(tag);
@@ -900,6 +950,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         quality.load(tag);
         lot = ProductionLot.load(tag);
         batches = tag.getInt("batches");
+        if (train != null) train.load(tag, batches > 0 && progress.recipeId() != null);
         finished = tag.getBoolean("finished");
         kelvin = tag.contains("kelvin") ? tag.getDouble("kelvin") : ThermalModel.AMBIENT_K;
         heatBuffer = tag.getDouble("heat_buffer");
@@ -921,6 +972,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     @Override
     public void writeConfig(CompoundTag tag, HolderLookup.Provider registries) {
+        if (train != null) tag.putBoolean("hold_feed", train.hold);
         if (thermal != null) {
             tag.putDouble("setpoint_k", setpointK);
             tag.putDouble("manual_heat", manualHeat);
@@ -932,6 +984,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     @Override
     public void readConfig(CompoundTag tag, HolderLookup.Provider registries) {
+        if (train != null && tag.contains("hold_feed")) train.hold = tag.getBoolean("hold_feed");
         if (tag.contains("setpoint_k")) writeControl("SP", Temperature.toCelsius(Temperature.ofKelvin(tag.getDouble("setpoint_k"))));
         if (tag.contains("manual_heat")) writeControl("HEAT", tag.getDouble("manual_heat"));
         if (reliefPressure > 0 && tag.contains("relief_setting")) {

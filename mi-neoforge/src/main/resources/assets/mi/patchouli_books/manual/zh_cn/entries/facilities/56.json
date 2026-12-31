@@ -1,0 +1,68 @@
+{
+  "name": "低温空分装置",
+  "icon": "mi:air_separation_unit_controller",
+  "category": "mi:facilities",
+  "sortnum": 56,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:air_separation_unit_controller",
+      "title": "低温空分装置",
+      "link_recipe": false,
+      "text": "接入 6–20 bar 的压缩空气和不高于 −5 °C 的盐水。氮气、氧气和氩气各留一个出口，温盐水从副产物口接回热泵冷侧。四段各占 24 kW，按在途份数配电。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "低温空分装置",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "B": "mi:insulation",
+          "0": "mi:air_separation_unit_controller[facing=south]",
+          "C": "mi:cooling_coil",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "ABA",
+            "BCB",
+            "ADA"
+          ],
+          [
+            "AAA",
+            "ACA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)首次试车$()$(br)装两个进液口、三个出液口、一个流体副产物口和一个中压进电口。把供气压缩机设为 8 bar，先送入 1,000 mB 空气。将 250 mB 盐水制冷到 −5 °C 或更低，用保温管送进冷箱。$(br2)单份耗电 24 kW，80 刻后检查三路产物。应当收到 780 mB 氮气、210 mB 氧气和 10 mB 氩气。将 20 °C 盐水接回热泵。任何一路装满，四路一起等待。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "连续供料并备足 96 kW，填满后每 20 刻可出一份。拆管前停止进料，等在途份数归零。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：低温空分装置控制器$(li)端口：流体 0–8，能源 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)压缩空气 1000 mB + 盐水 250 mB（≤-5 °C） → 氮气 780 mB（高纯） @3 bar + 氧气 210 mB（高纯） @3 bar + 氩气 10 mB（高纯） @3 bar + 盐水 250 mB（4 s，24 kW 电，≥6 bar）"
+    }
+  ]
+}

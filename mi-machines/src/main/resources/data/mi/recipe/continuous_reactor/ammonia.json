@@ -1,0 +1,44 @@
+{
+  "type": "mi:process",
+  "process": "mi:continuous_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 1,
+      "consumed": false
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:nitrogen",
+      "amount": 250,
+      "min_purity": "high"
+    },
+    {
+      "fluid": "mi:hydrogen",
+      "amount": 750
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:ammonia",
+      "amount": 500,
+      "temperature": 40,
+      "byproduct": false,
+      "pressure_bar": 4
+    }
+  ],
+  "conditions": {
+    "min_pressure": 12,
+    "capabilities": {
+      "mi:operation/heating": 1
+    }
+  },
+  "duration": 160,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 16000
+  }
+}

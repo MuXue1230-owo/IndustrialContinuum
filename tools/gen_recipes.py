@@ -289,6 +289,11 @@ CONTROLLERS3 = {"oil_pump_controller": ("steel_frame", "pump_assembly"),
                 "chemical_reactor_controller": ("machine_casing", "motor_assembly")}
 for c, (frame, key) in CONTROLLERS3.items():
     shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
+shaped("air_separation_unit_controller", ["ICI", "GBP", "SXS"], {"I": "insulation", "C": "cooling_coil",
+       "G": "gas_compressor", "B": "mi:advanced_control_board", "P": "stainless_steel_fluid_pipe",
+       "S": "mi:stainless_steel_plate", "X": "plate_heat_exchanger"})
+shaped("continuous_reactor_controller", ["SPS", "ABH", "SPS"], {"S": "mi:stainless_steel_plate",
+       "P": "stainless_steel_fluid_pipe", "A": "agitator", "B": "mi:advanced_control_board", "H": "heating_jacket"})
 shaped("agitator", ["CMC", " S ", " B "], {"C": "machine_casing", "M": "motor_assembly", "S": "machined_shaft", "B": "turbine_blade"})
 shaped("flotation_cell", ["CGC", "PMP", "CCC"], {"C": "machine_casing", "G": "industrial_glass", "P": "mi:copper_pipe", "M": "electric_motor"})
 shaped("eddy_current_separator", ["CWC", "WAW", "CMC"], {"C": "machine_casing", "W": "copper_coil", "A": "mi:aluminum_plate", "M": "electric_motor"})

@@ -81,7 +81,7 @@ public final class IoCatalog {
         if (feedback(k)) return Point.input(BOOL);
         if (k.endsWith(".REPLACE")) return new Point(BOOL, true, true, 0, 1, 0);
         return switch (k) {
-            case "RUN", "CLOSE", "INVERTING", "SOFT", "UNLOAD", "REDUCE", "BYPASS" ->
+            case "RUN", "CLOSE", "INVERTING", "SOFT", "UNLOAD", "REDUCE", "BYPASS", "HOLD_FEED" ->
                     new Point(BOOL, true, true, 0, 1, 0);
             case "RESET", "TARE", "SEAL" -> new Point(BOOL, false, true, 0, 1, 0);
             case "TARGET" -> new Point(INT, true, true, -20, 100_000_000, 0);

@@ -1,0 +1,64 @@
+{
+  "kind": "fixed",
+  "controller": "mi:air_separation_unit_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "I": "mi:insulation",
+    "X": "mi:cooling_coil",
+    "G": "mi:industrial_glass",
+    "P": {
+      "port": [
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CIC",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "PXP",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CGC",
+        "IXI",
+        "CIC"
+      ]
+    },
+    {
+      "rows": [
+        "CPC",
+        "PIP",
+        "CPC"
+      ]
+    }
+  ],
+  "ports": {
+    "fluid": {
+      "min": 0,
+      "max": 8
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:air_separation_unit",
+    "tick_interval": 4,
+    "residence_stages": 4,
+    "relief_pressure_bar": 20
+  }
+}

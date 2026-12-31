@@ -66,6 +66,8 @@
     "mi:assembly_station_controller",
     "mi:oil_pump_controller",
     "mi:petrochemical_plant_controller",
+    "mi:air_separation_unit_controller",
+    "mi:continuous_reactor_controller",
     "mi:chemical_reactor_controller",
     "mi:brick_furnace_controller",
     "mi:direct_reduction_furnace_controller",

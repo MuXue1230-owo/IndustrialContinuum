@@ -23,7 +23,8 @@ ORDER = ["brick_furnace", "coke_oven", "blast_furnace", "hot_stove", "converter"
               "rectifier_station", "inverter_station", "grid_forming_inverter", "dcdc_converter", "hvdc_converter_station",
               "heat_treatment_furnace", "forge_press", "drawing_bench",
               "flue_gas_scrubber", "water_treatment_plant", "tailings_pond", "cubic_press", "seawater_intake", "reverse_engineering_lab",
-              "steam_engine", "steam_hammer", "mining_rig"]
+              "steam_engine", "steam_hammer", "mining_rig",
+              "air_separation_unit", "continuous_reactor"]
 
 
 def load_lang(code):
@@ -151,8 +152,14 @@ def generate(code):
 
     def fmt_recipe(r):
         ins = [f"{ing(i)} ×{i['count']}" for i in r.get("item_inputs", [])]
-        ins += [f"{name(f['fluid'])} {f['amount']} mB" + (t["paren"].format(f"≥{f['min_temperature']} °C") if "min_temperature" in f else "")
-                for f in r.get("fluid_inputs", [])]
+        for f in r.get("fluid_inputs", []):
+            spec = f"{name(f['fluid'])} {f['amount']} mB"
+            for bound, op in (("min_", "≥"), ("max_", "≤")):
+                if bound + "temperature" in f:
+                    spec += t["paren"].format(f"{op}{f[bound + 'temperature']} °C")
+                if bound + "purity" in f:
+                    spec += t["paren"].format(op + LANG["mi.purity." + f[bound + "purity"]])
+            ins.append(spec)
         outs = []
         for o in r.get("item_outputs", []):
             s = f"{name(o['result']['id'])} ×{o['result']['count']}"
@@ -167,6 +174,8 @@ def generate(code):
             outs.append(s)
         for o in r.get("fluid_outputs", []):
             s = f"{name(o['fluid'])} {o['amount']} mB"
+            if "purity" in o:
+                s += t["paren"].format(LANG["mi.purity." + o["purity"]])
             if "pressure_bar" in o:
                 s += f" @{o['pressure_bar']} bar"
             outs.append(s)

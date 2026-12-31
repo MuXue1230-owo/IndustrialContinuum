@@ -1,0 +1,79 @@
+{
+  "name": "Continuous Reactor",
+  "icon": "mi:continuous_reactor_controller",
+  "category": "mi:facilities",
+  "sortnum": 57,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:continuous_reactor_controller",
+      "title": "Continuous Reactor",
+      "link_recipe": false,
+      "text": "Stagger up to four charges of the same recipe. A heating jacket supports ammonia and silicon, an agitator with a cooling coil handles polymers."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Continuous Reactor",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:continuous_reactor_controller[facing=south]",
+          "C": "mi:agitator"
+        },
+        "pattern": [
+          [
+            "ABA",
+            "BBB",
+            "BBB",
+            "ABA"
+          ],
+          [
+            "BBB",
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "BCB",
+            "BCB",
+            "B0B"
+          ],
+          [
+            "ABA",
+            "BBB",
+            "BBB",
+            "ABA"
+          ]
+        ]
+      },
+      "text": "Swap the shown casing for ports where needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)First run$()$(br)Fit a heating jacket. Place one iron ingot in the item input. Use separate compressors for high-purity nitrogen and hydrogen. Set both to 14 bar and feed 250 and 750 mB respectively. Expect 500 mB of ammonia and the ingot still in the input.$(br2)Test a second line with an agitator and a cooling coil. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Feed one catalyst and 1,000 mB of butadiene at 8–20 bar. Collect twelve rubber and one spent catalyst. Reclaim three catalysts from four spent charges and 200 mB hydrogen in the original stirred chemical reactor.$(br2)For fertilizer, mix gypsum with ammonia, oxygen and water. Take a stack to your farm and use it like bone meal."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Stop the feed and let the line drain before changing chemistry.$(li)Structure: 3×4×4 (W×D×H); controller: Continuous Reactor Controller$(li)Ports: Item 0–5, Fluid 0–6, Energy 1–1$(li)2 module slot(s): Agitator, Vanadium Pentoxide Catalyst Bed, Cooling Coil, Heating Jacket"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Iron Ingot (not consumed) ×1 + Nitrogen 250 mB (≥High Purity) + Hydrogen 750 mB → Ammonia 500 mB @4 bar (8 s, 16 kW electric, ≥12 bar, heating jacket)$(li)Trichlorosilane 1000 mB (≥Electronic Grade) + Hydrogen 500 mB + Argon 100 mB (≥High Purity) → Polysilicon ×2 + Chlorine 250 mB (24 s, 30 kW electric, heating jacket)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Gypsum ×1 + Ammonia 250 mB + Oxygen 200 mB + Water 100 mB → Mineral Fertilizer ×6 (6 s, 9 kW electric, agitator)$(li)Polymerization Catalyst ×1 + Ethylene 2000 mB → Polyethylene Pellets ×16 + Spent Polymerization Catalyst ×1 (28 s, 16 kW electric, ≥10 bar, agitator, cooling coil)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Polymerization Catalyst ×1 + Butadiene 1000 mB → Synthetic Rubber ×12 + Spent Polymerization Catalyst ×1 (28 s, 16 kW electric, ≥8 bar, agitator, cooling coil)"
+    }
+  ]
+}

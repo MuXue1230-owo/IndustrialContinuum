@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "ABH",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "P": {
+      "item": "mi:stainless_steel_fluid_pipe"
+    },
+    "A": {
+      "item": "mi:agitator"
+    },
+    "B": {
+      "item": "mi:advanced_control_board"
+    },
+    "H": {
+      "item": "mi:heating_jacket"
+    }
+  },
+  "result": {
+    "id": "mi:continuous_reactor_controller",
+    "count": 1
+  }
+}

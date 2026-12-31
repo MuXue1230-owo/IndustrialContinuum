@@ -1,0 +1,45 @@
+{
+  "type": "mi:process",
+  "process": "mi:continuous_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:gypsum"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:ammonia",
+      "amount": 250
+    },
+    {
+      "fluid": "mi:oxygen",
+      "amount": 200
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 100
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:mineral_fertilizer",
+        "count": 6
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:stirring": 1
+    }
+  },
+  "duration": 120,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 9000
+  }
+}

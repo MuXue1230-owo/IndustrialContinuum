@@ -280,6 +280,7 @@ recipe("electric_arc_furnace", "cryolite", [("mi:cryolite", 4)], [], [], [("mi:m
 
 # ======================== 流体热物性 ========================
 GASES = {"blast_furnace_gas": {}, "hot_air": {}, "coke_oven_gas": {}, "compressed_air": {},
+         "nitrogen": {}, "oxygen": {}, "argon": {},
          "exhaust_steam": {"boiling_point": 100},
          "low_pressure_steam": {"boiling_point": 100}, "high_pressure_steam": {"boiling_point": 100},
          "sulfur_dioxide": {"hazardous": True}, "chlorine": {"hazardous": True, "corrosive": True},
@@ -535,6 +536,55 @@ deposit("rock_salt", biomes="#c:is_dry/overworld")
 
 # ======================== 材料与冶金：海水、热处理、成形、废料 ========================
 HEAT = {"mi:operation/heating": 1}
+# 冷箱把压缩、制冷和三股产品接到同一条可停料的管线上；最后一股为回流盐水。
+structure("air_separation_unit", {
+    "kind": "fixed", "controller": "mi:air_separation_unit_controller",
+    "keys": {"C": "mi:machine_casing", "I": "mi:insulation", "X": "mi:cooling_coil", "G": "mi:industrial_glass",
+             "P": port(["fluid", "energy"])},
+    "layers": [{"rows": ["CCC", "CIC", "CCC"]},
+               {"rows": ["P@P", "PXP", "CPC"]},
+               {"rows": ["CGC", "IXI", "CIC"]},
+               {"rows": ["CPC", "PIP", "CPC"]}],
+    "ports": {"fluid": {"min": 6, "max": 8}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:air_separation_unit", "tick_interval": 4, "residence_stages": 4, "relief_pressure_bar": 20}})
+recipe("air_separation_unit", "air", [], [("mi:compressed_air", 1000), ("mi:brine", 250, {"max_temperature": -5})], [],
+       [("mi:nitrogen", 780, 20, False, 3, {"purity": "high"}), ("mi:oxygen", 210, 20, False, 3, {"purity": "high"}),
+        ("mi:argon", 10, 20, False, 3, {"purity": "high"}), ("mi:brine", 250, 20, True)],
+       duration=80, energy=("electric", 24000), conditions={"min_pressure": 6})
+
+structure("continuous_reactor", {
+    "kind": "fixed", "controller": "mi:continuous_reactor_controller",
+    "keys": {"C": "mi:machine_casing", "P": port(["item", "fluid", "energy"]), "W": WINDOW,
+             "S": "mi:steel_frame", "1": {"slot": "module_1"}, "2": {"slot": "module_2"}},
+    "slots": {"module_1": {"modules": REACTOR_MODULES, "required": False},
+              "module_2": {"modules": REACTOR_MODULES, "required": False}},
+    "layers": [{"rows": ["SCS", "CCC", "CCC", "SCS"]},
+               {"rows": ["P@P", "P1P", "P2P", "CPC"]},
+               {"rows": ["CWC", "WCW", "WCW", "CWC"]},
+               {"rows": ["SPS", "PCP", "PCP", "SPS"]}],
+    "ports": {"item": {"min": 1, "max": 5}, "fluid": {"min": 1, "max": 6}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:continuous_reactor", "tick_interval": 4, "residence_stages": 4, "relief_pressure_bar": 20}})
+recipe("continuous_reactor", "ammonia", [("minecraft:iron_ingot", 1, False)],
+       [("mi:nitrogen", 250, {"min_purity": "high"}), ("mi:hydrogen", 750)], [], [("mi:ammonia", 500, 40, False, 4)],
+       duration=160, energy=("electric", 16000), conditions={"min_pressure": 12, "capabilities": HEAT})
+recipe("continuous_reactor", "mineral_fertilizer", [("mi:gypsum", 1)],
+       [("mi:ammonia", 250), ("mi:oxygen", 200), ("minecraft:water", 100)],
+       [("mi:mineral_fertilizer", 6)], duration=120, energy=("electric", 9000), conditions={"capabilities": STIR})
+recipe("continuous_reactor", "argon_deposition", [],
+       [("mi:trichlorosilane", 1000, {"min_purity": "electronic"}), ("mi:hydrogen", 500),
+        ("mi:argon", 100, {"min_purity": "high"})],
+       [("mi:polysilicon", 2)], [("mi:chlorine", 250, 60, True)], duration=480, energy=("electric", 30000),
+       conditions={"capabilities": HEAT}, purity="electronic")
+for product, feed, mb, count, bar in [("polyethylene", "ethylene", 2000, 16, 10), ("synthetic_rubber", "butadiene", 1000, 12, 8)]:
+    recipe("continuous_reactor", product, [("mi:polymerization_catalyst", 1)], [(f"mi:{feed}", mb)],
+           [(f"mi:{product}", count), ("mi:spent_polymer_catalyst", 1, 1, True)],
+           duration=560, energy=("electric", 16000),
+           conditions={"min_pressure": bar, "capabilities": {"mi:stirring": 1, "mi:cooling": 1}})
+recipe("chemical_reactor", "regenerate_polymer_catalyst", [("mi:spent_polymer_catalyst", 4)], [("mi:hydrogen", 200)],
+       [("mi:polymerization_catalyst", 3)], duration=240, energy=("electric", 8000), conditions={"capabilities": STIR}, priority=-100)
+
 # 海水泵抽的海水在反应釜里加热蒸浓成盐水（4:1），供氯碱电解
 recipe("chemical_reactor", "seawater_brine", [], [("mi:seawater", 2000)], [], [("mi:brine", 500, 60)],
        duration=200, energy=("electric", 8000), conditions={"capabilities": HEAT})

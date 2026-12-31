@@ -1,0 +1,46 @@
+{
+  "type": "mi:process",
+  "process": "mi:continuous_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:polymerization_catalyst"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:ethylene",
+      "amount": 2000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:polyethylene",
+        "count": 16
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:spent_polymer_catalyst",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_pressure": 10,
+    "capabilities": {
+      "mi:stirring": 1,
+      "mi:cooling": 1
+    }
+  },
+  "duration": 560,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 16000
+  }
+}

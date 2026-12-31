@@ -43,6 +43,30 @@
     {
       "type": "patchouli:text",
       "text": "$(li)$(l)Chemical Reactor$() (3×3×4, 2 module slots, 20 bar relief valve): handles standalone polymerization, naphtha → butadiene → synthetic rubber, TiCl₄ / V₂O₅, catalysts, flotation reagent, copper-clad boards, cutting fluid, Haber ammonia, tungsten chemistry, EAF dust zinc recovery, plastic pyrolysis, seawater concentration and vanadium electrolyte."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)From air separation to continuous processing$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Drain the supply line. Change the compressor from its 150 bar default to 8 bar before connecting the blower. Run brine through the cold side of a heat pump and cooling water through the hot side. Insulate the route to the cold box and deliver brine at −5 °C or colder. Reserve separate tanks for nitrogen, oxygen and argon. Return the 20 °C brine from the byproduct port to the pump."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Supply MV and try 1,000 mB of air with 250 mB of brine. After 80 ticks expect 780 mB high-purity nitrogen, 210 mB oxygen and 10 mB argon. With all four stages occupied, budget 96 kW for one charge every 20 ticks. If discharge stops, check the small argon tank and the return line first.$(li)Compress nitrogen and electrolytic hydrogen separately to 14 bar. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Equip the continuous reactor with a heating jacket and leave an iron ingot in the input. Each 250 mB of high-purity nitrogen and 750 mB of hydrogen yield 500 mB of ammonia. Mix ammonia, oxygen, water and gypsum in an agitated line for fertilizer you can use directly on crops. Use the argon in a heated line for electronic-grade polysilicon deposition."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)To switch products, press D, select Ports and hold the feed. When the in-process count reaches zero, reconnect the pipes and resume feeding. A PLC can write $(#155A63)HOLD_FEED$() and read $(#155A63)IN_FLIGHT$() and $(#155A63)FLOW_STAGES$(). A power cut pauses the line with the contents still inside."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Fit an agitator and cooling coil for polyethylene or rubber. Each charge returns one spent catalyst. Regenerate four spent charges with 200 mB hydrogen in an ordinary stirred chemical reactor. You get three fresh charges back, so add one for every four used."
     }
   ]
 }

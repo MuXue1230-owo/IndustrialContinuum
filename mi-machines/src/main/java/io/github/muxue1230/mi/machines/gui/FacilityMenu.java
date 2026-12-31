@@ -42,7 +42,7 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
     private final List<ItemPortBlockEntity> inPorts = new ArrayList<>();
     private final List<ItemPortBlockEntity> outPorts = new ArrayList<>();
     public static final int INSPECT = 5, BACK = 6, PREVIOUS = 7, NEXT = 8, PIN = 9, AUTO = 10;
-    public static final int LESS = 11, MORE = 12;
+    public static final int LESS = 11, MORE = 12, HOLD_FEED = 13, RESUME_FEED = 14;
     private @Nullable ProcessInspection inspection;
     private int selIn, selOut;
     private CompoundTag data = new CompoundTag();
@@ -168,7 +168,10 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
                 if (id == NEXT || id == PREVIOUS) inspection.step(id == NEXT ? 1 : -1);
                 else {
                     if (p.isSpectator() || !p.mayBuild() || !p.level().mayInteract(p, pos)) return false;
-                    if (id == PIN) {
+                    if (id == HOLD_FEED || id == RESUME_FEED) {
+                        if (!machine.writeControl("HOLD_FEED", id == HOLD_FEED ? 1 : 0)) return false;
+                        be.setChanged();
+                    } else if (id == PIN) {
                         if (!inspection.pin(be.context(), machine)) return false;
                     } else if (id == AUTO) {
                         machine.selectRecipe(0);

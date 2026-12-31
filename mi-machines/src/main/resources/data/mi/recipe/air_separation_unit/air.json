@@ -1,0 +1,55 @@
+{
+  "type": "mi:process",
+  "process": "mi:air_separation_unit",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:compressed_air",
+      "amount": 1000
+    },
+    {
+      "fluid": "mi:brine",
+      "amount": 250,
+      "max_temperature": -5
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:nitrogen",
+      "amount": 780,
+      "temperature": 20,
+      "byproduct": false,
+      "pressure_bar": 3,
+      "purity": "high"
+    },
+    {
+      "fluid": "mi:oxygen",
+      "amount": 210,
+      "temperature": 20,
+      "byproduct": false,
+      "pressure_bar": 3,
+      "purity": "high"
+    },
+    {
+      "fluid": "mi:argon",
+      "amount": 10,
+      "temperature": 20,
+      "byproduct": false,
+      "pressure_bar": 3,
+      "purity": "high"
+    },
+    {
+      "fluid": "mi:brine",
+      "amount": 250,
+      "temperature": 20,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_pressure": 6
+  },
+  "duration": 80,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 24000
+  }
+}
