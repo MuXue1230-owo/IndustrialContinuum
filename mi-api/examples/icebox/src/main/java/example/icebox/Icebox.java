@@ -24,6 +24,7 @@ public final class Icebox {
     private static final ResourceLocation SEALED = ResourceLocation.fromNamespaceAndPath("mi_storage", "sealed");
 
     public Icebox(IEventBus bus) {
+        TestLoad.register(bus);
         bus.addListener(this::setup);
     }
 

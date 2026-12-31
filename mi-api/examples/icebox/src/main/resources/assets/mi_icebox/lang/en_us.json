@@ -1,3 +1,5 @@
 {
+  "block.mi_icebox.test_load": "LV Test Load",
+  "mi_icebox.charge": "%s · %s / %s J · RUN = %s",
   "mi_icebox.error.too_large": "Inventory exceeds the scan budget"
 }

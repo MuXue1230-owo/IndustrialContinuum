@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mi_icebox:block/test_load"
+    }
+  }
+}

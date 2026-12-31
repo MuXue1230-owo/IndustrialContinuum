@@ -11,7 +11,7 @@
 
 ## 动手做一个衍生模组
 
-按[蓝冰示例](examples/icebox/README.md)生成独立 JAR。示例用 0.8.0 的仓储条件、库存视图和 PLC 接口。在游戏中给中控烧录两行 ST，下一次扫描即可取得箱子里的蓝冰数量。可从示例直接复制 Gradle 配置和模组入口。
+按[低压负载与蓝冰示例](examples/icebox/README.md)生成独立 JAR。示例只依赖公开的 0.8.0 接口。在本分支的 Core 上，用低压线给独立方块充入 1000 J，再用 PLC 读取储量、切换输入。还可以烧录两行 ST，在下一次扫描取得箱子里的蓝冰数量。Gradle 配置和模组入口可直接复用。
 
 ## 接入现有 NeoForge 项目
 
@@ -242,9 +242,9 @@ CI 固定使用 [Physics 341f9f95](https://github.com/MuXue1230-owo/ModernIndust
 
 ```sh
 ./gradlew -p mi-api/examples/icebox jar
-./gradlew :mi-neoforge:runGameTestServer "-Pmi_test_storage_jar=/absolute/path/to/storage.jar" -Pmi_test_icebox_jar=mi-api/examples/icebox/build/libs/mi-icebox-1.0.0.jar
+./gradlew :mi-neoforge:runGameTestServer "-Pmi_test_storage_jar=/absolute/path/to/storage.jar" "-Pmi_test_icebox_jar=mi-api/examples/icebox/build/libs/mi-icebox-1.1.0.jar"
 ```
 
-检查日志中的 `[MI-COMPAT-RUN] Storage provider` 和两条 `[MI-COMPAT-RUN] IceboxGameTests`。装有 `mi_storage` 时，还应看到 `Storage rack + access port -> PLC: 1 + 5 in, 2 out, 4 left`。这项测试放置实际货架和存取口，先建托再补货，校验库存、模拟操作和 PLC 程序每次读到的数量。没有 Storage 文件时可单独运行[蓝冰示例](examples/icebox/README.md)，检查条件、库存预留与 PLC 回执。
+检查日志中的 `[MI-COMPAT-RUN] Storage provider` 和三条 `[MI-COMPAT-RUN] IceboxGameTests`。装有 `mi_storage` 时，还应看到 `Storage rack + access port -> PLC: 1 + 5 in, 2 out, 4 left`。这项测试放置实际货架和存取口，先建托再补货，校验库存、模拟操作和 PLC 程序每次读到的数量。没有 Storage 文件时可单独运行[独立附属示例](examples/icebox/README.md)，检查低压供电、PLC 读写、设备存盘与蓝冰指令回执。
 
 做端到端验收时，用 Storage 的真实入库口分别投入带自定义名的蓝冰与普通蓝冰，核对封闭、温度达标与超温三种情况。再按原物品组件预留和提取，确认入出库事件各对应一次实际转移。对未提取的批次保存、卸载区块、重读后再查数量。只通过注册检查仍需完成这些验证。Physics 使用专用测试世界，请单独运行。

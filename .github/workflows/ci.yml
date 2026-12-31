@@ -124,8 +124,8 @@ jobs:
             args: "-Pwithout_patchouli"
             min_runs: 0
           - combo: addons
-            args: "-Pmi_test_icebox_jar=mi-api/examples/icebox/build/libs/mi-icebox-1.0.0.jar"
-            min_runs: 2
+            args: "-Pmi_test_icebox_jar=mi-api/examples/icebox/build/libs/mi-icebox-1.1.0.jar"
+            min_runs: 3
           - combo: create
             args: "-Pwith_create"
             min_runs: 7
@@ -173,6 +173,7 @@ jobs:
           if [ "${{ matrix.combo }}" = addons ]; then
             grep -F '[MI-COMPAT-RUN] IceboxGameTests.publishedStorageHook' gametest.log
             grep -F '[MI-COMPAT-RUN] IceboxGameTests.publishedCommandRunsOnProgramRom' gametest.log
+            grep -F '[MI-COMPAT-RUN] Icebox LV + PLC: 0 J stopped, 1000 J enabled, reload OK' gametest.log
           fi
       - name: Test a pinned Physics binary against this checkout
         if: matrix.combo == 'addons'

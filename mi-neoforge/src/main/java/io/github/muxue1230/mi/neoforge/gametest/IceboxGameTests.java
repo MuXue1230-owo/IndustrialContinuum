@@ -2,12 +2,19 @@ package io.github.muxue1230.mi.neoforge.gametest;
 
 import io.github.muxue1230.mi.api.MiApi;
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.control.ControlPoint;
+import io.github.muxue1230.mi.api.energy.CurrentType;
+import io.github.muxue1230.mi.api.energy.EnergyPort;
 import io.github.muxue1230.mi.api.plc.PlcCall;
 import io.github.muxue1230.mi.api.storage.StorageEnvironment;
 import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.core.MiCore;
 import io.github.muxue1230.mi.machines.MiControl;
+import io.github.muxue1230.mi.machines.MiPower;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
+import io.github.muxue1230.mi.machines.power.CreativeSourceBlock.CreativeSourceBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +36,61 @@ import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.put;
 @PrefixGameTestTemplate(false)
 public final class IceboxGameTests {
     private IceboxGameTests() {}
+
+    /** No Core interfaces on the appliance, and no fixture classes on the Core compile classpath. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void publishedLoadRunsOnCableAndProgramRom(GameTestHelper h) {
+        var id = ResourceLocation.parse("mi_icebox:test_load");
+        var version = net.neoforged.fml.ModList.get().getModContainerById("mi_icebox")
+                .map(mod -> mod.getModInfo().getVersion().toString()).orElse("");
+        if (version.equals("1.0.0") && !BuiltInRegistries.BLOCK.containsKey(id)) {
+            MiCore.LOGGER.info("[MI-COMPAT-SKIP] Icebox 1.0.0 predates the LV appliance");
+            h.succeed();
+            return;
+        }
+        if (!CompatTestGuard.requireModLoaded(h, "mi_icebox", "IceboxGameTests.publishedLoadRunsOnCableAndProgramRom")) return;
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(3, 3, 3));
+        var appliance = BuiltInRegistries.BLOCK.getOptional(id).orElseThrow();
+        put(h, pos, appliance.defaultBlockState());
+        var load = level.getBlockEntity(pos);
+        check(h, load instanceof EnergyPort && load instanceof ControlPoint, "Missing public contracts");
+        var power = (EnergyPort) load;
+        var control = (ControlPoint) load;
+        check(h, power.insert(2_000, true) == 1_000 && power.acceptable() == 1_000
+                && control.readControl("") == 0, "A quote charged the load");
+        put(h, pos.east(), MiControl.DATA_CABLE.get().defaultBlockState());
+        put(h, pos.east(2), MiControl.FACTORY_CONTROLLER.get().defaultBlockState());
+        var plc = (PlcBlockEntity) level.getBlockEntity(pos.east(2));
+        PlcGameTests.equipStandard(plc);
+        plc.setRunning(false);
+        check(h, plc.writeProgramToRom("icebox.RUN := 0;") && plc.step(level)
+                && control.readControl("RUN") == 0, "PLC could not inhibit input " + plc.buildError() + plc.missing());
+        put(h, pos.west(2), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        ((CreativeSourceBlockEntity) level.getBlockEntity(pos.west(2))).setCurrent(CurrentType.DC);
+        put(h, pos.west(), MiPower.LV_CABLE.get().defaultBlockState());
+        h.runAfterDelay(12, () -> {
+            check(h, power.acceptable() == 0 && control.readControl("") == 0, "Stopped load took energy");
+            check(h, plc.writeProgramToRom("sample := icebox.joules;\nfilled := icebox.full;\nicebox.RUN := 1;")
+                    && plc.step(level) && power.acceptable() == 1_000, "PLC enable " + plc.buildError() + plc.missing());
+            h.runAfterDelay(25, () -> {
+                check(h, plc.step(level) && plc.missing().isEmpty() && plc.variables().getOrDefault("sample", -1d) == 1_000
+                        && plc.variables().getOrDefault("filled", -1d) == 1, "Missing LV input " + plc.variables() + plc.missing());
+                check(h, power.extract(1, false) == 0 && power.acceptable() == 0, "A sink became a source");
+                control.setLabel("coldstore");
+                control.writeControl("RUN", 0);
+                var saved = load.saveWithFullMetadata(level.registryAccess());
+                put(h, pos, Blocks.AIR.defaultBlockState());
+                put(h, pos, appliance.defaultBlockState());
+                var restored = level.getBlockEntity(pos);
+                restored.loadWithComponents(saved, level.registryAccess());
+                check(h, restored != load && restored instanceof ControlPoint cp && cp.label().equals("coldstore")
+                        && cp.readControl("") == 1_000 && cp.readControl("RUN") == 0, "Load lost its stored state");
+                MiCore.LOGGER.info("[MI-COMPAT-RUN] Icebox LV + PLC: 0 J stopped, 1000 J enabled, reload OK");
+                h.succeed();
+            });
+        });
+    }
 
     @GameTest(template = TEMPLATE)
     public static void publishedStorageHook(GameTestHelper h) {

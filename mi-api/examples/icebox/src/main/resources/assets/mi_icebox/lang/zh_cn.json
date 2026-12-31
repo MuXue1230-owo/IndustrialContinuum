@@ -1,3 +1,5 @@
 {
+  "block.mi_icebox.test_load": "低压测试负载",
+  "mi_icebox.charge": "%s · %s / %s J · RUN = %s",
   "mi_icebox.error.too_large": "库存槽位数超过单次扫描预算"
 }
