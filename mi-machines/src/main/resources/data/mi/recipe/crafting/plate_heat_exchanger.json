@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "PSP",
+    "CPC"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "S": {
+      "item": "mi:machine_casing"
+    },
+    "P": {
+      "item": "mi:steel_fluid_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:plate_heat_exchanger",
+    "count": 1
+  }
+}

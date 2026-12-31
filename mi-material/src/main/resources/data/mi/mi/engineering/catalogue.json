@@ -1183,6 +1183,11 @@
       "air_blower",
       "flotation_cell",
       "gas_compressor",
+      "plate_heat_exchanger",
+      "steam_header",
+      "surface_condenser",
+      "cooling_tower",
+      "industrial_heat_pump",
       "outfall",
       "pump_assembly",
       "seawater_pump",
@@ -1305,6 +1310,10 @@
   "heavy_oil": {
     "fluid": "mi:heavy_oil",
     "thermal_w_mk": 0.16
+  },
+  "exhaust_steam": {
+    "fluid": "mi:exhaust_steam",
+    "thermal_w_mk": 0.038
   },
   "high_pressure_steam": {
     "fluid": "mi:high_pressure_steam",

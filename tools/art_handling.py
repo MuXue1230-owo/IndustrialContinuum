@@ -151,3 +151,82 @@ def apply(w):
         el((0,6,6),(2,10,10),'warn'), el((14,6,6),(16,10,10),'warn')])
     for id in ('freight_crate', 'molten_ladle'):
         w.json('models/item/' + id + '.json', {'parent': 'mi:block/' + id})
+
+    # Red inlet, amber outlet and an isolated teal-to-blue secondary circuit.
+    fan = skin(STEEL_DK, 177)
+    for x in range(2,14):
+        for y in range(2,14):
+            u, v = x - 7.5, y - 7.5
+            if u*u + v*v < 35:
+                plot(fan, [(x,y)], GRAPHITE_DK if (abs(u) > abs(v)) == (u*v > 0) else STEEL)
+    fill(fan, (6,6,9,9), STEEL_DK)
+    jacket = skin((114, 122, 123), 174, False)
+    for y in (3, 12):
+        fill(jacket, (0,y,15,y), GRAPHITE)
+        fill(jacket, (0,y+1,15,y+1), STEEL_LT)
+    palette.update(copper=w.tex('steam_header_copper', skin((178,86,51), 176, False)),
+                   weld=w.tex('steam_header_weld', jacket), fan=w.tex('cooling_tower_fan', fan))
+    block('plate_heat_exchanger', [
+        el((0, 0, 0), (16, 2, 16), 'base'),
+        el((5, 5, 0), (11, 11, 2), 'warn'),
+        el((5, 5, 14), (11, 11, 16), 'copper'),
+        el((0, 5, 5), (2, 11, 11), 'blue'),
+        el((14, 5, 5), (16, 11, 11), 'enamel'),
+        el((2, 2, 2), (14, 13, 4), 'copper'),
+        el((2, 2, 12), (14, 13, 14), 'copper'),
+        el((2, 3, 4), (14, 12, 12), 'dark'),
+        el((3, 2, 4), (13, 14, 5), 'skin'),
+        el((3, 2, 6), (13, 14, 7), 'skin'),
+        el((3, 2, 8), (13, 14, 9), 'skin'),
+        el((3, 2, 10), (13, 14, 11), 'skin'),
+        el((5, 13, 2), (11, 14, 4), 'arrow'),
+    ])
+    block('steam_header', [
+        el((0, 0, 0), (16, 2, 16), 'base'),
+        el((5, 5, 0), (11, 11, 2), 'warn'),
+        el((5, 5, 14), (11, 11, 16), 'copper'),
+        el((0, 5, 5), (2, 11, 11), 'warn'),
+        el((14, 5, 5), (16, 11, 11), 'warn'),
+        el((2, 4, 2), (14, 12, 14), 'weld'),
+        el((3, 2, 3), (5, 4, 13), 'skin'),
+        el((11, 2, 3), (13, 4, 13), 'skin'),
+        el((3, 12, 4), (6, 15, 7), 'glass'),
+        el((9, 12, 8), (12, 15, 11), 'drive'),
+        el((6, 12, 2), (10, 13, 6), 'arrow'),
+    ])
+    block('surface_condenser', [
+        el((0, 0, 0), (16, 2, 16), 'base'),
+        el((5, 5, 0), (11, 11, 2), 'warn'),
+        el((5, 5, 14), (11, 11, 16), 'copper'),
+        el((0, 5, 5), (2, 11, 11), 'blue'),
+        el((14, 5, 5), (16, 11, 11), 'enamel'),
+        el((2, 2, 2), (14, 12, 14), 'pale'),
+        el((3, 12, 3), (13, 13, 13), 'base'),
+        el((3, 13, 3), (4, 15, 13), 'copper'),
+        el((6, 13, 3), (7, 15, 13), 'copper'),
+        el((9, 13, 3), (10, 15, 13), 'copper'),
+        el((12, 13, 3), (13, 15, 13), 'copper'),
+        el((5, 12, 1), (11, 13, 3), 'arrow'),
+    ])
+    block('cooling_tower', [
+        el((0, 0, 0), (16, 2, 16), 'base'),
+        el((5, 5, 0), (11, 11, 2), 'warn'),
+        el((5, 5, 14), (11, 11, 16), 'copper'),
+        el((2, 2, 2), (14, 6, 14), 'base'),
+        el((3, 6, 2), (13, 11, 14), 'drive'),
+        el((4, 11, 4), (12, 13, 12), 'skin'),
+        el((2, 13, 2), (14, 15, 14), 'fan'),
+        el((5, 11, 1), (11, 12, 4), 'arrow'),
+    ])
+    block('industrial_heat_pump', [
+        el((0, 0, 0), (16, 2, 16), 'base'),
+        el((5, 5, 0), (11, 11, 2), 'warn'),
+        el((5, 5, 14), (11, 11, 16), 'copper'),
+        el((0, 5, 5), (2, 11, 11), 'blue'),
+        el((14, 5, 5), (16, 11, 11), 'enamel'),
+        el((2, 2, 2), (14, 13, 14), 'skin'),
+        el((3, 13, 3), (8, 15, 13), 'drive'),
+        el((9, 13, 3), (13, 15, 13), 'copper'),
+        el((5, 12, 1), (11, 13, 2), 'arrow'),
+        el((11, 7, 1), (14, 11, 2), 'glass'),
+    ])

@@ -69,6 +69,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
     private final io.github.muxue1230.mi.core.machine.WearState blades;
 
     private double rpm;
+    private boolean externalExhaust;
     private double power;
     private double flow;
     /** 调速阀开度 0..1；manual < 0 为自动调节，否则为控制器写入的开度。 */
@@ -340,17 +341,21 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         ServerLevel level = ctx.level();
         List<FluidPortBlockEntity> in = new ArrayList<>();
         List<FluidPortBlockEntity> out = new ArrayList<>();
+        List<FluidPortBlockEntity> exhaust = new ArrayList<>();
         List<EnergyPortBlockEntity> electric = new ArrayList<>();
         List<EnergyPortBlockEntity> shaft = new ArrayList<>();
         for (PortInfo p : ctx.ports()) {
             var be = level.getBlockEntity(p.pos());
             if (be instanceof FluidPortBlockEntity fp) {
                 if (p.role() == PortRole.INPUT) in.add(fp);
-                else if (p.role() == PortRole.OUTPUT || p.role() == PortRole.BYPRODUCT) out.add(fp);
+                else if (p.role() == PortRole.OUTPUT) out.add(fp);
+                else if (p.role() == PortRole.BYPRODUCT) exhaust.add(fp);
             } else if (be instanceof EnergyPortBlockEntity ep && ep.isProducer()) {
                 (ep.medium().equals(EnergyMedium.MECHANICAL) ? shaft : electric).add(ep);
             }
         }
+        externalExhaust = !exhaust.isEmpty();
+        for (var port : exhaust) port.autoPush();
         int step = Math.min(dt, 20);
         int stages = Math.max(1, ctx.segmentCount());
         double eff = efficiency(stages);
@@ -409,6 +414,19 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
             return;
         }
 
+        // Only the dedicated byproduct socket opts into an external condenser.
+        // Reserve all required room before consuming steam, even on a trip tick.
+        long exhaustSpace = 0;
+        if (externalExhaust) {
+            for (var p : exhaust) if (p.tank().accepts(MiFluids.EXHAUST_STEAM.get())) exhaustSpace += p.tank().space();
+            if (exhaustSpace == 0) {
+                valve = 0;
+                sync.stopMotoring(electric);
+                coast(ctx, seconds, inertia, maxShaftPower, ReasonCode.OUTPUT_FULL);
+                return;
+            }
+        }
+
         // 调速阀：自动时按「负载 + 转速误差」定目标开度，限速移动；被控制器接管时直接用写入的开度
         double loadPower = room / seconds;
         double target;
@@ -424,12 +442,29 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         double want = maxFlowRate * valve * seconds + steamCarry;
         long take = steam == null ? 0 : Math.min(available, (long) Math.floor(want));
         steamCarry = steam == null ? 0 : Math.min(1, Math.max(0, want - take));
+        if (externalExhaust) take = Math.min(take, exhaustSpace);
+        boolean wet = steamTemperature(in, steam) < Temperature.ofCelsius(WET_STEAM_C);
+        TemperedFluid consumed = TemperedFluid.EMPTY;
         long left = take;
         for (FluidPortBlockEntity p : in) {
             if (left <= 0) break;
-            if (p.tank().fluid() == steam) left -= p.tank().drain(steam, left, false).amount();
+            if (p.tank().fluid() == steam) {
+                var sample = p.tank().drain(steam, left, false);
+                left -= sample.amount();
+                if (externalExhaust) consumed = consumed.mix(sample);
+            }
         }
         long used = take - left;
+        if (externalExhaust && used > 0) {
+            var spent = new TemperedFluid(MiFluids.EXHAUST_STEAM.get(), used, Temperature.ofCelsius(106),
+                    115_000, consumed.purity());
+            long remaining = used;
+            for (var p : exhaust) {
+                if (remaining <= 0) break;
+                remaining -= p.tank().fill(spent.withAmount(remaining), false);
+            }
+            for (var p : exhaust) p.autoPush();
+        }
         double shaftJoules = used * shaftPerMb;
         // 风阻与轴承损耗：满功率的 0.5% × (转速 / 额定)²
         double loss = 0.005 * maxShaftPower * (rpm / ratedRpm) * (rpm / ratedRpm) * seconds;
@@ -478,10 +513,9 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
 
         if (used > 0) {
             // 叶片磨损：运行中每 tick 1，蒸汽带水（进汽低于 150 °C）×5
-            boolean wet = steamTemperature(in, steam) < Temperature.ofCelsius(WET_STEAM_C);
             blades.apply(step, wet ? 5.0 : 1.0);
         }
-        long water = Math.round(used * condensate);
+        long water = externalExhaust ? 0 : Math.round(used * condensate);
         for (FluidPortBlockEntity p : out) {
             if (water <= 0) break;
             water -= p.tank().fill(Fluids.WATER, water, Temperature.ofCelsius(40), false);
@@ -552,6 +586,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         blades.writeDataPoints(sink);
         sink.put("power", Math.round(power));
         sink.put("steam_flow", Math.round(flow));
+        sink.put("external_exhaust", externalExhaust ? 1 : 0);
         if (ironRotorShare > 0) sink.put("iron_rotors", Math.round(ironRotorShare * 100));
         sync.writeDataPoints(sink);
         parts.report(sink);

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "PVP",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "V": {
+      "item": "mi:safety_valve"
+    },
+    "P": {
+      "item": "mi:high_pressure_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:steam_header",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "CEC",
+    "SPS"
+  ],
+  "key": {
+    "P": {
+      "item": "mi:steel_fluid_pipe"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "E": {
+      "item": "mi:plate_heat_exchanger"
+    },
+    "C": {
+      "item": "mi:copper_coil"
+    }
+  },
+  "result": {
+    "id": "mi:surface_condenser",
+    "count": 1
+  }
+}

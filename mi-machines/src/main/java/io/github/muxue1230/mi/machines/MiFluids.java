@@ -26,6 +26,9 @@ public final class MiFluids {
     /** 浮选药剂（捕收剂 + 起泡剂）：石化装置产出，石化之前只能从创造模式拿。 */
     public static final FluidHandle FLOTATION_REAGENT = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.liquid("flotation_reagent", 0x7FB8A4, Temperature.ofCelsius(25), 1000, 1200, 0));
+    /** Spent steam is not eligible as fuel for another turbine. */
+    public static final FluidHandle EXHAUST_STEAM = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("exhaust_steam", 0xDBDDE0, Temperature.ofCelsius(106)));
     /** 低压蒸汽（10 bar，180 °C）：1 mB = 2 kJ 可用焓降。小型锅炉产出。 */
     public static final FluidHandle LOW_PRESSURE_STEAM = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("low_pressure_steam", 0xE6E6E6, Temperature.ofCelsius(180)));

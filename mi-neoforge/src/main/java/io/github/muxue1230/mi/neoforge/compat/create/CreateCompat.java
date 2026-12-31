@@ -77,7 +77,7 @@ public final class CreateCompat {
                 MiControl.TELEMETRY_BLOCK_ENTITY.get(),
                 MiControl.SENSOR_BLOCK_ENTITY.get(),
                 MiControl.BREAKER_BLOCK_ENTITY.get(),
-                MiPower.FEEDER_ENTITY.get(),
+                MiPower.FEEDER_ENTITY.get(), MiPower.THERMAL_STATION_ENTITY.get(),
                 MiEnvironment.VENT_BLOCK_ENTITY.get(),
                 MiEnvironment.MONITOR_BLOCK_ENTITY.get(),
                 MiPower.GEARBOX_BLOCK_ENTITY.get(),

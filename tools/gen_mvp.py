@@ -280,6 +280,7 @@ recipe("electric_arc_furnace", "cryolite", [("mi:cryolite", 4)], [], [], [("mi:m
 
 # ======================== 流体热物性 ========================
 GASES = {"blast_furnace_gas": {}, "hot_air": {}, "coke_oven_gas": {}, "compressed_air": {},
+         "exhaust_steam": {"boiling_point": 100},
          "low_pressure_steam": {"boiling_point": 100}, "high_pressure_steam": {"boiling_point": 100},
          "sulfur_dioxide": {"hazardous": True}, "chlorine": {"hazardous": True, "corrosive": True},
          "hydrogen": {}, "flue_gas": {"hazardous": True},

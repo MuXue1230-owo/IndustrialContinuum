@@ -174,6 +174,13 @@ shaped("industrial_led_lamp", ["AWA", "LLL", "GGG"], {"A": "#c:plates/aluminum",
 shaped("thermoelectric_generator", ["ALA", "LWL", "ALA"], {"A": "#c:plates/aluminum", "L": "mi:thermoelectric_leg", "W": "mi:copper_wire"})
 # 末影珍珠当高稳频率基准（恒温晶振 / 原子钟的作用）：PMU 与微波中继
 shaped("frequency_reference", ["QEQ", " I "], {"Q": "minecraft:quartz", "E": "minecraft:ender_pearl", "I": "mi:integrated_circuit"})
+# 分汽、凝汽及两路隔离的热交换
+shaped("plate_heat_exchanger", ["CPC", "PSP", "CPC"], {"C": "mi:copper_plate", "S": "machine_casing", "P": "steel_fluid_pipe"})
+shaped("steam_header", ["SPS", "PVP", "SPS"], {"S": "mi:steel_plate", "V": "safety_valve", "P": "high_pressure_pipe"})
+shaped("surface_condenser", ["SPS", "CEC", "SPS"], {"P": "steel_fluid_pipe", "S": "mi:steel_plate", "E": "plate_heat_exchanger", "C": "copper_coil"})
+shaped("cooling_tower", ["SMS", "CPC", "SPS"], {"S": "mi:steel_plate", "P": "steel_fluid_pipe", "C": "mi:copper_plate", "M": "electric_motor"})
+shaped("industrial_heat_pump", ["SEP", "RGR", "PES"], {"S": "mi:stainless_steel_plate", "P": "stainless_steel_fluid_pipe",
+       "R": "mi:advanced_control_board", "E": "plate_heat_exchanger", "G": "gas_compressor"})
 shaped("feeder_panel", ["CIC", "WRW", "CBC"], {"C": "machine_casing", "W": "mi:copper_wire",
        "I": "mi:control_board", "R": "minecraft:comparator", "B": "lv_breaker"})
 shaped("phasor_measurement_unit", [" F ", "CQC"], {"F": "mi:frequency_reference", "C": "machine_casing", "Q": "minecraft:comparator"})

@@ -343,6 +343,19 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 - **Dismantling a tank**　Drain it first. Each free cell in the original footprint can hold a 1,000 mB liquid source. Collecting that source with a bucket preserves temperature, pressure and purity. Gas, partial buckets and liquid that cannot be placed are lost.
 - **Gas Compressor** (MV 100 kW): compresses gas from back to front up to 2–250 bar (default 150 bar, `.pressure` writable); use High-Pressure Pipe on the outlet.
 
+### Return turbine condensate to the boiler
+
+1. Commission the turbine with a normal fluid outlet for the original warm-water return. To add external cooling, shut down, drain and replace one outlet with a **fluid byproduct port**. Form the turbine again. All spent steam now goes to the byproduct port, even if an ordinary outlet remains fitted.
+2. Pipe exhaust steam through insulated steel pipe to the red rear inlet of a **surface condenser**. Route the amber front outlet to boiler feedwater. Cooling water enters the teal side and leaves the blue side hot. The circuits stay separate and the boiler return keeps the steam purity.
+3. Connect blue to the rear of a **cooling tower**. Feed LV AC from below and leave air above the fan. Run the front outlet back to teal with a water pump on a makeup branch. Prime before opening the steam valve. Each 1,000 mB of exhaust circulates 6,000 mB of coolant. A 25 °C supply leaves at about 47 °C and the tower evaporates about 246 mB. The boiler gets the full 1,000 mB back.
+4. If steam flow stops, check for backed-up exhaust, blocked returns, fan clearance, power and coolant level. Hot supply water also stops condensation. Read `IN`, `OUT`, `SERVICE_IN`, `SERVICE_OUT` (mB), `FLOW` (mB/s), `THERMAL_W` and `POWER` (W) from a PLC. The tower reports cumulative makeup demand as `EVAPORATED`.
+
+### Split steam, preheat feed and chill brine
+
+- **Distribution**　Feed a steam header from behind. Front and both sides draw on the same inventory. Fit another header on a high-pressure branch and enable reduction (`REDUCE=1`) to supply low-pressure steam. Pressure can only decrease, capped at 10 bar. Connect heat pipe above or below to recover up to 600 J per mB. Drain the outlet before changing grades.
+- **Preheating**　A plate exchanger cools the red-to-amber stream and warms the teal-to-blue one. Both need supply and outlet space. No power is required. If the temperature difference is too small, use `BYPASS=1` to pass both fluids through unchanged.
+- **Refrigeration**　Feed water or brine to the red inlet of an industrial heat pump. Supply separate cooling water at teal. Connect LV AC and set `TARGET` to −10 °C. Brine can go below zero, while water stays at or above 1 °C. A warmer target or cooler service water reduces power cost. Drain before dismantling.
+
 ## 6 Logistics
 
 - **Three Conveyor Tiers**: Standard (2.5 blocks/s), Fast (5 blocks/s) and Express (10 blocks/s)—unpowered, mixable, 1 stack of up to 16 items per block, auto-picking drops and dropping off open ends.

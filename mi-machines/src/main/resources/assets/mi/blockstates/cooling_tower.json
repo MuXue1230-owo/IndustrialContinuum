@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/cooling_tower"
+    },
+    "facing=east": {
+      "model": "mi:block/cooling_tower",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/cooling_tower",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/cooling_tower",
+      "y": 270
+    }
+  }
+}

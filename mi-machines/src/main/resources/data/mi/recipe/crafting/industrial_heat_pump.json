@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SEP",
+    "RGR",
+    "PES"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "P": {
+      "item": "mi:stainless_steel_fluid_pipe"
+    },
+    "R": {
+      "item": "mi:advanced_control_board"
+    },
+    "E": {
+      "item": "mi:plate_heat_exchanger"
+    },
+    "G": {
+      "item": "mi:gas_compressor"
+    }
+  },
+  "result": {
+    "id": "mi:industrial_heat_pump",
+    "count": 1
+  }
+}

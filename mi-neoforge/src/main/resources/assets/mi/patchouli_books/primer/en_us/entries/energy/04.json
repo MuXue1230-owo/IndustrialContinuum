@@ -1,0 +1,24 @@
+{
+  "name": "Return turbine condensate to the boiler",
+  "icon": "mi:lv_cable",
+  "category": "mi:energy",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Commission the turbine with a normal fluid outlet for the original warm-water return. To add external cooling, shut down, drain and replace one outlet with a $(l)fluid byproduct port$(). Form the turbine again. All spent steam now goes to the byproduct port, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "even if an ordinary outlet remains fitted.$(li)Pipe exhaust steam through insulated steel pipe to the red rear inlet of a $(l)surface condenser$(). Route the amber front outlet to boiler feedwater. Cooling water enters the teal side and leaves the blue side hot. The circuits stay separate and the boiler return keeps the steam purity."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Connect blue to the rear of a $(l)cooling tower$(). Feed LV AC from below and leave air above the fan. Run the front outlet back to teal with a water pump on a makeup branch. Prime before opening the steam valve. Each 1,000 mB of exhaust circulates 6,000 mB of coolant. A 25 °C supply leaves at about 47 °C and the tower evaporates about 246 mB. The boiler gets the full 1,000 mB back."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)If steam flow stops, check for backed-up exhaust, blocked returns, fan clearance, power and coolant level. Hot supply water also stops condensation. Read $(#155A63)IN$(), $(#155A63)OUT$(), $(#155A63)SERVICE_IN$(), $(#155A63)SERVICE_OUT$() (mB), $(#155A63)FLOW$() (mB/s), $(#155A63)THERMAL_W$() and $(#155A63)POWER$() (W) from a PLC. The tower reports cumulative makeup demand as $(#155A63)EVAPORATED$()."
+    }
+  ]
+}

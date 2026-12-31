@@ -1,0 +1,20 @@
+{
+  "name": "Split steam, preheat feed and chill brine",
+  "icon": "mi:lv_cable",
+  "category": "mi:energy",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Distribution$()　Feed a steam header from behind. Front and both sides draw on the same inventory. Fit another header on a high-pressure branch and enable reduction ($(#155A63)REDUCE=1$()) to supply low-pressure steam. Pressure can only decrease, capped at 10 bar. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Connect heat pipe above or below to recover up to 600 J per mB. Drain the outlet before changing grades.$(li)$(l)Preheating$()　A plate exchanger cools the red-to-amber stream and warms the teal-to-blue one. Both need supply and outlet space. No power is required. If the temperature difference is too small, use $(#155A63)BYPASS=1$() to pass both fluids through unchanged."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Refrigeration$()　Feed water or brine to the red inlet of an industrial heat pump. Supply separate cooling water at teal. Connect LV AC and set $(#155A63)TARGET$() to −10 °C. Brine can go below zero, while water stays at or above 1 °C. A warmer target or cooler service water reduces power cost. Drain before dismantling."
+    }
+  ]
+}

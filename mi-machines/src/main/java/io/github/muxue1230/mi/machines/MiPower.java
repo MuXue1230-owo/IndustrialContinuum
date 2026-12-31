@@ -7,6 +7,7 @@ import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.power.ChunkLoaderBlock;
+import io.github.muxue1230.mi.machines.power.ThermalStationBlock;
 import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
 import io.github.muxue1230.mi.machines.power.HeaterBlock;
 import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
@@ -182,6 +183,17 @@ public final class MiPower {
     public static final RegistryRef<io.github.muxue1230.mi.machines.power.FeederBlock> FEEDER =
             register("feeder_panel", () -> new io.github.muxue1230.mi.machines.power.FeederBlock(props().noOcclusion()), Rarity.UNCOMMON);
 
+    public static final RegistryRef<ThermalStationBlock> PLATE_HEAT_EXCHANGER = register("plate_heat_exchanger",
+            () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.PLATE), Rarity.UNCOMMON);
+    public static final RegistryRef<ThermalStationBlock> STEAM_HEADER = register("steam_header",
+            () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.HEADER), Rarity.UNCOMMON);
+    public static final RegistryRef<ThermalStationBlock> SURFACE_CONDENSER = register("surface_condenser",
+            () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.CONDENSER), Rarity.UNCOMMON);
+    public static final RegistryRef<ThermalStationBlock> COOLING_TOWER = register("cooling_tower",
+            () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.TOWER), Rarity.UNCOMMON);
+    public static final RegistryRef<ThermalStationBlock> INDUSTRIAL_HEAT_PUMP = register("industrial_heat_pump",
+            () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.PUMP), Rarity.RARE);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -248,6 +260,10 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity>> SYNCHROSCOPE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("synchroscope", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity::new, SYNCHROSCOPE.get()));
+    public static final RegistryRef<BlockEntityType<ThermalStationBlock.Station>> THERMAL_STATION_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("thermal_station", () -> MiPlatform.get().createBlockEntityType(
+                    ThermalStationBlock.Station::new, PLATE_HEAT_EXCHANGER.get(), STEAM_HEADER.get(),
+                    SURFACE_CONDENSER.get(), COOLING_TOWER.get(), INDUSTRIAL_HEAT_PUMP.get()));
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.FeederBlock.Board>> FEEDER_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("feeder_panel", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.power.FeederBlock.Board::new, FEEDER.get()));

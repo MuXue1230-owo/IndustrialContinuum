@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/steam_header"
+    },
+    "facing=east": {
+      "model": "mi:block/steam_header",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/steam_header",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/steam_header",
+      "y": 270
+    }
+  }
+}
