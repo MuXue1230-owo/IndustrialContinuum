@@ -66,6 +66,10 @@ final class InspectionScreen extends Screen {
     }
 
     private void browse(int direction) {
+        if (report().contains("knob")) {
+            send(direction > 0 ? FacilityMenu.MORE : FacilityMenu.LESS);
+            return;
+        }
         if (ports || report().getInt("total") <= 1) return;
         offset = 0;
         send(direction > 0 ? FacilityMenu.NEXT : FacilityMenu.PREVIOUS);
@@ -110,8 +114,13 @@ final class InspectionScreen extends Screen {
         if (!view.isEmpty() && count == 0) ports = true;
         boolean pinned = view.getInt("pin") > 0;
         boolean isPin = pinned && view.getInt("pin") == view.getInt("index");
-        prev.visible = next.visible = pin.visible = auto.visible = !ports && count > 0;
-        prev.active = next.active = count > 1;
+        boolean tune = view.contains("knob");
+        pin.visible = auto.visible = !ports && count > 0;
+        prev.visible = next.visible = tune || pin.visible;
+        prev.active = tune ? view.getDouble("value") > 0 : count > 1;
+        next.active = tune ? view.getDouble("value") < view.getDouble("max") : count > 1;
+        prev.setMessage(Component.literal(tune ? "−" : "<"));
+        next.setMessage(Component.literal(tune ? "+" : ">"));
         tab.active = count > 0;
         tab.setMessage(tr(ports ? "recipes" : "ports"));
         pin.active = !isPin;
@@ -125,10 +134,17 @@ final class InspectionScreen extends Screen {
         g.drawString(font, page, x + w - 10 - font.width(page), y + 9, GuiDraw.TEXT, false);
         var heading = ports ? tr("locate").getString() : view.isEmpty() ? "…" :
                 view.getInt("index") + "/" + count + "  " + view.getString("id");
+        if (tune) {
+            var key = view.getString("knob").toLowerCase(java.util.Locale.ROOT);
+            String number = java.math.BigDecimal.valueOf(view.getDouble("value")).stripTrailingZeros().toPlainString();
+            heading = tr(key, number).getString();
+        }
         g.drawCenteredString(font, font.plainSubstrByWidth(heading, w - 54), x + w / 2, y + 27, 0xFFFFFFFF);
         String hint = ports ? tr("position").getString() :
                 tr(view.getBoolean("current") ? "current" : "preview", view.getInt("batches")).getString()
                         + " · " + (pinned ? "#" + view.getInt("pin") : tr("auto").getString()) + " · " + view.getInt("duration") + " t";
+        if (tune) hint = "REFLUX".equals(view.getString("knob"))
+                ? tr("stages", view.getInt("stages"), view.getInt("active")).getString() : tr("governor").getString();
         g.drawString(font, font.plainSubstrByWidth(hint, w - 18), x + 10, y + 43, GuiDraw.TEXT, false);
         GuiDraw.inset(g, x + 7, y + 54, w - 14, visible * 15 + 2, 0xFF242923);
         int hover = rowAt(mx, my);

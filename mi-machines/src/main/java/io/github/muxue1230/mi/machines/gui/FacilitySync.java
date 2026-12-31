@@ -49,6 +49,16 @@ public final class FacilitySync {
         rows.add(0, row);
     }
 
+    /** One hand control on the diagnostic panel. Resolve it again on the server for every click. */
+    record Setting(String field, double value, double step, double maximum) {}
+    static Setting setting(ControllerBlockEntity be) {
+        if (be.logic() instanceof io.github.muxue1230.mi.machines.logic.PetrochemicalPlantLogic refinery)
+            return new Setting("REFLUX", refinery.reflux(), 10, 100);
+        if (be.logic() instanceof io.github.muxue1230.mi.machines.power.PhaseSource phase && phase.governor() != null)
+            return new Setting("DROOP", phase.governor().droopPercent(), .5, 10);
+        return null;
+    }
+
     public static CompoundTag inspect(ControllerBlockEntity be, io.github.muxue1230.mi.machines.logic.ProcessInspection view) {
         CompoundTag result = be.logic() instanceof io.github.muxue1230.mi.machines.logic.ProcessMachineLogic machine
                 ? view.view(be.context(), machine) : new CompoundTag();
@@ -62,6 +72,16 @@ public final class FacilitySync {
             ports.add(port);
         }
         result.put("ports", ports);
+        var dial = setting(be);
+        if (dial != null) {
+            result.putString("knob", dial.field());
+            result.putDouble("value", dial.value());
+            result.putDouble("max", dial.maximum());
+            if (be.logic() instanceof io.github.muxue1230.mi.machines.logic.PetrochemicalPlantLogic plant) {
+                result.putInt("stages", plant.effectiveTrays(be.context().segmentCount()));
+                result.putInt("active", plant.activeReflux());
+            }
+        }
         return result;
     }
 

@@ -67,6 +67,11 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
     private int opening;
     private @Nullable ResourceLocation distill;
     private int distillProgress;
+    private int reflux, batchReflux, trays;
+    private long lastReboil;
+    public int reflux() { return reflux; }
+    public int effectiveTrays(int physical) { return physical + reflux / 50; }
+    public int activeReflux() { return distill == null ? reflux : batchReflux; }
     private @Nullable ResourceLocation crack;
     private int crackProgress;
     /** 本批炉温（°C）× tick 的累计，出料时求平均。 */
@@ -134,7 +139,9 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
 
     @Override
     public boolean writeControl(String field, double value) {
+        if (!Double.isFinite(value)) return false;
         switch (field) {
+            case "REFLUX" -> reflux = (int) Math.round(Math.clamp(value, 0, 100));
             case "SP", "COIL_SP" -> coilSpK = Temperature.toKelvin(Temperature.ofCelsius(Math.clamp(value, 20.0, 1100.0)));
             case "TOWER_SP" -> towerSpK = Temperature.toKelvin(Temperature.ofCelsius(Math.clamp(value, 20.0, 1100.0)));
             case "TOWER_HEAT", "TOWER_OPEN" -> towerHeat = value < 0 ? -1 : (int) Math.round(Math.clamp(value, 0.0, 100.0));
@@ -275,7 +282,8 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
         RecipeManager rm = ctx.level().getRecipeManager();
         PortSet ports = PortSet.of(ctx);
         double seconds = dt / 20.0;
-        int trays = ctx.segmentCount();
+        trays = ctx.segmentCount();
+        lastReboil = 0;
         List<RecipeHolder<ProcessRecipe>> distillRecipes = recipes(rm, DISTILL);
         List<RecipeHolder<ProcessRecipe>> crackRecipes = recipes(rm, CRACK);
         Set<Fluid> feeds = crackFeeds(crackRecipes);
@@ -323,29 +331,47 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
         if (d == null) {
             for (RecipeHolder<ProcessRecipe> h : distillRecipes) {
                 ProcessRecipe r = h.value();
-                if (r.conditions().capabilities().getOrDefault(SEGMENTS, 0L) > trays || !available(r, ports)) continue;
+                // Reflux changes the crude split only. Rectification and custom recipes
+                // keep their physical stage requirements.
+                boolean crude = h.id().equals(MiConstants.id("distillation/crude_oil"))
+                        || h.id().equals(MiConstants.id("distillation/crude_oil_short"));
+                int stages = crude ? effectiveTrays(trays) : trays;
+                if (r.conditions().capabilities().getOrDefault(SEGMENTS, 0L) > stages || !available(r, ports)) continue;
                 if (!hot(r, towerK)) {
                     why = ProcessMachineLogic.PREHEATING;
                     continue;
                 }
                 consume(r, ports);
                 distill = h.id();
+                batchReflux = crude ? reflux : 0;
                 distillProgress = 0;
                 d = r;
                 break;
             }
         }
         if (d != null) {
-            if (distillProgress < d.duration()) {
+            // Latch ratio with the feed. A recipe cannot keep the high cut and skip the
+            // return flow by changing a knob just before the last cycle or reloading.
+            int length = (int) Math.min(Integer.MAX_VALUE, Math.max(1, ((100L + batchReflux) * d.duration() + 99) / 100));
+            if (distillProgress < length) {
                 if (hot(d, towerK)) {
-                    distillProgress += dt;
+                    int advance = Math.min(dt, length - distillProgress);
+                    if (batchReflux > 0) {
+                        // 250 J per mB recirculated. Charge a difference of cumulative work
+                        // so short final steps and tick scheduling do not change the bill.
+                        double work = d.fluidInputs().stream().mapToDouble(ProcessRecipe.FluidInput::amount).sum() * 2.5 * batchReflux;
+                        long q = Math.round(work * (distillProgress + advance) / length) - Math.round(work * distillProgress / length);
+                        towerK = Math.max(ThermalModel.AMBIENT_K, towerK - q / towerHeater.heatCapacity());
+                        lastReboil = Math.round(q / seconds);
+                    }
+                    distillProgress += advance;
                     active = true;
                 } else why = ReasonCode.TEMPERATURE_LOW;
             }
-            if (distillProgress >= d.duration()) {
+            if (distillProgress >= length) {
                 List<TemperedFluid> out = new ArrayList<>();
                 for (ProcessRecipe.FluidOutput o : d.fluidOutputs()) out.add(new TemperedFluid(o.fluid(), o.amount(), o.temperature(), o.pressure(), d.fluidPurity(o)));
-                if (store(out, feeds, ports, 0)) {
+                if (store(out, d, feeds, ports, 0)) {
                     distill = null;
                     distillProgress = 0;
                 } else why = ReasonCode.OUTPUT_FULL;
@@ -388,7 +414,7 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
                     long[] split = CrackingYield.split(new long[]{outs.get(0).amount(), outs.get(1).amount(), outs.get(2).amount()}, avg);
                     for (int i = 0; i < 3; i++) {
                         ProcessRecipe.FluidOutput o = outs.get(i);
-                        if (split[i] > 0) out.add(new TemperedFluid(o.fluid(), split[i], o.temperature(), o.pressure(), c.fluidPurity(o)));
+                        out.add(new TemperedFluid(o.fluid(), split[i], o.temperature(), o.pressure(), c.fluidPurity(o)));
                     }
                     lastYield = CrackingYield.ethylene(avg);
                 } else {
@@ -396,7 +422,7 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
                 }
                 // 850 °C is the recipe reference temperature used in CrackingYield.
                 double deviation = (avg - 850) / 120;
-                if (store(out, monomers, ports, deviation * deviation)) {
+                if (store(out, c, monomers, ports, deviation * deviation)) {
                     crack = null;
                     crackProgress = 0;
                     crackTempSum = 0;
@@ -451,18 +477,22 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
     }
 
     /** 产物入库：裂解原料、自产燃料气进厂内罐（罐满再出料），其余出料。@return 是否全部放下 */
-    private boolean store(List<TemperedFluid> out, Set<Fluid> feeds, PortSet ports, double errorSquared) {
-        List<TemperedFluid> external = new ArrayList<>();
+    private boolean store(List<TemperedFluid> out, ProcessRecipe recipe, Set<Fluid> feeds, PortSet ports, double errorSquared) {
+        List<TemperedFluid> external = new ArrayList<>(), secondary = new ArrayList<>();
         Map<Fluid, Long> internal = new LinkedHashMap<>();
-        for (TemperedFluid f : out) {
+        for (int i = 0; i < out.size(); i++) {
+            var f = out.get(i);
+            if (f.isEmpty()) continue;
             long room = feeds.contains(f.fluid()) || internalFuels.contains(f.fluid())
-                    ? Math.max(0, TANK_CAP - tanks.getOrDefault(f.fluid(), 0L)) : 0;
+                    ? Math.max(0, TANK_CAP - tanks.getOrDefault(f.fluid(), 0L) - internal.getOrDefault(f.fluid(), 0L)) : 0;
             long in = Math.min(room, f.amount());
             if (in > 0) internal.merge(f.fluid(), in, Long::sum);
-            if (f.amount() > in) external.add(new TemperedFluid(f.fluid(), f.amount() - in, f.temperature(), f.pressure(), f.purity()));
+            if (f.amount() > in)
+                (recipe.fluidOutputs().get(i).byproduct() ? secondary : external).add(f.withAmount(f.amount() - in));
         }
-        if (!PortSet.fluidsFit(ports.fluidTargets(false), external)) return false;
+        if (!ports.fluidOutputsFit(external, secondary)) return false;
         for (TemperedFluid f : external) PortSet.insertFluid(ports.fluidTargets(false), f);
+        for (TemperedFluid f : secondary) PortSet.insertFluid(ports.fluidTargets(true), f);
         for (var e : internal.entrySet()) {
             Fluid f = e.getKey();
             long old = tanks.getOrDefault(f, 0L);
@@ -486,6 +516,10 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
         sink.put("tower_sp", Math.round(towerSpK - 273.15));
         sink.put("heat", opening);
         sink.put("tower_heat", towerHeat);
+        sink.put("reflux", reflux);
+        sink.put("active_reflux", activeReflux());
+        sink.put("effective_trays", effectiveTrays(trays));
+        sink.put("reboiler_power", lastReboil);
         sink.put("auto", opening < 0 ? 1 : 0);
         sink.put("coil_auto", opening < 0 ? 1 : 0);
         sink.put("tower_auto", towerHeat < 0 ? 1 : 0);
@@ -502,9 +536,11 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
         tag.putDouble("tower_sp_k", towerSpK);
         tag.putDouble("coil_sp_k", coilSpK);
         tag.putInt("tower_heat", towerHeat);
+        tag.putInt("reflux", reflux);
         tag.putInt("opening", opening);
         if (distill != null) tag.putString("distill", distill.toString());
         tag.putInt("distill_progress", distillProgress);
+        tag.putInt("batch_reflux", batchReflux);
         if (crack != null) tag.putString("crack", crack.toString());
         tag.putInt("crack_progress", crackProgress);
         if (polymer != null) tag.putString("polymer", polymer.toString());
@@ -533,7 +569,9 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
         towerHeat = tag.contains("tower_heat") ? tag.getInt("tower_heat") : -1;
         opening = tag.contains("opening") ? tag.getInt("opening") : -1;
         distill = tag.contains("distill") ? ResourceLocation.tryParse(tag.getString("distill")) : null;
-        distillProgress = tag.getInt("distill_progress");
+        distillProgress = Math.max(0, tag.getInt("distill_progress"));
+        reflux = Math.clamp(tag.getInt("reflux"), 0, 100);
+        batchReflux = Math.clamp(tag.getInt("batch_reflux"), 0, 100);
         crack = tag.contains("crack") ? ResourceLocation.tryParse(tag.getString("crack")) : null;
         crackProgress = tag.getInt("crack_progress");
         polymer = tag.contains("polymer") ? ResourceLocation.tryParse(tag.getString("polymer")) : null;
@@ -561,6 +599,7 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
         tag.putDouble("tower_sp_k", towerSpK);
         tag.putDouble("coil_sp_k", coilSpK);
         tag.putInt("tower_heat", towerHeat);
+        tag.putInt("reflux", reflux);
         tag.putInt("opening", opening);
     }
 
@@ -568,6 +607,7 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
     public void readConfig(CompoundTag tag, HolderLookup.Provider registries) {
         if (tag.contains("tower_sp_k")) writeControl("TOWER_SP", Temperature.toCelsius(Temperature.ofKelvin(tag.getDouble("tower_sp_k"))));
         if (tag.contains("coil_sp_k")) writeControl("COIL_SP", Temperature.toCelsius(Temperature.ofKelvin(tag.getDouble("coil_sp_k"))));
+        if (tag.contains("reflux")) writeControl("REFLUX", tag.getInt("reflux"));
         if (tag.contains("tower_heat")) writeControl("TOWER_HEAT", tag.getInt("tower_heat"));
         if (tag.contains("opening")) setValveOpening(tag.getInt("opening"));
     }

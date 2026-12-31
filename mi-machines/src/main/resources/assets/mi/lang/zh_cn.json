@@ -1,4 +1,12 @@
 {
+  "mi.datapoint.reflux": "回流设定（%）",
+  "mi.datapoint.active_reflux": "本批回流（%）",
+  "mi.datapoint.effective_trays": "原油有效级数",
+  "mi.datapoint.reboiler_power": "回流再沸功率（W）",
+  "mi.check.reflux": "原油回流 %s%%",
+  "mi.check.stages": "下批有效级数 %s　当前回流 %s%%",
+  "mi.check.droop": "调速下垂 %s%%",
+  "mi.check.governor": "0 沿用原模式。同一母线的机组均需开启。",
   "mi.datapoint.droop": "调速下垂（%）",
   "mi.datapoint.grid_load": "调速分担功率（W）",
   "mi.thermal.process": "主回路",

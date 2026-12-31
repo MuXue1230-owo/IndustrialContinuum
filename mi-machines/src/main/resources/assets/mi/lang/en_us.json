@@ -1,4 +1,12 @@
 {
+  "mi.datapoint.reflux": "Reflux setting (%)",
+  "mi.datapoint.active_reflux": "Batch reflux (%)",
+  "mi.datapoint.effective_trays": "Crude separation stages",
+  "mi.datapoint.reboiler_power": "Reboiler duty (W)",
+  "mi.check.reflux": "Crude reflux %s%%",
+  "mi.check.stages": "Next batch • %s stages   Current reflux • %s%%",
+  "mi.check.droop": "Governor droop %s%%",
+  "mi.check.governor": "0 = original mode. Enable on every turbine.",
   "mi.datapoint.droop": "Governor droop (%)",
   "mi.datapoint.grid_load": "Governor load (W)",
   "mi.thermal.process": "Primary",

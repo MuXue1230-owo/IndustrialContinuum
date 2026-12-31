@@ -42,6 +42,7 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
     private final List<ItemPortBlockEntity> inPorts = new ArrayList<>();
     private final List<ItemPortBlockEntity> outPorts = new ArrayList<>();
     public static final int INSPECT = 5, BACK = 6, PREVIOUS = 7, NEXT = 8, PIN = 9, AUTO = 10;
+    public static final int LESS = 11, MORE = 12;
     private @Nullable ProcessInspection inspection;
     private int selIn, selOut;
     private CompoundTag data = new CompoundTag();
@@ -155,6 +156,13 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
                 if (inspection == null) inspection = new ProcessInspection();
             } else if (id == BACK) {
                 inspection = null;
+            } else if (id == LESS || id == MORE) {
+                if (inspection == null || p.isSpectator() || !p.mayBuild() || !p.level().mayInteract(p, pos)) return false;
+                var knob = FacilitySync.setting(be);
+                if (knob == null || !(be.logic() instanceof io.github.muxue1230.mi.machines.control.ControlWritable cw)) return false;
+                double target = Math.clamp(knob.value() + (id == MORE ? 1 : -1) * knob.step(), 0, knob.maximum());
+                if (!cw.writeControl(knob.field(), target)) return false;
+                be.setChanged();
             } else {
                 if (inspection == null || !(be.logic() instanceof ProcessMachineLogic machine)) return false;
                 if (id == NEXT || id == PREVIOUS) inspection.step(id == NEXT ? 1 : -1);

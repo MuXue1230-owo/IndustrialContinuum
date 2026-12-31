@@ -30,7 +30,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Label two equally rated turbines $(#155A63)gwest$() and $(#155A63)geast$(), wire their data ports and keep their speed setpoints equal. Step this ST program once. Compare $(#155A63)GRID_LOAD$() (W) and check that both report the same $(#155A63)FREQUENCY$() (Hz)."
+      "text": "$(li)Press D on the turbine panel to adjust droop by hand. For PLC control, label two equally rated turbines $(#155A63)gwest$() and $(#155A63)geast$(), wire their data ports and keep their speed setpoints equal. Step this ST program once. Compare $(#155A63)GRID_LOAD$() (W) and check that both report the same $(#155A63)FREQUENCY$() (Hz)."
     },
     {
       "type": "mi:plc_code",

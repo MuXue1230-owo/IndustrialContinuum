@@ -22,7 +22,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)At ≥ 350 °C, 1,000 mB crude oil splits every 10 s into 300 naphtha, 250 diesel, 200 fuel oil, 150 heavy oil and 100 refinery gas (fewer than 5 trays yields only light mix + heavy oil). Two oil pumps feed one tower."
+      "text": "$(li2)At ≥ 350 °C, 1,000 mB crude oil splits every 10 s into 300 naphtha, 250 diesel, 200 fuel oil, 150 heavy oil and 100 refinery gas. At zero reflux, fewer than five trays yield only light mix and heavy oil. Two pumps supply one five-tray tower.$(li2)$(l)Short towers$()　Open the controller and press D. Use the buttons to set 50%% reflux on a four-tray tower or 100%% on three trays. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Both reach five effective stages. Per 1,000 mB of crude, four trays take 15 s and an extra 125 kJ. Three trays take 20 s and an extra 250 kJ. Keep the furnace at or above 350 °C to maintain progress. Changes take effect on the next charge. Electronic-grade rectification still requires five physical trays."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li2)$(l)Backpressure$()　Naphtha and fuel gas fill internal tanks first. Excess fuel gas uses the dedicated byproduct outlet when fitted. If it backs up, the whole batch waits. From a PLC set $(#155A63)REFLUX$() (0–100) and read $(#155A63)ACTIVE_REFLUX$(), $(#155A63)EFFECTIVE_TRAYS$() and $(#155A63)REBOILER_POWER$() (W)."
     },
     {
       "type": "patchouli:text",

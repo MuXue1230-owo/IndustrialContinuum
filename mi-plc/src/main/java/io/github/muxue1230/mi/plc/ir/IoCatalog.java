@@ -100,9 +100,9 @@ public final class IoCatalog {
             case "SP", "COIL_SP", "TOWER_SP", "SETPOINT_RPM", "EXCITATION", "OVERSPEED",
                  "FREQUENCY", "PHASE_OFFSET", "RELIEF", "PRESSURE" ->
                     Point.range(-Float.MAX_VALUE, Float.MAX_VALUE, 0, true);
-            case "HEAT", "COIL_HEAT", "OPEN", "FUEL" -> Point.range(-1, 100, 0, true);
+            case "HEAT", "COIL_HEAT", "TOWER_HEAT", "TOWER_OPEN", "OPEN", "FUEL" -> Point.range(-1, 100, 0, true);
             case "DROOP" -> Point.range(0, 10, 0, true);
-            case "SPEED" -> Point.range(0, 100, 0, true);
+            case "SPEED", "REFLUX" -> Point.range(0, 100, 0, true);
             case "SIGNAL" -> new Point(INT, true, true, 0, 15, 0);
             case "QUOTA" -> new Point(INT, true, true, -1, Integer.MAX_VALUE, 0);
             case "RECIPE" -> new Point(INT, true, true, 0, Integer.MAX_VALUE, 0);
