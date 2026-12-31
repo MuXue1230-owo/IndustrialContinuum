@@ -74,6 +74,7 @@
     "toughness": 90,
     "thermal_w_mk": 16,
     "items": [
+      "supercritical_pipe",
       "high_pressure_pipe",
       "intake_screen",
       "stainless_steel_fluid_pipe"
@@ -94,6 +95,7 @@
       "jaw_plate",
       "piercing_roll",
       "safety_valve",
+      "precision_turbine_rotor",
       "turbine_rotor",
       "valve",
       "wrench"
@@ -254,6 +256,7 @@
     "items": [
       "carbide_cutter_pick",
       "carbide_drawing_die",
+      "diamond_edge_tool",
       "carbide_tool",
       "tungsten_carbide_dust"
     ]
@@ -336,6 +339,8 @@
       "engineering_blueprint",
       "factory_blueprint",
       "legacy_placeholder",
+      "pilot_blank",
+      "pilot_coupon",
       "technical_dossier"
     ]
   },
@@ -401,6 +406,8 @@
       "chimney",
       "coke_oven_bricks",
       "combustion_heater",
+      "thermal_barrier_bricks",
+      "supercritical_coil",
       "refractory_bricks"
     ]
   },
@@ -823,6 +830,7 @@
     "toughness": 44,
     "thermal_w_mk": 37,
     "items": [
+      "hts_cable",
       "superconducting_cable",
       "superconducting_wire"
     ]
@@ -967,6 +975,7 @@
       "filter_press_controller",
       "solvent_extractor_controller",
       "crystallizer_controller",
+      "once_through_boiler_controller",
       "chemical_reactor_controller",
       "chunk_loader",
       "cleanroom_controller",
@@ -1196,6 +1205,7 @@
       "steam_header",
       "surface_condenser",
       "cooling_tower",
+      "cascade_heat_pump",
       "industrial_heat_pump",
       "outfall",
       "pump_assembly",
@@ -1351,6 +1361,10 @@
   "exhaust_steam": {
     "fluid": "mi:exhaust_steam",
     "thermal_w_mk": 0.038
+  },
+  "supercritical_steam": {
+    "fluid": "mi:supercritical_steam",
+    "thermal_w_mk": 0.1
   },
   "high_pressure_steam": {
     "fluid": "mi:high_pressure_steam",

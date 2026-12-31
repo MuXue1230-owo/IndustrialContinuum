@@ -246,6 +246,10 @@ Separate the zinc liquor using flotation reagent and recover acid for the next l
 
 Bring chilled brine and purified zinc solution to separate inlets. Supply power, collect the crystals for electrowinning and recirculate the brine through your heat pump.
 
+## Once-through Boiler
+
+Pump water through supercritical coils. Supply 1.8 MW of heat and 48 kW of electricity for each 12-tick pass. Route the 600 °C, 245 bar steam through an insulated supercritical pipe to a turbine with every rotor precision-balanced.
+
 ## Hand Crusher (single block)
 
 Your first machine: put ore on it and right-click the crank until it produces crushed ore. Crushed ore smelts into more ingots than raw ore, so it is worth cranking even by hand. Automate it later with the jaw crusher.

@@ -23,7 +23,15 @@ import static io.github.muxue1230.mi.neoforge.client.DevGuiCheck.shot;
  * client widgets for paging, both confirmations, probe changes and every dial edit. */
 final class DevGuiCheckLab {
     static final boolean RAM = "1".equals(System.getenv("MI_GUICHECK_MEMORY"));
-    private static final Prototype[] DESIGNS = RAM ? new Prototype[]{
+    static final boolean PILOT = "1".equals(System.getenv("MI_GUICHECK_PILOT"));
+    static final boolean DIRECT = RAM || PILOT;
+    private static final Prototype[] DESIGNS = PILOT ? new Prototype[]{
+            LINING.dials(4, 6, 5, 1, 3, 0), ROTOR.dials(0, 1, 0, 1, 5, 0),
+            BOILER.dials(4, 6, 5, 6, 0, 0), CASCADE.dials(5, 5, 3, 0, 1, 0),
+            PURIFIER.dials(7, 1, 5, 5, 0, 0), INSERT.dials(6, 4, 4, 1, 2, 3),
+            OVERLAY.dials(5, 4, 5, 4, 4, 0), TAPE.dials(4, 5, 3, 1, 1, 0),
+            TAPE.dials(6, 6, 4, 2, 2, 0)
+    } : RAM ? new Prototype[]{
             Prototype.of(MEMORY, 0, 0, 7, 1, 1, 2), Prototype.of(MEMORY, 1, 1, 5, 3, 2, 2),
             Prototype.of(MEMORY, 2, 2, 5, 3, 3, 2)
     } : new Prototype[]{
@@ -35,7 +43,10 @@ final class DevGuiCheckLab {
             WIRE.dials(2, 2, 8, 4, 4, 2), RECOVERY.dials(7, 2, 3, 1, 1, 1)
     };
     private static final int PERIOD = 126;
-    private static final Mode[] MODES = RAM ? new Mode[]{Mode.STANDARD, Mode.BURST, Mode.DENSE} : new Mode[]{
+    private static final Mode[] MODES = PILOT ? new Mode[]{
+            Mode.STANDARD, Mode.STANDARD, Mode.STANDARD, Mode.STANDARD, Mode.STANDARD, Mode.STANDARD,
+            Mode.STANDARD, Mode.STANDARD, Mode.FAST
+    } : RAM ? new Mode[]{Mode.STANDARD, Mode.BURST, Mode.DENSE} : new Mode[]{
             Mode.STANDARD, Mode.STANDARD, Mode.STANDARD, Mode.STANDARD,
             Mode.ECO, Mode.ECO, Mode.FAST, Mode.FAST,
             Mode.FAST, Mode.FAST, Mode.ECO, Mode.ECO
@@ -54,15 +65,15 @@ final class DevGuiCheckLab {
             var id = MiConstants.id(expected);
             int matches = ports.itemOut().count(s -> id.equals(s.get(MiDataComponents.RESEARCH_TOPIC.get())));
             System.out.println("[mi-guicheck] Lab spent=" + in.isEmpty() + " dossier=" + id + " count=" + matches);
-            int stored = RAM ? index : index + 1 - (index > 8 ? 4 : 0);
-            int expectedMatches = RAM && index == 0 ? 0 : 1;
+            int stored = DIRECT ? index : index + 1 - (index > 8 ? 4 : 0);
+            int expectedMatches = DIRECT && index == 0 ? 0 : 1;
             if (!in.isEmpty() || matches != expectedMatches || ports.itemOut().count(s -> !s.isEmpty()) != stored) {
                 error = "Unexpected trial stock or dossier for " + expected;
                 return;
             }
             // The ninth dossier fills the last output slot. Pick up four originals
             // before testing the remaining specializations on the same prototypes.
-            if (index == 8) {
+            if (!PILOT && index == 8) {
                 for (int slot = 0; slot < 4; slot++) {
                     var dossier = ports.itemOut().removeItem(slot, 1);
                     if (dossier.isEmpty() || !player.getInventory().add(dossier)) {
@@ -79,6 +90,11 @@ final class DevGuiCheckLab {
                 if (mode == Mode.STANDARD) {
                     in.setItem(slot++, new ItemStack(Items.NETHER_STAR));
                     in.setItem(slot++, new ItemStack(BuiltInRegistries.ITEM.get(topic.sample().orElseThrow())));
+                }
+                if (subject.pilot() && mode != Mode.STANDARD) {
+                    var coupon = new ItemStack(io.github.muxue1230.mi.machines.MiItems.PILOT_COUPON.get());
+                    coupon.set(MiDataComponents.RESEARCH_TOPIC.get(), MiConstants.id(subject.id));
+                    in.setItem(slot++, coupon);
                 }
                 for (var part : topic.trial()) {
                     in.setItem(slot++, new ItemStack(BuiltInRegistries.ITEM.get(part.item()), part.count() * mode.sets));
@@ -112,9 +128,13 @@ final class DevGuiCheckLab {
         int tab = (w - 12 - page) / ROUTE_ROWS.length;
         switch (step) {
             case 4 -> {
-                if (RAM && !branch) screen.keyPressed(48, 0, 0); // 0 selects the tenth subject
+                if (PILOT && index == 0) {
+                    screen.keyPressed(267, 0, 0); // Page down twice, from parts through plant to thermal.
+                    screen.keyPressed(267, 0, 0);
+                } else if (PILOT && index == 4) screen.keyPressed(267, 0, 0);
+                else if (RAM && !branch) screen.keyPressed(48, 0, 0); // 0 selects the tenth subject
                 else if (branch) screen.keyPressed(84, 0, 0);
-                else screen.mouseClicked(index == 0 ? x + w - 20 : x + 6 + tab * index + tab / 2, y + 33, 0);
+                else screen.mouseClicked(index == 0 ? x + w - 20 : x + 6 + tab * (index % 4) + tab / 2, y + 33, 0);
             }
             case 14 -> shot(branch ? name + "_tree" : name + "_sample");
             case 16 -> {
@@ -125,20 +145,20 @@ final class DevGuiCheckLab {
                 } else if (branch) {
                     int row = (h - 50) / 4;
                     int dy = Math.min(18, row / 2 - 3) / 2 + 1;
-                    int mid = y + 27 + row * ROUTE_ROWS[index % 4] + row / 2;
+                    int mid = y + 27 + row * (PILOT ? 3 : ROUTE_ROWS[index % 4]) + row / 2;
                     screen.mouseClicked(x + 6 + (w - 12) * 55 / 100, mid + (MODES[index] == Mode.ECO ? -dy : dy), 0);
                 } else screen.mouseClicked(x + w - 28, y + h - 14, 0);
             }
             case 83 -> screen.mouseClicked(x + w - 28, y + h - 14, 0);
             case 34, 101 -> {
                 if (branch && step == 34) return;
-                int ph = Math.min(h - 7, step == 34 ? 163 : 183 + (RAM ? index * 20 : 0));
+                int ph = Math.min(h - 7, step == 34 ? 163 : 183 + (RAM ? index * 20 : PILOT && branch ? 20 : 0));
                 screen.mouseClicked(x + w / 2 + 70, y + (h - ph) / 2 + ph - 15, 0);
             }
             case 49 -> shot(name + (branch ? "_baseline" : "_fault"));
             case 52 -> screen.keyPressed(66, 0, 0);
             case 55, 58, 61, 64, 67, 70 ->
-                    adjust(screen, target, branch ? DESIGNS[index - (RAM ? 1 : 4)] : target.subject().original(),
+                    adjust(screen, target, branch ? DESIGNS[index - (DIRECT ? 1 : 4)] : target.subject().original(),
                             (step - 55) / 3, x, y, w, h);
             case 74 -> screen.mouseClicked(x + w - 42, y + 52, 0);
             case 80 -> shot(name);

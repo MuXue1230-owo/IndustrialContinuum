@@ -58,11 +58,27 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Return the warm brine through a byproduct port to the cold side of a heat pump. Each of the four occupied stages draws 24 kW.$(li)Structure: 3×3×4 (W×D×H); controller: Air Separation Unit Controller$(li)Ports: Fluid 0–8, Energy 1–1"
+      "text": "Return the warm brine through a byproduct port to the cold side of a heat pump. Each of the four occupied stages draws 24 kW.$(li)Structure: 3×3×4 (W×D×H); controller: Air Separation Unit Controller$(li)Ports: Item 0–2, Fluid 0–8, Energy 1–1"
     },
     {
       "type": "patchouli:text",
       "text": "$(l)Recipes$()$(li)Compressed Air 1000 mB + Brine 250 mB (≤-5 °C) → Nitrogen 780 mB (High Purity) @3 bar + Oxygen 210 mB (High Purity) @3 bar + Argon 10 mB (High Purity) @3 bar + Brine 250 mB (4 s, 24 kW electric, ≥6 bar)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Alumina ×2 + Technical Dossier (Electronic-grade gases) (not consumed) ×1 + Compressed Air 2000 mB + Brine 500 mB (≤-10 °C) → Nitrogen 1560 mB (Electronic Grade) @5 bar + Oxygen 420 mB (Electronic Grade) @5 bar + Argon 20 mB (Electronic Grade) @5 bar + Brine 500 mB (8 s, 36 kW electric, ≥10 bar)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Alumina ×1 + Technical Dossier (Low-media purification) (not consumed) ×1 + Compressed Air 2000 mB + Brine 500 mB (≤-10 °C) → Nitrogen 1560 mB (Electronic Grade) @5 bar + Oxygen 420 mB (Electronic Grade) @5 bar + Argon 20 mB (Electronic Grade) @5 bar + Brine 500 mB (9 s, 32 kW electric, ≥10 bar)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Alumina ×2 + Technical Dossier (Rapid gas polishing) (not consumed) ×1 + Compressed Air 2000 mB + Brine 500 mB (≤-10 °C) → Nitrogen 1560 mB (Electronic Grade) @5 bar + Oxygen 420 mB (Electronic Grade) @5 bar + Argon 20 mB (Electronic Grade) @5 bar + Brine 500 mB (5 s, 64 kW electric, ≥10 bar)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Alumina ×2 + Technical Dossier (Electronic-grade gases) (not consumed) ×1 + Pilot Blank ×1 + Compressed Air 2000 mB + Brine 500 mB (≤-10 °C) → Pilot Coupon ×1 (Electronic-grade gases) + Brine 500 mB (8 s, 36 kW electric, ≥10 bar)"
     }
   ]
 }

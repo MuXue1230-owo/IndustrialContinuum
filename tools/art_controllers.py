@@ -154,6 +154,17 @@ P["small_boiler_controller"] = """
 ..fFffFffF..
 ..hhhhhhhh..
 """
+P["once_through_boiler_controller"] = """
+......ss.s..
+...wxxxxx...
+..lw......l.
+..lxxxxxxxl.
+..h.fFFf.cl.
+..lCCCCCCCl.
+..l.fFFf.hh.
+..uUUUUUU...
+uuu.hhfh....
+"""
 P["large_boiler_controller"] = """
 ...llllll.s.
 ..lUUuuuul..

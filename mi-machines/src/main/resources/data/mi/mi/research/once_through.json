@@ -1,0 +1,15 @@
+{
+  "field": "power",
+  "icon": "mi:supercritical_coil",
+  "unlocks": [
+    "mi:supercritical_coil",
+    "mi:supercritical_pipe",
+    "mi:once_through_boiler_controller"
+  ],
+  "sample": "mi:large_boiler_controller",
+  "trial": {
+    "mi:high_pressure_pipe": 2,
+    "mi:superalloy_ingot": 1,
+    "mi:alloy_steel_plate": 2
+  }
+}

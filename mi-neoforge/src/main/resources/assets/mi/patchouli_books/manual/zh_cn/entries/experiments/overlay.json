@@ -1,0 +1,16 @@
+{
+  "name": "21 光刻套准",
+  "icon": "mi:integrated_circuit",
+  "category": "mi:experiments",
+  "sortnum": 21,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "拆集成电路。对照第 3、7 步的灯强变化，先让剂量跟上扫描速度。对准时漂移减半，但档位跳变也会瞬间拉大套差。比较微调和氮气吹扫，给载台后段升温留出余量。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "洁净度 4 的晶圆厂用电子级硅片、电子级铜锭、金键合丝各 1，配 500 mB 电子级氮气和 50 mB 光刻胶，600 刻出 6 枚集成电路。省料用 30 mB 光刻胶，高吞吐用 380 刻。"
+    }
+  ]
+}

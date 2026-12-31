@@ -87,6 +87,12 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
     /** Positive displacement fuel meter, in mB. Only counts actual withdrawals. */
     public long fuelBurned() { return fuelBurned; }
     private double exhaustCarry;
+    private RotorTrain rotors = RotorTrain.STANDARD;
+
+    @Override
+    public void onFormed(StructureContext ctx) {
+        rotors = RotorTrain.inspect(ctx);
+    }
     private double power;
     private double heatRate;
     /** 燃料执行量：-1 交给默认控制器（按输出口空间负荷跟随），0..100 手动固定燃料供给比例。 */
@@ -189,7 +195,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
         double seconds = step / 20.0;
         power = 0;
         heatRate = 0;
-        double conversion = efficiency * parts.bladeEfficiency() * parts.coilEfficiency();
+        double conversion = Math.min(1, efficiency * parts.bladeEfficiency() * parts.coilEfficiency() * rotors.multiplier());
         double thermalRating = heatPerSegment * Math.max(1, ctx.segmentCount()) * parts.bladeFlow();
         ratedPowerW = Math.max(1, Math.round(thermalRating * conversion));
         sync.tick(ctx.level(), electric, running ? sync.setpointRpm() : 0, step);
@@ -415,6 +421,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
     @Override
     public void writeDataPoints(DataPointSink sink) {
         sink.put("power", Math.round(power));
+        if (rotors.balanced() > 0) sink.put("balanced_rotors", Math.round(rotors.balanced() * 100));
         sink.put("heat_input", Math.round(heatRate));
         sink.put("fuel_burned", fuelBurned);
         sink.put("fuel", manualFuel < 0 ? -1 : Math.round(manualFuel));

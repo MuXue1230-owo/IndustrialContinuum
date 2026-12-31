@@ -246,7 +246,7 @@ shaped("steel_gear_by_hand", [" P ", "PIP", " P "], {"P": "#c:plates/steel", "I"
 # 机床的刀具：#mi:cutting_tools 里任一把，必须热处理过（淬火 + 回火）
 TOOL = {"type": "neoforge:compound", "children": [
     {"type": "neoforge:components", "items": "#mi:cutting_tools", "components": {"mi:heat_treatment": 1}},
-    {"item": "mi:carbide_tool"}]}  # 硬质合金刀具不用热处理
+    {"item": "mi:carbide_tool"}, {"item": "mi:diamond_edge_tool"}]}  # 硬质合金和金刚石刀具不用热处理
 shaped("lathe", ["TST", "CMC"], {"T": TOOL, "S": "mi:steel_rod", "C": "machine_casing", "M": "electric_motor"})
 shaped("milling_machine", ["TGT", "CMC"], {"T": TOOL, "G": "mi:steel_gear", "C": "machine_casing", "M": "electric_motor"})
 shaped("drill_press", ["TPT", "CMC"], {"T": TOOL, "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
@@ -329,6 +329,10 @@ shaped("direct_reduction_furnace_controller", ["FKF", "WRW", "FFF"], {"W": "rock
 shaped("stainless_steel_fluid_pipe", ["PPP"], {"P": "mi:stainless_steel_plate"}, count=4)
 shapeless("stainless_steel_fluid_pipe_from_pipe", ["mi:stainless_steel_pipe"], result="stainless_steel_fluid_pipe", count=2)
 # 高压气体：合金钢高压管（250 bar）与气体压缩机
+shapeless("pilot_blank", ["mi:steel_plate", "minecraft:glass_pane", "minecraft:paper"], count=2)
+shapeless("supercritical_pipe", ["supercritical_coil", "insulation", "insulation"], count=2)
+shaped("once_through_boiler_controller", ["SBS", "KFK", "SAS"], {"S": "mi:alloy_steel_plate",
+       "B": "large_boiler_controller", "K": "supercritical_coil", "F": "steel_frame", "A": "mi:advanced_control_board"})
 shaped("high_pressure_pipe", ["PPP", "   ", "PPP"], {"P": "mi:alloy_steel_plate"}, count=4)
 shaped("gas_compressor", ["SPS", "MCM", "SBS"], {"S": "mi:steel_plate", "P": "high_pressure_pipe", "M": "electric_motor", "C": "mi:control_board", "B": "mv_cable"})
 
@@ -479,6 +483,6 @@ for n, r in recipes.items():
 
 # 机床刀具标签：高速钢、碳素工具钢、硬质合金三档（拉拔模仍只认高速钢）
 unify.write_json("mi-machines/src/main/resources/data/mi/tags/item/cutting_tools.json",
-                 {"values": ["mi:hss_tool", "mi:carbon_tool_steel_tool", "mi:carbide_tool"]})
+                 {"values": ["mi:hss_tool", "mi:carbon_tool_steel_tool", "mi:carbide_tool", "mi:diamond_edge_tool"]})
 
 print(f"已生成合成配方 {len(recipes)} 个")

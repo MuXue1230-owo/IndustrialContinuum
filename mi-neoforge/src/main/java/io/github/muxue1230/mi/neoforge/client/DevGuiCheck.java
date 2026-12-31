@@ -408,14 +408,14 @@ public final class DevGuiCheck {
         }
     }
 
-    /** Exercise the real lab menu, paid trials and all ten subject tabs. */
+    /** Exercise the real lab menu, paid trials and all subject tabs across four research pages. */
     private static void labScene(Minecraft mc) {
         mc.getToasts().clear();
         var screen = mc.screen;
         int w = Math.min(mc.getWindow().getGuiScaledWidth() - 6, 500);
         int h = Math.min(mc.getWindow().getGuiScaledHeight() - 6, 344);
         int x = (mc.getWindow().getGuiScaledWidth() - w) / 2, y = (mc.getWindow().getGuiScaledHeight() - h) / 2;
-        int start = DevGuiCheckLab.RAM ? 86 : 362;
+        int start = DevGuiCheckLab.DIRECT ? 86 : 362;
         if (tick >= start) {
             DevGuiCheckLab.tick(mc, base, tick - start, x, y, w, h);
             return;
@@ -435,7 +435,7 @@ public final class DevGuiCheck {
                 if (!be.tryForm(null, true)) throw new IllegalStateException(be.lastErrors().toString());
                 ((io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity) level.getBlockEntity(at)).buffer().insert(3_400_000, false);
                 var lab = (io.github.muxue1230.mi.machines.logic.ResearchLabLogic) be.logic();
-                if (DevGuiCheckLab.RAM) {
+                if (DevGuiCheckLab.DIRECT) {
                     var storage = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(level, base);
                     storage.itemIn().clearContent();
                     storage.itemOut().clearContent();

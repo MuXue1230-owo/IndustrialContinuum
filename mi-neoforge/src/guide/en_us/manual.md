@@ -130,7 +130,7 @@ With an MI-P build providing `mi_physics:service/v1`, electrical, thermal and me
 - **Motors & Turbines:** re-wind motors with wires or copper coils; turbines swap blades/coils via maintenance ports and expose `blades.grade`/`flow_factor`/`efficiency_factor` and `generator.grade`/`efficiency_factor`.
 - **Heat & Recovery:** temperature sensors read part temperature; adjacent thermoelectric generators convert 6% of waste heat to DC. Swapping keeps residual heat; breaking preserves fitted parts and wear; Shift shows the active material.
 
-## experiments mi:reverse_engineering_lab_controller Ten Reverse Engineering Labs
+## experiments mi:reverse_engineering_lab_controller 18 Research Projects
 
 Start from a failing pulse trace. Jump to the first red violation, clone a reference, tweak one variable and validate physically only after all bars go green.
 
@@ -255,6 +255,66 @@ Once simulation passes, verify the selected tier, load trial materials into Inte
 **Every confirmed trial consumes the full batch** whether it passes or fails (100 kJ/set). Click failed receipt numbers to inspect that attempt.
 
 Keep earned dossiers in the target machine input or line head (never consumed). Copy dossiers with 8 paper + 1 ink sac + 1 advanced control board.
+
+### pilot mi:pilot_coupon 14 Your first pilot run
+
+Press **T** and use **PgUp / PgDn** to open Thermal or Precision. Start each project with a full sample, a Nether Star and 100 kJ. Quality and purity marks on sound production parts are fine. Leave seconds and renamed samples out.
+
+Pass the standard trial with one kit. The standard dossier is enough to start production. For a saving or throughput trial, craft two blanks with one steel plate, a glass pane and a sheet of paper.
+
+Place a blank and one standard production charge in the target plant. Leave the standard dossier in its item input. Select automatic mode or press **D** to pin the coupon recipe. You get one matching coupon. The air separator also returns warm brine. Take any spare blanks out before resuming production.
+
+Back at the same lab, choose a specialization. It takes one matching coupon, three kits and 300 kJ. Failure costs the entire charge, including the coupon. Replay for free first. Standard and saving runs last 12 steps. Throughput runs last 9. Check final output on probe one and peak limits on probes two to four.
+
+### lining mi:thermal_barrier_bricks 15 Protect the shell
+
+Section a refractory brick. Compare the shock at ignition with the drop when the door opens on step 6. Reduce the initial fire, move the switch later and watch the wall catch up. If the shell still heats up after shock passes, compare more fibre with a narrower expansion joint.
+
+Fire 4 refractory bricks, 2 alumina and a ceramic shell in the arc furnace for 4 barrier bricks. Saving uses 1 alumina and throughput takes 200 ticks. Retrofit the large boiler a few bricks at a time, leaving port seats open. Compare cooldown from the same starting temperature.
+
+### rotor mi:precision_turbine_rotor 16 Balance both ends
+
+Section a forged steel turbine rotor. Step 5 amplifies static force. Step 6 amplifies rocking. Plane A starts heavy on the right and B low. Turn one weight toward the opposite side before changing the other. Opposite forces can still rock the shaft. Finish by adjusting pitch and bleed to limit speed.
+
+Precision casting takes one rotor, a ceramic shell and 432 mB of molten superalloy at 1,350 °C or above. Saving uses 288 mB. Steam and gas turbines can mix rotors. A complete set increases efficiency by 8% relative to steel.
+
+### coil mi:supercritical_coil 17 Once-through steam
+
+Section a large coal boiler controller. Compare film thickness with header pressure. Demand rises on step 5. Feed earlier if the film dries out. If the header surges, adjust firing and heat recovery. Bypass relieves pressure at the expense of useful steam.
+
+Forge 4 high-pressure pipes, 2 alloy steel plates and 2 superalloy ingots into 2 coils. At the rated 60 rpm allow 360 ticks. At 120 rpm expect about 180. Saving cuts one ingot.
+
+Build the boiler with coils and barrier bricks. Connect heat, electricity and water. Use insulated supercritical pipe. Ordinary high-pressure pipe is rated for only 400 °C. Fit balanced rotors in every stage and both generator-end positions. The turbine requires at least 450 °C and 221 bar at its inlet.
+
+### cascade mi:cascade_heat_pump 18 Cascade cooling
+
+Section an industrial heat pump. Match both stages so inventory stops accumulating in the receiver. Watch steps 4–7. When hot-side rise exceeds 8, high-stage capacity falls by 2. Compare constant fan power with boosting only when the previous rise exceeded 4.
+
+Use precision casting with the pump, 2 cooling coils, a control board and 144 mB of molten superalloy. The upgrade handles up to 500 mB per side per pass. Feed brine at the back and take it cold at the front. Connect cooling water to the sides. A blocked return stops both circuits.
+
+### purifier mi:hepa_filter 19 Swing adsorption
+
+Section a HEPA filter unit. Check which bed sees impurity pulses at steps 4 and 9. Change phase until a freshly purged bed takes the pulse. Deeper beds delay breakthrough but increase pressure drop. Check clean gas delivery after raising the purge setting.
+
+Run the air separator with 2,000 mB of air at 10 bar or more, 500 mB of brine at −10 °C or colder and 2 alumina. Collect 1,560 mB nitrogen, 420 mB oxygen and 20 mB argon, all electronic grade. Send warm brine through a byproduct port. Mixing gases with lower grades can spoil a batch.
+
+### insert mi:diamond_edge_tool 20 Interrupted cuts
+
+Section a carbide tool. Compare impacts on steps 4 and 5 with the thin section from step 8. If the second impact is worse, look for chips left in the cut. Clear the chips first. A larger edge radius reduces force but increases heat.
+
+Charge the arc furnace with two carbide tools, two industrial diamonds and 200 mB of electronic-grade oxygen. Saving uses a single diamond. Put the two upgraded tools in the machining center service port. Each lasts twice as long as a carbide tool.
+
+### overlay mi:integrated_circuit 21 Wafer overlay
+
+Section an IC. Match lamp dose to speed at the dips on steps 3 and 7. Realignment halves drift, but changing speed adds an offset at the switch. Compare trim and purge costs and leave room for the stage to warm up.
+
+At cleanliness 4, load one electronic-grade wafer, one electronic-grade copper ingot and one gold bonding wire. Pipe 500 mB of electronic-grade nitrogen and 50 mB of photoresist into the wafer fab for six ICs in 600 ticks. Saving uses 30 mB of resist. Throughput takes 380 ticks.
+
+### tape mi:hts_cable 22 Coated conductors
+
+Section a superconducting wire. Current surges on steps 5 and 10. Shift splice arrival away from them and compare quench risk. Raise plating current if thin spots run hot. Copper helps cooling but increases strain. Too much slack reduces usable length.
+
+Charge the arc furnace with 4 superconducting wires, 4 copper wires, 2 alumina and 20 mB of electronic-grade argon. You get 4 UHV sections in 480 ticks. Saving uses 3 superconducting wires. Each coated section removes its own resistance loss. Voltage drop on other sections and line capacity still matter.
 
 ## handling mi:maintenance_port Logistics, Maintenance & Mining
 

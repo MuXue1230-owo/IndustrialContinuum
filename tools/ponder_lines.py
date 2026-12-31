@@ -32,6 +32,8 @@ LINES = {
                      "将主产物和回收液分开接管"),
     "crystallizer": ("Use chilled brine to grow crystals for electrowinning",
                      "用冷盐水析出晶体，送去电积"),
+    "once_through_boiler": ("Keep water, pump power and heat connected. Fit precision rotors before admitting 245 bar steam.",
+                     "接好水、电和热源。汽轮机全部换装精密转子后再接入 245 bar 蒸汽。"),
     "chemical_reactor": ("The all-purpose vessel; many recipes need a heating jacket or cooling coil in the slot",
                          "化工的万能锅；不少配方要在槽里装加热套或冷却盘管"),
     "coiler": ("The last machine on the rolling line: it coils finished wire and pipe",

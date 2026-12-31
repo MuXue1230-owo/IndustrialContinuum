@@ -110,10 +110,12 @@ public final class ProcessInspection {
 
     // Prefer the most complete single batch. This is a suggestion, never the production scheduler.
     private static int nearest(List<RecipeHolder<ProcessRecipe>> choices, PortSet ports) {
+        boolean pilotOnly = ProcessMachineLogic.pilotRequested(ports, choices);
         int best = 0;
         double high = -1;
         for (int i = 0; i < choices.size(); i++) {
             var recipe = choices.get(i).value();
+            if (pilotOnly && !ProcessMachineLogic.usesBlank(recipe)) continue;
             double score = 0;
             for (var in : recipe.itemInputs())
                 score += Math.min(1, ports.countItems(in.ingredient()) / (double) in.count());

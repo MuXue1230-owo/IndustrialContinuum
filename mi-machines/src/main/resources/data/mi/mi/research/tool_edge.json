@@ -1,0 +1,13 @@
+{
+  "field": "metallurgy",
+  "icon": "mi:diamond_edge_tool",
+  "unlocks": [
+    "mi:diamond_edge_tool"
+  ],
+  "sample": "mi:carbide_tool",
+  "trial": {
+    "mi:carbide_tool": 1,
+    "mi:industrial_diamond": 1,
+    "mi:tungsten_carbide_dust": 2
+  }
+}

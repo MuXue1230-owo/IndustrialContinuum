@@ -91,6 +91,7 @@ public final class ThermalStationBlock extends HandlingBlock {
         private final Kind kind;
         private final Socket feed, product, service, returned;
         private final EnergyEndpoint heatPort = new RecoveredHeat();
+        private final boolean cascade;
         private int target = 5;
         private boolean reduce, bypass;
         private long heat, evaporated, flow, watts, inputWatts;
@@ -99,6 +100,7 @@ public final class ThermalStationBlock extends HandlingBlock {
         public Station(BlockPos pos, BlockState state) {
             super(MiPower.THERMAL_STATION_ENTITY.get(), pos, state, 0);
             kind = ((ThermalStationBlock) state.getBlock()).kind;
+            cascade = state.is(MiPower.CASCADE_HEAT_PUMP.get());
             feed = new Socket(true, kind == Kind.HEADER ? 64_000 : BUFFER);
             product = new Socket(false, BUFFER);
             service = new Socket(true, BUFFER);
@@ -106,7 +108,7 @@ public final class ThermalStationBlock extends HandlingBlock {
         }
 
         @Override public @Nullable Container guiContainer() { return null; }
-        @Override protected int capacity() { return kind == Kind.PUMP ? 24_000 : kind == Kind.TOWER ? 4000 : 0; }
+        @Override protected int capacity() { return cascade ? 48_000 : kind == Kind.PUMP ? 24_000 : kind == Kind.TOWER ? 4000 : 0; }
         @Override public @Nullable EnergyEndpoint endpoint(EnergyMedium medium) {
             if (kind == Kind.HEADER && medium.equals(EnergyMedium.HEAT)) return heatPort;
             return medium.equals(EnergyMedium.ELECTRIC) && kind.electric() ? this : null;
@@ -249,8 +251,9 @@ public final class ThermalStationBlock extends HandlingBlock {
         }
 
         private int transfer() {
-            long a = Math.min(250, Math.min(feed.amount(), product.space()));
-            long b = Math.min(250, Math.min(service.amount(), returned.space()));
+            long batch = cascade ? 500 : 250;
+            long a = Math.min(batch, Math.min(feed.amount(), product.space()));
+            long b = Math.min(batch, Math.min(service.amount(), returned.space()));
             var left = feed.content().withAmount(a);
             var right = service.content().withAmount(b);
             if (bypass) return commit(a, left, right, 0, 0);
@@ -259,7 +262,7 @@ public final class ThermalStationBlock extends HandlingBlock {
             double cb = FluidThermal.heatCapacity(b, props(right.fluid()));
             var pass = kind == Kind.PUMP
                     ? HeatExchange.pump(left.temperature(), right.temperature(), ca, cb, Math.max(c(target), floor(left.fluid())),
-                            ceiling(right.fluid()), Math.min(6000, energy))
+                            ceiling(right.fluid()), Math.min(cascade ? 12_000 : 6000, energy), cascade)
                     : HeatExchange.passive(left.temperature(), right.temperature(), ca, cb,
                             floor(left.fluid()), ceiling(right.fluid()), .82, 45_000);
             if (!pass.transferred()) return 5;

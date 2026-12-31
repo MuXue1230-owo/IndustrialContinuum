@@ -307,7 +307,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
 
     /** 当前效率（蒸汽 → 轴功，高压蒸汽）。 */
     public double efficiency(int stages) {
-        return (baseEfficiency + stageEfficiency * stages) * parts.bladeEfficiency();
+        return Math.min(1, (baseEfficiency + stageEfficiency * stages) * parts.bladeEfficiency() * rotors.multiplier());
     }
 
     public double power() {
@@ -316,6 +316,10 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
 
     /** 铁转子占全部转子的比例（0–1）：铁转子强度低，只能低转速、小通流量，每个铁转子按半个钢转子算。 */
     private double ironRotorShare;
+    private RotorTrain rotors = RotorTrain.STANDARD;
+    private static final long SC_JOULES_PER_MB = 3500;
+    public static final ReasonCode ROTORS = ReasonCode.of("balanced_rotors_required");
+    public static final ReasonCode STEAM_GRADE = ReasonCode.of("steam_below_grade");
 
     public double ironRotorShare() {
         return ironRotorShare;
@@ -330,9 +334,8 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
 
     @Override
     public void onFormed(StructureContext ctx) {
-        int iron = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.IRON_TURBINE_ROTOR.get());
-        int steel = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.TURBINE_ROTOR.get());
-        ironRotorShare = iron + steel == 0 ? 0 : iron / (double) (iron + steel);
+        rotors = RotorTrain.inspect(ctx);
+        ironRotorShare = rotors.iron();
     }
 
     @Override
@@ -362,19 +365,26 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         double eff = efficiency(stages);
         double conversion = generatorEfficiency * parts.coilEfficiency();
 
-        // 选进汽：高压优先
+        // Only admissible inlets contribute to the available volume, wetness and debit.
         Fluid steam = null;
         long available = 0;
-        for (Fluid f : new Fluid[]{MiFluids.HIGH_PRESSURE_STEAM.get(), MiFluids.LOW_PRESSURE_STEAM.get()}) {
+        ReasonCode rejected = null;
+        Fluid sc = MiFluids.SUPERCRITICAL_STEAM.get();
+        for (Fluid f : new Fluid[]{sc, MiFluids.HIGH_PRESSURE_STEAM.get(), MiFluids.LOW_PRESSURE_STEAM.get()}) {
             long n = 0;
-            for (FluidPortBlockEntity p : in) if (p.tank().fluid() == f) n += p.tank().amount();
+            for (FluidPortBlockEntity p : in) {
+                if (p.tank().fluid() != f || p.tank().isEmpty()) continue;
+                if (admitted(p, f)) n += p.tank().amount();
+                else rejected = rotors.supercritical() ? STEAM_GRADE : ROTORS;
+            }
             if (n > 0) {
                 steam = f;
                 available = n;
                 break;
             }
         }
-        double shaftPerMb = steam == MiFluids.HIGH_PRESSURE_STEAM.get() ? HP_JOULES_PER_MB * eff : LP_JOULES_PER_MB * lowPressureFactor * eff;
+        double ratedDrop = steam == sc ? SC_JOULES_PER_MB : HP_JOULES_PER_MB;
+        double shaftPerMb = (steam == MiFluids.LOW_PRESSURE_STEAM.get() ? LP_JOULES_PER_MB * lowPressureFactor : ratedDrop) * eff;
 
         // 输出口还能收多少（电口按发电机效率折算回轴功）
         double room = 0;
@@ -384,7 +394,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         double seconds = step / 20.0;
         double inertia = inertiaPerStage * stages;
         double maxFlowRate = flowPerStage * stages * rotorFactor(); // mB/s
-        double maxShaftPower = maxFlowRate * HP_JOULES_PER_MB * eff;
+        double maxShaftPower = maxFlowRate * ratedDrop * eff;
         double kinetic = 0.5 * inertia * omega(rpm) * omega(rpm);
         double ratedKinetic = 0.5 * inertia * omega(ratedRpm) * omega(ratedRpm);
 
@@ -449,7 +459,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         long left = take;
         for (FluidPortBlockEntity p : in) {
             if (left <= 0) break;
-            if (p.tank().fluid() == steam) {
+            if (admitted(p, steam)) {
                 var sample = p.tank().drain(steam, left, false);
                 left -= sample.amount();
                 if (externalExhaust) consumed = consumed.mix(sample);
@@ -537,9 +547,10 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
             ctx.running();
             ctx.setActive(true);
         } else if (steam == null) {
-            ctx.blocked(ReasonCode.MISSING_INPUT);
+            if (rejected != null) ctx.blocked(rejected);
+            else if (rpm < 1) ctx.idle();
+            else ctx.blocked(ReasonCode.MISSING_INPUT);
             ctx.setActive(rpm > RESET_RPM);
-            if (rpm < 1) ctx.idle();
         } else {
             ctx.blocked(ReasonCode.OUTPUT_FULL);
             ctx.setActive(rpm > RESET_RPM);
@@ -547,9 +558,15 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         ctx.markDirty();
     }
 
+    private boolean admitted(FluidPortBlockEntity p, @org.jetbrains.annotations.Nullable Fluid f) {
+        return f != null && p.tank().fluid() == f && (f != MiFluids.SUPERCRITICAL_STEAM.get()
+                || rotors.supercritical() && p.tank().temperature() >= Temperature.ofCelsius(450)
+                && p.tank().content().pressure() >= 22_100_000L);
+    }
+
     private int steamTemperature(List<FluidPortBlockEntity> in, @org.jetbrains.annotations.Nullable Fluid steam) {
         int t = Temperature.ofCelsius(1000);
-        for (FluidPortBlockEntity p : in) if (!p.tank().isEmpty() && p.tank().fluid() == steam) t = Math.min(t, p.tank().temperature());
+        for (FluidPortBlockEntity p : in) if (!p.tank().isEmpty() && admitted(p, steam)) t = Math.min(t, p.tank().temperature());
         return t;
     }
 
@@ -588,6 +605,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         sink.put("power", Math.round(power));
         sink.put("steam_flow", Math.round(flow));
         sink.put("external_exhaust", externalExhaust ? 1 : 0);
+        if (rotors.balanced() > 0) sink.put("balanced_rotors", Math.round(rotors.balanced() * 100));
         if (ironRotorShare > 0) sink.put("iron_rotors", Math.round(ironRotorShare * 100));
         sync.writeDataPoints(sink);
         parts.report(sink);

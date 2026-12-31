@@ -125,6 +125,7 @@ public final class MiItems {
     public static final RegistryRef<Item> SPENT_POLYMER_CATALYST = simple("spent_polymer_catalyst");
     public static final RegistryRef<Item> MINERAL_FERTILIZER = register("mineral_fertilizer", () -> new net.minecraft.world.item.BoneMealItem(new Item.Properties()));
     public static final RegistryRef<Item> ZINC_CRYSTALS = simple("zinc_crystals");
+    public static final RegistryRef<Item> DIAMOND_EDGE_TOOL = simple("diamond_edge_tool");
     public static final RegistryRef<Item> POLYMERIZATION_CATALYST = simple("polymerization_catalyst");
     /** 合成橡胶：丁二烯在反应釜里聚合。 */
     public static final RegistryRef<Item> SYNTHETIC_RUBBER = simple("synthetic_rubber");
@@ -233,6 +234,9 @@ public final class MiItems {
     public static final RegistryRef<Item> TECHNICAL_DOSSIER = register("technical_dossier",
             () -> new io.github.muxue1230.mi.machines.research.TechnicalDossierItem(new Item.Properties().stacksTo(16)
                     .rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final RegistryRef<Item> PILOT_BLANK = simple("pilot_blank");
+    public static final RegistryRef<Item> PILOT_COUPON = register("pilot_coupon",
+            () -> new io.github.muxue1230.mi.machines.research.PilotCouponItem(new Item.Properties().stacksTo(16)));
     /** 研究主题「高速数据处理器」：装进可编程控制器，每周期指令预算翻倍。 */
     public static final RegistryRef<Item> HIGH_SPEED_PROCESSOR = cpu("high_speed_processor", PlcHardware.CPU_CISC_2);
     /** 矿床勘探笔记（开发规格 v1 §4.7）：废弃矿井箱子里的旧笔记，读一次告诉你附近矿床的大致方向。 */

@@ -18,7 +18,7 @@ record LabDiagram(LabCanvas c, LabDraft d, int x, int y, int w, int h) {
             case CPU -> cpu();
             case NETWORK -> network();
             case MEMORY -> memory();
-            case CASTING, POLYMER, WIRE, RECOVERY -> industrial();
+            case CASTING, POLYMER, WIRE, RECOVERY, LINING, ROTOR, BOILER, CASCADE, PURIFIER, INSERT, OVERLAY, TAPE -> industrial();
         }
     }
 
@@ -87,10 +87,84 @@ record LabDiagram(LabCanvas c, LabDraft d, int x, int y, int w, int h) {
                     c.box(center + i, top + 2, 2, height - 4, b > 0 ? CYAN : GRAY);
                 c.box(center - 30, mid - 1, 60, 2, b > 0 ? CYAN : WHITE);
             }
+            case LINING -> {
+                int face = d.work.dial(3) * 3, fibre = d.work.dial(4) * 3;
+                int heat = a < 20 ? YELLOW : 0xFFE87134;
+                c.box(center - face - 13, top, 11, height, heat);
+                c.box(center - face, top, face, height, over(1) ? RED : 0xFFD7AE7A);
+                c.box(center, top, fibre, height, 0xFFEBD99A);
+                for (int i = 2; i < height; i += 5) c.box(center, top + i, fibre, 1, GRAY);
+                c.box(center + fibre + 1, top, 4, height, over(2) ? RED : CYAN);
+                c.box(center - face, mid, face, Math.max(1, d.work.dial(5)), BOARD);
+            }
+            case ROTOR -> {
+                int radius = Math.clamp(height / 2 - 2, 5, 15);
+                c.box(center - 24, mid, 48, 2, over(1) ? RED : GRAY);
+                for (int i = 0; i < 2; i++) {
+                    int cx = center + (i == 0 ? -18 : 18);
+                    for (int j = 0; j < 16; j++) {
+                        double angle = (j + d.step * .65) * Math.PI / 8;
+                        c.box(cx + (int) Math.round(Math.cos(angle) * radius), mid + (int) Math.round(Math.sin(angle) * radius),
+                                2, 2, over(2) ? RED : CYAN);
+                    }
+                    double angle = d.work.dial(i + 2) * Math.PI / 2;
+                    int r = d.work.dial(i);
+                    if (r > 0) c.box(cx + (int) Math.round(Math.cos(angle) * (radius - 2)) - r / 2,
+                            mid + (int) Math.round(Math.sin(angle) * (radius - 2)) - r / 2, r + 1, r + 1, YELLOW);
+                }
+            }
+            case BOILER -> {
+                for (int i = 0; i < 6; i++) {
+                    int xx = center - 24 + i * 8;
+                    c.box(xx, top, 3, height, i < a ? CYAN : over(1) ? RED : YELLOW);
+                    if (i < 5) c.box(xx, i % 2 == 0 ? top : top + height - 3, 9, 3, GRAY);
+                }
+                tank(center + 26, top, 11, height, b, 10, over(2) ? RED : CYAN);
+            }
+            case CASCADE, PURIFIER -> {
+                boolean cold = d.subject == io.github.muxue1230.mi.machines.research.Prototype.Subject.CASCADE;
+                int scale = cold ? 7 : 3 * d.work.dial(2);
+                tank(center - 16, top, 15, height, a, scale, over(1) ? RED : CYAN);
+                tank(center + 16, top, 15, height, b, scale, over(2) ? RED : YELLOW);
+                c.box(center - 9, mid, 18, 2, WHITE);
+                int dir = cold || ((d.step + d.work.dial(5)) / d.work.dial(0)) % 2 == 0 ? 1 : -1;
+                for (int i = 0; i < 3; i++) c.box(center + dir * (i - 1), mid - 2 + i, 1, 6 - 2 * i, GREEN);
+            }
+            case INSERT -> {
+                int edge = center - 24 + 45 * d.step / (d.trace.length() - 1);
+                c.box(center - 27, mid + 2, 54, 5, GRAY);
+                c.box(edge, mid, center + 27 - edge, 3, over(1) ? RED : WHITE);
+                c.box(edge - 4, top, 8, mid - top, over(2) ? RED : YELLOW);
+                for (int i = 0; i < Math.min(6, b); i++) c.box(edge - 8 - i * 2, mid - 1 - i % 3 * 2, 2, 1, CYAN);
+            }
+            case OVERLAY -> {
+                int offset = Math.clamp(a, -12, 12);
+                c.box(center - 28, mid - 5, 56, 11, BOARD);
+                for (int i = -18; i <= 18; i += 9) {
+                    c.box(center + i, mid - 5, 3, 10, CYAN);
+                    c.box(center + i + offset, mid - 3, 3, 6, over(1) ? RED : YELLOW);
+                }
+                c.box(center - 18, top, 36, 2, over(2) ? RED : GREEN);
+            }
+            case TAPE -> {
+                int shrink = Math.clamp(b, 0, 3);
+                c.box(center - 28, mid - 3, 56, 6, 0xFFB56A3D);
+                c.box(center - 28, mid - 2, 56, 4 - shrink, over(2) ? RED : CYAN);
+                for (int i : new int[]{-19, 19}) {
+                    c.box(center + i - 4, mid - 6, 8, 4, over(1) ? RED : GRAY);
+                    c.box(center + i - 4, mid + 2, 8, 4, GRAY);
+                }
+                c.box(center - 26 + (d.step + d.work.dial(5)) % 5 * 12, mid - 3, 2, 6, WHITE);
+            }
             default -> throw new IllegalStateException();
         }
         c.text(tr(key + "left", a), left, mid - 4, CYAN);
         c.right(tr(key + "right", b), right, mid - 4, YELLOW);
+    }
+
+    private boolean over(int probe) {
+        var reading = d.trace.readings().get(probe);
+        return !reading.metric().passes(d.trace.sample(d.step, probe), reading.bound());
     }
 
     private void tank(int cx, int top, int width, int height, int value, int max, int color) {

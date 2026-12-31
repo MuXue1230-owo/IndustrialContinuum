@@ -1,0 +1,16 @@
+{
+  "name": "20 Interrupted cuts",
+  "icon": "mi:diamond_edge_tool",
+  "category": "mi:experiments",
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Section a carbide tool. Compare impacts on steps 4 and 5 with the thin section from step 8. If the second impact is worse, look for chips left in the cut. Clear the chips first. A larger edge radius reduces force but increases heat.$(br2)Charge the arc furnace with two carbide tools, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "two industrial diamonds and 200 mB of electronic-grade oxygen. Saving uses a single diamond. Put the two upgraded tools in the machining center service port. Each lasts twice as long as a carbide tool."
+    }
+  ]
+}

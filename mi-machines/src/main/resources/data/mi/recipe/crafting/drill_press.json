@@ -18,6 +18,9 @@
         },
         {
           "item": "mi:carbide_tool"
+        },
+        {
+          "item": "mi:diamond_edge_tool"
         }
       ]
     },

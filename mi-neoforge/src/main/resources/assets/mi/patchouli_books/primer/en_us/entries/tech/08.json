@@ -22,7 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Mass production & copying$(): keep the dossier in the machine's item input or assembly line head (it is $(l)never consumed$()). Copy a dossier with 8 paper + 1 ink sac + 1 advanced control board.$(br2)All $(l)10 R&D Lab Projects$() (step-by-step tuning in the $(l)Senior Engineer’s Guide$() and PLC lab automation):"
+      "text": "$(li)$(l)Mass production & copying$(): keep the dossier in the machine's item input or assembly line head (it is $(l)never consumed$()). Copy a dossier with 8 paper + 1 ink sac + 1 advanced control board.$(br2)All $(l)18 R&D Lab Projects$() (step-by-step tuning in the $(l)Senior Engineer’s Guide$() and PLC lab automation):"
     },
     {
       "type": "patchouli:text",
@@ -39,6 +39,34 @@
     {
       "type": "patchouli:text",
       "text": "$(li)$(l)9 Dust Recovery$(): EAF Dust; 8 dust → 4 zinc dust + 2 slag; saving (350 mB acid) & throughput (280 t)$(li)$(l)10 Memory Bus$(): RAM III (256 KiB); Unlocks $(l)4 MHz 1 MiB$(), $(l)8 MHz 8 MiB$() & $(l)16 MHz 64 MiB$() high-speed SRAM (upgraded in cleanliness-4 Wafer Fab; up to $(l)256 MiB$() total)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)11 Thermal barriers$(): Refractory bricks; Fire barrier bricks in the arc furnace. Retrofit the large boiler a brick at a time to cut shell losses by up to 35%%.$(li)$(l)12 Rotor balancing$(): Forged steel turbine rotor; Cast balanced rotors in precision casting. Steam and gas turbine efficiency increases in proportion to the share replaced, up to 8%% relative."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)13 Once-through boiler$(): Large coal boiler controller; Forge supercritical coils for the boiler and insulated pipe. Use barrier bricks in the boiler and balanced rotors throughout the turbine.$(li)$(l)14 Cascade cooling$(): Industrial heat pump; Upgrade the pump in precision casting. Each pass handles up to 500 mB per side. Use it to chill brine for air separation."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)15 Gas purification$(): HEPA filter; Split 2,000 mB of air into electronic-grade nitrogen (1,560 mB), oxygen (420 mB) and argon (20 mB) for the next three processes.$(li)$(l)16 Tool edge geometry$(): Carbide tool; Bond industrial diamonds to tools in the arc furnace with electronic-grade oxygen. Tool life doubles compared with carbide."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)17 Wafer overlay$(): Integrated circuit; At cleanliness 4, use electronic-grade nitrogen, wafers, copper, bonding wire and photoresist to print six ICs per batch.$(li)$(l)18 Coated conductors$(): Superconducting wire; Use electronic-grade argon, superconducting wire, copper wire and alumina in the arc furnace to make four zero-resistance UHV cable sections."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Pilot runs and scale-up$(). Press $(l)T$() for the research tree. Use $(l)PgUp / PgDn$() to select Thermal or Precision. Rows 11–18 are table numbers. The original number keys still work, including $(l)0$() for memory.$(br2)A standard dossier lets you produce immediately. To pursue material savings or higher throughput, craft two blanks from one steel plate, one glass pane and one sheet of paper. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Take $(l)one blank, a standard production charge and the standard dossier$() to the plant in the table. Select automatic mode or press $(l)D$() to pin the coupon recipe. The run uses the charge and keeps the dossier. You receive one matching coupon. The air separator also returns warm brine.$(br2)For example, a rotor pilot takes one regular rotor, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "one ceramic shell and 432 mB of molten superalloy at 1,350 °C or hotter. Bring the coupon back to your lab, select a specialization and supply three trial kits and 300 kJ. Replay for free before confirming. A failed physical trial still destroys the coupon and all three kits. For normal production, remove any remaining blanks and insert the desired dossier."
     },
     {
       "type": "patchouli:text",

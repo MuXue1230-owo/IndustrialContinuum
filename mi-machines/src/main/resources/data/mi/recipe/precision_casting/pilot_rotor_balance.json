@@ -1,0 +1,60 @@
+{
+  "type": "mi:process",
+  "process": "mi:precision_casting",
+  "priority": -110,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:turbine_rotor"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:ceramic_shell"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "type": "neoforge:components",
+        "items": "mi:technical_dossier",
+        "components": {
+          "mi:research_topic": "mi:rotor_balance"
+        }
+      },
+      "count": 1,
+      "consumed": false
+    },
+    {
+      "ingredient": {
+        "item": "mi:pilot_blank"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:molten_superalloy",
+      "amount": 432,
+      "min_temperature": 1350
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:pilot_coupon",
+        "components": {
+          "mi:research_topic": "mi:rotor_balance"
+        },
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 480,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 24000
+  }
+}

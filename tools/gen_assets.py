@@ -226,6 +226,7 @@ CONTROLLERS["gas_liquid_separator_controller"] = (98, 180, 199)
 CONTROLLERS["filter_press_controller"] = (186, 164, 122)
 CONTROLLERS["solvent_extractor_controller"] = (221, 185, 88)
 CONTROLLERS["crystallizer_controller"] = (123, 207, 179)
+CONTROLLERS["once_through_boiler_controller"] = (230, 136, 63)
 CONTROLLERS["chemical_reactor_controller"] = (130, 200, 130)
 CONTROLLERS["brick_furnace_controller"] = (180, 90, 60)
 CONTROLLERS["direct_reduction_furnace_controller"] = (200, 110, 90)
@@ -273,9 +274,11 @@ PORTS["heat_port"] = (230, 100, 40)
 # 流体管道：名字 → 贴图底色
 PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60),
          "insulated_steel_fluid_pipe": (196, 200, 204), "heat_traced_fluid_pipe": (200, 150, 120),
-         "stainless_steel_fluid_pipe": (214, 218, 224), "high_pressure_pipe": (96, 100, 110)}
+         "stainless_steel_fluid_pipe": (214, 218, 224), "high_pressure_pipe": (96, 100, 110),
+         "supercritical_pipe": (199, 212, 215)}
 # 线路方块：名字 → (贴图底色, 是否传动轴)
 LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "hv_cable": ((70, 130, 230), False), "ehv_cable": ((150, 90, 230), False), "superconducting_cable": ((90, 200, 230), False), "shaft": ((150, 154, 160), True)}
+LINES["hts_cable"] = ((92, 240, 192), False)
 LINES["uhv_cable"] = ((230, 90, 140), False)
 LINES["heat_pipe"] = ((200, 110, 50), False)
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
@@ -352,7 +355,7 @@ SIMPLE_BLOCKS = [
     "high_temperature_sensor", "ultra_high_temperature_sensor", "pyrometer_sensor", "vibration_sensor",
     "precise_vibration_sensor", "industrial_led_lamp", "thermoelectric_generator",
     "phasor_measurement_unit", "microwave_relay", "feeder_panel",
-    "plate_heat_exchanger", "steam_header", "surface_condenser", "cooling_tower", "industrial_heat_pump",
+    "plate_heat_exchanger", "steam_header", "surface_condenser", "cooling_tower", "industrial_heat_pump", "cascade_heat_pump",
     "inclined_conveyor", "declined_conveyor", "bucket_elevator", "bucket_elevator_segment", "screw_conveyor",
     "bridge_crane", "gantry_crane", "gantry_leg", "crane_rail", "loading_dock", "ladle_stand",
     "screw_flight", "pneumatic_conveyor", "pneumatic_duct", "weigh_feeder", "bulk_silo",
@@ -383,6 +386,7 @@ ITEMS["polyethylene"] = ((235, 240, 245), 6, "dust")
 ITEMS["spent_polymer_catalyst"] = ((97, 77, 90), 17, "dust")
 ITEMS["mineral_fertilizer"] = ((199, 211, 169), 17, "dust")
 ITEMS["zinc_crystals"] = ((159, 206, 214), 12, "lump")
+ITEMS["diamond_edge_tool"] = ((120, 220, 222), 10, "tool")
 ITEMS["polymerization_catalyst"] = ((160, 90, 160), 10, "dust")
 ITEMS["synthetic_rubber"] = ((40, 40, 42), 6, "lump")
 ITEMS["chromite"] = ((50, 46, 50), 20, "lump")
@@ -451,6 +455,8 @@ ITEMS["white_led"] = ((245, 245, 220), 8, "lump")
 ITEMS["thermoelectric_leg"] = ((230, 150, 40), 10, "lump")
 ITEMS["frequency_reference"] = ((60, 160, 140), 8, "plate")
 ITEMS["quartz_lens"] = ((236, 228, 220), 6, "lump")
+ITEMS["pilot_blank"] = ((158, 174, 179), 10, "plate")
+ITEMS["pilot_coupon"] = ((184, 139, 79), 8, "plate")
 ITEMS["technical_dossier"] = ((60, 90, 150), 6, "plate")
 ITEMS["high_speed_processor"] = ((40, 120, 90), 10, "plate")
 ITEMS["deposit_survey_note"] = ((200, 180, 130), 8, "plate")
@@ -467,7 +473,7 @@ LIQUIDS += ["cutting_fluid", "seawater"]  # 气体（蒸汽、煤气）没有方
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"] + ["clean_wall", "clean_glass"] + ["safety_valve"] + ["iron_turbine_rotor"] + ["intake_screen"] + ["sectioning_stage", "microscopy_station", "spectrometer", "five_axis_spindle", "high_density_battery_module", "igbt_valve"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"] + ["clean_wall", "clean_glass"] + ["safety_valve"] + ["iron_turbine_rotor", "precision_turbine_rotor", "thermal_barrier_bricks", "supercritical_coil"] + ["intake_screen"] + ["sectioning_stage", "microscopy_station", "spectrometer", "five_axis_spindle", "high_density_battery_module", "igbt_valve"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))

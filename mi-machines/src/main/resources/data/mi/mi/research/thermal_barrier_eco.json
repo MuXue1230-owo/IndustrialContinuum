@@ -1,0 +1,15 @@
+{
+  "field": "metallurgy",
+  "icon": "mi:thermal_barrier_bricks",
+  "unlocks": [
+    "mi:thermal_barrier_bricks"
+  ],
+  "sample": "mi:refractory_bricks",
+  "trial": {
+    "mi:refractory_bricks": 4,
+    "mi:alumina": 2,
+    "mi:ceramic_shell": 1
+  },
+  "requires": "mi:thermal_barrier",
+  "pilot": "mi:thermal_barrier"
+}

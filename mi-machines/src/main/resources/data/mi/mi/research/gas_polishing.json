@@ -1,0 +1,15 @@
+{
+  "field": "chemistry",
+  "icon": "mi:hepa_filter",
+  "unlocks": [
+    "mi:nitrogen",
+    "mi:oxygen",
+    "mi:argon"
+  ],
+  "sample": "mi:hepa_filter",
+  "trial": {
+    "mi:hepa_filter": 1,
+    "mi:alumina": 2,
+    "mi:stainless_steel_plate": 1
+  }
+}

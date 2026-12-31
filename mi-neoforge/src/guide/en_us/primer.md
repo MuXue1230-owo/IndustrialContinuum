@@ -115,7 +115,7 @@ When moving to electricity, run a modular **Steam Turbine Generator** (3×1×3 h
 
 All seven guides form one continuous curriculum from first ore to bare-metal systems engineering:
 
-- **Hardware & Process Engineering:** craft the blue **Senior Engineer’s Guide** (book + flint) for 55 3D layouts, HV/HVDC grid math, AC sync control, MI-P metallurgy & service parts, and all 10 R&D labs (including signal integrity).
+- **Hardware & Process Engineering:** craft the blue **Senior Engineer’s Guide** (book + flint) for 62 3D layouts, HV/HVDC grid math, AC sync control, MI-P metallurgy & service parts, and all 18 research projects and in-plant pilot runs.
 - **Digital Logic & Control:** craft the red **PLC Fundamentals** (book + redstone) for binary/hex/Boolean math, deterministic scan cycles, PID tuning, LD/FBD/SFC/ST and F8 debugging.
 - **Systems & OS Architecture:** craft the purple **PLC Advanced Control** (book + redstone + repeater) for two-phase inventory commits, 64-PLC rooms, reliable NIC protocols, SPI/HID, GBR888 displays, 4 KiB MMU paging, DMA+IOMMU and RAM chainloaders.
 - **Embedded C & Dual Assembly:** combine book + redstone with copper, iron or gold ingots for full zero-to-expert textbooks on **MI-C**, **MI-CISC** and **MI-RISC**.

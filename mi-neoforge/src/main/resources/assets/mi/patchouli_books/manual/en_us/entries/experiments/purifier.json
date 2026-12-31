@@ -1,0 +1,16 @@
+{
+  "name": "19 Swing adsorption",
+  "icon": "mi:hepa_filter",
+  "category": "mi:experiments",
+  "sortnum": 19,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Section a HEPA filter unit. Check which bed sees impurity pulses at steps 4 and 9. Change phase until a freshly purged bed takes the pulse. Deeper beds delay breakthrough but increase pressure drop. Check clean gas delivery after raising the purge setting."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Run the air separator with 2,000 mB of air at 10 bar or more, 500 mB of brine at −10 °C or colder and 2 alumina. Collect 1,560 mB nitrogen, 420 mB oxygen and 20 mB argon, all electronic grade. Send warm brine through a byproduct port. Mixing gases with lower grades can spoil a batch."
+    }
+  ]
+}

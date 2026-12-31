@@ -2,7 +2,7 @@
 
 Welcome to **Industrial Continuum (InCon, mod ID `mi`)**. This mod centers on multiblock industrial plants, real thermodynamic and metallurgical processes, synchronized AC/DC power grids, unattended mining and maintenance, and dual-ISA native firmware PLCs. Start with a hand crusher and brick furnace, then grow into integrated steelworks, nonferrous refineries, petrochemical crackers, cleanroom wafer fabs, an interactive reverse engineering lab, and a networked fleet of programmable controllers.
 
-For exact dimensions, port rules and complete recipes of all 55 facilities, see the [Facility Reference](manual-reference.en.md). For line sizing and ratios, see [production ratios](balance.md) (Chinese). For PLC programming, hardware selection and assembly, see the [PLC guide](plc.md) and [assembly reference](plc-asm.md). For engineering properties and optional MI-P inspection, see [MI-P documentation](mi-p.md); for tech-pack interoperability, see the [compatibility matrix](compat.md).
+For exact dimensions, port rules and complete recipes of all 63 facilities, see the [Facility Reference](manual-reference.en.md). For line sizing and ratios, see [production ratios](balance.md) (Chinese). For PLC programming, hardware selection and assembly, see the [PLC guide](plc.md) and [assembly reference](plc-asm.md). For engineering properties and optional MI-P inspection, see [MI-P documentation](mi-p.md); for tech-pack interoperability, see the [compatibility matrix](compat.md).
 
 ### Seven In-Game Guides (Patchouli)
 
@@ -11,7 +11,7 @@ With Patchouli installed, every player receives the green **Industrial Foundatio
 | Guide | Cover | How to obtain | What it covers |
 |---|---|---|---|
 | **Industrial Foundations** | Green | Starter gift (spare: book + stick) | Day-one steelworks, building rules, T0–T2 tech path, energy, fluids, logistics, safety and worldgen |
-| **Senior Engineer’s Guide** | Blue | Book + flint | All 55 3D layouts & trial runs, AC/DC synchronized grids, T3–T5 & MI-P service parts, all 10 R&D lab projects, maintenance and PLC hardware |
+| **Senior Engineer’s Guide** | Blue | Book + flint | All 62 3D layouts & trial runs, AC/DC synchronized grids, T3–T5 & MI-P service parts, all 18 R&D lab projects, maintenance and PLC hardware |
 | **PLC Fundamentals** | Red | Book + redstone dust | Test bench wiring, basic rules, LD, FBD, SFC, ST, Unicode strings, shared `#@use` libraries, forcing and F8 fault jump |
 | **PLC Advanced Control** | Purple | Book + redstone + repeater | Factory Controller orders, inventory transactions, 64-PLC rooms, fiber/wireless trunks, SPI cards, HID input, displays/GBR888, BIOS, MMU paging and 16 MHz clocks |
 | **PLC: Mastering MI-C** | Cyan | Book + redstone + copper ingot | Complete freestanding MI-C textbook: types & ABI, preprocessor, 7 standard headers, shared headers, full `miplcstd.h`, bare-metal MMU/DMA/BIOS and C/ASM interop |
@@ -183,7 +183,7 @@ With your first steelworks running, advance through Chapter 3 into nonferrous me
 | **T2 Steel & Chem** | Converter, EAF, Rolling Line, Forge Press, Drawing Bench, Heat Treatment, Copper-Zinc Plant, Acid Plant, Electrolysis, Alumina Refinery, Aluminum Potline, Machining Center, Assembly Line, Oil Pump, Petrochemical Plant, Chemical Reactor | Steel/aluminum/high-purity Cu & Zn/alloys, chlor-alkali, plastics, mechanical parts & control boards |
 | **T3 HV & Alloys** | Direct Reduction Furnace, HV Substation, Stainless Pipe, Rectifier/Inverter Stations | Sponge iron, Cr/Ni stainless & alloy steel, synthetic rubber, HV grids & AC/DC conversion |
 | **T4 Electronics & PLC** | Crystal Puller, Wafer Fab, Cleanroom, Battery Bank, Programmable Controller (PLC), Dot-Matrix Display | Electronic silicon, wafers, ICs, advanced control boards, dual-ISA MIRM PLC automation |
-| **T5 Advanced** | Cubic Press, Gas Turbine, Heat Recovery Boiler, Precision Casting, Flow Battery, EHV/UHV Substations, Reverse Engineering Lab, Stationary Mining Rig | Industrial diamond, tungsten carbide, PGMs, white LEDs, combined-cycle power, superalloy blades, superconducting cable, 10 R&D routes & unattended mining |
+| **T5 Advanced** | Cubic Press, Gas Turbine, Heat Recovery Boiler, Precision Casting, Flow Battery, EHV/UHV Substations, Reverse Engineering Lab, Stationary Mining Rig | Industrial diamond, tungsten carbide, PGMs, white LEDs, combined-cycle power, superalloy blades, superconducting cable, 18 R&D routes & unattended mining |
 | **T6 Plant Control** | Factory Controller, Telemetry Board, PLC Server Room, Fiber/Wireless Trunks, SPI Expansion, Custom BIOS & Paged High-Speed RAM | Order book, 64-station centralized ops, 16 MHz / 256 MiB / GBR888 bare-metal platform |
 
 Industrial chains reward integration: 1 raw iron via crushing → flotation → blast furnace yields ~**2.5 ingots**; copper and zinc via smelting → electrolysis yield **1.25 high-purity ingots**; recycling aluminum scrap in an EAF uses only **5.5%** of primary smelting energy.
@@ -267,7 +267,7 @@ Build a **5×3×3 Reverse Engineering Lab** fitted with a precision sectioning s
 3. **Paid physical validation**: load trial materials in Internal input with an empty Internal output slot and click **Physical Trial**. Standard takes 1 set, material-saving or high-throughput takes 3 sets (memory bus tiers 2 & 3 take 2 and 3 sets), plus 100 kJ/set. **Pass and fail both consume the full batch.** Passing awards 1 reusable **technical dossier**.
 4. **Mass production & copying**: keep the dossier in the machine's item input or assembly line head (it is **never consumed**). Copy a dossier with 8 paper + 1 ink sac + 1 advanced control board.
 
-All **10 R&D Lab Projects** (step-by-step tuning in the **Senior Engineer’s Guide** and [PLC lab automation](plc.md#用-plc-记录实验)):
+All **18 R&D Lab Projects** (step-by-step tuning in the **Senior Engineer’s Guide** and [PLC lab automation](plc.md#用-plc-记录实验)):
 
 | # & Project | Teardown Sample | Unlocks & Specializations |
 |---|---|---|
@@ -281,6 +281,20 @@ All **10 R&D Lab Projects** (step-by-step tuning in the **Senior Engineer’s Gu
 | 8 Wire Stability | Ti-Sn Wire | 8 wires/batch in EAF; saving (3 Cu → 16 wires) & throughput (840 t) |
 | 9 Dust Recovery | EAF Dust | 8 dust → 4 zinc dust + 2 slag; saving (350 mB acid) & throughput (280 t) |
 | 10 Memory Bus | RAM III (256 KiB) | Unlocks **4 MHz 1 MiB**, **8 MHz 8 MiB** & **16 MHz 64 MiB** high-speed SRAM (upgraded in cleanliness-4 Wafer Fab; up to **256 MiB** total) |
+| 11 Thermal barriers | Refractory bricks | Fire barrier bricks in the arc furnace. Retrofit the large boiler a brick at a time to cut shell losses by up to 35%. |
+| 12 Rotor balancing | Forged steel turbine rotor | Cast balanced rotors in precision casting. Steam and gas turbine efficiency increases in proportion to the share replaced, up to 8% relative. |
+| 13 Once-through boiler | Large coal boiler controller | Forge supercritical coils for the boiler and insulated pipe. Use barrier bricks in the boiler and balanced rotors throughout the turbine. |
+| 14 Cascade cooling | Industrial heat pump | Upgrade the pump in precision casting. Each pass handles up to 500 mB per side. Use it to chill brine for air separation. |
+| 15 Gas purification | HEPA filter | Split 2,000 mB of air into electronic-grade nitrogen (1,560 mB), oxygen (420 mB) and argon (20 mB) for the next three processes. |
+| 16 Tool edge geometry | Carbide tool | Bond industrial diamonds to tools in the arc furnace with electronic-grade oxygen. Tool life doubles compared with carbide. |
+| 17 Wafer overlay | Integrated circuit | At cleanliness 4, use electronic-grade nitrogen, wafers, copper, bonding wire and photoresist to print six ICs per batch. |
+| 18 Coated conductors | Superconducting wire | Use electronic-grade argon, superconducting wire, copper wire and alumina in the arc furnace to make four zero-resistance UHV cable sections. |
+
+**Pilot runs and scale-up**. Press **T** for the research tree. Use **PgUp / PgDn** to select Thermal or Precision. Rows 11–18 are table numbers. The original number keys still work, including **0** for memory.
+
+A standard dossier lets you produce immediately. To pursue material savings or higher throughput, craft two blanks from one steel plate, one glass pane and one sheet of paper. Take **one blank, a standard production charge and the standard dossier** to the plant in the table. Select automatic mode or press **D** to pin the coupon recipe. The run uses the charge and keeps the dossier. You receive one matching coupon. The air separator also returns warm brine.
+
+For example, a rotor pilot takes one regular rotor, one ceramic shell and 432 mB of molten superalloy at 1,350 °C or hotter. Bring the coupon back to your lab, select a specialization and supply three trial kits and 300 kJ. Replay for free before confirming. A failed physical trial still destroys the coupon and all three kits. For normal production, remove any remaining blanks and insert the desired dossier.
 
 **Joint Dossier Routes**: placing two specialized dossiers together in one station unlocks cross-line shortcuts—**Powder Galvanizing** (casting saving + recovery throughput: 8 steel plates + 1 zinc dust → 8 galvanized plates in a heated reactor) and **Superconducting Cable** (polymer saving + wire throughput: 2 robot stations + test bench → 8 cables).
 
@@ -367,6 +381,7 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 | Insulated / Heat-Traced Steel | 600 °C | 64 bar | 1,000 mB/s | 1/10 heat loss; heat-traced uses up to 100 W/block LV to prevent freezing/condensation |
 | Refractory-Lined Pipe | 1,800 °C | 6 bar | 500 mB/s | Molten metals, low heat loss, corrosion-resistant |
 | Stainless Steel Pipe | 800 °C | 100 bar | 1,500 mB/s | Resists sulfuric acid, chlorine, caustic soda, TiCl₄ |
+| Insulated Supercritical Pipe | 700 °C | 280 bar | 3,000 mB/s | 245 bar steam at 600 °C from the once-through boiler, insulated and corrosion resistant |
 | High-Pressure Pipe | 400 °C | 250 bar | 2,000 mB/s | Matches Gas Compressor output |
 
 - Exceeding pipe temperature burns through, exceeding pressure bursts, freezing plugs liquid lines, and corrosive fluids advance corrosion 1 stage per 8 m³ (leaking past stage 3).

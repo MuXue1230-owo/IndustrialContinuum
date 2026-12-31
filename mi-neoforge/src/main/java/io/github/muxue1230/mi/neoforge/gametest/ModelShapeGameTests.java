@@ -39,7 +39,7 @@ public final class ModelShapeGameTests {
     private static final Set<String> ANIMATED = Set.of("creative_motor", "creative_generator", "electric_motor",
             "gas_compressor", "water_pump", "seawater_pump", "air_blower", "gearbox", "dc_generator",
             "hand_crusher", "robotic_arm", "shaft", "lathe", "milling_machine", "grinder", "drill_press",
-            "agitator", "flywheel", "iron_turbine_rotor", "turbine_rotor");
+            "agitator", "flywheel", "iron_turbine_rotor", "precision_turbine_rotor", "turbine_rotor");
 
     @GameTest(template = TEMPLATE)
     public static void staticHousingsFitBundledModelsInEveryOrientation(GameTestHelper h) {

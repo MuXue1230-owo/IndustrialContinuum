@@ -282,6 +282,7 @@ recipe("electric_arc_furnace", "cryolite", [("mi:cryolite", 4)], [], [], [("mi:m
 GASES = {"blast_furnace_gas": {}, "hot_air": {}, "coke_oven_gas": {}, "compressed_air": {},
          "nitrogen": {}, "oxygen": {}, "argon": {},
          "exhaust_steam": {"boiling_point": 100},
+         "supercritical_steam": {"boiling_point": 100},
          "low_pressure_steam": {"boiling_point": 100}, "high_pressure_steam": {"boiling_point": 100},
          "sulfur_dioxide": {"hazardous": True}, "chlorine": {"hazardous": True, "corrosive": True},
          "hydrogen": {}, "flue_gas": {"hazardous": True},
@@ -322,7 +323,8 @@ structure("machining_center", {
     "parameters": {"process": "mi:machining_center", "station_power": 6000,
                    "wear": [{"part": "tool", "life": 500, "per": "batch", "replace": {"item": "mi:hss_tool", "count": 1,
                        "alternatives": [{"item": "mi:carbon_tool_steel_tool", "life": 0.25, "treated": True},
-                                        {"item": "mi:carbide_tool", "life": 3.0}]},
+                                        {"item": "mi:carbide_tool", "life": 3.0},
+                                        {"item": "mi:diamond_edge_tool", "life": 6.0}]},
                         "swap": {"hot": True, "seconds": 2, "scrap": "mi:worn_machining_tool", "scrap_count": 1}}]}})
 
 
@@ -542,12 +544,12 @@ HEAT = {"mi:operation/heating": 1}
 structure("air_separation_unit", {
     "kind": "fixed", "controller": "mi:air_separation_unit_controller",
     "keys": {"C": "mi:machine_casing", "I": "mi:insulation", "X": "mi:cooling_coil", "G": "mi:industrial_glass",
-             "P": port(["fluid", "energy"])},
+             "P": port(["item", "fluid", "energy"])},
     "layers": [{"rows": ["CCC", "CIC", "CCC"]},
                {"rows": ["P@P", "PXP", "CPC"]},
                {"rows": ["CGC", "IXI", "CIC"]},
                {"rows": ["CPC", "PIP", "CPC"]}],
-    "ports": {"fluid": {"min": 6, "max": 8}, "energy": {"min": 1, "max": 1}},
+    "ports": {"item": {"min": 0, "max": 2}, "fluid": {"min": 6, "max": 8}, "energy": {"min": 1, "max": 1}},
     "logic": "mi:process_machine",
     "parameters": {"process": "mi:air_separation_unit", "tick_interval": 4, "residence_stages": 4, "relief_pressure_bar": 20}})
 recipe("air_separation_unit", "air", [], [("mi:compressed_air", 1000), ("mi:brine", 250, {"max_temperature": -5})], [],
@@ -923,7 +925,7 @@ structure("crystal_puller", {
     "parameters": {"process": "mi:crystal_growth", "tick_interval": 10}})
 # 半导体耗材本身按电子级标准生产，不拉低「输入纯度」（只看硅、铜这类会分等级的料）
 unify.write_json("mi-machines/src/main/resources/data/mi/tags/item/purity_exempt.json",
-                 {"values": ["mi:quartz_crucible", "mi:diamond_wire", "mi:gold_bonding_wire"]})
+                 {"values": ["mi:quartz_crucible", "mi:diamond_wire", "mi:gold_bonding_wire", "mi:pilot_blank"]})
 recipe("crystal_growth", "silicon_boule", [("mi:polysilicon", 4), ("mi:quartz_crucible", 1)], [], [("mi:silicon_boule", 1)], duration=1200,
        energy=("electric", 30000), purity="electronic", conditions={"min_input_purity": "electronic"})
 
@@ -997,12 +999,12 @@ recipe("precision_casting", "superalloy_ingot", [], [("mi:molten_superalloy", 14
 # 燃气轮机 + 余热锅炉 = 联合循环：燃机 35%，排气 550 °C 进余热锅炉产高压蒸汽再上汽轮机，合计约 50%
 structure("gas_turbine", {
     "kind": "modular", "controller": "mi:gas_turbine_controller",
-    "keys": {"C": "mi:machine_casing", "R": "mi:turbine_rotor", "K": "mi:copper_coil", "I": "mi:insulation",
-             "P": {"port": ["fluid", "energy"], "else": "mi:machine_casing"}},
+    "keys": {"C": "mi:machine_casing", "R": {"any_of": ["mi:turbine_rotor", "mi:precision_turbine_rotor"]},
+             "K": "mi:copper_coil", "I": "mi:insulation", "P": port(["fluid", "energy", "maintenance"])},
     "head": [["CCC"], ["P@P"], ["CPC"]],
     "segments": [{"name": "stage", "layers": [["CIC"], ["IRI"], ["CIC"]], "min": 1, "max": 6}],
     "tail": [["CCC", "CCC", "CCC"], ["KRK", "KRK", "PCP"], ["CKC", "CKC", "CPC"]],
-    "ports": {"fluid": {"min": 1, "max": 3}, "energy": {"min": 1, "max": 2}},
+    "ports": {"fluid": {"min": 1, "max": 3}, "energy": {"min": 1, "max": 2}, "maintenance": {"min": 0, "max": 1}},
     "logic": "mi:gas_turbine",
     "parameters": {"heat_per_segment": 800000, "efficiency": 0.35}})
 structure("heat_recovery_boiler", {
@@ -1484,6 +1486,112 @@ assembly("stabilized_cable", ("mi:superconducting_wire", 5),
 recipe("chemical_reactor", "powder_coating",
        [({"tag": "c:plates/steel"}, 8), ("mi:zinc_dust", 1)] + [(dossier(t)[1], 1, False) for t in COATING],
        [], [("mi:galvanized_steel_plate", 8)], duration=320, energy=("electric", 10000), conditions=HEATING, priority=-10)
+
+
+# A coupon uses the actual standard charge on its production machine. A blank selects this run
+# explicitly; keeping a dossier in a line never turns regular batches into destructive tests.
+PILOT = {
+    "thermal_barrier": ("metallurgy", "refractory_bricks", "thermal_barrier_bricks",
+                        {"refractory_bricks": 4, "alumina": 2, "ceramic_shell": 1}),
+    "rotor_balance": ("power", "turbine_rotor", "precision_turbine_rotor",
+                      {"turbine_rotor": 1, "superalloy_ingot": 2, "ceramic_shell": 1}),
+    "once_through": ("power", "large_boiler_controller", "supercritical_coil",
+                     {"high_pressure_pipe": 2, "superalloy_ingot": 1, "alloy_steel_plate": 2}),
+    "cascade_cooling": ("energy", "industrial_heat_pump", "cascade_heat_pump",
+                        {"cooling_coil": 2, "control_board": 1, "insulation": 2}),
+    "gas_polishing": ("chemistry", "hepa_filter", "hepa_filter",
+                      {"hepa_filter": 1, "alumina": 2, "stainless_steel_plate": 1}),
+    "tool_edge": ("metallurgy", "carbide_tool", "diamond_edge_tool",
+                  {"carbide_tool": 1, "industrial_diamond": 1, "tungsten_carbide_dust": 2}),
+    "wafer_overlay": ("electronics", "integrated_circuit", "integrated_circuit",
+                      {"silicon_wafer": 2, "gold_bonding_wire": 2, "integrated_circuit": 1}),
+    "coated_conductor": ("power", "superconducting_wire", "hts_cable",
+                         {"superconducting_wire": 2, "copper_wire": 4, "alumina": 1}),
+}
+
+
+def pilot_line(base, route, spec):
+    field, sample, product, kit = spec
+    topic = base + route
+    out, ing = dossier(topic)
+    unlocks = ["mi:" + product]
+    if base == "gas_polishing":
+        unlocks = ["mi:nitrogen", "mi:oxygen", "mi:argon"]
+    if base == "once_through":
+        unlocks.extend(["mi:supercritical_pipe", "mi:once_through_boiler_controller"])
+    data = {"field": field, "icon": "mi:" + product, "unlocks": unlocks,
+            "sample": "mi:" + sample, "trial": {"mi:" + k: v for k, v in kit.items()}}
+    if route:
+        data.update(requires="mi:" + base, pilot="mi:" + base)
+    write(f"mi/research/{topic}.json", data)
+    assembly("dossier_copy_" + topic, ("minecraft:paper", 8),
+             [("minecraft:ink_sac", 1), (("mi:advanced_control_board", 1), "soldering"), (None, "testing")],
+             (out, 1), keep=[(ing, 1)], priority=-110)
+
+    eco = route == "_eco"
+    i = ("", "_eco", "_fast").index(route)
+
+    def make(machine, items, fluids, count, ticks, watts, conditions=None, discharge=(), medium="electric"):
+        inputs = [("mi:" + k if ":" not in k else k, v) for k, v in items.items()] + [(ing, 1, False)]
+        outputs = [("mi:" + product, count)] if count else []
+        recipe(machine, topic, inputs, fluids, outputs, discharge, duration=ticks[i],
+               energy=(medium, watts[i]), conditions=conditions, priority=-120)
+        if not route:
+            coupon = {"id": "mi:pilot_coupon", "components": {"mi:research_topic": "mi:" + base}}
+            recipe(machine, "pilot_" + base, inputs + [("mi:pilot_blank", 1)], fluids, [(coupon, 1)],
+                   [o for o in discharge if o[0] == "mi:brine"], duration=ticks[0],
+                   energy=(medium, watts[0]), conditions=conditions, priority=-110)
+
+    if base == "thermal_barrier":
+        make("electric_arc_furnace", {"refractory_bricks": 4, "alumina": 1 if eco else 2, "ceramic_shell": 1},
+             [], 4, (320, 380, 200), (400000, 350000, 720000))
+    elif base == "rotor_balance":
+        make("precision_casting", {"turbine_rotor": 1, "ceramic_shell": 1},
+             [("mi:molten_superalloy", 288 if eco else 432, 1350)], 1, (480, 540, 300), (24000, 22000, 42000))
+    elif base == "once_through":
+        make("forging", {"high_pressure_pipe": 4, "alloy_steel_plate": 2, "superalloy_ingot": 1 if eco else 2},
+             [], 2, (360, 420, 240), (10000, 9000, 18000), medium="mechanical")
+    elif base == "cascade_cooling":
+        make("precision_casting", {"industrial_heat_pump": 1, "cooling_coil": 1 if eco else 2, "control_board": 1},
+             [("mi:molten_superalloy", 144, 1350)], 1, (360, 420, 240), (22000, 20000, 36000))
+    elif base == "gas_polishing":
+        make("air_separation_unit", {"alumina": 1 if eco else 2},
+             [("mi:compressed_air", 2000), ("mi:brine", 500, {"max_temperature": -10})],
+             0, (160, 180, 100), (36000, 32000, 64000), {"min_pressure": 10},
+             [(f"mi:{f}", n, 20, False, 5, {"purity": "electronic"}) for f, n in
+              (("nitrogen", 1560), ("oxygen", 420), ("argon", 20))] + [("mi:brine", 500, 20, True)])
+    elif base == "tool_edge":
+        make("electric_arc_furnace", {"carbide_tool": 2, "industrial_diamond": 1 if eco else 2},
+             [("mi:oxygen", 200, {"min_purity": "electronic"})], 2, (360, 420, 220), (400000, 350000, 720000))
+    elif base == "wafer_overlay":
+        make("wafer_fab", {"silicon_wafer": 1, "minecraft:copper_ingot": 1, "gold_bonding_wire": 1},
+             [("mi:nitrogen", 500, {"min_purity": "electronic"}), ("mi:photoresist", 30 if eco else 50)],
+             6, (600, 680, 380), (26000, 24000, 46000), {"cleanliness": 4, "min_input_purity": "electronic"})
+    elif base == "coated_conductor":
+        make("electric_arc_furnace", {"superconducting_wire": 3 if eco else 4, "copper_wire": 4, "alumina": 2},
+             [("mi:argon", 20, {"min_purity": "electronic"})], 4, (480, 540, 300), (650000, 600000, 1080000))
+    else:
+        raise ValueError(base)
+
+
+for _topic, _spec in PILOT.items():
+    for _route in ("", "_eco", "_fast"):
+        pilot_line(_topic, _route, _spec)
+
+
+structure("once_through_boiler", {
+    "kind": "fixed", "controller": "mi:once_through_boiler_controller",
+    "keys": {"C": "mi:machine_casing", "R": "mi:thermal_barrier_bricks", "K": "mi:supercritical_coil",
+             "P": port(["heat", "energy", "fluid"])},
+    "layers": [{"rows": ["RRR", "RRR", "RRR", "RRR"]},
+               {"rows": ["P@P", "RKR", "RKR", "CPC"]},
+               {"rows": ["CCC", "RKR", "RKR", "CPC"]},
+               {"rows": ["CCC", "CPC", "CPC", "CCC"]}],
+    "ports": {"fluid": {"min": 2, "max": 3}, "heat": {"min": 1, "max": 2}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:once_through_boiler", "tick_interval": 4}})
+recipe("once_through_boiler", "supercritical_steam", [], [("minecraft:water", 240)], [],
+       [("mi:supercritical_steam", 240, 600, False, 245)], duration=12, energy=[("heat", 1800000), ("electric", 48000)])
 
 
 # 手写的结构定义（MVP 早期）：只补交直流参数

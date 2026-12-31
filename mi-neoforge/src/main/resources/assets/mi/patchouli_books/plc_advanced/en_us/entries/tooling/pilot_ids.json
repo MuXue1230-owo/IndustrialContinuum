@@ -1,0 +1,20 @@
+{
+  "name": "Pilot test IDs",
+  "icon": "mi:pilot_coupon",
+  "category": "mi:tooling",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Each group lists standard, saving and throughput in that order. The four $(l)LAB_METRIC$() IDs follow the four probes on the bench.$(li)31–33 Barriers, metrics 36–39$(li)34–36 Rotors, metrics 40–43$(li)37–39 Boilers, metrics 44–47"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)40–42 Cooling, metrics 48–51$(li)43–45 Purification, metrics 52–55$(li)46–48 Edges, metrics 56–59$(li)49–51 Overlay, metrics 60–63$(li)52–54 Conductors, metrics 64–67$(br2)Save a tape prototype, write 54 and wait for $(l)LAB_RUN$() to change. For $(l)LAB_METRIC$() 66, replay $(l)LAB_STEP$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "and compare quench risk with splice tension. Remote tests neither consume a coupon nor award a dossier."
+    }
+  ]
+}

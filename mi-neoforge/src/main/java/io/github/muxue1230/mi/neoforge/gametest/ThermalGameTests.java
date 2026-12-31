@@ -9,7 +9,11 @@ import io.github.muxue1230.mi.api.unit.Units;
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.logistics.pipe.FluidNetworks;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
+import io.github.muxue1230.mi.machines.MiBlocks;
 import io.github.muxue1230.mi.machines.MiFluids;
+import io.github.muxue1230.mi.machines.logic.GasTurbineLogic;
+import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
+import io.github.muxue1230.mi.machines.logic.SteamTurbineLogic;
 import io.github.muxue1230.mi.machines.MiPower;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
 import io.github.muxue1230.mi.machines.power.ThermalStationBlock.Station;
@@ -27,6 +31,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static io.github.muxue1230.mi.neoforge.gametest.MultiblockGameTests.build;
 import static io.github.muxue1230.mi.neoforge.gametest.MultiblockGameTests.check;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.fluidIn;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.fluidOut;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.form;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.reason;
 import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.at;
 import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.place;
 import static net.minecraft.core.Direction.*;
@@ -42,6 +50,162 @@ public final class ThermalGameTests {
         MultiblockGameTests.keepTicking(h);
         h.getLevel().setBlock(pos, block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing), 3);
         return (Station) h.getLevel().getBlockEntity(pos);
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH)
+    public static void retrofitLiningReducesOnlyShellLoss(GameTestHelper h) {
+        var ctrl = new BlockPos(4, 1, 2);
+        var b = build(h, "large_boiler", ctrl, NORTH, new int[0]);
+        form(h, b, "old boiler");
+        int start = Temperature.ofCelsius(410);
+        var old = (ProcessMachineLogic) b.logic();
+        old.setTemperature(start);
+        old.tickWhenStopped(b.context(), 2400);
+        int plainLoss = start - old.temperature();
+        b.dismantle();
+        var base = h.absolutePos(ctrl);
+        for (var pos : BlockPos.betweenClosed(base.offset(-2, -1, 0), base.offset(2, 1, 4))) {
+            // Keep Q (the five optional port seats) unmodified.
+            if (pos.getY() == base.getY() && (pos.getZ() == base.getZ() ||
+                    pos.getZ() == base.getZ() + 4 && pos.getX() == base.getX())) continue;
+            if (h.getLevel().getBlockState(pos).is(MiBlocks.REFRACTORY_BRICKS.get()))
+                h.getLevel().setBlockAndUpdate(pos, MiBlocks.THERMAL_BARRIER_BRICKS.get().defaultBlockState());
+        }
+        form(h, b, "lined boiler");
+        var lined = (ProcessMachineLogic) b.logic();
+        lined.setTemperature(start);
+        lined.tickWhenStopped(b.context(), 2400);
+        int linedLoss = start - lined.temperature();
+        check(h, linedLoss > .64 * plainLoss && linedLoss < .72 * plainLoss, "cooling " + plainLoss + " -> " + linedLoss);
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH, timeoutTicks = 160)
+    public static void gasTurbineGainsEightPercentWithPrecisionShaft(GameTestHelper h) {
+        var p = new BlockPos(4, 2, 1);
+        var t = build(h, "gas_turbine", p, NORTH, new int[]{1});
+        var gas = fluidIn(h, p, -1, 0, 0);
+        var exhaust = fluidOut(h, p, 1, 0, 0);
+        var mv = place(h, at(h, p, NORTH, -1, 0, 4), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        balance(h, p, 3);
+        form(h, t, "precision gas turbine");
+        gas.tank().fill(new TemperedFluid(MiFluids.NATURAL_GAS.get(), 4000, Temperature.AMBIENT), false);
+        h.onEachTick(() -> mv.draw(Long.MAX_VALUE));
+        var logic = (GasTurbineLogic) t.logic();
+        h.succeedWhen(() -> check(h, logic.power() > 300_000 && logic.power() < 305_000
+                && exhaust.tank().fluid() == MiFluids.HOT_EXHAUST.get(), "gas output " + logic.power() + " " + reason(t)));
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH)
+    public static void cascadeChillsTheSameBrineWithLessEnergy(GameTestHelper h) {
+        var p = h.absolutePos(new BlockPos(2, 2, 2));
+        var original = station(h, p, MiPower.INDUSTRIAL_HEAT_PUMP.get(), NORTH);
+        var upgrade = station(h, p.east(4), MiPower.CASCADE_HEAT_PUMP.get(), NORTH);
+        for (var pump : java.util.List.of(original, upgrade)) {
+            pump.writeControl("TARGET", -10);
+            pump.endpoint(SOUTH).receive(new TemperedFluid(MiFluids.BRINE.get(), 100, Temperature.ofCelsius(10)), false);
+            pump.endpoint(EAST).receive(water(100, 25), false);
+            pump.accept(20_000, 0);
+        }
+        h.runAfterDelay(16, () -> {
+            long normal = 20_000 - Math.round(original.readControl("ENERGY"));
+            long reduced = 20_000 - Math.round(upgrade.readControl("ENERGY"));
+            check(h, reduced > 0 && reduced < normal && original.endpoint(NORTH).take(100).temperature()
+                    == Temperature.ofCelsius(-10) && upgrade.endpoint(NORTH).take(100).temperature() == Temperature.ofCelsius(-10),
+                    "compressor work " + normal + " / " + reduced);
+            var reject = upgrade.endpoint(WEST).take(100);
+            check(h, reject.amount() == 100 && (reject.temperature() - Temperature.ofCelsius(25)) * 41.86 <= 7920 + reduced,
+                    "hot side gained more than extracted heat and compressor work");
+            h.succeed();
+        });
+    }
+
+    private static void balance(GameTestHelper h, BlockPos ctrl, int shafts) {
+        for (int z = 1; z <= shafts; z++) {
+            var p = at(h, ctrl, NORTH, 0, 0, z);
+            check(h, h.getLevel().getBlockState(p).is(MiBlocks.TURBINE_ROTOR.get()), "missing shaft " + z);
+            h.getLevel().setBlockAndUpdate(p, MiBlocks.PRECISION_TURBINE_ROTOR.get().defaultBlockState());
+        }
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH, timeoutTicks = 520)
+    public static void supercriticalBoilerPaysBothInputsAndRunsTurbineThroughPipe(GameTestHelper h) {
+        var boiler = new BlockPos(1, 2, 1);
+        var b = build(h, "once_through_boiler", boiler, NORTH, new int[0]);
+        var feed = fluidIn(h, boiler, 1, 0, 0);
+        var steam = fluidOut(h, boiler, -1, 0, 0);
+        var heat = place(h, at(h, boiler, NORTH, 0, 0, 3), MiPower.HEAT_PORT.get(), EnergyPortBlockEntity.class);
+        var pump = place(h, at(h, boiler, NORTH, 0, 1, 3), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+        form(h, b, "once-through boiler");
+        var ctrl = new BlockPos(5, 2, 1);
+        var t = build(h, "steam_turbine", ctrl, NORTH, new int[]{1});
+        var inlet = fluidIn(h, ctrl, 1, 0, 0);
+        var stale = fluidIn(h, ctrl, -1, 0, 0);
+        var spent = place(h, at(h, ctrl, NORTH, 1, 0, 4), MiLogistics.FLUID_BYPRODUCT_PORT.get(), FluidPortBlockEntity.class);
+        var mv = place(h, at(h, ctrl, NORTH, -1, 0, 4), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        balance(h, ctrl, 3);
+        form(h, t, "precision steam turbine");
+        var sc = MiFluids.SUPERCRITICAL_STEAM.get();
+        var degraded = new TemperedFluid(sc, 120, Temperature.ofCelsius(600)).withPressure(Units.bar(220));
+        stale.tank().fill(degraded, false);
+        feed.tank().fill(water(960, 25), false);
+        pump.accept(115_200, 0);
+        long[] offered = {0}, produced = {0};
+        boolean[] enabled = {false};
+        h.onEachTick(() -> {
+            if (enabled[0]) offered[0] += heat.accept(Math.min(heat.demand(), 4_320_000 - offered[0]), 0);
+            produced[0] += mv.draw(Long.MAX_VALUE);
+        });
+        h.runAfterDelay(28, () -> {
+            check(h, feed.tank().amount() == 960 && pump.buffer().stored() == 115_200 && steam.tank().isEmpty(),
+                    "pump-only startup must wait for heat");
+            check(h, t.machine().reason().equals(SteamTurbineLogic.STEAM_GRADE) && stale.tank().amount() == 120,
+                    "low-pressure steam was admitted " + reason(t));
+            stale.tank().drain(null, 120, false);
+            stale.tank().fill(degraded.withTemperature(Temperature.ofCelsius(449)).withPressure(Units.bar(245)), false);
+            enabled[0] = true;
+        });
+        h.runAfterDelay(110, () -> {
+            var f = steam.tank().content();
+            check(h, f.fluid() == sc && f.amount() == 960 && f.pressure() == Units.bar(245)
+                    && f.temperature() == Temperature.ofCelsius(600) && feed.tank().isEmpty()
+                    && offered[0] == 4_320_000 && heat.buffer().stored() == 0 && pump.buffer().stored() == 0,
+                    "boiler balance " + f + " " + reason(b) + " heat=" + offered[0] + " pump=" + pump.buffer().stored());
+            check(h, stale.tank().amount() == 120 && spent.tank().isEmpty(), "cold steam was admitted");
+            var pipe = h.absolutePos(new BlockPos(3, 2, 1));
+            h.getLevel().setBlockAndUpdate(pipe, MiLogistics.SUPERCRITICAL_PIPE.get().defaultBlockState());
+        });
+        h.succeedWhen(() -> {
+            check(h, spent.tank().amount() == 960 && steam.tank().isEmpty() && inlet.tank().isEmpty()
+                    && stale.tank().amount() == 120 && spent.tank().fluid() == MiFluids.EXHAUST_STEAM.get(),
+                    "steam balance " + reason(t) + " " + steam.tank().content() + " / " + inlet.tank().content()
+                            + " / " + spent.tank().amount());
+            check(h, produced[0] > 300_000 && produced[0] < 960 * 3500 * .26 * 1.08, "shaft energy " + produced[0]);
+            System.out.println("[mi-pilot] supercritical in=4320000+115200J steam=960mB out=" + produced[0] + "J");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH)
+    public static void mixedShaftAcceptsLegacySteamOnly(GameTestHelper h) {
+        var p = new BlockPos(4, 2, 1);
+        var t = build(h, "steam_turbine", p, NORTH, new int[]{1});
+        var inlet = fluidIn(h, p, 1, 0, 0);
+        var high = fluidIn(h, p, -1, 0, 0);
+        fluidOut(h, p, 1, 0, 4);
+        place(h, at(h, p, NORTH, -1, 0, 4), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        balance(h, p, 2);
+        form(h, t, "mixed shaft");
+        inlet.tank().fill(new TemperedFluid(MiFluids.SUPERCRITICAL_STEAM.get(), 250,
+                Temperature.ofCelsius(600)).withPressure(Units.bar(245)), false);
+        h.runAfterDelay(24, () -> {
+            var logic = (SteamTurbineLogic) t.logic();
+            check(h, t.machine().reason().equals(SteamTurbineLogic.ROTORS)
+                    && Math.abs(logic.efficiency(1) - .26 * (1 + .08 * 2 / 3)) < .00001, "mixed " + reason(t));
+            high.fillExternal(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 240,
+                    Temperature.ofCelsius(400)).withPressure(Units.bar(40)), false);
+        });
+        h.succeedWhen(() -> check(h, high.tank().amount() > 0 && high.tank().amount() < 240
+                && inlet.tank().amount() == 250, "mixed rotor fallback " + reason(t)));
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 600)

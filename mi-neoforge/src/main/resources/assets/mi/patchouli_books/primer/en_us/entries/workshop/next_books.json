@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Hardware & Process Engineering:$() craft the blue $(l)Senior Engineer’s Guide$() (book + flint) for 55 3D layouts, HV/HVDC grid math, AC sync control, MI-P metallurgy & service parts, and all 10 R&D labs (including signal integrity)."
+      "text": "$(li)$(l)Hardware & Process Engineering:$() craft the blue $(l)Senior Engineer’s Guide$() (book + flint) for 62 3D layouts, HV/HVDC grid math, AC sync control, MI-P metallurgy & service parts, and all 18 research projects and in-plant pilot runs."
     },
     {
       "type": "patchouli:text",

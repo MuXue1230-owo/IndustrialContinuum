@@ -1,0 +1,67 @@
+{
+  "name": "直流锅炉",
+  "icon": "mi:once_through_boiler_controller",
+  "category": "mi:facilities",
+  "sortnum": 62,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:once_through_boiler_controller",
+      "title": "直流锅炉",
+      "link_recipe": false,
+      "text": "让水一次流过超临界盘管。连续 12 刻提供 1.8 MW 热功率和 48 kW 泵功率，产出 600 °C、245 bar 的蒸汽。用超临界保温管接入全套精密转子的汽轮机。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "直流锅炉",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:thermal_barrier_bricks",
+          "B": "mi:machine_casing",
+          "0": "mi:once_through_boiler_controller[facing=south]",
+          "C": "mi:supercritical_coil"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "ACA",
+            "ACA",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "ACA",
+            "ACA",
+            "B0B"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)首次试车$()$(br)先送入 240 mB 水。热能口接 1.8 MW 热源，电能口接 48 kW 泵电源。满功率运行 12 刻，消耗 1.08 MJ 热量和 28.8 kJ 电量。$(br2)用超临界保温管输送 600 °C 蒸汽。汽轮机每一级以及发电机端的两个位置都要安装精密动平衡转子。进汽至少 450 °C、221 bar。用副产物流体口排出乏汽，接入表面冷凝器回收水。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)结构：3×4×4（宽×深×高）；控制器：直流锅炉控制器$(li)端口：流体 0–3，热 1–2，能源 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)水 240 mB → 超临界蒸汽 240 mB @245 bar（0.6 s，1800 kW 机械 + 48 kW 电）"
+    }
+  ]
+}

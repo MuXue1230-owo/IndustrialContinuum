@@ -1,0 +1,16 @@
+{
+  "name": "18 Cascade cooling",
+  "icon": "mi:cascade_heat_pump",
+  "category": "mi:experiments",
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Section an industrial heat pump. Match both stages so inventory stops accumulating in the receiver. Watch steps 4–7. When hot-side rise exceeds 8, high-stage capacity falls by 2. Compare constant fan power with boosting only when the previous rise exceeded 4."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use precision casting with the pump, 2 cooling coils, a control board and 144 mB of molten superalloy. The upgrade handles up to 500 mB per side per pass. Feed brine at the back and take it cold at the front. Connect cooling water to the sides. A blocked return stops both circuits."
+    }
+  ]
+}

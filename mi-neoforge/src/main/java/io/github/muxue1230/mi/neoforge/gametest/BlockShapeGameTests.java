@@ -77,13 +77,13 @@ public final class BlockShapeGameTests {
 
     @GameTest(template = TEMPLATE)
     public static void insulationFlangesHandlesAndCouplingsFollowTheirModels(GameTestHelper h) {
-        var wires = java.util.List.of(MiPower.LV_CABLE, MiPower.MV_CABLE, MiPower.HV_CABLE,
-                MiPower.EHV_CABLE, MiPower.UHV_CABLE, MiPower.SUPERCONDUCTING_CABLE, MiPower.HEAT_PIPE);
-        int[] widths = {4, 6, 6, 8, 10, 8, 8};
-        for (int i = 0; i < wires.size(); i++) {
-            var bounds = shape(h, wires.get(i).get().defaultBlockState()).bounds();
-            check(h, bounds.getXsize() * 16 == widths[i], "Wrong conductor width " + wires.get(i).get());
-        }
+        var widths = java.util.Map.of(MiPower.LV_CABLE, 4, MiPower.MV_CABLE, 6, MiPower.HV_CABLE, 6,
+                MiPower.EHV_CABLE, 8, MiPower.UHV_CABLE, 10, MiPower.SUPERCONDUCTING_CABLE, 8,
+                MiPower.HTS_CABLE, 10, MiPower.HEAT_PIPE, 8);
+        widths.forEach((wire, width) -> {
+            var bounds = shape(h, wire.get().defaultBlockState()).bounds();
+            check(h, bounds.getXsize() * 16 == width, "Wrong conductor width " + wire.get());
+        });
         var pipe = MiLogistics.STEEL_FLUID_PIPE.get().defaultBlockState().setValue(BlockStateProperties.NORTH, true);
         var s = shape(h, pipe);
         check(h, contains(s, 4.5, 8, .5) && !contains(s, 4.5, 8, 2), "End flange and bore must differ");
@@ -119,7 +119,7 @@ public final class BlockShapeGameTests {
                 check(h, contains(s, edge.x, edge.y, edge.z) == id.equals("water_wheel"), "Hub width " + state);
             }
         }
-        for (String id : java.util.List.of("turbine_rotor", "iron_turbine_rotor", "flywheel")) {
+        for (String id : java.util.List.of("turbine_rotor", "iron_turbine_rotor", "precision_turbine_rotor", "flywheel")) {
             var base = BuiltInRegistries.BLOCK.get(MiConstants.id(id)).defaultBlockState();
             for (var axis : java.util.List.of(Direction.Axis.X, Direction.Axis.Z)) {
                 var state = base.setValue(BlockStateProperties.HORIZONTAL_AXIS, axis);

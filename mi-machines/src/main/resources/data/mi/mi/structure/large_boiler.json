@@ -3,7 +3,12 @@
   "controller": "mi:large_boiler_controller",
   "keys": {
     "C": "mi:machine_casing",
-    "R": "mi:refractory_bricks",
+    "R": {
+      "any_of": [
+        "mi:refractory_bricks",
+        "mi:thermal_barrier_bricks"
+      ]
+    },
     "F": "mi:steel_frame",
     "P": {
       "port": [

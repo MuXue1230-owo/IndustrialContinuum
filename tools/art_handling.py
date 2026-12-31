@@ -218,7 +218,7 @@ def apply(w):
         el((2, 13, 2), (14, 15, 14), 'fan'),
         el((5, 11, 1), (11, 12, 4), 'arrow'),
     ])
-    block('industrial_heat_pump', [
+    pumps = [
         el((0, 0, 0), (16, 2, 16), 'base'),
         el((5, 5, 0), (11, 11, 2), 'warn'),
         el((5, 5, 14), (11, 11, 16), 'copper'),
@@ -229,4 +229,7 @@ def apply(w):
         el((9, 13, 3), (13, 15, 13), 'copper'),
         el((5, 12, 1), (11, 13, 2), 'arrow'),
         el((11, 7, 1), (14, 11, 2), 'glass'),
-    ])
+    ]
+    block('industrial_heat_pump', pumps)
+    block('cascade_heat_pump', pumps, extra={'skin': palette['enamel'], 'copper': palette['pale'],
+                                             'base': palette['dark']})

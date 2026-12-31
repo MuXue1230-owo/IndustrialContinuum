@@ -1,0 +1,15 @@
+{
+  "field": "power",
+  "icon": "mi:precision_turbine_rotor",
+  "unlocks": [
+    "mi:precision_turbine_rotor"
+  ],
+  "sample": "mi:turbine_rotor",
+  "trial": {
+    "mi:turbine_rotor": 1,
+    "mi:superalloy_ingot": 2,
+    "mi:ceramic_shell": 1
+  },
+  "requires": "mi:rotor_balance",
+  "pilot": "mi:rotor_balance"
+}

@@ -95,15 +95,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Silicon Wafer ×2 + Integrated Circuit ×3 + Gold Bonding Wire ×2 → 128 KiB SRAM ×1 (36 s, 32 kW electric)$(li)RAM III (Data Memory) ×1 + Silicon Wafer ×3 + Gold Bonding Wire ×3 + Ti-Sn Superconducting Wire ×1 + Technical Dossier (4 MHz Memory Bus) (not consumed) ×1 → 1 MiB High-Speed SRAM ×1 (48 s, 40 kW electric)"
+      "text": "$(li)Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Technical Dossier (Aligned wafer exposure) (not consumed) ×1 + Pilot Blank ×1 + Nitrogen 500 mB (≥Electronic Grade) + Photoresist 50 mB → Pilot Coupon ×1 (Aligned wafer exposure) (30 s, 26 kW electric)$(li)Silicon Wafer ×2 + Integrated Circuit ×3 + Gold Bonding Wire ×2 → 128 KiB SRAM ×1 (36 s, 32 kW electric)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Silicon Wafer ×1 + Integrated Circuit ×2 + Gold Bonding Wire ×1 → RAM II (Data Memory) ×1 (25 s, 24 kW electric)$(li)Advanced Control Board ×1 + Silicon Wafer ×2 + Integrated Circuit ×3 + Ti-Sn Superconducting Wire ×1 → RAM III (Data Memory) ×1 (45 s, 40 kW electric)"
+      "text": "$(li)RAM III (Data Memory) ×1 + Silicon Wafer ×3 + Gold Bonding Wire ×3 + Ti-Sn Superconducting Wire ×1 + Technical Dossier (4 MHz Memory Bus) (not consumed) ×1 → 1 MiB High-Speed SRAM ×1 (48 s, 40 kW electric)$(li)Silicon Wafer ×1 + Integrated Circuit ×2 + Gold Bonding Wire ×1 → RAM II (Data Memory) ×1 (25 s, 24 kW electric)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Silicon Wafer ×1 + Integrated Circuit ×1 + Gold Bonding Wire ×1 → 32 KiB SRAM ×1 (15 s, 18 kW electric)$(li)8 MiB High-Speed SRAM ×1 + Silicon Wafer ×5 + Gold Bonding Wire ×7 + Ti-Sn Superconducting Wire ×3 + Technical Dossier (16 MHz Memory Bus) (not consumed) ×1 → 64 MiB High-Speed SRAM ×1 (84 s, 48 kW electric)"
+      "text": "$(li)Advanced Control Board ×1 + Silicon Wafer ×2 + Integrated Circuit ×3 + Ti-Sn Superconducting Wire ×1 → RAM III (Data Memory) ×1 (45 s, 40 kW electric)$(li)Silicon Wafer ×1 + Integrated Circuit ×1 + Gold Bonding Wire ×1 → 32 KiB SRAM ×1 (15 s, 18 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)8 MiB High-Speed SRAM ×1 + Silicon Wafer ×5 + Gold Bonding Wire ×7 + Ti-Sn Superconducting Wire ×3 + Technical Dossier (16 MHz Memory Bus) (not consumed) ×1 → 64 MiB High-Speed SRAM ×1 (84 s, 48 kW electric)"
     },
     {
       "type": "patchouli:text",
@@ -127,7 +131,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Silicon Wafer ×4 + Advanced Control Board ×2 + Integrated Circuit ×8 + Ti-Sn Superconducting Wire ×4 → ROM V (Program Memory) ×1 (80 s, 68 kW electric)$(li)Monocrystalline Silicon Boule ×1 + Diamond Wire Saw ×1 → Silicon Wafer ×8 (20 s, 8 kW electric)"
+      "text": "$(li)Silicon Wafer ×4 + Advanced Control Board ×2 + Integrated Circuit ×8 + Ti-Sn Superconducting Wire ×4 → ROM V (Program Memory) ×1 (80 s, 68 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Technical Dossier (Aligned wafer exposure) (not consumed) ×1 + Nitrogen 500 mB (≥Electronic Grade) + Photoresist 50 mB → Integrated Circuit ×6 (30 s, 26 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Technical Dossier (Low-resist overlay) (not consumed) ×1 + Nitrogen 500 mB (≥Electronic Grade) + Photoresist 30 mB → Integrated Circuit ×6 (34 s, 24 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Technical Dossier (High-speed exposure) (not consumed) ×1 + Nitrogen 500 mB (≥Electronic Grade) + Photoresist 50 mB → Integrated Circuit ×6 (19 s, 46 kW electric)$(li)Monocrystalline Silicon Boule ×1 + Diamond Wire Saw ×1 → Silicon Wafer ×8 (20 s, 8 kW electric)"
     }
   ]
 }

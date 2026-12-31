@@ -14,12 +14,28 @@ import static io.github.muxue1230.mi.machines.research.Prototype.Subject.*;
 
 /** A view of this lab's notebook. Opening a node selects a virtual test only.
  * Production still checks actual dossier stacks, including copies from other labs. */
-record LabRoutes(LabCanvas c, CompoundTag lab, int x, int y, int w, int h, boolean industry,
+record LabRoutes(LabCanvas c, CompoundTag lab, int x, int y, int w, int h, Page page,
                  BiConsumer<Subject, Mode> open) {
-    private static final List<Subject> CORE = List.of(CELL, IGBT, SPINDLE, CPU, NETWORK, MEMORY);
-    private static final List<Subject> PLANT = List.of(CASTING, RECOVERY, POLYMER, WIRE);
+    enum Page {
+        CORE("core", CELL, IGBT, SPINDLE, CPU, NETWORK, MEMORY),
+        PLANT("industry", CASTING, POLYMER, WIRE, RECOVERY),
+        HEAT("heat", LINING, ROTOR, BOILER, CASCADE),
+        PRECISION("precision", PURIFIER, INSERT, OVERLAY, TAPE);
 
-    static List<Subject> subjects(boolean industry) { return industry ? PLANT : CORE; }
+        final String key;
+        final List<Subject> subjects;
+        Page(String key, Subject... subjects) {
+            this.key = key;
+            this.subjects = List.of(subjects);
+        }
+
+        static Page of(Subject subject) {
+            for (var p : values()) if (p.subjects.contains(subject)) return p;
+            throw new IllegalArgumentException(subject.name());
+        }
+
+        Page step(int by) { return values()[Math.floorMod(ordinal() + by, values().length)]; }
+    }
 
     static String label(Subject s, Mode m) {
         if (s == MEMORY) return m == STANDARD ? "4 MHz" : m == BURST ? "8 MHz" : "16 MHz";
@@ -32,6 +48,10 @@ record LabRoutes(LabCanvas c, CompoundTag lab, int x, int y, int w, int h, boole
         return Component.translatable(key).getString() + "\n" + Component.translatable(key + ".desc").getString();
     }
 
+    static String pilotHint(Subject s) {
+        return tr("chain." + id(s)) + "\n" + tr("pilot.tip", tr("pilot." + id(s)));
+    }
+
     private boolean passed(Subject s, Mode m) {
         return (lab.getCompound(s.id).getInt("passed") & m.bit()) != 0;
     }
@@ -42,6 +62,7 @@ record LabRoutes(LabCanvas c, CompoundTag lab, int x, int y, int w, int h, boole
         boolean done = passed(s, m);
         String status = done ? tr("tree.done") : !ready ? tr("msg.locked")
                 : project.getBoolean("started") ? tr("trial.tip", m.sets) : tr("inputs", item(s.sample).getHoverName().getString());
+        if (s.pilot() && m != STANDARD) status += "\n" + tr("pilot.need", tr("tab." + id(s)));
         int color = done ? ACTIVE : ready ? 0xFF365569 : 0xFF55595B;
         c.button(left, mid - height / 2, width, height, label(s, m), dossier(s, m) + "\n" + status,
                 color, () -> open.accept(s, m));
@@ -53,7 +74,9 @@ record LabRoutes(LabCanvas c, CompoundTag lab, int x, int y, int w, int h, boole
 
     void draw() {
         GuiDraw.inset(c.g, x, y, w, h, SCREEN);
-        var subjects = industry ? PLANT : CORE;
+        boolean industry = page == Page.PLANT;
+        // Only this diagram pairs the two routes that share a production recipe. Keep the original tab order.
+        var subjects = industry ? List.of(CASTING, RECOVERY, POLYMER, WIRE) : page.subjects;
         int row = (h - 4) / subjects.size();
         int height = Math.min(18, row / 2 - 3), dy = height / 2 + 1;
         int root = x + w / 4, width = w * 18 / 100;
@@ -91,7 +114,10 @@ record LabRoutes(LabCanvas c, CompoundTag lab, int x, int y, int w, int h, boole
                 rail(branch + width, last, mid + dy, passed(s, STRESS));
                 node(s, STRESS_ECO, last, mid + dy, width, height);
             } else if (s == MEMORY) continue;
-            else if (!industry) {
+            else if (s.pilot()) {
+                c.label(tr("pilot." + id(s)), last, mid - 4, w - (last - x) - 6, base ? CYAN : GRAY);
+                c.zone(last, mid - 9, w - (last - x) - 6, 18, pilotHint(s), b -> open.accept(s, STANDARD));
+            } else if (!industry) {
                 int count = Integer.bitCount(lab.getCompound(s.id).getInt("passed"));
                 c.center(count + " / " + s.modes().size(), last + width / 2, mid - 4, count > 0 ? GREEN : GRAY);
             } else if (i % 2 == 1) {

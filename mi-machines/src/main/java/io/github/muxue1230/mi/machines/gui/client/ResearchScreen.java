@@ -32,7 +32,8 @@ public final class ResearchScreen extends Screen {
     private int event, clock, quoted, sent = -100;
     private String message = "";
     private int messageEnd;
-    private boolean dragging, pending, moved, routes, industrialPage;
+    private boolean dragging, pending, moved, routes;
+    private LabRoutes.Page routePage = LabRoutes.Page.CORE;
     private int entryX = -1, entryY;
     private CompoundTag bill;
 
@@ -177,26 +178,27 @@ public final class ResearchScreen extends Screen {
 
     private void toggleRoutes() {
         routes = !routes;
-        industrialPage = d.subject.industrial();
+        routePage = LabRoutes.Page.of(d.subject);
         dragging = false;
         d.playing = false;
         scope = null;
     }
 
     private void routeMap() {
-        int tab = Math.min(85, (w - 82) / 3);
-        c.button(x + 6, y + 5, tab, 16, tr("tree.core"), tr("page.core.tip"),
-                industrialPage ? BUTTON : ACTIVE, () -> industrialPage = false);
-        c.button(x + 8 + tab, y + 5, tab, 16, tr("tree.plant"), tr("page.industry.tip"),
-                industrialPage ? ACTIVE : BUTTON, () -> industrialPage = true);
+        var pages = LabRoutes.Page.values();
+        int tab = Math.min(95, (w - 76) / pages.length);
+        for (var page : pages) {
+            c.button(x + 6 + page.ordinal() * tab, y + 5, tab - 2, 16, tr("tree." + id(page)), tr("page." + page.key + ".tip"),
+                    routePage == page ? ACTIVE : BUTTON, () -> routePage = page);
+        }
         c.button(x + w - 64, y + 5, 58, 16, tr("tree.back"), "T / Esc", BUTTON, this::toggleRoutes);
-        new LabRoutes(c, data(), x + 6, y + 25, w - 12, h - 46, industrialPage, (s, m) -> {
+        new LabRoutes(c, data(), x + 6, y + 25, w - 12, h - 46, routePage, (s, m) -> {
             select(s);
             d.select(m);
             messageEnd = 0;
             routes = false;
         }).draw();
-        c.label(tr("tree.legend"), x + 8, y + h - 15, w - 16, MUTED);
+        c.label(tr(routePage.subjects.getFirst().pilot() ? "tree.pilot" : "tree.legend"), x + 8, y + h - 15, w - 16, MUTED);
     }
 
     private void header() {
@@ -220,13 +222,13 @@ public final class ResearchScreen extends Screen {
         c.button(left + slot * 6 + 1, top, slot - 1, 15, tr("back"), tr("back.tip"), BUTTON, this::goBack);
 
         // Keep room for the item, the caption and the progress lamp at minimum GUI size.
-        boolean industry = d.subject.industrial();
-        var subjects = LabRoutes.subjects(industry);
+        var group = LabRoutes.Page.of(d.subject);
+        var subjects = group.subjects;
         int page = Math.clamp(w / 7, 44, 70);
         int step = (w - 12 - page) / subjects.size();
-        String next = industry ? "page.core" : "page.industry";
+        String next = "page." + group.step(1).key;
         c.button(x + w - page - 6, y + 23, page, 21, tr(next), tr(next + ".tip"), 0xFF365569,
-                () -> select(industry ? Subject.CELL : Subject.CASTING));
+                () -> select(group.step(1).subjects.getFirst()));
         for (int i = 0; i < subjects.size(); i++) {
             Subject s = subjects.get(i);
             int at = x + 6 + step * i, ty = y + 23;
@@ -254,6 +256,7 @@ public final class ResearchScreen extends Screen {
             int tx = left + size * i;
             String note = LabRoutes.dossier(d.subject, m);
             if (d.subject.industrial() && m != Mode.STANDARD) note += "\n" + tr("industrial.branch", m.sets);
+            if (d.subject.pilot() && m != Mode.STANDARD) note += "\n" + LabRoutes.pilotHint(d.subject);
             c.button(tx, top, size - 1, 15, LabRoutes.label(d.subject, m), note,
                     d.mode == m ? ACTIVE : BUTTON, () -> d.select(m));
             if (cleared(m)) c.box(tx + 2, top + 2, 3, 3, GREEN);
@@ -289,6 +292,8 @@ public final class ResearchScreen extends Screen {
         boolean ready = (project().getInt("passed") & d.mode.prerequisite()) == d.mode.prerequisite();
         int action = started() ? VERIFY : START;
         String hint = !started() ? tr("stage.tip") : !ready ? tr("msg.locked") : tr("trial.tip", d.mode.sets);
+        if (started() && d.subject.pilot() && d.mode != Mode.STANDARD)
+            hint += "\n" + LabRoutes.pilotHint(d.subject);
         c.button(at, top, primary, 16, tr(action == START ? "start" : "trial"), hint,
                 ACTION, pending || d.conflict || (started() && !ready) ? null : () -> send(action, 0));
         if (canRestore()) {
@@ -353,6 +358,7 @@ public final class ResearchScreen extends Screen {
             int offset = row >= 18 ? 22 : 0;
             if (offset > 0) c.socket(px + 10, top, path);
             String label = material.getBoolean("keep") ? name + " " + tr("kept") : item(path).getHoverName().getString();
+            if (path.equals("mi:pilot_coupon")) label = tr("pilot.need", tr("tab." + id(d.subject)));
             int baseline = top + (row - 10) / 2;
             c.label(label, px + 9 + offset, baseline, pw - 80 - offset, INK);
             c.right(have + " / " + need, rightEdge, baseline, have < need ? BAD : GOOD);
@@ -424,6 +430,12 @@ public final class ResearchScreen extends Screen {
         if (pending || bill != null) return false;
         if (key == GLFW.GLFW_KEY_T && !hasControlDown()) {
             toggleRoutes();
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_PAGE_UP || key == GLFW.GLFW_KEY_PAGE_DOWN) {
+            int by = key == GLFW.GLFW_KEY_PAGE_UP ? -1 : 1;
+            if (routes) routePage = routePage.step(by);
+            else select(LabRoutes.Page.of(d.subject).step(by).subjects.getFirst());
             return true;
         }
         if (key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9) {

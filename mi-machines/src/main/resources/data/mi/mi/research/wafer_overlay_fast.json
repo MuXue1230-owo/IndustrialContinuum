@@ -1,0 +1,15 @@
+{
+  "field": "electronics",
+  "icon": "mi:integrated_circuit",
+  "unlocks": [
+    "mi:integrated_circuit"
+  ],
+  "sample": "mi:integrated_circuit",
+  "trial": {
+    "mi:silicon_wafer": 2,
+    "mi:gold_bonding_wire": 2,
+    "mi:integrated_circuit": 1
+  },
+  "requires": "mi:wafer_overlay",
+  "pilot": "mi:wafer_overlay"
+}

@@ -1,0 +1,69 @@
+{
+  "type": "mi:process",
+  "process": "mi:air_separation_unit",
+  "priority": -110,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:alumina"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "type": "neoforge:components",
+        "items": "mi:technical_dossier",
+        "components": {
+          "mi:research_topic": "mi:gas_polishing"
+        }
+      },
+      "count": 1,
+      "consumed": false
+    },
+    {
+      "ingredient": {
+        "item": "mi:pilot_blank"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:compressed_air",
+      "amount": 2000
+    },
+    {
+      "fluid": "mi:brine",
+      "amount": 500,
+      "max_temperature": -10
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:pilot_coupon",
+        "components": {
+          "mi:research_topic": "mi:gas_polishing"
+        },
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:brine",
+      "amount": 500,
+      "temperature": 20,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_pressure": 10
+  },
+  "duration": 160,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 36000
+  }
+}

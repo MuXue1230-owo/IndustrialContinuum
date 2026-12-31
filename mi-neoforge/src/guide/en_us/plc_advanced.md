@@ -384,12 +384,27 @@ observed := bench.LAB_VALUE;
 
 Once `LAB_RUN` increments, inspect `LAB_PASS`, `LAB_STEP` (first breach), `LAB_PROBE`, `LAB_METRIC` and `LAB_VALUE` (battery terminal voltage is reported in half-units: 136 = 68).
 
-**All 30 `LAB_TEST` IDs:**
+**All 54 LAB_TEST IDs**
 
 - 1–3 Battery, 4–6 IGBT, 7–9 Spindle (each Standard / Saving / Throughput).
 - 10–13 Processor (10 II Std, 11 III Std, 12 II Sav, 13 III Sav); 14–15 Network (Wired / Wireless).
 - 16–18 Casting, 19–21 Polymer, 22–24 Wire, 25–27 Recovery (each Std / Sav / Fast).
 - 28–30 Memory Bus (1 / 8 / 64 MiB; metrics 32–35 = sample margin, transfer words, peak heat, routing). Process metrics 16–31 map to the 4 probes of each process branch.
+
+### pilot_ids mi:pilot_coupon Pilot test IDs
+
+Each group lists standard, saving and throughput in that order. The four **LAB_METRIC** IDs follow the four probes on the bench.
+
+- 31–33 Barriers, metrics 36–39
+- 34–36 Rotors, metrics 40–43
+- 37–39 Boilers, metrics 44–47
+- 40–42 Cooling, metrics 48–51
+- 43–45 Purification, metrics 52–55
+- 46–48 Edges, metrics 56–59
+- 49–51 Overlay, metrics 60–63
+- 52–54 Conductors, metrics 64–67
+
+Save a tape prototype, write 54 and wait for **LAB_RUN** to change. For **LAB_METRIC** 66, replay **LAB_STEP** and compare quench risk with splice tension. Remote tests neither consume a coupon nor award a dossier.
 
 ### cli mi:rom_2 Offline CLI, 64-PLC Cluster & IDE
 

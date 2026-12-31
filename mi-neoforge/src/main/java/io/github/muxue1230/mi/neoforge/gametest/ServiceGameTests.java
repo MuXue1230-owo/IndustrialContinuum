@@ -517,6 +517,10 @@ public final class ServiceGameTests {
             check(h, matches >= 2, "no material choice for " + block);
             checked += matches;
         }
+        check(h, ServiceProfile.design(MiPower.HTS_CABLE.get()) == null
+                && MiPower.HTS_CABLE.get().tier() == MiPower.UHV_CABLE.get().tier()
+                && MiPower.HTS_CABLE.get().ohmPerBlock() == 0 && MiPower.UHV_CABLE.get().ohmPerBlock() > 0,
+                "coated conductor must retain the UHV rating without resistance");
         check(h, ServiceProfile.design(MiPower.SUPERCONDUCTING_CABLE.get()) == null
                 && MiPower.SUPERCONDUCTING_CABLE.get().ohmPerBlock() == 0, "superconductor must remain lossless");
         MiCore.LOGGER.info("SERVICE CHECK calibrated {} part and device combinations at all nine grades", checked);

@@ -121,6 +121,8 @@ public final class KineticRenderers {
             .part(spinX("turbine_rotor_rotor", 8, 8, 8)).build();
     static final KineticRenderer<io.github.muxue1230.mi.machines.module.TurbineRotorBlock.RotorBlockEntity> IRON_TURBINE_ROTOR = KineticRenderers.<io.github.muxue1230.mi.machines.module.TurbineRotorBlock.RotorBlockEntity>m()
             .part(spinX("iron_turbine_rotor_rotor", 8, 8, 8)).build();
+    static final KineticRenderer<io.github.muxue1230.mi.machines.module.TurbineRotorBlock.RotorBlockEntity> PRECISION_TURBINE_ROTOR = KineticRenderers.<io.github.muxue1230.mi.machines.module.TurbineRotorBlock.RotorBlockEntity>m()
+            .part(spinX("precision_turbine_rotor_rotor", 8, 8, 8)).build();
 
     // ---- 多方块：控制器的渲染器画结构里看得见的运动件
     /** 蒸汽锤：控制器后面一格（两侧是铁栏杆）里的锤头，慢提快落砸在下面的铁砧上。 */
@@ -156,7 +158,9 @@ public final class KineticRenderers {
             return null;
         });
         reg(event, io.github.muxue1230.mi.machines.MiBlocks.TURBINE_ROTOR_ENTITY.get(),
-                be -> is(be, io.github.muxue1230.mi.machines.MiBlocks.IRON_TURBINE_ROTOR.get()) ? IRON_TURBINE_ROTOR : TURBINE_ROTOR);
+                be -> is(be, io.github.muxue1230.mi.machines.MiBlocks.IRON_TURBINE_ROTOR.get()) ? IRON_TURBINE_ROTOR
+                        : is(be, io.github.muxue1230.mi.machines.MiBlocks.PRECISION_TURBINE_ROTOR.get())
+                        ? PRECISION_TURBINE_ROTOR : TURBINE_ROTOR);
         event.registerBlockEntityRenderer(io.github.muxue1230.mi.multiblock.MiMultiblock.CONTROLLER_BLOCK_ENTITY.get(), ctx -> new ControllerAnim());
     }
 

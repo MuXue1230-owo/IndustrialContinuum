@@ -1,0 +1,70 @@
+{
+  "kind": "fixed",
+  "controller": "mi:once_through_boiler_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "R": "mi:thermal_barrier_bricks",
+    "K": "mi:supercritical_coil",
+    "P": {
+      "port": [
+        "heat",
+        "energy",
+        "fluid"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "RRR",
+        "RRR",
+        "RRR",
+        "RRR"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "RKR",
+        "RKR",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CCC",
+        "RKR",
+        "RKR",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CCC",
+        "CPC",
+        "CPC",
+        "CCC"
+      ]
+    }
+  ],
+  "ports": {
+    "fluid": {
+      "min": 0,
+      "max": 3
+    },
+    "heat": {
+      "min": 1,
+      "max": 2
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:once_through_boiler",
+    "tick_interval": 4
+  }
+}

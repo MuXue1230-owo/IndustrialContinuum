@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mi:block/precision_turbine_rotor"
+    },
+    "axis=z": {
+      "model": "mi:block/precision_turbine_rotor",
+      "y": 90
+    }
+  }
+}

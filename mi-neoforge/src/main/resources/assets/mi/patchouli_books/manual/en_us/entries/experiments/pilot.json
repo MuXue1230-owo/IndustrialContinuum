@@ -1,0 +1,24 @@
+{
+  "name": "14 Your first pilot run",
+  "icon": "mi:pilot_coupon",
+  "category": "mi:experiments",
+  "sortnum": 14,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Press $(l)T$() and use $(l)PgUp / PgDn$() to open Thermal or Precision. Start each project with a full sample, a Nether Star and 100 kJ. Quality and purity marks on sound production parts are fine. Leave seconds and renamed samples out.$(br2)Pass the standard trial with one kit. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The standard dossier is enough to start production. For a saving or throughput trial, craft two blanks with one steel plate, a glass pane and a sheet of paper.$(br2)Place a blank and one standard production charge in the target plant. Leave the standard dossier in its item input. Select automatic mode or press $(l)D$() to pin the coupon recipe. You get one matching coupon. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The air separator also returns warm brine. Take any spare blanks out before resuming production."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Back at the same lab, choose a specialization. It takes one matching coupon, three kits and 300 kJ. Failure costs the entire charge, including the coupon. Replay for free first. Standard and saving runs last 12 steps. Throughput runs last 9. Check final output on probe one and peak limits on probes two to four."
+    }
+  ]
+}

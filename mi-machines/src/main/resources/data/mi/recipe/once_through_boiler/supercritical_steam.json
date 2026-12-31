@@ -1,0 +1,30 @@
+{
+  "type": "mi:process",
+  "process": "mi:once_through_boiler",
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 240
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:supercritical_steam",
+      "amount": 240,
+      "temperature": 600,
+      "byproduct": false,
+      "pressure_bar": 245
+    }
+  ],
+  "duration": 12,
+  "energy": [
+    {
+      "medium": "mi:heat",
+      "power": 1800000
+    },
+    {
+      "medium": "mi:electric",
+      "power": 48000
+    }
+  ]
+}

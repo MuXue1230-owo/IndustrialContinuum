@@ -192,6 +192,19 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         return k;
     }
 
+    // Scale the heat-loss coefficient only. Shell upgrades never change stored heat or capacity.
+    private double lossFactor = 1;
+
+    @Override
+    public void onFormed(StructureContext ctx) {
+        lossFactor = 1;
+        if (thermal == null) return;
+        int barrier = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.THERMAL_BARRIER_BRICKS.get());
+        if (barrier == 0) return;
+        int plain = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.REFRACTORY_BRICKS.get());
+        lossFactor -= .35 * barrier / (barrier + plain);
+    }
+
     // ---------------- tick ----------------
 
     @Override
@@ -230,9 +243,13 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         int startBatches = 0;
         ReasonCode blockReason = null;
         boolean wantHeat = current != null;
+        boolean pilotOnly = false;
         if (current == null && quota != 0 && (train == null || !train.hold)) {
-            for (RecipeHolder<ProcessRecipe> h : recipes(rm)) {
+            var candidates = recipes(rm);
+            pilotOnly = pinnedRecipe == 0 && pilotRequested(ports, candidates);
+            for (RecipeHolder<ProcessRecipe> h : candidates) {
                 ProcessRecipe r = h.value();
+                if (pilotOnly && !usesBlank(r)) continue;
                 int n = availableBatches(r, ports, maxBatches(ctx, r, k));
                 if (n <= 0) {
                     // 料是有的，只是纯度不在配方范围内（例如未精馏的三氯氢硅）：报纯度不足，而不是缺料
@@ -262,7 +279,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
         // 没有固定配方可做：按配比投料炼合金（主规格 2.5）
         AlloyFurnace.Charge charge = null;
-        if (current == null && startable == null && quota != 0 && alloyFurnace != null && pinnedRecipe == 0) {
+        if (current == null && startable == null && quota != 0 && alloyFurnace != null && pinnedRecipe == 0 && !pilotOnly) {
             charge = alloyFurnace.plan(ports, process);
             if (charge != null) {
                 wantHeat = true;
@@ -380,6 +397,9 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     private void admitNext(StructureContext ctx, RecipeManager rm, PortSet ports, ProcessRecipe r, int step) {
         if (train == null || quota == 0 || !train.space(progress.progress(), r.duration())) return;
         if (pinnedRecipe > 0 && recipes(rm).stream().noneMatch(h -> h.id().equals(progress.recipeId()))) return;
+        // Drain existing lots before switching a running train to a pilot run.
+        if (pinnedRecipe == 0 && hasBlank(ports) && !usesBlank(r)
+                && recipes(rm).stream().anyMatch(h -> usesBlank(h.value()))) return;
         if (availableBatches(r, ports, 1) < 1) return;
         long pressure = ResidenceTrain.gasPressure(r, ports);
         var env = env(ctx, ports, r, batches + train.following() + 1, step);
@@ -461,7 +481,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     public void tickWhenStopped(StructureContext ctx, int dt) {
         if (thermal != null) {
             double scale = thermal.scaleWithSegments() ? maxBatches(ctx) : 1;
-            kelvin = thermal.cool(kelvin, dt / 20.0, scale);
+            kelvin = thermal.cool(kelvin, dt / 20.0 * lossFactor, scale);
             overheat = WearState.acceleration(Math.round(kelvin * 10), Math.round(thermal.overheat() * 10));
         }
         if (!wear.isEmpty()) {
@@ -614,6 +634,23 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         return out;
     }
 
+    // A blank reserves the charge in automatic mode. Low pressure, a wrong dossier
+    // or a missing ingredient must not turn the charge into an ordinary lower-grade batch.
+    static boolean pilotRequested(PortSet ports, List<RecipeHolder<ProcessRecipe>> candidates) {
+        return hasBlank(ports) && candidates.stream().anyMatch(h -> usesBlank(h.value()));
+    }
+
+    private static boolean hasBlank(PortSet ports) {
+        return ports.countItems(s -> s.is(MiItems.PILOT_BLANK.get())) > 0;
+    }
+
+    static boolean usesBlank(ProcessRecipe recipe) {
+        for (var in : recipe.itemInputs()) if (in.consumed()) {
+            for (var s : in.ingredient().getItems()) if (s.is(MiItems.PILOT_BLANK.get())) return true;
+        }
+        return false;
+    }
+
     private static boolean usesDossier(RecipeHolder<ProcessRecipe> recipe) {
         for (var input : recipe.value().itemInputs()) {
             if (input.consumed()) continue;
@@ -730,7 +767,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     private void heat(PortSet ports, double seconds, double scale, boolean wantHeat) {
         ThermalModel t = thermal;
         if (t == null) return;
-        kelvin = t.cool(kelvin, seconds, scale);
+        kelvin = t.cool(kelvin, seconds * lossFactor, scale);
         if (t.maxHeating() > 0) {
             double capacity = t.heatCapacity() * scale;
             double want;
@@ -836,7 +873,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     private static PurityGrade inputPurity(ProcessRecipe r, PortSet ports) {
         PurityGrade min = PurityGrade.ELECTRONIC;
         for (var in : r.itemInputs()) {
-            if (java.util.Arrays.stream(in.ingredient().getItems()).allMatch(st -> st.is(PURITY_EXEMPT))) continue;
+            if (!in.consumed() || java.util.Arrays.stream(in.ingredient().getItems()).allMatch(st -> st.is(PURITY_EXEMPT))) continue;
             for (PurityGrade g : PurityGrade.values()) {
                 if (g.ordinal() >= min.ordinal()) break;
                 if (ports.countItems(st -> in.ingredient().test(st) && purityOf(st) == g) > 0) {

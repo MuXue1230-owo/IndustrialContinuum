@@ -1,0 +1,71 @@
+{
+  "name": "Once-through Boiler",
+  "icon": "mi:once_through_boiler_controller",
+  "category": "mi:facilities",
+  "sortnum": 62,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:once_through_boiler_controller",
+      "title": "Once-through Boiler",
+      "link_recipe": false,
+      "text": "Pump water through supercritical coils. Supply 1.8 MW of heat and 48 kW of electricity for each 12-tick pass."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Once-through Boiler",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:thermal_barrier_bricks",
+          "B": "mi:machine_casing",
+          "0": "mi:once_through_boiler_controller[facing=south]",
+          "C": "mi:supercritical_coil"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "ACA",
+            "ACA",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "ACA",
+            "ACA",
+            "B0B"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Swap the shown casing for ports where needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)First run$()$(br)Start with a 240 mB water charge. Connect a 1.8 MW heat supply and a 48 kW pump supply. Use separate heat and electrical ports. At full power, one pass takes 12 ticks and costs 1.08 MJ of heat plus 28.8 kJ of electricity.$(br2)Route 600 °C steam through insulated supercritical pipe. Replace every turbine rotor, including both shafts at the generator end. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The inlet needs at least 450 °C and 221 bar. Use a dedicated exhaust outlet and a surface condenser to return the water."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Route the 600 °C, 245 bar steam through an insulated supercritical pipe to a turbine with every rotor precision-balanced.$(li)Structure: 3×4×4 (W×D×H); controller: Once-through Boiler Controller$(li)Ports: Fluid 0–3, Heat 1–2, Energy 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Water 240 mB → Supercritical Steam 240 mB @245 bar (0.6 s, 1800 kW mechanical + 48 kW electric)"
+    }
+  ]
+}

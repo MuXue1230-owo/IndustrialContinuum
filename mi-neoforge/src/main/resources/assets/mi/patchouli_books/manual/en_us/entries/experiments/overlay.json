@@ -1,0 +1,16 @@
+{
+  "name": "21 Wafer overlay",
+  "icon": "mi:integrated_circuit",
+  "category": "mi:experiments",
+  "sortnum": 21,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Section an IC. Match lamp dose to speed at the dips on steps 3 and 7. Realignment halves drift, but changing speed adds an offset at the switch. Compare trim and purge costs and leave room for the stage to warm up.$(br2)At cleanliness 4, load one electronic-grade wafer, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "one electronic-grade copper ingot and one gold bonding wire. Pipe 500 mB of electronic-grade nitrogen and 50 mB of photoresist into the wafer fab for six ICs in 600 ticks. Saving uses 30 mB of resist. Throughput takes 380 ticks."
+    }
+  ]
+}

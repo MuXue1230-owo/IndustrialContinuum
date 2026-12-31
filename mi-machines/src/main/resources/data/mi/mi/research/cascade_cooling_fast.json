@@ -1,0 +1,15 @@
+{
+  "field": "energy",
+  "icon": "mi:cascade_heat_pump",
+  "unlocks": [
+    "mi:cascade_heat_pump"
+  ],
+  "sample": "mi:industrial_heat_pump",
+  "trial": {
+    "mi:cooling_coil": 2,
+    "mi:control_board": 1,
+    "mi:insulation": 2
+  },
+  "requires": "mi:cascade_cooling",
+  "pilot": "mi:cascade_cooling"
+}

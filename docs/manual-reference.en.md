@@ -98,6 +98,9 @@ Melts its charge with electricity. Three main jobs: remelting scrap, making stai
 | Tungsten Carbide Powder ×4 + Steel Rod ×2 | Carbide Cutter Pick ×4 | 20 s | 400 kW electric | — |
 | Tungsten Carbide Powder ×6 + Nickel Dust ×1 + Steel Plate ×1 | Carbide Drawing Die ×2 | 20 s | 400 kW electric | — |
 | Tungsten Carbide Powder ×4 + Nickel Dust ×1 | Cemented Carbide Tool ×2 | 20 s | 400 kW electric | — |
+| Ti-Sn Superconducting Wire ×4 + Copper Wire ×4 + Alumina ×2 + Technical Dossier (UHV coated conductor) (not consumed) ×1 + Argon 20 mB (≥Electronic Grade) | UHV Coated-conductor Cable ×4 | 24 s | 650 kW electric | — |
+| Ti-Sn Superconducting Wire ×3 + Copper Wire ×4 + Alumina ×2 + Technical Dossier (Thin-film conductor) (not consumed) ×1 + Argon 20 mB (≥Electronic Grade) | UHV Coated-conductor Cable ×4 | 27 s | 600 kW electric | — |
+| Ti-Sn Superconducting Wire ×4 + Copper Wire ×4 + Alumina ×2 + Technical Dossier (Fast conductor coating) (not consumed) ×1 + Argon 20 mB (≥Electronic Grade) | UHV Coated-conductor Cable ×4 | 15 s | 1080 kW electric | — |
 | Copper Scrap ×9 | Molten Copper 1296 mB | 20 s | 200 kW electric | — |
 | Cryolite ×4 | Molten Cryolite 1000 mB | 10 s | 60 kW electric | — |
 | Crushed Chromite ×2 + Coal Coke ×1 | High-Carbon Ferrochrome ×1 + Slag ×1 | 20 s | 400 kW electric | — |
@@ -106,6 +109,9 @@ Melts its charge with electricity. Three main jobs: remelting scrap, making stai
 | Iron Scrap ×9 | Slag ×1 + Arc Furnace Dust ×1 (50%) + Molten Iron 1296 mB | 40 s | 600 kW electric | — |
 | Quartz Sand ×4 + Coal Coke ×2 | Metallurgical Silicon ×2 | 30 s | 500 kW electric | — |
 | Pig Iron Scrap ×9 | Slag ×1 + Arc Furnace Dust ×1 (50%) + Molten Pig Iron 1296 mB | 40 s | 600 kW electric | — |
+| Ti-Sn Superconducting Wire ×4 + Copper Wire ×4 + Alumina ×2 + Technical Dossier (UHV coated conductor) (not consumed) ×1 + Pilot Blank ×1 + Argon 20 mB (≥Electronic Grade) | Pilot Coupon ×1 (UHV coated conductor) | 24 s | 650 kW electric | — |
+| Refractory Bricks ×4 + Alumina ×2 + Ceramic Shell Mould ×1 + Technical Dossier (Thermal barrier lining) (not consumed) ×1 + Pilot Blank ×1 | Pilot Coupon ×1 (Thermal barrier lining) | 16 s | 400 kW electric | — |
+| Cemented Carbide Tool ×2 + Industrial Diamond ×2 + Technical Dossier (Diamond cutting edges) (not consumed) ×1 + Pilot Blank ×1 + Oxygen 200 mB (≥Electronic Grade) | Pilot Coupon ×1 (Diamond cutting edges) | 18 s | 400 kW electric | — |
 | Platinum Dust ×4 | Platinum Ingot ×4 | 20 s | 400 kW electric | — |
 | Nether Quartz ×4 | Fused Quartz Crucible ×1 | 20 s | 400 kW electric | — |
 | Rhodium Dust ×4 | Rhodium Ingot ×4 | 20 s | 400 kW electric | — |
@@ -117,8 +123,14 @@ Melts its charge with electricity. Three main jobs: remelting scrap, making stai
 | Nickel Ingot ×6 + High-Carbon Ferrochrome ×2 + Aluminum Ingot ×1 | Slag ×1 + Molten Superalloy 1296 mB | 40 s | 600 kW electric | — |
 | Superalloy Scrap ×9 | Molten Superalloy 1296 mB | 40 s | 600 kW electric | — |
 | Titanium Sponge ×2 + Tin Ingot ×1 + Copper Ingot ×1 | Ti-Sn Superconducting Wire ×4 | 30 s | 600 kW electric | — |
+| Refractory Bricks ×4 + Alumina ×2 + Ceramic Shell Mould ×1 + Technical Dossier (Thermal barrier lining) (not consumed) ×1 | Thermal Barrier Bricks ×4 | 16 s | 400 kW electric | — |
+| Refractory Bricks ×4 + Alumina ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Thin barrier coating) (not consumed) ×1 | Thermal Barrier Bricks ×4 | 19 s | 350 kW electric | — |
+| Refractory Bricks ×4 + Alumina ×2 + Ceramic Shell Mould ×1 + Technical Dossier (Rapid barrier firing) (not consumed) ×1 | Thermal Barrier Bricks ×4 | 10 s | 720 kW electric | — |
 | Tin Scrap ×9 | Slag ×1 + Molten Tin 1296 mB | 40 s | 600 kW electric | — |
 | Aluminum Dust ×2 + Titanium Tetrachloride 500 mB | Titanium Sponge ×2 + Slag ×1 | 20 s | 400 kW electric | — |
+| Cemented Carbide Tool ×2 + Industrial Diamond ×2 + Technical Dossier (Diamond cutting edges) (not consumed) ×1 + Oxygen 200 mB (≥Electronic Grade) | Diamond-edge Tool ×2 | 18 s | 400 kW electric | — |
+| Cemented Carbide Tool ×2 + Industrial Diamond ×1 + Technical Dossier (Thin diamond coating) (not consumed) ×1 + Oxygen 200 mB (≥Electronic Grade) | Diamond-edge Tool ×2 | 21 s | 350 kW electric | — |
+| Cemented Carbide Tool ×2 + Industrial Diamond ×2 + Technical Dossier (Rapid edge bonding) (not consumed) ×1 + Oxygen 200 mB (≥Electronic Grade) | Diamond-edge Tool ×2 | 11 s | 720 kW electric | — |
 | Tungsten Dust ×4 + Graphite ×1 | Tungsten Carbide Powder ×4 | 20 s | 400 kW electric | — |
 | Tungsten Dust ×4 | Tungsten Ingot ×4 | 20 s | 500 kW electric | — |
 | Titanium Sponge ×4 + Tin Ingot ×2 + Copper Ingot ×2 + Technical Dossier (Zoned wire stabilization) (not consumed) ×1 | Ti-Sn Superconducting Wire ×8 | 54 s | 650 kW electric | — |
@@ -365,12 +377,21 @@ Puts parts and electronics together into control boards, motors, pumps and other
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Twin-cavity casting) (not consumed) ×1 | Technical Dossier ×1 (Twin-cavity casting) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Shared-shell casting) (not consumed) ×1 | Technical Dossier ×1 (Shared-shell casting) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid blade casting) (not consumed) ×1 | Technical Dossier ×1 (Rapid blade casting) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Cascade heat pump) (not consumed) ×1 | Technical Dossier ×1 (Cascade heat pump) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Shared cooling coil) (not consumed) ×1 | Technical Dossier ×1 (Shared cooling coil) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid cascade assembly) (not consumed) ×1 | Technical Dossier ×1 (Rapid cascade assembly) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (UHV coated conductor) (not consumed) ×1 | Technical Dossier ×1 (UHV coated conductor) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thin-film conductor) (not consumed) ×1 | Technical Dossier ×1 (Thin-film conductor) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Fast conductor coating) (not consumed) ×1 | Technical Dossier ×1 (Fast conductor coating) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Recirculating leach) (not consumed) ×1 | Technical Dossier ×1 (Recirculating leach) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Low-acid leach) (not consumed) ×1 | Technical Dossier ×1 (Low-acid leach) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Fast recovery) (not consumed) ×1 | Technical Dossier ×1 (Fast recovery) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Five-Axis Machining) (not consumed) ×1 | Technical Dossier ×1 (Five-Axis Machining) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Five-axis spindle · Economy) (not consumed) ×1 | Technical Dossier ×1 (Five-axis spindle · Economy) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Five-axis spindle · High throughput) (not consumed) ×1 | Technical Dossier ×1 (Five-axis spindle · High throughput) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Electronic-grade gases) (not consumed) ×1 | Technical Dossier ×1 (Electronic-grade gases) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Low-media purification) (not consumed) ×1 | Technical Dossier ×1 (Low-media purification) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid gas polishing) (not consumed) ×1 | Technical Dossier ×1 (Rapid gas polishing) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (High-Density Energy Cell) (not consumed) ×1 | Technical Dossier ×1 (High-Density Energy Cell) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Energy cell · Economy) (not consumed) ×1 | Technical Dossier ×1 (Energy cell · Economy) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Energy cell · High throughput) (not consumed) ×1 | Technical Dossier ×1 (Energy cell · High throughput) | 4 s | 4 kW electric | — |
@@ -386,9 +407,24 @@ Puts parts and electronics together into control boards, motors, pumps and other
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (8 MHz Memory Bus) (not consumed) ×1 | Technical Dossier ×1 (8 MHz Memory Bus) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (High-Speed Wired Network) (not consumed) ×1 | Technical Dossier ×1 (High-Speed Wired Network) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (High-Speed Radio Bridge) (not consumed) ×1 | Technical Dossier ×1 (High-Speed Radio Bridge) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Once-through coils) (not consumed) ×1 | Technical Dossier ×1 (Once-through coils) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thin-wall coils) (not consumed) ×1 | Technical Dossier ×1 (Thin-wall coils) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Fast coil forming) (not consumed) ×1 | Technical Dossier ×1 (Fast coil forming) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Two-plane balancing) (not consumed) ×1 | Technical Dossier ×1 (Two-plane balancing) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Light balance collar) (not consumed) ×1 | Technical Dossier ×1 (Light balance collar) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Fast rotor casting) (not consumed) ×1 | Technical Dossier ×1 (Fast rotor casting) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Staged polymerization) (not consumed) ×1 | Technical Dossier ×1 (Staged polymerization) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Lean polymerization) (not consumed) ×1 | Technical Dossier ×1 (Lean polymerization) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid polymerization) (not consumed) ×1 | Technical Dossier ×1 (Rapid polymerization) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thermal barrier lining) (not consumed) ×1 | Technical Dossier ×1 (Thermal barrier lining) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thin barrier coating) (not consumed) ×1 | Technical Dossier ×1 (Thin barrier coating) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid barrier firing) (not consumed) ×1 | Technical Dossier ×1 (Rapid barrier firing) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Diamond cutting edges) (not consumed) ×1 | Technical Dossier ×1 (Diamond cutting edges) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thin diamond coating) (not consumed) ×1 | Technical Dossier ×1 (Thin diamond coating) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid edge bonding) (not consumed) ×1 | Technical Dossier ×1 (Rapid edge bonding) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Aligned wafer exposure) (not consumed) ×1 | Technical Dossier ×1 (Aligned wafer exposure) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Low-resist overlay) (not consumed) ×1 | Technical Dossier ×1 (Low-resist overlay) | 4 s | 4 kW electric | — |
+| Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (High-speed exposure) (not consumed) ×1 | Technical Dossier ×1 (High-speed exposure) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Zoned wire stabilization) (not consumed) ×1 | Technical Dossier ×1 (Zoned wire stabilization) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Copper-saving stabilization) (not consumed) ×1 | Technical Dossier ×1 (Copper-saving stabilization) | 4 s | 4 kW electric | — |
 | Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid wire stabilization) (not consumed) ×1 | Technical Dossier ×1 (Rapid wire stabilization) | 4 s | 4 kW electric | — |
@@ -591,6 +627,7 @@ Builds integrated circuits, LED chips and high-speed processors on silicon wafer
 | Power Valve ×4 + Silicon Wafer ×4 + Copper Plate ×3 + Technical Dossier (High-power IGBT · Economy) (not consumed) ×1 | High-Power IGBT Valve ×4 | 120 s | 20 kW electric | — |
 | Power Valve ×1 + Silicon Wafer ×1 + Copper Plate ×1 + Technical Dossier (High-power IGBT · High throughput) (not consumed) ×1 | High-Power IGBT Valve ×1 | 24 s | 25 kW electric | — |
 | Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Photoresist 50 mB + Sulfuric Acid 50 mB | Integrated Circuit ×4 | 30 s | 20 kW electric | — |
+| Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Technical Dossier (Aligned wafer exposure) (not consumed) ×1 + Pilot Blank ×1 + Nitrogen 500 mB (≥Electronic Grade) + Photoresist 50 mB | Pilot Coupon ×1 (Aligned wafer exposure) | 30 s | 26 kW electric | — |
 | Silicon Wafer ×2 + Integrated Circuit ×3 + Gold Bonding Wire ×2 | 128 KiB SRAM ×1 | 36 s | 32 kW electric | — |
 | RAM III (Data Memory) ×1 + Silicon Wafer ×3 + Gold Bonding Wire ×3 + Ti-Sn Superconducting Wire ×1 + Technical Dossier (4 MHz Memory Bus) (not consumed) ×1 | 1 MiB High-Speed SRAM ×1 | 48 s | 40 kW electric | — |
 | Silicon Wafer ×1 + Integrated Circuit ×2 + Gold Bonding Wire ×1 | RAM II (Data Memory) ×1 | 25 s | 24 kW electric | — |
@@ -606,6 +643,9 @@ Builds integrated circuits, LED chips and high-speed processors on silicon wafer
 | Advanced Control Board ×1 + Silicon Wafer ×2 + Ti-Sn Superconducting Wire ×1 | ROM III (Program Memory) ×1 | 40 s | 36 kW electric | — |
 | ROM III (Program Memory) ×1 + Advanced Control Board ×1 + Ti-Sn Superconducting Wire ×2 | ROM IV (Program Memory) ×1 | 60 s | 52 kW electric | — |
 | Silicon Wafer ×4 + Advanced Control Board ×2 + Integrated Circuit ×8 + Ti-Sn Superconducting Wire ×4 | ROM V (Program Memory) ×1 | 80 s | 68 kW electric | — |
+| Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Technical Dossier (Aligned wafer exposure) (not consumed) ×1 + Nitrogen 500 mB (≥Electronic Grade) + Photoresist 50 mB | Integrated Circuit ×6 | 30 s | 26 kW electric | — |
+| Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Technical Dossier (Low-resist overlay) (not consumed) ×1 + Nitrogen 500 mB (≥Electronic Grade) + Photoresist 30 mB | Integrated Circuit ×6 | 34 s | 24 kW electric | — |
+| Silicon Wafer ×1 + Copper Ingot ×1 + Gold Bonding Wire ×1 + Technical Dossier (High-speed exposure) (not consumed) ×1 + Nitrogen 500 mB (≥Electronic Grade) + Photoresist 50 mB | Integrated Circuit ×6 | 19 s | 46 kW electric | — |
 | Monocrystalline Silicon Boule ×1 + Diamond Wire Saw ×1 | Silicon Wafer ×8 | 20 s | 8 kW electric | — |
 
 ## Battery Storage Station
@@ -645,6 +685,14 @@ Pours molten superalloy into ceramic shells to cast turbine blades, and can also
 | Ceramic Shell Mould ×2 + Technical Dossier (Twin-cavity casting) (not consumed) ×1 + Molten Superalloy 576 mB (≥1350 °C) | Superalloy Turbine Blade ×4 | 36 s | 22 kW electric | — |
 | Ceramic Shell Mould ×1 + Technical Dossier (Shared-shell casting) (not consumed) ×1 + Molten Superalloy 576 mB (≥1350 °C) | Superalloy Turbine Blade ×4 | 40 s | 20 kW electric | — |
 | Ceramic Shell Mould ×2 + Technical Dossier (Rapid blade casting) (not consumed) ×1 + Molten Superalloy 576 mB (≥1350 °C) | Superalloy Turbine Blade ×4 | 28 s | 30 kW electric | — |
+| Industrial Heat Pump ×1 + Cooling Coil ×2 + Control Board ×1 + Technical Dossier (Cascade heat pump) (not consumed) ×1 + Molten Superalloy 144 mB (≥1350 °C) | Cascade Heat Pump ×1 | 18 s | 22 kW electric | — |
+| Industrial Heat Pump ×1 + Cooling Coil ×1 + Control Board ×1 + Technical Dossier (Shared cooling coil) (not consumed) ×1 + Molten Superalloy 144 mB (≥1350 °C) | Cascade Heat Pump ×1 | 21 s | 20 kW electric | — |
+| Industrial Heat Pump ×1 + Cooling Coil ×2 + Control Board ×1 + Technical Dossier (Rapid cascade assembly) (not consumed) ×1 + Molten Superalloy 144 mB (≥1350 °C) | Cascade Heat Pump ×1 | 12 s | 36 kW electric | — |
+| Industrial Heat Pump ×1 + Cooling Coil ×2 + Control Board ×1 + Technical Dossier (Cascade heat pump) (not consumed) ×1 + Pilot Blank ×1 + Molten Superalloy 144 mB (≥1350 °C) | Pilot Coupon ×1 (Cascade heat pump) | 18 s | 22 kW electric | — |
+| Forged Steel Turbine Rotor ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Two-plane balancing) (not consumed) ×1 + Pilot Blank ×1 + Molten Superalloy 432 mB (≥1350 °C) | Pilot Coupon ×1 (Two-plane balancing) | 24 s | 24 kW electric | — |
+| Forged Steel Turbine Rotor ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Two-plane balancing) (not consumed) ×1 + Molten Superalloy 432 mB (≥1350 °C) | Precision-balanced Turbine Rotor ×1 | 24 s | 24 kW electric | — |
+| Forged Steel Turbine Rotor ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Light balance collar) (not consumed) ×1 + Molten Superalloy 288 mB (≥1350 °C) | Precision-balanced Turbine Rotor ×1 | 27 s | 22 kW electric | — |
+| Forged Steel Turbine Rotor ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Fast rotor casting) (not consumed) ×1 + Molten Superalloy 432 mB (≥1350 °C) | Precision-balanced Turbine Rotor ×1 | 15 s | 42 kW electric | — |
 | Molten Superalloy 144 mB (≥1350 °C) | Superalloy Ingot ×1 | 10 s | 8 kW electric | — |
 | Ceramic Shell Mould ×1 + Molten Superalloy 288 mB (≥1350 °C) | Superalloy Turbine Blade ×2 | 20 s | 20 kW electric | — |
 
@@ -754,6 +802,10 @@ Driven by a shaft, it forges ingots straight into plates without a whole rolling
 | Copper Ingot ×1 | Copper Plate ×1 | 5 s | 6 kW mechanical | — |
 | Iron Ingot ×1 | Iron Plate ×1 | 5 s | 6 kW mechanical | — |
 | Nickel Ingot ×1 | Nickel Plate ×1 | 5 s | 6 kW mechanical | — |
+| High-Pressure Pipe ×4 + Alloy Steel Plate ×2 + Superalloy Ingot ×2 + Technical Dossier (Once-through coils) (not consumed) ×1 | Supercritical Coil ×2 | 18 s | 10 kW mechanical | — |
+| High-Pressure Pipe ×4 + Alloy Steel Plate ×2 + Superalloy Ingot ×1 + Technical Dossier (Thin-wall coils) (not consumed) ×1 | Supercritical Coil ×2 | 21 s | 9 kW mechanical | — |
+| High-Pressure Pipe ×4 + Alloy Steel Plate ×2 + Superalloy Ingot ×2 + Technical Dossier (Fast coil forming) (not consumed) ×1 | Supercritical Coil ×2 | 12 s | 18 kW mechanical | — |
+| High-Pressure Pipe ×4 + Alloy Steel Plate ×2 + Superalloy Ingot ×2 + Technical Dossier (Once-through coils) (not consumed) ×1 + Pilot Blank ×1 | Pilot Coupon ×1 (Once-through coils) | 18 s | 10 kW mechanical | — |
 | Stainless Steel Ingot ×1 | Stainless Steel Plate ×1 | 5 s | 6 kW mechanical | — |
 | Steel Ingot ×1 | Steel Plate ×1 | 5 s | 6 kW mechanical | — |
 | Superalloy Ingot ×1 | Superalloy Plate ×1 | 5 s | 6 kW mechanical | — |
@@ -910,11 +962,15 @@ A modular multiblock miner positioned beside an ore deposit. Configure its box v
 Feed compressed air at 6–20 bar and brine at −5 °C or colder. Give nitrogen, oxygen and argon separate outlets. Return the warm brine through a byproduct port to the cold side of a heat pump. Each of the four occupied stages draws 24 kW.
 
 - Structure: 3×3×4 (W×D×H); controller: Air Separation Unit Controller
-- Ports: Fluid 0–8, Energy 1–1
+- Ports: Item 0–2, Fluid 0–8, Energy 1–1
 
 | Input | Output | Time | Energy | Conditions |
 |---|---|---|---|---|
 | Compressed Air 1000 mB + Brine 250 mB (≤-5 °C) | Nitrogen 780 mB (High Purity) @3 bar + Oxygen 210 mB (High Purity) @3 bar + Argon 10 mB (High Purity) @3 bar + Brine 250 mB | 4 s | 24 kW electric | ≥6 bar |
+| Alumina ×2 + Technical Dossier (Electronic-grade gases) (not consumed) ×1 + Compressed Air 2000 mB + Brine 500 mB (≤-10 °C) | Nitrogen 1560 mB (Electronic Grade) @5 bar + Oxygen 420 mB (Electronic Grade) @5 bar + Argon 20 mB (Electronic Grade) @5 bar + Brine 500 mB | 8 s | 36 kW electric | ≥10 bar |
+| Alumina ×1 + Technical Dossier (Low-media purification) (not consumed) ×1 + Compressed Air 2000 mB + Brine 500 mB (≤-10 °C) | Nitrogen 1560 mB (Electronic Grade) @5 bar + Oxygen 420 mB (Electronic Grade) @5 bar + Argon 20 mB (Electronic Grade) @5 bar + Brine 500 mB | 9 s | 32 kW electric | ≥10 bar |
+| Alumina ×2 + Technical Dossier (Rapid gas polishing) (not consumed) ×1 + Compressed Air 2000 mB + Brine 500 mB (≤-10 °C) | Nitrogen 1560 mB (Electronic Grade) @5 bar + Oxygen 420 mB (Electronic Grade) @5 bar + Argon 20 mB (Electronic Grade) @5 bar + Brine 500 mB | 5 s | 64 kW electric | ≥10 bar |
+| Alumina ×2 + Technical Dossier (Electronic-grade gases) (not consumed) ×1 + Pilot Blank ×1 + Compressed Air 2000 mB + Brine 500 mB (≤-10 °C) | Pilot Coupon ×1 (Electronic-grade gases) + Brine 500 mB | 8 s | 36 kW electric | ≥10 bar |
 
 ## Continuous Reactor
 
@@ -978,6 +1034,17 @@ Bring chilled brine and purified zinc solution to separate inlets. Supply power,
 | Input | Output | Time | Energy | Conditions |
 |---|---|---|---|---|
 | Purified Zinc Solution 600 mB + Brine 500 mB (≤0 °C) | Zinc Sulfate Crystals ×5 + Brine 500 mB | 10 s | 12 kW electric | — |
+
+## Once-through Boiler
+
+Pump water through supercritical coils. Supply 1.8 MW of heat and 48 kW of electricity for each 12-tick pass. Route the 600 °C, 245 bar steam through an insulated supercritical pipe to a turbine with every rotor precision-balanced.
+
+- Structure: 3×4×4 (W×D×H); controller: Once-through Boiler Controller
+- Ports: Fluid 0–3, Heat 1–2, Energy 1–1
+
+| Input | Output | Time | Energy | Conditions |
+|---|---|---|---|---|
+| Water 240 mB | Supercritical Steam 240 mB @245 bar | 0.6 s | 1800 kW mechanical + 48 kW electric | — |
 
 ## Hand Crusher (single block)
 

@@ -2,7 +2,7 @@
   "name": "Offline CLI, 64-PLC Cluster & IDE",
   "icon": "mi:rom_2",
   "category": "mi:tooling",
-  "sortnum": 1,
+  "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",

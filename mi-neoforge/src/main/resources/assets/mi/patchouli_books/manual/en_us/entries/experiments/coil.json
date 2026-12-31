@@ -1,0 +1,20 @@
+{
+  "name": "17 Once-through steam",
+  "icon": "mi:supercritical_coil",
+  "category": "mi:experiments",
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Section a large coal boiler controller. Compare film thickness with header pressure. Demand rises on step 5. Feed earlier if the film dries out. If the header surges, adjust firing and heat recovery. Bypass relieves pressure at the expense of useful steam."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Forge 4 high-pressure pipes, 2 alloy steel plates and 2 superalloy ingots into 2 coils. At the rated 60 rpm allow 360 ticks. At 120 rpm expect about 180. Saving cuts one ingot.$(br2)Build the boiler with coils and barrier bricks. Connect heat, electricity and water. Use insulated supercritical pipe. Ordinary high-pressure pipe is rated for only 400 °C. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Fit balanced rotors in every stage and both generator-end positions. The turbine requires at least 450 °C and 221 bar at its inlet."
+    }
+  ]
+}

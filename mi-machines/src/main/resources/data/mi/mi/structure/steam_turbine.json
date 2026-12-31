@@ -12,7 +12,8 @@
     "R": {
       "any_of": [
         "mi:turbine_rotor",
-        "mi:iron_turbine_rotor"
+        "mi:iron_turbine_rotor",
+        "mi:precision_turbine_rotor"
       ]
     },
     "K": "mi:copper_coil",

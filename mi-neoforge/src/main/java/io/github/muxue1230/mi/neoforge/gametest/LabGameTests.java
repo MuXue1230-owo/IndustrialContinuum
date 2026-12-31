@@ -83,6 +83,11 @@ public final class LabGameTests {
             for (var mat : ResearchTopics.INSTANCE.get(MiConstants.id(s.id + m.suffix)).orElseThrow().trial()) {
                 in.setItem(i++, new ItemStack(BuiltInRegistries.ITEM.get(mat.item()), mat.count() * m.sets));
             }
+            if (s.pilot() && m != STANDARD) {
+                ItemStack coupon = new ItemStack(MiItems.PILOT_COUPON.get());
+                coupon.set(MiDataComponents.RESEARCH_TOPIC.get(), MiConstants.id(s.id));
+                in.setItem(i, coupon);
+            }
         }
     }
 
@@ -113,10 +118,20 @@ public final class LabGameTests {
 
     @GameTest(template = TEMPLATE)
     public static void allTrialsShareTenSamplesAndConsumeSixtySevenKits(GameTestHelper h) {
+        exerciseBook(h, false, 67, 7_700_000);
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH)
+    public static void pilotRoutesConsumeEightSamplesAndSixteenCoupons(GameTestHelper h) {
+        exerciseBook(h, true, 56, 6_400_000);
+    }
+
+    private static void exerciseBook(GameTestHelper h, boolean pilot, int expectedKits, long joules) {
         Bench b = bench(h, 2);
         long before = b.power.buffer().stored();
         int kits = 0;
         for (Subject s : Subject.values()) {
+            if (s.pilot() != pilot) continue;
             b.start(s);
             for (Mode m : s.modes()) {
                 var draft = solved(s, m);
@@ -133,8 +148,113 @@ public final class LabGameTests {
                 check(h, b.out.isEmpty(), "不得附带试件或回收料");
             }
         }
-        check(h, kits == 67 && before - b.power.buffer().stored() == 7_700_000, "十个课题总投料与电量");
+        check(h, kits == expectedKits && before - b.power.buffer().stored() == joules, "总投料与电量 " + kits + " pilot=" + pilot);
         h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH)
+    public static void certifiedPartsAndTopicBoundPilotAreCheckedAgainAtPayment(GameTestHelper h) {
+        Bench b = bench(h, 2);
+        b.sample(OVERLAY);
+        ItemStack sample = b.in.getItem(1);
+        long before = b.power.buffer().stored();
+        var start = b.request(START, OVERLAY.original(), STANDARD);
+        sample.set(MiDataComponents.WORKMANSHIP.get(), 0);
+        b.confirm(start, "short");
+        sample.set(MiDataComponents.WORKMANSHIP.get(), 7);
+        sample.set(MiDataComponents.PURITY.get(), io.github.muxue1230.mi.api.material.PurityGrade.ELECTRONIC);
+        check(h, before == b.power.buffer().stored(), "拒收次品时不能拆样");
+        b.confirm(b.preview(start), "opened");
+        b.kit(OVERLAY, STANDARD);
+        b.in.getItem(0).set(MiDataComponents.PURITY.get(), io.github.muxue1230.mi.api.material.PurityGrade.ELECTRONIC);
+        b.confirm(b.preview(b.request(VERIFY, solved(OVERLAY, STANDARD), STANDARD)), "passed");
+        b.out.removeItem(0, 1);
+        b.kit(OVERLAY, ECO);
+        int index = ResearchTopics.INSTANCE.get(MiConstants.id(OVERLAY.id)).orElseThrow().trial().size();
+        var coupon = b.in.removeItem(index, 1);
+        var req = b.request(VERIFY, OVERLAY.original(), ECO);
+        b.confirm(req, "short");
+        b.in.setItem(index, coupon);
+        coupon.set(MiDataComponents.WORKMANSHIP.get(), 8);
+        var paid = b.preview(req);
+        coupon.set(MiDataComponents.RESEARCH_TOPIC.get(), MiConstants.id(INSERT.id));
+        b.confirm(paid, "changed");
+        b.confirm(req, "short");
+        check(h, before - b.power.buffer().stored() == 200_000 && !b.in.isEmpty(), "错用其他课题的中试样件");
+        coupon.set(MiDataComponents.RESEARCH_TOPIC.get(), MiConstants.id(OVERLAY.id));
+        b.confirm(b.preview(req), "failed");
+        check(h, before - b.power.buffer().stored() == 500_000 && b.in.isEmpty() && b.out.isEmpty()
+                && b.lab.project(OVERLAY).passed() == STANDARD.bit(), "失败必须销毁样件和三套试验料");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH, timeoutTicks = 220)
+    public static void plcReplaysEveryPilotConditionOnTheSameBench(GameTestHelper h) {
+        Bench b = bench(h, 2);
+        b.be.setLabel("bench");
+        for (Subject s : Subject.values()) if (s.pilot()) b.start(s);
+        b.kit(TAPE, FAST);
+        long before = b.power.buffer().stored();
+        var plc = PlcGameTests.plc(h, CTRL.offset(0, 0, -1), """
+                SCAN 2
+                VAR n : INT; END_VAR
+                n := bench.LAB_RUN;
+                IF n < 24 THEN
+                  bench.LAB_TEST := n + 31;
+                END_IF;
+                """);
+        h.succeedWhen(() -> {
+            var failure = Experiment.run(TAPE.original(), FAST).failure();
+            check(h, plc.variables().getOrDefault("n", 0d) == 24 && plc.fault() == null
+                    && PlcBlock.PlcBlockEntity.dataPoint(b.be, "lab_test") == 54
+                    && PlcBlock.PlcBlockEntity.dataPoint(b.be, "lab_metric") == failure.metric().ordinal() + 1
+                    && PlcBlock.PlcBlockEntity.dataPoint(b.be, "lab_value") == failure.observed(),
+                    "LAB_TEST 31–54 " + plc.variables() + " " + plc.fault());
+            check(h, before == b.power.buffer().stored() && b.in.getItem(3).is(MiItems.PILOT_COUPON.get())
+                    && b.out.isEmpty() && b.lab.project(TAPE).passed() == 0, "远程回放不能动用中试样件");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, batch = IndustrialGameTests.BATCH, timeoutTicks = 640)
+    public static void rotorDossierGoesToFoundryAndTheFinishedCouponReturnsToTheLab(GameTestHelper h) {
+        Bench b = bench(h, 2);
+        b.start(ROTOR);
+        b.kit(ROTOR, STANDARD);
+        b.confirm(b.preview(b.request(VERIFY, solved(ROTOR, STANDARD), STANDARD)), "passed");
+        ItemStack standard = b.out.removeItem(0, 1);
+        var p = new BlockPos(4, 2, 5);
+        var be = build(h, "precision_casting", p, F, new int[0]);
+        var in = itemIn(h, p, -1, 0, 0);
+        var out = itemOut(h, p, 1, 0, 0);
+        var melt = fluidIn(h, p, 0, 0, 2);
+        var feed = place(h, at(h, p, F, 0, 1, 2), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+        form(h, be, "rotor pilot");
+        h.onEachTick(() -> feed.accept(feed.demand(), 0));
+        in.setItem(0, new ItemStack(MiBlocks.TURBINE_ROTOR.get()));
+        in.setItem(1, new ItemStack(MiItems.CERAMIC_SHELL.get()));
+        in.setItem(2, new ItemStack(MiItems.PILOT_BLANK.get()));
+        in.setItem(3, dossier("rotor_balance_eco"));
+        melt.tank().fill(new io.github.muxue1230.mi.api.fluid.TemperedFluid(molten("superalloy"), 432,
+                io.github.muxue1230.mi.api.unit.Temperature.ofCelsius(1450)), false);
+        h.runAfterDelay(40, () -> {
+            check(h, melt.tank().amount() == 432 && out.isEmpty() && in.count(s -> !s.isEmpty()) == 4,
+                    "专精资料不得替代标准资料或触发普通铸造");
+            in.setItem(3, standard);
+            in.setChanged();
+        });
+        h.succeedWhen(() -> {
+            var coupon = out.getItem(0);
+            check(h, coupon.is(MiItems.PILOT_COUPON.get()) && coupon.getCount() == 1
+                            && MiConstants.id(ROTOR.id).equals(coupon.get(MiDataComponents.RESEARCH_TOPIC.get())),
+                    "实际中试铸件 " + coupon + " " + reason(be));
+            check(h, melt.tank().isEmpty() && in.count(s -> !s.isEmpty()) == 1
+                    && ItemStack.matches(in.getItem(3), dossier(ROTOR.id)), "中试扣料或资料留存错误");
+            b.kit(ROTOR, FAST);
+            b.in.setItem(3, out.removeItem(0, 1));
+            b.confirm(b.preview(b.request(VERIFY, solved(ROTOR, FAST), FAST)), "passed");
+            check(h, b.in.isEmpty() && out.isEmpty() && ItemStack.matches(b.out.getItem(0), dossier("rotor_balance_fast")),
+                    "中试回到实验室后只应发放提速资料");
+        });
     }
 
     @GameTest(template = TEMPLATE)
@@ -410,7 +530,7 @@ public final class LabGameTests {
         for (var s : java.util.List.of(CASTING, POLYMER, WIRE, RECOVERY)) b.start(s);
         b.kit(RECOVERY, FAST);
         long energy = b.power.buffer().stored();
-        check(h, !b.lab.writeControl("LAB_TEST", 31) && !b.lab.writeControl("LAB_TEST", 16.5), "非法工况编号");
+        check(h, !b.lab.writeControl("LAB_TEST", 55) && !b.lab.writeControl("LAB_TEST", 16.5), "非法工况编号");
         var plc = PlcGameTests.plc(h, CTRL.offset(0, 0, -1), """
                 SCAN 2
                 VAR n : INT; END_VAR

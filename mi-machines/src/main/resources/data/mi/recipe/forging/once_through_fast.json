@@ -1,0 +1,50 @@
+{
+  "type": "mi:process",
+  "process": "mi:forging",
+  "priority": -120,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:high_pressure_pipe"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/alloy_steel"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:ingots/superalloy"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "type": "neoforge:components",
+        "items": "mi:technical_dossier",
+        "components": {
+          "mi:research_topic": "mi:once_through_fast"
+        }
+      },
+      "count": 1,
+      "consumed": false
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:supercritical_coil",
+        "count": 2
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 240,
+  "energy": {
+    "medium": "mi:mechanical",
+    "power": 18000
+  }
+}

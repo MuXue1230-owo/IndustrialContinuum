@@ -295,6 +295,20 @@ def t_copper_coil():
     return img
 
 
+def t_supercritical_coil():
+    image = new()
+    for y in range(0, 16, 4):
+        for row, color in enumerate(((97, 106, 115), (212, 225, 229), (164, 180, 188), (49, 55, 66))):
+            fill(image, (0, y + row, 15, y + row), color)
+    for x in (1, 12):
+        fill(image, (x, 0, x+2, 15), STEEL_DK)
+        fill(image, (x+1, 0, x+1, 15), (215, 141, 56))
+        for y in (1, 13):
+            fill(image, (x, y, x+2, y+1), STEEL)
+            fill(image, (x+1, y, x+1, y), STEEL_LT)
+    return image
+
+
 def t_beam():
     img = new()
     brushed(img, (0, 0, 15, 15), (84, 90, 98), 5)
@@ -1197,6 +1211,8 @@ def apply(assets, controllers, ores):
     for name, tex in {"machine_casing": casing, "refractory_bricks": refractory, "coke_oven_bricks": coke,
                       "insulation": t_insulation(), "limestone": t_limestone(), "jaw_plate": t_jaw_plate(),
                       "turbine_rotor": t_turbine_rotor(), "iron_turbine_rotor": t_turbine_rotor(iron=True),
+                      "thermal_barrier_bricks": bricks((231, 221, 190), (137, 103, 76), 7),
+                      "supercritical_coil": t_supercritical_coil(),
                       "copper_coil": t_copper_coil()}.items():
         w.block(name, {"all": tex}, cube(all=1))
     # 成型后外壳的连接纹理：整座结构外表面合成一块，只在外轮廓留边框
@@ -1300,6 +1316,7 @@ def apply(assets, controllers, ores):
                                  "insulated_steel_fluid_pipe": ((196, 200, 204), (120, 126, 134)),
                                  "heat_traced_fluid_pipe": ((196, 200, 204), (226, 92, 40)),
                                  "stainless_steel_fluid_pipe": ((214, 218, 224), (90, 170, 160)),
+                                 "supercritical_pipe": ((198, 210, 216), (222, 125, 40)),
                                  "high_pressure_pipe": ((96, 100, 110), (230, 200, 60))}.items():
         tm = {"pipe": w.tex(name, t_pipe(base_c, band)), "flange": flange}
         w.part(name, tm, pipe_core())
@@ -1316,6 +1333,7 @@ def apply(assets, controllers, ores):
               "ehv_cable": (4, w.tex("ehv_cable", t_cable((150, 156, 164), EHV_C))),
               "uhv_cable": (5, w.tex("uhv_cable", t_cable((170, 176, 184), UHV_C))),
               "heat_pipe": (4, w.tex("heat_pipe", t_pipe((196, 200, 204), HEAT_C))),
+              "hts_cable": (5, w.tex("hts_cable", t_cable((43, 59, 67), (72, 225, 167)))),
               "superconducting_cable": (4, w.tex("superconducting_cable", t_cable((200, 226, 240), SC_C)))}
     for name, (r, t) in cables.items():
         tm = {"pipe": t}

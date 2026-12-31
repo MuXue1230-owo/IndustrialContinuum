@@ -151,6 +151,10 @@
             {
               "item": "mi:carbide_tool",
               "life": 3.0
+            },
+            {
+              "item": "mi:diamond_edge_tool",
+              "life": 6.0
             }
           ]
         },

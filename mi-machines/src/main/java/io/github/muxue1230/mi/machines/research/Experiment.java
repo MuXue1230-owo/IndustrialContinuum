@@ -18,7 +18,15 @@ public final class Experiment {
         CONVERSION(true), HOTSPOT(false), RESIDUE(false), DUTY(false),
         CHARGE(true), HEAT_A(false), HEAT_B(false), STABILIZER(false),
         ZINC(true), IMPURITIES(false), PRESSURE(false), ACID(false),
-        MARGIN(true), WORDS(true), THERMAL(false), ROUTING(false);
+        MARGIN(true), WORDS(true), THERMAL(false), ROUTING(false),
+        HEAT_IN(true), SPALL(false), SKIN(false), LINER_MASS(false),
+        SHAFT_WORK(true), VIBRATION(false), OVERRUN(false), TRIM_MASS(false),
+        STEAM(true), DRYOUT(false), SURGE(false), FIRING(false),
+        COLD(true), HEAD(false), LIFT(false), DRIVE(false),
+        CLEAN_GAS(true), BREAKTHROUGH(false), DRAG(false), PURGE(false),
+        REMOVAL(true), CHIP_LOAD(false), EDGE_HEAT(false), TOOL_COST(false),
+        PRINTS(true), OFFSET(false), DOSE_ERROR(false), EXPOSURE(false),
+        LENGTH(true), STRAIN(false), QUENCH(false), COATING(false);
 
         public final boolean minimum;
         Metric(boolean minimum) { this.minimum = minimum; }
@@ -60,6 +68,7 @@ public final class Experiment {
             case NETWORK -> new Experiment(design, mode, 48).network();
             case MEMORY -> new Experiment(design, mode, 16).memory();
             case CASTING, POLYMER, WIRE, RECOVERY -> IndustrialTrials.run(new Experiment(design, mode, 12));
+            case LINING, ROTOR, BOILER, CASCADE, PURIFIER, INSERT, OVERLAY, TAPE -> PilotTrials.run(new Experiment(design, mode, 12));
         };
     }
 

@@ -1,0 +1,16 @@
+{
+  "name": "16 Balance both ends",
+  "icon": "mi:precision_turbine_rotor",
+  "category": "mi:experiments",
+  "sortnum": 16,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Section a forged steel turbine rotor. Step 5 amplifies static force. Step 6 amplifies rocking. Plane A starts heavy on the right and B low. Turn one weight toward the opposite side before changing the other. Opposite forces can still rock the shaft. Finish by adjusting pitch and bleed to limit speed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Precision casting takes one rotor, a ceramic shell and 432 mB of molten superalloy at 1,350 °C or above. Saving uses 288 mB. Steam and gas turbines can mix rotors. A complete set increases efficiency by 8%% relative to steel."
+    }
+  ]
+}

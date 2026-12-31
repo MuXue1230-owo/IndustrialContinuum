@@ -16,7 +16,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Once $(#155A63)LAB_RUN$() increments, inspect $(#155A63)LAB_PASS$(), $(#155A63)LAB_STEP$() (first breach), $(#155A63)LAB_PROBE$(), $(#155A63)LAB_METRIC$() and $(#155A63)LAB_VALUE$() (battery terminal voltage is reported in half-units: 136 = 68).$(br2)$(l)All 30 $(#155A63)LAB_TEST$() IDs:$()$(li)1–3 Battery, 4–6 IGBT, 7–9 Spindle (each Standard / Saving / Throughput)."
+      "text": "Once $(#155A63)LAB_RUN$() increments, inspect $(#155A63)LAB_PASS$(), $(#155A63)LAB_STEP$() (first breach), $(#155A63)LAB_PROBE$(), $(#155A63)LAB_METRIC$() and $(#155A63)LAB_VALUE$() (battery terminal voltage is reported in half-units: 136 = 68).$(br2)$(l)All 54 LAB_TEST IDs$()$(li)1–3 Battery, 4–6 IGBT, 7–9 Spindle (each Standard / Saving / Throughput)."
     },
     {
       "type": "patchouli:text",

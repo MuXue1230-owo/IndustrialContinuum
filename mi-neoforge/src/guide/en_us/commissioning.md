@@ -194,6 +194,12 @@ Chill brine to 0 °C or below. Pipe 500 mB into one inlet and 600 mB of purified
 
 After 200 ticks, send all five crystals to the electrolysis plant with 500 mB water for five high-purity zinc ingots. Return 500 mB brine at 25 °C to the heat pump.
 
+## once_through_boiler
+
+Start with a 240 mB water charge. Connect a 1.8 MW heat supply and a 48 kW pump supply. Use separate heat and electrical ports. At full power, one pass takes 12 ticks and costs 1.08 MJ of heat plus 28.8 kJ of electricity.
+
+Route 600 °C steam through insulated supercritical pipe. Replace every turbine rotor, including both shafts at the generator end. The inlet needs at least 450 °C and 221 bar. Use a dedicated exhaust outlet and a surface condenser to return the water.
+
 ## chemical_reactor
 
 Start with a mixer and make copper-clad boards. Load two polyethylene pellets and one copper plate. Feed 50 mB of sulfuric acid through a separate port. Ten seconds at 4 kW should yield two boards.

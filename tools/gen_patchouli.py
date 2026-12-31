@@ -418,8 +418,8 @@ def primer(code):
         "pages": [
             {"type": "patchouli:crafting", "recipe": "mi:primer", "recipe2": "mi:manual",
              "title": "工业入门与工程" if zh else "Foundations & Engineering",
-             "text": ("绿皮开局赠送（书+木棍可补做），蓝皮查 55 座设施投影、电网、研发与维护（书+燧石）。"
-                      if zh else "Green is gifted on first join (book + stick). Blue covers all 55 3D layouts, grids, R&D and maintenance (book + flint).")},
+             "text": (f"绿皮开局赠送（书+木棍可补做），蓝皮查 {len(SL.FACILITIES)} 座设施投影、电网、研发与维护（书+燧石）。"
+                      if zh else f"Green is gifted on first join (book + stick). Blue covers all {len(SL.FACILITIES)} 3D layouts, grids, R&D and maintenance (book + flint).")},
             {"type": "patchouli:crafting", "recipe": "mi:plc_design", "recipe2": "mi:plc_advanced",
              "title": "PLC 入门与高阶" if zh else "PLC Basics & Advanced",
              "text": ("红皮教基础规则、LD/FBD/SFC/ST（书+红石）；紫皮教中控机房、SPI、BIOS、分页与调频（书+红石+中继器）。"

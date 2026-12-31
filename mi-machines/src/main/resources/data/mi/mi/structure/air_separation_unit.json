@@ -8,6 +8,7 @@
     "G": "mi:industrial_glass",
     "P": {
       "port": [
+        "item",
         "fluid",
         "energy"
       ],
@@ -45,6 +46,10 @@
     }
   ],
   "ports": {
+    "item": {
+      "min": 0,
+      "max": 2
+    },
     "fluid": {
       "min": 0,
       "max": 8

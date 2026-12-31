@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "KFK",
+    "SAS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/alloy_steel"
+    },
+    "B": {
+      "item": "mi:large_boiler_controller"
+    },
+    "K": {
+      "item": "mi:supercritical_coil"
+    },
+    "F": {
+      "item": "mi:steel_frame"
+    },
+    "A": {
+      "item": "mi:advanced_control_board"
+    }
+  },
+  "result": {
+    "id": "mi:once_through_boiler_controller",
+    "count": 1
+  }
+}

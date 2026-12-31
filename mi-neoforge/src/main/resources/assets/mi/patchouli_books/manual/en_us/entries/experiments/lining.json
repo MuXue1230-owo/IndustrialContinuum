@@ -1,0 +1,16 @@
+{
+  "name": "15 Protect the shell",
+  "icon": "mi:thermal_barrier_bricks",
+  "category": "mi:experiments",
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Section a refractory brick. Compare the shock at ignition with the drop when the door opens on step 6. Reduce the initial fire, move the switch later and watch the wall catch up. If the shell still heats up after shock passes, compare more fibre with a narrower expansion joint."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Fire 4 refractory bricks, 2 alumina and a ceramic shell in the arc furnace for 4 barrier bricks. Saving uses 1 alumina and throughput takes 200 ticks. Retrofit the large boiler a few bricks at a time, leaving port seats open. Compare cooldown from the same starting temperature."
+    }
+  ]
+}

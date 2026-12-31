@@ -1,0 +1,59 @@
+{
+  "type": "mi:process",
+  "process": "mi:forging",
+  "priority": -110,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:high_pressure_pipe"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/alloy_steel"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:ingots/superalloy"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "type": "neoforge:components",
+        "items": "mi:technical_dossier",
+        "components": {
+          "mi:research_topic": "mi:once_through"
+        }
+      },
+      "count": 1,
+      "consumed": false
+    },
+    {
+      "ingredient": {
+        "item": "mi:pilot_blank"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:pilot_coupon",
+        "components": {
+          "mi:research_topic": "mi:once_through"
+        },
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 360,
+  "energy": {
+    "medium": "mi:mechanical",
+    "power": 10000
+  }
+}

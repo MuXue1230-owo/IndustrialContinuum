@@ -69,7 +69,39 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Molten Superalloy 144 mB (≥1350 °C) → Superalloy Ingot ×1 (10 s, 8 kW electric)$(li)Ceramic Shell Mould ×1 + Molten Superalloy 288 mB (≥1350 °C) → Superalloy Turbine Blade ×2 (20 s, 20 kW electric)"
+      "text": "$(li)Industrial Heat Pump ×1 + Cooling Coil ×2 + Control Board ×1 + Technical Dossier (Cascade heat pump) (not consumed) ×1 + Molten Superalloy 144 mB (≥1350 °C) → Cascade Heat Pump ×1 (18 s, 22 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Industrial Heat Pump ×1 + Cooling Coil ×1 + Control Board ×1 + Technical Dossier (Shared cooling coil) (not consumed) ×1 + Molten Superalloy 144 mB (≥1350 °C) → Cascade Heat Pump ×1 (21 s, 20 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Industrial Heat Pump ×1 + Cooling Coil ×2 + Control Board ×1 + Technical Dossier (Rapid cascade assembly) (not consumed) ×1 + Molten Superalloy 144 mB (≥1350 °C) → Cascade Heat Pump ×1 (12 s, 36 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Industrial Heat Pump ×1 + Cooling Coil ×2 + Control Board ×1 + Technical Dossier (Cascade heat pump) (not consumed) ×1 + Pilot Blank ×1 + Molten Superalloy 144 mB (≥1350 °C) → Pilot Coupon ×1 (Cascade heat pump) (18 s, 22 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Forged Steel Turbine Rotor ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Two-plane balancing) (not consumed) ×1 + Pilot Blank ×1 + Molten Superalloy 432 mB (≥1350 °C) → Pilot Coupon ×1 (Two-plane balancing) (24 s, 24 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Forged Steel Turbine Rotor ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Two-plane balancing) (not consumed) ×1 + Molten Superalloy 432 mB (≥1350 °C) → Precision-balanced Turbine Rotor ×1 (24 s, 24 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Forged Steel Turbine Rotor ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Light balance collar) (not consumed) ×1 + Molten Superalloy 288 mB (≥1350 °C) → Precision-balanced Turbine Rotor ×1 (27 s, 22 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Forged Steel Turbine Rotor ×1 + Ceramic Shell Mould ×1 + Technical Dossier (Fast rotor casting) (not consumed) ×1 + Molten Superalloy 432 mB (≥1350 °C) → Precision-balanced Turbine Rotor ×1 (15 s, 42 kW electric)$(li)Molten Superalloy 144 mB (≥1350 °C) → Superalloy Ingot ×1 (10 s, 8 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Ceramic Shell Mould ×1 + Molten Superalloy 288 mB (≥1350 °C) → Superalloy Turbine Blade ×2 (20 s, 20 kW electric)"
     }
   ]
 }

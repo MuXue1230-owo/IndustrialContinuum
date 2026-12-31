@@ -21,7 +21,7 @@ final class IndustrialTrials {
 
     /** Only judge throughput and tail residue at shutdown. For a peak, keep the first
      * violating frame for replay even when a later reading is worse. */
-    private static void limit(Experiment e, int probe, Experiment.Metric metric, int standard, int eco, int fast) {
+    static void limit(Experiment e, int probe, Experiment.Metric metric, int standard, int eco, int fast) {
         int bound = switch (e.mode()) {
             case STANDARD -> standard;
             case ECO -> eco;

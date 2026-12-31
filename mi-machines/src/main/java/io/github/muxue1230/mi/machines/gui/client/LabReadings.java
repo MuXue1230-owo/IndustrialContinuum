@@ -77,7 +77,7 @@ record LabReadings(LabCanvas c, LabDraft d, int x, int y, int w, int h) {
                 case 1 -> tr(key, e.sample(t, 2), e.sample(t, 0));
                 default -> tr(key, e.sample(t, 1), e.readings().get(2).bound());
             };
-            case CASTING, POLYMER, WIRE, RECOVERY -> switch (d.tool) {
+            case CASTING, POLYMER, WIRE, RECOVERY, LINING, ROTOR, BOILER, CASCADE, PURIFIER, INSERT, OVERLAY, TAPE -> switch (d.tool) {
                 case 0 -> tr(key, e.a(t), e.b(t));
                 case 1 -> tr(key, e.sample(t, 1), e.sample(t, 2));
                 default -> tr(key, e.sample(t, 0), e.sample(t, 3), e.readings().get(3).bound());

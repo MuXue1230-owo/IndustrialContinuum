@@ -101,6 +101,8 @@ public final class MiPower {
     /** EHV 超导电缆：零电阻。 */
     public static final RegistryRef<LineBlock> SUPERCONDUCTING_CABLE = register("superconducting_cable", () -> new LineBlock(lineProps(),
             EnergyMedium.ELECTRIC, VoltageTier.EHV, 0), Rarity.RARE);
+    public static final RegistryRef<LineBlock> HTS_CABLE = register("hts_cable", () -> new LineBlock(lineProps(),
+            EnergyMedium.ELECTRIC, VoltageTier.UHV, 0), Rarity.RARE);
     /** 传动轴：沿轴向连接，同一网络共享转速。 */
     public static final RegistryRef<ShaftBlock> SHAFT = register("shaft", () -> new ShaftBlock(lineProps()), Rarity.COMMON);
     /** 电动机：LV 电 → 120 rpm 轴功，额定 10 kW。 */
@@ -191,6 +193,8 @@ public final class MiPower {
             () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.CONDENSER), Rarity.UNCOMMON);
     public static final RegistryRef<ThermalStationBlock> COOLING_TOWER = register("cooling_tower",
             () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.TOWER), Rarity.UNCOMMON);
+    public static final RegistryRef<ThermalStationBlock> CASCADE_HEAT_PUMP = register("cascade_heat_pump",
+            () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.PUMP), Rarity.RARE);
     public static final RegistryRef<ThermalStationBlock> INDUSTRIAL_HEAT_PUMP = register("industrial_heat_pump",
             () -> new ThermalStationBlock(props().noOcclusion(), ThermalStationBlock.Kind.PUMP), Rarity.RARE);
 
@@ -263,7 +267,7 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<ThermalStationBlock.Station>> THERMAL_STATION_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("thermal_station", () -> MiPlatform.get().createBlockEntityType(
                     ThermalStationBlock.Station::new, PLATE_HEAT_EXCHANGER.get(), STEAM_HEADER.get(),
-                    SURFACE_CONDENSER.get(), COOLING_TOWER.get(), INDUSTRIAL_HEAT_PUMP.get()));
+                    SURFACE_CONDENSER.get(), COOLING_TOWER.get(), INDUSTRIAL_HEAT_PUMP.get(), CASCADE_HEAT_PUMP.get()));
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.FeederBlock.Board>> FEEDER_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("feeder_panel", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.power.FeederBlock.Board::new, FEEDER.get()));

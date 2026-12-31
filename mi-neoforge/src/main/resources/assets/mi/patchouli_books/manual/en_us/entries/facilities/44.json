@@ -60,11 +60,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Iron Ingot ×1 → Iron Plate ×1 (5 s, 6 kW mechanical)$(li)Nickel Ingot ×1 → Nickel Plate ×1 (5 s, 6 kW mechanical)$(li)Stainless Steel Ingot ×1 → Stainless Steel Plate ×1 (5 s, 6 kW mechanical)$(li)Steel Ingot ×1 → Steel Plate ×1 (5 s, 6 kW mechanical)$(li)Superalloy Ingot ×1 → Superalloy Plate ×1 (5 s, 6 kW mechanical)"
+      "text": "$(li)Iron Ingot ×1 → Iron Plate ×1 (5 s, 6 kW mechanical)$(li)Nickel Ingot ×1 → Nickel Plate ×1 (5 s, 6 kW mechanical)$(li)High-Pressure Pipe ×4 + Alloy Steel Plate ×2 + Superalloy Ingot ×2 + Technical Dossier (Once-through coils) (not consumed) ×1 → Supercritical Coil ×2 (18 s, 10 kW mechanical)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Tin Ingot ×1 → Tin Plate ×1 (5 s, 6 kW mechanical)$(li)Steel Rod ×2 + Steel Plate ×4 → Forged Steel Turbine Rotor ×1 (10 s, 8 kW mechanical)$(li)Zinc Ingot ×1 → Zinc Plate ×1 (5 s, 6 kW mechanical)"
+      "text": "$(li)High-Pressure Pipe ×4 + Alloy Steel Plate ×2 + Superalloy Ingot ×1 + Technical Dossier (Thin-wall coils) (not consumed) ×1 → Supercritical Coil ×2 (21 s, 9 kW mechanical)$(li)High-Pressure Pipe ×4 + Alloy Steel Plate ×2 + Superalloy Ingot ×2 + Technical Dossier (Fast coil forming) (not consumed) ×1 → Supercritical Coil ×2 (12 s, 18 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)High-Pressure Pipe ×4 + Alloy Steel Plate ×2 + Superalloy Ingot ×2 + Technical Dossier (Once-through coils) (not consumed) ×1 + Pilot Blank ×1 → Pilot Coupon ×1 (Once-through coils) (18 s, 10 kW mechanical)$(li)Stainless Steel Ingot ×1 → Stainless Steel Plate ×1 (5 s, 6 kW mechanical)$(li)Steel Ingot ×1 → Steel Plate ×1 (5 s, 6 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Superalloy Ingot ×1 → Superalloy Plate ×1 (5 s, 6 kW mechanical)$(li)Tin Ingot ×1 → Tin Plate ×1 (5 s, 6 kW mechanical)$(li)Steel Rod ×2 + Steel Plate ×4 → Forged Steel Turbine Rotor ×1 (10 s, 8 kW mechanical)$(li)Zinc Ingot ×1 → Zinc Plate ×1 (5 s, 6 kW mechanical)"
     }
   ]
 }

@@ -4,6 +4,9 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.multiblock.StructureState;
 import io.github.muxue1230.mi.core.registry.MiSounds;
+import io.github.muxue1230.mi.core.registry.MiDataComponents;
+import io.github.muxue1230.mi.machines.MiItems;
+import io.github.muxue1230.mi.machines.research.TechnicalDossierItem;
 import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
 import io.github.muxue1230.mi.machines.gui.LabPayload;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
@@ -181,6 +184,9 @@ public final class LabSession {
                 require(new ItemStack(Items.NETHER_STAR), 1, false);
                 require(new ItemStack(BuiltInRegistries.ITEM.get(topic.sample().orElseThrow())), 1, false);
             } else {
+                if (design.subject().pilot() && mode != Mode.STANDARD) {
+                    require(TechnicalDossierItem.of(MiItems.PILOT_COUPON.get(), MiConstants.id(design.subject().id)), 1, false);
+                }
                 for (var part : topic.trial()) {
                     require(new ItemStack(BuiltInRegistries.ITEM.get(part.item())), part.count() * mode.sets, false);
                 }
@@ -198,10 +204,22 @@ public final class LabSession {
             }
         }
 
+        /** Accept measured first-quality production parts, while keeping the exact
+         * topic, custom name, inventory, damage and any third-party components significant. */
+        private static boolean matches(ItemStack stack, ItemStack exact) {
+            if (ItemStack.isSameItemSameComponents(stack, exact)) return true;
+            if (stack.isEmpty() || !stack.is(exact.getItem()) || exact.is(MiItems.TECHNICAL_DOSSIER.get())
+                    || exact.is(Items.NETHER_STAR) || MiDataComponents.workmanship(stack) == 0) return false;
+            var clean = stack.copyWithCount(1);
+            clean.remove(MiDataComponents.WORKMANSHIP.get());
+            clean.remove(MiDataComponents.PURITY.get());
+            return ItemStack.isSameItemSameComponents(clean, exact);
+        }
+
         private void require(ItemStack exact, int count, boolean keep) {
             int have = 0, left = count;
             for (ItemStack stack : after) {
-                if (!ItemStack.isSameItemSameComponents(stack, exact)) continue;
+                if (!matches(stack, exact)) continue;
                 have += stack.getCount();
                 int n = Math.min(left, stack.getCount());
                 if (!keep) stack.shrink(n);

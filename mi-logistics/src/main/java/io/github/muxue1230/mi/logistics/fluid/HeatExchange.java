@@ -30,10 +30,16 @@ public final class HeatExchange {
     /** Compressor work and extracted heat both go to the hot side. Lift increases electrical cost. */
     public static Pass pump(int cold, int hot, double coldCapacity, double hotCapacity,
                             int target, int ceiling, long budget) {
+        return pump(cold, hot, coldCapacity, hotCapacity, target, ceiling, budget, false);
+    }
+
+    /** Intercooling in a two-stage compressor reduces work at high temperature lifts. */
+    public static Pass pump(int cold, int hot, double coldCapacity, double hotCapacity,
+                            int target, int ceiling, long budget, boolean cascade) {
         if (target < 1 || cold <= target || hot >= ceiling || coldCapacity <= 0 || hotCapacity <= 0 || budget <= 0)
             return idle(cold, hot);
         double lift = Math.max(100, hot - target + 120);
-        double cop = Math.clamp(.34 * target / lift, .5, 5);
+        double cop = Math.clamp((cascade ? .42 : .34) * target / lift, .5, cascade ? 6 : 5);
         double q = Math.min((cold - target) * coldCapacity / 10, budget * cop);
         q = Math.min(q, Math.max(0, (ceiling - hot) * hotCapacity / 10 - 1) / (1 + 1 / cop));
         int fall = (int) Math.floor(q * 10 / coldCapacity);

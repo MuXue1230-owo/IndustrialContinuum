@@ -2,6 +2,7 @@
   "values": [
     "mi:hss_tool",
     "mi:carbon_tool_steel_tool",
-    "mi:carbide_tool"
+    "mi:carbide_tool",
+    "mi:diamond_edge_tool"
   ]
 }

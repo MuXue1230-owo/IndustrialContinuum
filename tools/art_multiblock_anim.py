@@ -110,18 +110,18 @@ def t_blade():
     return img
 
 
-def t_turbine_blade(iron=False):
+def t_turbine_blade(iron=False, precision=False):
     """动叶：锻钢亮钢；铁转子偏锈色。"""
     img = new()
-    brushed(img, (0, 0, 15, 15), (150, 128, 112) if iron else (184, 192, 204), 230 + iron, var=3)
+    brushed(img, (0, 0, 15, 15), (150, 128, 112) if iron else (127, 205, 211) if precision else (184, 192, 204), 230 + iron, var=3)
     bevel(img, (0, 0, 15, 15), hi=26, lo=-34)
     return img
 
 
-def t_stator():
+def t_stator(precision=False):
     """静叶和隔板：深色铸钢。"""
     img = new()
-    brushed(img, (0, 0, 15, 15), (78, 84, 92), 232, var=3)
+    brushed(img, (0, 0, 15, 15), (144, 171, 184) if precision else (78, 84, 92), 232, var=3)
     bevel(img, (0, 0, 15, 15), hi=16, lo=-26)
     return img
 
@@ -335,9 +335,11 @@ def apply(w):
 
     # 汽轮机 / 燃气轮机转子级：静叶是方块模型，转轴和动叶是部件；锻钢 16 片动叶，铁转子 8 片
     stator = w.tex("turbine_stator", t_stator())
-    for name, iron in (("turbine_rotor", False), ("iron_turbine_rotor", True)):
-        tm = {"stator": stator, "shaft": shaft, "hub": MB + "flywheel_hub_side", "hub_face": MB + "flywheel_hub",
-              "blade": w.tex(name.replace("rotor", "blade"), t_turbine_blade(iron)), "frame": stator}
+    bright = w.tex("precision_turbine_stator", t_stator(True))
+    for name, iron in (("turbine_rotor", False), ("iron_turbine_rotor", True), ("precision_turbine_rotor", False)):
+        precision = name == "precision_turbine_rotor"
+        tm = {"stator": bright if precision else stator, "shaft": shaft, "hub": MB + "flywheel_hub_side", "hub_face": MB + "flywheel_hub",
+              "blade": w.tex(name.replace("rotor", "blade"), t_turbine_blade(iron, precision)), "frame": bright if precision else stator}
         emit(w, name, tm, rotor_static(), {"rotor": rotor_rotor(8 if iron else 16)})
         w.json(f"blockstates/{name}.json", {"variants": {"axis=x": {"model": MB + name},
                                                          "axis=z": {"model": MB + name, "y": 90}}})

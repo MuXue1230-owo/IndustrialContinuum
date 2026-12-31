@@ -1,0 +1,16 @@
+{
+  "name": "22 Coated conductors",
+  "icon": "mi:hts_cable",
+  "category": "mi:experiments",
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Section a superconducting wire. Current surges on steps 5 and 10. Shift splice arrival away from them and compare quench risk. Raise plating current if thin spots run hot. Copper helps cooling but increases strain. Too much slack reduces usable length."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Charge the arc furnace with 4 superconducting wires, 4 copper wires, 2 alumina and 20 mB of electronic-grade argon. You get 4 UHV sections in 480 ticks. Saving uses 3 superconducting wires. Each coated section removes its own resistance loss. Voltage drop on other sections and line capacity still matter."
+    }
+  ]
+}

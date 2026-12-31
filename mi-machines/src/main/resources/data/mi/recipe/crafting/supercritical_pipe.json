@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:supercritical_coil"
+    },
+    {
+      "item": "mi:insulation"
+    },
+    {
+      "item": "mi:insulation"
+    }
+  ],
+  "result": {
+    "id": "mi:supercritical_pipe",
+    "count": 2
+  }
+}

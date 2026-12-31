@@ -22,6 +22,8 @@ import java.util.function.Supplier;
  */
 public final class MiBlocks {
     public static final RegistryRef<CasingBlock> MACHINE_CASING = casing("machine_casing", MapColor.METAL, SoundType.METAL, 5f);
+    public static final RegistryRef<CasingBlock> THERMAL_BARRIER_BRICKS = casing("thermal_barrier_bricks", MapColor.SAND, SoundType.STONE, 5f);
+    public static final RegistryRef<CasingBlock> SUPERCRITICAL_COIL = casing("supercritical_coil", MapColor.METAL, SoundType.METAL, 5f);
     public static final RegistryRef<CasingBlock> REFRACTORY_BRICKS = casing("refractory_bricks", MapColor.TERRACOTTA_ORANGE, SoundType.STONE, 4f);
     /** 钢结构框架：空心型钢梁模型，不遮挡相邻方块的面（issue #2）。 */
     public static final RegistryRef<CasingBlock> STEEL_FRAME = register("steel_frame",
@@ -85,6 +87,7 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> FORGE_PRESS_CONTROLLER = controller("forge_press_controller");
     public static final RegistryRef<ControllerBlock> DRAWING_BENCH_CONTROLLER = controller("drawing_bench_controller");
     /** 汽轮机叶片级：转子 + 钢叶片。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.TurbineRotorBlock> PRECISION_TURBINE_ROTOR = rotor("precision_turbine_rotor", MapColor.COLOR_LIGHT_BLUE, 6f, 40);
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.TurbineRotorBlock> TURBINE_ROTOR = rotor("turbine_rotor", MapColor.METAL, 5f, 40);
     /** 铁转子：工作台用铁锭铁块拼的低档转子，只能装在汽轮机上，每装一个通流量打折（见 SteamTurbineLogic）。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.TurbineRotorBlock> IRON_TURBINE_ROTOR = rotor("iron_turbine_rotor", MapColor.COLOR_GRAY, 4f, 30);
@@ -128,6 +131,7 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> FILTER_PRESS_CONTROLLER = controller("filter_press_controller");
     public static final RegistryRef<ControllerBlock> SOLVENT_EXTRACTOR_CONTROLLER = controller("solvent_extractor_controller");
     public static final RegistryRef<ControllerBlock> CRYSTALLIZER_CONTROLLER = controller("crystallizer_controller");
+    public static final RegistryRef<ControllerBlock> ONCE_THROUGH_BOILER_CONTROLLER = controller("once_through_boiler_controller");
     public static final RegistryRef<ControllerBlock> CHEMICAL_REACTOR_CONTROLLER = controller("chemical_reactor_controller");
     /** T3：直接还原竖炉、高压变电站。 */
     public static final RegistryRef<ControllerBlock> DIRECT_REDUCTION_FURNACE_CONTROLLER = controller("direct_reduction_furnace_controller");
@@ -244,7 +248,7 @@ public final class MiBlocks {
             TURBINE_ROTOR_ENTITY = MiRegistries.BLOCK_ENTITIES.register("turbine_rotor",
             () -> io.github.muxue1230.mi.platform.MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.module.TurbineRotorBlock.RotorBlockEntity::new,
-                    TURBINE_ROTOR.get(), IRON_TURBINE_ROTOR.get()));
+                    TURBINE_ROTOR.get(), IRON_TURBINE_ROTOR.get(), PRECISION_TURBINE_ROTOR.get()));
 
     /** 遗留占位方块：已删除内容经重映射表指到这里（不进创造物品栏）。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.LegacyPlaceholderBlock> LEGACY_PLACEHOLDER =

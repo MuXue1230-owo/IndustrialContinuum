@@ -17,7 +17,16 @@ public record Prototype(Subject subject, int code) {
         POLYMER("rubber_reactor", "synthetic_rubber", new int[]{3, 7, 3, 7, 3, 7, 1, 4, 6, 11, 0, 4}),
         WIRE("wire_stabilization", "superconducting_wire", new int[]{0, 3, 0, 3, 5, 10, 2, 6, 2, 9, 1, 4}),
         RECOVERY("dust_recovery", "eaf_dust", new int[]{4, 8, 1, 4, 2, 5, 0, 1, 1, 4, 0, 2}),
-        MEMORY("memory_bus", "ram_3", 4, 4 * 4 * 9 * 5 * 4 * 4);
+        MEMORY("memory_bus", "ram_3", 4, 4 * 4 * 9 * 5 * 4 * 4),
+        // LAB_TEST 31–54. Append new families after these, never renumber existing experiments.
+        LINING("thermal_barrier", "refractory_bricks", new int[]{3, 7, 3, 7, 3, 7, 1, 4, 1, 4, 0, 3}),
+        ROTOR("rotor_balance", "turbine_rotor", new int[]{0, 4, 0, 4, 0, 3, 0, 3, 3, 7, 0, 3}),
+        BOILER("once_through", "large_boiler_controller", new int[]{3, 7, 3, 7, 3, 7, 4, 8, 0, 3, 0, 3}),
+        CASCADE("cascade_cooling", "industrial_heat_pump", new int[]{3, 7, 3, 7, 1, 4, 0, 3, 1, 4, 0, 3}),
+        PURIFIER("gas_polishing", "hepa_filter", new int[]{3, 7, 1, 4, 2, 5, 4, 8, 0, 3, 0, 3}),
+        INSERT("tool_edge", "carbide_tool", new int[]{3, 7, 2, 6, 3, 7, 1, 4, 1, 4, 1, 4}),
+        OVERLAY("wafer_overlay", "integrated_circuit", new int[]{3, 7, 3, 7, 3, 7, 4, 8, 0, 4, 0, 3}),
+        TAPE("coated_conductor", "superconducting_wire", new int[]{3, 7, 3, 7, 1, 4, 0, 3, 1, 4, 0, 3});
 
         public final String id, sample;
         public final int probes, combinations;
@@ -35,6 +44,7 @@ public record Prototype(Subject subject, int code) {
         }
 
         public boolean industrial() { return ranges != null; }
+        public boolean pilot() { return ordinal() >= LINING.ordinal(); }
 
         Subject(String id, String sample, int probes, int combinations) {
             this.id = id;
@@ -62,6 +72,14 @@ public record Prototype(Subject subject, int code) {
                 case POLYMER -> dials(6, 6, 5, 1, 6, 0);
                 case WIRE -> dials(0, 0, 5, 2, 2, 1);
                 case RECOVERY -> dials(4, 1, 5, 0, 1, 0);
+                case LINING -> dials(7, 7, 5, 1, 1, 0);
+                case ROTOR -> dials(0, 0, 0, 0, 7, 0);
+                case BOILER -> dials(4, 4, 5, 8, 0, 0);
+                case CASCADE -> dials(7, 3, 1, 0, 1, 0);
+                case PURIFIER -> dials(7, 1, 2, 8, 0, 0);
+                case INSERT -> dials(7, 6, 5, 1, 1, 1);
+                case OVERLAY -> dials(7, 7, 5, 4, 0, 0);
+                case TAPE -> dials(7, 3, 1, 0, 1, 0);
             };
         }
 
@@ -73,8 +91,9 @@ public record Prototype(Subject subject, int code) {
         }
 
         public int controls() {
+            if (industrial()) return ranges.length / 2;
             return switch (this) {
-                case CASTING, POLYMER, WIRE, RECOVERY -> ranges.length / 2;
+                default -> throw new IllegalStateException(name());
                 case CELL -> 14; // Six cell types, six taps, two busbars.
                 case IGBT -> 4; // Two gaps, common driver, compensation.
                 case MEMORY -> 6; // Drive, termination, strobe, skew trim, burst length and parallel banks.
@@ -86,8 +105,9 @@ public record Prototype(Subject subject, int code) {
 
         public int options(int index) {
             if (index < 0 || index >= controls()) throw new IllegalArgumentException("Control index");
+            if (industrial()) return ranges[2 * index + 1] - ranges[2 * index] + 1;
             return switch (this) {
-                case CASTING, POLYMER, WIRE, RECOVERY -> ranges[2 * index + 1] - ranges[2 * index] + 1;
+                default -> throw new IllegalStateException(name());
                 case CELL -> index < 6 ? 3 : 2;
                 case IGBT -> index < 2 ? 6 : 2;
                 case SPINDLE -> index == 2 || index == 3 ? 2 : 3;

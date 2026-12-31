@@ -1,0 +1,15 @@
+{
+  "field": "power",
+  "icon": "mi:hts_cable",
+  "unlocks": [
+    "mi:hts_cable"
+  ],
+  "sample": "mi:superconducting_wire",
+  "trial": {
+    "mi:superconducting_wire": 2,
+    "mi:copper_wire": 4,
+    "mi:alumina": 1
+  },
+  "requires": "mi:coated_conductor",
+  "pilot": "mi:coated_conductor"
+}

@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Stainless Steel Pipe$(): 800 °C; 100 bar; 1,500 mB/s; Resists sulfuric acid, chlorine, caustic soda, TiCl₄$(li)$(l)High-Pressure Pipe$(): 400 °C; 250 bar; 2,000 mB/s; Matches Gas Compressor output"
+      "text": "$(li)$(l)Stainless Steel Pipe$(): 800 °C; 100 bar; 1,500 mB/s; Resists sulfuric acid, chlorine, caustic soda, TiCl₄$(li)$(l)Insulated Supercritical Pipe$(): 700 °C; 280 bar; 3,000 mB/s; 245 bar steam at 600 °C from the once-through boiler, insulated and corrosion resistant$(li)$(l)High-Pressure Pipe$(): 400 °C; 250 bar; 2,000 mB/s; Matches Gas Compressor output"
     },
     {
       "type": "patchouli:text",

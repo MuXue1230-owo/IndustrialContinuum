@@ -63,7 +63,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid blade casting) (not consumed) ×1 → Technical Dossier ×1 (Rapid blade casting) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Recirculating leach) (not consumed) ×1 → Technical Dossier ×1 (Recirculating leach) (4 s, 4 kW electric)"
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid blade casting) (not consumed) ×1 → Technical Dossier ×1 (Rapid blade casting) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Cascade heat pump) (not consumed) ×1 → Technical Dossier ×1 (Cascade heat pump) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Shared cooling coil) (not consumed) ×1 → Technical Dossier ×1 (Shared cooling coil) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid cascade assembly) (not consumed) ×1 → Technical Dossier ×1 (Rapid cascade assembly) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (UHV coated conductor) (not consumed) ×1 → Technical Dossier ×1 (UHV coated conductor) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thin-film conductor) (not consumed) ×1 → Technical Dossier ×1 (Thin-film conductor) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Fast conductor coating) (not consumed) ×1 → Technical Dossier ×1 (Fast conductor coating) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Recirculating leach) (not consumed) ×1 → Technical Dossier ×1 (Recirculating leach) (4 s, 4 kW electric)"
     },
     {
       "type": "patchouli:text",
@@ -79,7 +91,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (High-Density Energy Cell) (not consumed) ×1 → Technical Dossier ×1 (High-Density Energy Cell) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Energy cell · Economy) (not consumed) ×1 → Technical Dossier ×1 (Energy cell · Economy) (4 s, 4 kW electric)"
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Electronic-grade gases) (not consumed) ×1 → Technical Dossier ×1 (Electronic-grade gases) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Low-media purification) (not consumed) ×1 → Technical Dossier ×1 (Low-media purification) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid gas polishing) (not consumed) ×1 → Technical Dossier ×1 (Rapid gas polishing) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (High-Density Energy Cell) (not consumed) ×1 → Technical Dossier ×1 (High-Density Energy Cell) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Energy cell · Economy) (not consumed) ×1 → Technical Dossier ×1 (Energy cell · Economy) (4 s, 4 kW electric)"
     },
     {
       "type": "patchouli:text",
@@ -111,23 +131,51 @@
     },
     {
       "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Once-through coils) (not consumed) ×1 → Technical Dossier ×1 (Once-through coils) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thin-wall coils) (not consumed) ×1 → Technical Dossier ×1 (Thin-wall coils) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Fast coil forming) (not consumed) ×1 → Technical Dossier ×1 (Fast coil forming) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Two-plane balancing) (not consumed) ×1 → Technical Dossier ×1 (Two-plane balancing) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Light balance collar) (not consumed) ×1 → Technical Dossier ×1 (Light balance collar) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Fast rotor casting) (not consumed) ×1 → Technical Dossier ×1 (Fast rotor casting) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
       "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Staged polymerization) (not consumed) ×1 → Technical Dossier ×1 (Staged polymerization) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Lean polymerization) (not consumed) ×1 → Technical Dossier ×1 (Lean polymerization) (4 s, 4 kW electric)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid polymerization) (not consumed) ×1 → Technical Dossier ×1 (Rapid polymerization) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Zoned wire stabilization) (not consumed) ×1 → Technical Dossier ×1 (Zoned wire stabilization) (4 s, 4 kW electric)"
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid polymerization) (not consumed) ×1 → Technical Dossier ×1 (Rapid polymerization) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thermal barrier lining) (not consumed) ×1 → Technical Dossier ×1 (Thermal barrier lining) (4 s, 4 kW electric)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Copper-saving stabilization) (not consumed) ×1 → Technical Dossier ×1 (Copper-saving stabilization) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid wire stabilization) (not consumed) ×1 → Technical Dossier ×1 (Rapid wire stabilization) (4 s, 4 kW electric)"
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thin barrier coating) (not consumed) ×1 → Technical Dossier ×1 (Thin barrier coating) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid barrier firing) (not consumed) ×1 → Technical Dossier ×1 (Rapid barrier firing) (4 s, 4 kW electric)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)SPI Network Card ×1 + Gold Bonding Wire ×4 + Advanced Control Board ×1 + Technical Dossier (High-Speed Wired Network) (not consumed) ×1 → High-Speed SPI Network Card ×1 (8 s, 4.8 kW electric)$(li)Copper Network Port ×1 + High-Speed SPI Network Card ×1 + Technical Dossier (High-Speed Wired Network) (not consumed) ×1 → High-Speed Port ×1 (5 s, 4.8 kW electric)"
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Diamond cutting edges) (not consumed) ×1 → Technical Dossier ×1 (Diamond cutting edges) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Thin diamond coating) (not consumed) ×1 → Technical Dossier ×1 (Thin diamond coating) (4 s, 4 kW electric)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Copper Switch ×1 + Gold Bonding Wire ×4 + Advanced Control Board ×2 + Integrated Circuit ×4 + Technical Dossier (High-Speed Wired Network) (not consumed) ×1 → High-Speed Switch ×1 (9 s, 4.8 kW electric)"
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid edge bonding) (not consumed) ×1 → Technical Dossier ×1 (Rapid edge bonding) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Aligned wafer exposure) (not consumed) ×1 → Technical Dossier ×1 (Aligned wafer exposure) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Low-resist overlay) (not consumed) ×1 → Technical Dossier ×1 (Low-resist overlay) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (High-speed exposure) (not consumed) ×1 → Technical Dossier ×1 (High-speed exposure) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Zoned wire stabilization) (not consumed) ×1 → Technical Dossier ×1 (Zoned wire stabilization) (4 s, 4 kW electric)$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Copper-saving stabilization) (not consumed) ×1 → Technical Dossier ×1 (Copper-saving stabilization) (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Paper ×8 + Ink Sac ×1 + Advanced Control Board ×1 + Technical Dossier (Rapid wire stabilization) (not consumed) ×1 → Technical Dossier ×1 (Rapid wire stabilization) (4 s, 4 kW electric)$(li)SPI Network Card ×1 + Gold Bonding Wire ×4 + Advanced Control Board ×1 + Technical Dossier (High-Speed Wired Network) (not consumed) ×1 → High-Speed SPI Network Card ×1 (8 s, 4.8 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Copper Network Port ×1 + High-Speed SPI Network Card ×1 + Technical Dossier (High-Speed Wired Network) (not consumed) ×1 → High-Speed Port ×1 (5 s, 4.8 kW electric)$(li)Copper Switch ×1 + Gold Bonding Wire ×4 + Advanced Control Board ×2 + Integrated Circuit ×4 + Technical Dossier (High-Speed Wired Network) (not consumed) ×1 → High-Speed Switch ×1 (9 s, 4.8 kW electric)"
     },
     {
       "type": "patchouli:text",
