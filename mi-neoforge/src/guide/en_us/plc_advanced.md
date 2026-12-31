@@ -228,6 +228,16 @@ Read `0x6000` to latch world ticks and get the low word. Read `0x6001` through `
 
 OR `MI_DMA_X0_BURST` or `MI_DMA_X1_BURST` with an even byte count from 2 to 528. Both buffers use that socket's IOMMU. B waits for the exchange. Check `GO` on MAIN's next scan. The values are 3 busy, 1 done, 2 invalid address or descriptor, 4 rejected command. From a rejected word onward replies are `0xffff`. Earlier commands stand.
 
+### video mi:spi_video_card Drive Three Separate Displays
+
+Fit a factory controller with a tier III CPU, at least 1 MiB SRAM, a 32 KiB B ROM and two **SPI Video Output Cards**. Place a panel north and one south, both facing away from the controller. Put a third one to the east for the onboard signal.
+
+Burn the following C firmware to B. It stays resident. The north X0 panel should show green, blue and red bands. South X1 should show alternating dark and light monochrome bars. The east panel shows the test text in monochrome. Look at `colour_pages`. The colour image spans eight pages used by the console. Its DMA writer and X0 reader must both skip those pages. Mapping just X0 would let the writer overwrite the console. Keep page tables clear of the low memory borrowed by the console under the stack too. Use a wall receiver in the same position for a larger picture.
+
+@example video.c
+
+Stage address bits 0–11, 12–23 and 24–31 in three frames. Send `MI_GFX_FLIP` with mode 0 for off, 1 for monochrome or 2 for GBR. Read `MI_GFX_STATUS`. If bit `0x100` is set, check the slot's IOMMU mappings and IRQ 13. An empty slot leaves onboard video connected. A fitted card starts with its own signal off.
+
 ### keyboard mi:spi_hid_card HID Card & BIOS Key Remapper
 
 Fit an **SPI HID Card (`0x3101`)** in Factory Controller X0 with RISC II, 64 KiB SRAM, 32 KiB main ROM, 32 KiB B ROM and a Dot-Matrix Display flush against the controller.

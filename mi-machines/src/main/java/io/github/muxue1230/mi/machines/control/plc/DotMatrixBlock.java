@@ -140,7 +140,8 @@ public final class DotMatrixBlock extends MatrixTileBlock implements EntityBlock
             long now = level.getGameTime();
             next = now + PERIOD;
             int shape = layout(level);
-            var scan = host == null || shape == 0 ? DisplayFrame.DARK : host.scanout(now);
+            var scan = host == null || shape == 0 ? DisplayFrame.DARK
+                    : host.scanout(level, worldPosition, getBlockState().getValue(HORIZONTAL_FACING), now);
             var rack = scan.connected() && host != null ? host.onlineRack(level) : null;
             boolean available = rack != null && rack.keyboard() != null;
             if (frame.same(scan) && input == available && dimensions == shape) return;

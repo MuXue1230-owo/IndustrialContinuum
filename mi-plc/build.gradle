@@ -110,12 +110,24 @@ tasks.named('processResources') {
     }
 }
 
+// Use the same reviewed, text-only sample set in the CLI distribution and its tests.
+def tutorialFiles = file('examples/index.txt').readLines('UTF-8')
+def tutorialSamples = copySpec {
+    from('examples') {
+        include tutorialFiles + ['index.txt']
+        into 'examples'
+        filteringCharset = 'UTF-8'
+        filter([eol: FixCrLfFilter.CrLf.newInstance('lf'), fixlast: false], FixCrLfFilter)
+    }
+}
+
 tasks.register('cliJar', Jar) {
     group = 'build'
     description = '可独立运行的 MI PLC 工具链，使用 Java 21'
     archiveFileName = 'mi-plc-cli.jar'
     manifest { attributes 'Main-Class': 'io.github.muxue1230.mi.plc.cli.PlcCli' }
     from sourceSets.main.output
+    with tutorialSamples
     from(project(':mi-api').sourceSets.main.output) {
         include 'io/github/muxue1230/mi/api/plc/PlcDiagnostic*.class'
         include 'io/github/muxue1230/mi/api/plc/PlcExpansionCard*.class'
@@ -130,7 +142,7 @@ tasks.register('cliJar', Jar) {
 tasks.named('processTestResources') {
     mustRunAfter 'generatePlcIsa'
     from(rootProject.file('docs/plc-asm.md')) { into 'isa' }
-    from('examples') { include 'drain.*', 'drain32.mcasm', 'boot.c', 'media.c', 'scroll.c', 'station.st'; into 'examples' }
+    with tutorialSamples
     from(rootProject.file('mi-machines/src/test/resources/plc/m6')) {
         include '**/*.mipl', 'benchmarks/index.txt'
         into 'plc/m6'

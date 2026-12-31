@@ -1,4 +1,6 @@
 {
+  "item.mi.spi_video_card": "SPI 独立视频输出卡",
+  "item.mi.spi_video_card.desc": "X0 接北侧，X1 接南侧。由玩家程序指定系统内存中的单色或 GBR888 画面。",
   "block.mi.matrix_wall": "拼接屏接收器",
   "block.mi.matrix_tile": "拼接屏扩展板",
   "mi.matrix.rectangle": "面向屏幕，在左下角放接收器。向右、向上补齐同向的矩形扩展板，最大 8 × 5。",

@@ -1,0 +1,30 @@
+{
+  "name": "Drive Three Separate Displays",
+  "icon": "mi:spi_video_card",
+  "category": "mi:spi",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Fit a factory controller with a tier III CPU, at least 1 MiB SRAM, a 32 KiB B ROM and two $(l)SPI Video Output Cards$(). Place a panel north and one south, both facing away from the controller. Put a third one to the east for the onboard signal.$(br2)Burn the following C firmware to B. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It stays resident. The north X0 panel should show green, blue and red bands. South X1 should show alternating dark and light monochrome bars. The east panel shows the test text in monochrome. Look at $(#155A63)colour_pages$(). The colour image spans eight pages used by the console. Its DMA writer and X0 reader must both skip those pages. Mapping just X0 would let the writer overwrite the console. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Keep page tables clear of the low memory borrowed by the console under the stack too. Use a wall receiver in the same position for a larger picture."
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "c",
+      "source": "#!MI-PLC 2\n#@target bios\n#@language c\n#@name Dual video calibration\n#include <miplcstd.h>\n\n/* X0 drives the north display, X1 the south. Use one or two video cards,\n * at least 1 MiB of SRAM and a tier III CPU. The east/west panel stays on\n * the built-in output. Changing its debug pin never overwrites these rows. */\n#define NORTH 0x10010000\n#define SOUTH 0x100d0000\n/* Keep both page tables out of the low SRAM borrowed by the console.\n * 0x10000 and 0x11000 are the CPU's direct aliases, below the colour data. */\n#define WINDOW_TABLE 0x10000\n#define TABLE 0x11000\n\n/* The stock console borrows up to 28,800 bytes ending at 0x100a4000\n * and may split its image across low and extended SRAM. Skip eight pages\n * in the writer and reader mappings to leave the high part intact. */\nstatic void colour_pages(void) {\n    for (int page = 0; page < 169; page++) {\n        int addr = NORTH + page * MI_PAGE_SIZE;\n        if (addr >= 0x1009c000) addr += 8 * MI_PAGE_SIZE;\n        mi_reg_write(TABLE + 4 * page, addr + MI_PAGE_R + MI_PAGE_W);\n    }\n    mi_reg_write(MI_IOMMU_COPY, TABLE);\n    mi_reg_write(MI_IOMMU_COPY + MI_PAGE_FIRST, NORTH);\n    mi_reg_write(MI_IOMMU_COPY + MI_PAGE_COUNT, 169);\n    mi_reg_write(MI_IOMMU_X0, TABLE);\n    mi_reg_write(MI_IOMMU_X0 + MI_PAGE_FIRST, NORTH);\n    mi_reg_write(MI_IOMMU_X0 + MI_PAGE_COUNT, 169);\n}\n\nstatic void repeat(int base, int stride) {\n    for (int y = 1; y < 360; y++) {\n        mi_reg_write(MI_DMA_SRC, base);\n        mi_reg_write(MI_DMA_DST, base + y * stride);\n        mi_reg_write(MI_DMA_DESC, stride);\n        mi_reg_write(MI_DMA_GO, 1);\n    }\n}\n\nstatic void select_head(int slot, int base, int mode) {\n    mi_bios_spi(slot, MI_GFX_LO | (base & 4095));\n    mi_bios_spi(slot, MI_GFX_MID | ((base >> 12) & 4095));\n    mi_bios_spi(slot, MI_GFX_HI | ((base >> 24) & 255));\n    if (mi_bios_spi(slot, MI_GFX_FLIP | mode) != mode)\n        mi_bios_hold(31 + slot);\n}\n\nvoid scan(void) {\n    if (mi_reg_read(MI_RAM_BYTES) < 1048576) { mi_bios_hold(30); return; }\n    mi_reg_write(MI_BOARD_CONTROL, MI_RESIDENT);\n    mi_reg_write(MI_CPU_HZ, mi_reg_read(MI_CPU_MAX));\n    mi_reg_write(MI_MMU, WINDOW_TABLE);\n    mi_reg_write(MI_MMU + MI_PAGE_FIRST, 0xa000);\n    mi_reg_write(WINDOW_TABLE, NORTH + MI_PAGE_R + MI_PAGE_W);\n    mi_reg_write(MI_MMU + MI_PAGE_COUNT, 1);\n    volatile uint8_t *p = (volatile uint8_t *)0xa000;\n    int x;\n    for (x = 0; x < 640; x++) {\n        p[x * 3] = 255 * (x < 214);\n        p[x * 3 + 1] = 255 * (x >= 214 && x < 427);\n        p[x * 3 + 2] = 255 * (x >= 427);\n    }\n    colour_pages();\n    repeat(NORTH, 1920);\n    mi_reg_write(MI_IOMMU_COPY + MI_PAGE_COUNT, 0);\n    mi_reg_write(WINDOW_TABLE, SOUTH + MI_PAGE_R + MI_PAGE_W);\n    for (x = 0; x < 80; x++) p[x] = 255 * ((x / 5) % 2);\n    repeat(SOUTH, 80);\n    if (mi_bios_spi(0, MI_SPI_ID) == MI_GFX_ID) select_head(0, NORTH, MI_GFX_GBR);\n    if (mi_bios_spi(1, MI_SPI_ID) == MI_GFX_ID) select_head(1, SOUTH, MI_GFX_MONO);\n    mi_print(\"VIDEO TEST\\nNORTH   G B R\\nSOUTH   MONO\\n\");\n}\n",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Stage address bits 0–11, 12–23 and 24–31 in three frames. Send $(#155A63)MI_GFX_FLIP$() with mode 0 for off, 1 for monochrome or 2 for GBR. Read $(#155A63)MI_GFX_STATUS$(). If bit $(#155A63)0x100$() is set, check the slot's IOMMU mappings and IRQ 13. An empty slot leaves onboard video connected. A fitted card starts with its own signal off."
+    }
+  ]
+}

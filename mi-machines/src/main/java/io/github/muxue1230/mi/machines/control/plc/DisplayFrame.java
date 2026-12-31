@@ -39,6 +39,13 @@ public final class DisplayFrame {
         return (image[y * (BiosDisplay.WIDTH / 8) + x / 8] & (1 << (x & 7))) != 0;
     }
 
+    /** Takes ownership of one completed raster. No references to live board memory. */
+    static DisplayFrame direct(byte[] image) {
+        if (image.length != BiosDisplay.BYTES && image.length != BiosDisplay.COLOR_BYTES)
+            throw new IllegalArgumentException("Video plane size");
+        return new DisplayFrame(image, true);
+    }
+
     static DisplayFrame capture(BiosDisplay display) {
         return display == null || !display.active() ? DARK : new DisplayFrame(display.pixels(), display.direct());
     }

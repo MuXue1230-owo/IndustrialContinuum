@@ -23,16 +23,18 @@ final class BiosPreview {
             if (value.matches("adc=([0-9]|1[0-5])"))
                 return new Socket(Spi.ADC_PWM, new Spi.Pins(Integer.parseInt(value.substring(4)), 0, 0, 0, 0));
             return switch (value) {
+                case "video" -> new Socket(Spi.VIDEO, new Spi.Pins(0, 0, 0, 0, 0));
                 case "media" -> new Socket(Spi.MEDIA, new Spi.Pins(0, 0, 0, 0, 0));
                 case "hid" -> new Socket(Spi.HID, new Spi.Pins(0, 0, 0, 0, 0));
                 case "nic" -> new Socket(Spi.NETWORK, new Spi.Pins(0, Spi.BASE_RATE, 0, 0, 0));
                 case "fast-nic" -> new Socket(Spi.FAST_NETWORK, new Spi.Pins(0, Spi.FAST_RATE, 0, 0, 0));
-                default -> throw new IllegalArgumentException("Expected media, hid, nic, fast-nic or adc=0..15");
+                default -> throw new IllegalArgumentException("Expected media, video, hid, nic, fast-nic or adc=0..15");
             };
         }
 
         PlcExpansionCard card() {
             return Spi.card(switch (type) {
+                case Spi.VIDEO -> "mi:spi_video_card";
                 case Spi.MEDIA -> "mi:spi_media_card";
                 case Spi.HID -> "mi:spi_hid_card";
                 case Spi.NETWORK -> "mi:network_card";
@@ -65,9 +67,17 @@ final class BiosPreview {
         }
         int clocks = opts.scanCountSpecified ? opts.scans : BoardBios.MAX_FRAMES;
         int transactions = 0;
+        var monitors = new BenchMonitor[]{new BenchMonitor(), new BenchMonitor()};
+        var panel = opts.panel ? new BenchPanel() : null;
+        var console = new java.util.ArrayList<Bios.Event>();
         while (result.waiting() && result.frames() < clocks) {
             if (!result.pendingTx() && !opts.scanCountSpecified && result.frames() > 0) break;
             int tick = result.frames() + 1;
+            if (panel != null && panel.due(tick)) {
+                var events = loaded.drainEvents();
+                console.addAll(events);
+                panel.present(loaded, result, tick, events);
+            }
             for (int i = 0; i < cards.length; i++) {
                 var spec = opts.sockets[i];
                 if (spec == null) continue;
@@ -76,6 +86,18 @@ final class BiosPreview {
                 transactions += cards[i].lastFrames();
             }
             result = result.resume(tick);
+            for (int i = 0; i < cards.length; i++) {
+                var spec = opts.sockets[i];
+                if (spec != null && spec.type() == Spi.VIDEO)
+                    monitors[i].sample(cards[i].video(), loaded, i, tick);
+            }
+        }
+        console.addAll(result.events());
+        if (panel != null) {
+            panel.present(loaded, result, result.frames() + 1L, result.events());
+            out.println("Panel bytes=" + panel.read("@PANEL_BYTES") + " low=" + panel.read("@PANEL_LOW")
+                    + "+" + panel.read("@PANEL_LOW_BYTES") + " high=" + panel.read("@PANEL_HIGH")
+                    + "+" + panel.read("@PANEL_HIGH_BYTES"));
         }
         if (result.frames() > 0) out.println("Board ticks=" + result.frames() + " (isolated)");
         if (transactions > 0) out.println("SPI frames=" + transactions + " (isolated)");
@@ -97,7 +119,7 @@ final class BiosPreview {
         // Never forward firmware control sequences to the user's terminal.
         StringBuilder text = new StringBuilder();
         int count = 0;
-        for (var event : result.events()) {
+        for (var event : console) {
             if (event.service() != BiosDisplay.TTY) continue;
             count++;
             int c = event.value();
@@ -111,7 +133,16 @@ final class BiosPreview {
                 if (spec == null || spec.type() != Spi.ADC_PWM)
                     throw new IllegalArgumentException("No analog card for " + e.getKey());
             }
-            int actual = switch (e.getKey()) {
+            int actual;
+            if (e.getKey().startsWith("@PANEL_")) {
+                if (panel == null) throw new IllegalArgumentException("Connect the onboard display with --panel");
+                actual = panel.read(e.getKey());
+            } else if (e.getKey().matches("@X[01]_V[A-Z]+")) {
+                int i = e.getKey().charAt(2) - '0';
+                if (opts.sockets[i] == null || opts.sockets[i].type() != Spi.VIDEO)
+                    throw new IllegalArgumentException("No video card for " + e.getKey());
+                actual = monitors[i].read(cards[i].video(), e.getKey().substring(4));
+            } else actual = switch (e.getKey()) {
                 case "@RESIDENT" -> result.waiting() ? 1 : 0;
                 case "@PC" -> loaded.cpu().pc();
                 case "@BOARD_CONTROL" -> bridge.control();

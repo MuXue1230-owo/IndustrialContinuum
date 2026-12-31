@@ -35,6 +35,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 public final class PlcCli {
     private static final String HELP = """
             MI PLC CLI | Java 21
+              example [NAME]                       List bundled examples or print a source file
               bios-example MODEL                  Print editable diagnostic BIOS assembly
               build SOURCE [--cpu risc_2,cisc_2] [-o FILE.mirm] [--asm FILE] [--map FILE.map]
               check SOURCE [--cpu MODEL]          Validate without writing files
@@ -55,9 +56,9 @@ public final class PlcCli {
             Pack    --pack DIR_OR_ZIP (ST libraries and C headers)
             C       -I INCLUDE_DIR  --header NAME=PATH
             C/ASM   --module FILE.mrasm|FILE.mcasm
-            Machine --central  --rom BYTES  --ram BYTES  --nvram BYTES  --rescue-rom FILE
+            Machine --central  --panel  --rom BYTES  --ram BYTES  --nvram BYTES  --rescue-rom FILE
                     --ram accepts a total up to 268435456 or up to four comma-separated chip sizes
-            SPI     --x0 media|hid|nic|fast-nic|adc=0..15  --x1 media|hid|nic|fast-nic|adc=0..15
+            SPI     --x0 media|video|hid|nic|fast-nic|adc=0..15  --x1 media|video|hid|nic|fast-nic|adc=0..15
                     MAIN --expect @X0_RX=4095   cluster: card A.X0 nic line, link 8 A.X0 down
             B chip  #@target bios, --scans N powers N more board ticks. --main-rom FILE  --main-capacity BYTES
                     --lib-rom FILE or --rescue-rom FILE
@@ -102,6 +103,13 @@ public final class PlcCli {
         var cli = new PlcCli(out, err);
         cli.editor = bridge;
         try {
+            if (args[0].equals("example") && bridge == null) {
+                String index = example("index.txt");
+                if (args.length == 1) out.print(index);
+                else if (args.length == 2 && index.lines().anyMatch(args[1]::equals)) out.print(example(args[1]));
+                else throw new IllegalArgumentException("Expected a bundled example name, run 'example' to list");
+                return 0;
+            }
             if (args[0].equals("bios-example") && bridge == null) {
                 if (args.length != 2) throw new IllegalArgumentException("Expected bios-example MODEL");
                 var cpu = CpuModel.fromId(args[1].toLowerCase(Locale.ROOT).replace('-', '_'));
@@ -131,6 +139,13 @@ public final class PlcCli {
             err.println("mi-plc " + ex.getMessage());
         }
         return 1;
+    }
+
+    private static String example(String name) throws IOException {
+        try (var stream = PlcCli.class.getResourceAsStream("/examples/" + name)) {
+            if (stream == null) throw new IOException("Missing example " + name);
+            return new String(stream.readAllBytes(), UTF_8);
+        }
     }
 
     private void faultDiagnostic(int sourcePc, int pc, String code) {
@@ -179,7 +194,7 @@ public final class PlcCli {
         if (action.equals("link")) return link();
         if (action.equals("cluster")) {
             String plan = editor == null ? Options.source(options.input()) : editor.source(options);
-            return new ClusterBench(this, profiles, out, err).run(options.input(), plan, editor != null);
+            return new ClusterBench(this, profiles, out, err, options.panel).run(options.input(), plan, editor != null);
         }
         if (extension(options.input()).equals("mirm")) {
             if (!Set.of("verify", "disasm", "simulate", "test", "analyze").contains(action)) {
@@ -452,7 +467,8 @@ public final class PlcCli {
         }
         var bus = new BenchNetwork();
         var bench = new BenchHardware();
-        boolean fitted = false;
+        if (options.panel) bench.connectPanel();
+        boolean fitted = options.panel;
         for (int i = 0; i < options.sockets.length; i++) if (options.sockets[i] != null) {
             bench.install(bus, i, options.sockets[i], "");
             fitted = true;
@@ -468,6 +484,7 @@ public final class PlcCli {
                 err.printf("scan=%d requires a world device, no receipt available%n", i);
                 return false;
             }
+            if (fitted && s.success()) bench.refresh(plc, now);
             total += s.cycles();
             joules += s.watts() * period * 0.05;
             if (!action.equals("analyze") || !s.success()) {

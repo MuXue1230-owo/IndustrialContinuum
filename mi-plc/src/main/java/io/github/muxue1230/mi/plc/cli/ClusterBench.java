@@ -19,6 +19,7 @@ final class ClusterBench {
     private static final int MAX_STATIONS = 64, MAX_TICKS = 4096, MAX_ROWS = 4096;
     private static final Pattern NAME = Pattern.compile("([A-Za-z_][A-Za-z_0-9-]{0,30})(?:\\[(\\d{1,3})\\.\\.(\\d{1,3})])?");
     private final PlcCli host;
+    private final boolean panels;
     private final CpuProfiles profiles;
     private final PrintStream out, err;
     private final Map<String, Node> nodes = new LinkedHashMap<>();
@@ -31,8 +32,9 @@ final class ClusterBench {
     private List<Node> ordered;
     private int ticks, rows, assertions, scans;
 
-    ClusterBench(PlcCli host, CpuProfiles profiles, PrintStream out, PrintStream err) {
+    ClusterBench(PlcCli host, CpuProfiles profiles, PrintStream out, PrintStream err, boolean panels) {
         this.host = host;
+        this.panels = panels;
         this.profiles = profiles;
         this.out = out;
         this.err = err;
@@ -70,6 +72,7 @@ final class ClusterBench {
             this.image = image;
             this.board = board;
             this.firmware = firmware;
+            if (panels) board.rack.connectPanel();
             plc = host.bootStation(image, board.rack);
             chips = plc.bios().cpu().boot().hardware().nvram().stream()
                     .map(size -> new RetainChip(RetainChip.Kind.FRAM, size)).toList();
@@ -314,20 +317,23 @@ final class ClusterBench {
 
     private void schedule(int line, String[] args, Set<Field> driven, Set<Field> supplied) {
         String op = args[0];
-        if (Set.of("pin", "power", "link").contains(op)) {
+        if (Set.of("pin", "power", "panel", "link").contains(op)) {
             if (args.length != 4) throw new IllegalArgumentException("Expected " + op + " TICK TARGET VALUE");
             int tick = bound(args[1], ticks);
-            boolean power = op.equals("power");
-            if (power && !Set.of("on", "off").contains(args[3]))
-                throw new IllegalArgumentException("Expected power on or off");
-            int slot = power ? -1 : socket(args[2]);
-            for (String id : matching(power ? args[2] : station(args[2]), nodes.keySet())) {
+            boolean board = op.equals("power") || op.equals("panel");
+            if (board && !Set.of("on", "off").contains(args[3]))
+                throw new IllegalArgumentException("Expected " + op + " on or off");
+            int slot = board ? -1 : socket(args[2]);
+            for (String id : matching(board ? args[2] : station(args[2]), nodes.keySet())) {
                 var node = nodes.get(id);
                 if (++rows > MAX_ROWS) throw new IllegalArgumentException("Too many expanded commands");
-                if (!changesAt.add(tick + "/" + id + "/" + slot))
+                if (!changesAt.add(tick + "/" + id + "/" + (board ? op : slot)))
                     throw new IllegalArgumentException("Duplicate change at " + tick + " for " + id);
-                Runnable apply = power ? () -> node.power(args[3].equals("on"))
-                        : node.board.rack.injection(slot, op, args[3]);
+                Runnable apply = switch (op) {
+                    case "power" -> () -> node.power(args[3].equals("on"));
+                    case "panel" -> () -> node.board.rack.panel(args[3].equals("on"));
+                    default -> node.board.rack.injection(slot, op, args[3]);
+                };
                 changes.computeIfAbsent(tick, k -> new ArrayList<>()).add(apply);
             }
             return;
@@ -424,6 +430,7 @@ final class ClusterBench {
             }
             node.outputs.putAll(result.outputs());
         }
+        for (var node : ordered) node.board.rack.refresh(node.plc, tick);
         boolean passed = true;
         for (var check : checks.getOrDefault(tick, List.of())) {
             var field = check.field;

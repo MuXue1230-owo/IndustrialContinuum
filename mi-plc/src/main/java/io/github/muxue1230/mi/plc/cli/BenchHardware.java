@@ -14,6 +14,7 @@ final class BenchHardware {
     private final class Socket {
         final int type;
         final Spi.Slave slave;
+        final BenchMonitor monitor;
         final BenchNetwork.Port port;
         Spi.Pins pins;
         boolean sent;
@@ -21,6 +22,7 @@ final class BenchHardware {
 
         Socket(BenchNetwork bus, BiosPreview.Socket spec, String segment) {
             type = spec.type();
+            monitor = type == Spi.VIDEO ? new BenchMonitor() : null;
             pins = spec.pins();
             slave = new Spi.Slave((from, payload) -> transmit(payload));
             port = type == Spi.NETWORK || type == Spi.FAST_NETWORK
@@ -44,6 +46,7 @@ final class BenchHardware {
         }
 
         int read(String name, long tick) {
+            if (name.startsWith("V") && monitor != null) return monitor.read(slave.video(), name);
             return switch (name) {
                 case "CARD" -> type;
                 case "FRAMES" -> frames;
@@ -80,8 +83,18 @@ final class BenchHardware {
     private final Map<Request, PlcMachine.Receipt> replies = new LinkedHashMap<>();
     private boolean powered = true;
     private BoardBios.Result boot;
+    private final BenchPanel panel = new BenchPanel();
+    private boolean connected;
     private long tick;
     private int failures, calls;
+
+    void connectPanel() { connected = true; }
+
+    void panel(boolean on) {
+        if (connected == on) return;
+        if (!on) panel.disconnect();
+        connected = on;
+    }
 
     void install(BenchNetwork bus, int i, BiosPreview.Socket spec, String segment) {
         if (specs[i] != null) throw new IllegalArgumentException("Duplicate card at X" + i);
@@ -101,9 +114,11 @@ final class BenchHardware {
         powered = on;
         boot = null;
         replies.clear();
+        panel.reset();
         for (var s : sockets) if (s != null) {
             if (s.port != null) s.port.disconnect();
             s.slave.reset();
+            if (s.monitor != null) s.monitor.clear();
             s.rx = 0;
             s.sent = false;
         }
@@ -136,13 +151,29 @@ final class BenchHardware {
         boot = result;
         if (result.waiting()) return;
         BoardBios.checkConsole(plc.bios().cpu().boot().hardware(), result);
-        if (!result.held()) result.handoff(plc.bios());
-        else for (var s : sockets) if (s != null) s.slave.reset();
+        if (!result.held()) {
+            result.handoff(plc.bios());
+            // The B ROM drained any final POST bytes before transferring control.
+            if (connected) panel.present(plc.bios(), result, tick, result.events());
+        } else for (var s : sockets) if (s != null) s.slave.reset();
     }
 
     void clock(long now, PlcMachine plc) {
         commit(boot.machine(), now, true);
         start(boot.resume(now), plc);
+    }
+
+    void refresh(PlcMachine plc, long now) {
+        if (connected && online() && panel.due(now)) {
+            var bios = booting() ? boot.machine() : plc.bios();
+            panel.present(bios, boot, now, bios.drainEvents());
+        }
+        for (int i = 0; i < sockets.length; i++) {
+            var s = sockets[i];
+            if (s == null || s.monitor == null) continue;
+            if (online()) s.monitor.sample(s.slave.video(), booting() ? boot.machine() : plc.bios(), i, now);
+            else s.monitor.clear();
+        }
     }
 
     private void commit(Bios bios, long now, boolean reset) {
@@ -154,6 +185,7 @@ final class BenchHardware {
 
     boolean finish(PlcMachine plc, PlcMachine.Scan result, long now) {
         commit(plc.bios(), now, false);
+        if (connected) panel.present(plc.bios(), boot, now, plc.bios().drainEvents());
         if (replies.isEmpty() && result.requests().isEmpty()) return true;
         var live = plc.waiting();
         replies.keySet().retainAll(live);
@@ -187,6 +219,7 @@ final class BenchHardware {
     }
 
     long observe(String key, long now) {
+        if (key.startsWith("@PANEL_")) return panel.read(key);
         return switch (key) {
             case "@POWER" -> powered ? 1 : 0;
             case "@READY" -> ready() ? 1 : 0;

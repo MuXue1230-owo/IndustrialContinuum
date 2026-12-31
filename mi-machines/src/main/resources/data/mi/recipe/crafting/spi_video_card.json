@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "ABA",
+    " S "
+  ],
+  "key": {
+    "I": {
+      "item": "mi:integrated_circuit"
+    },
+    "C": {
+      "item": "mi:data_cable"
+    },
+    "A": {
+      "item": "mi:copper_wire"
+    },
+    "B": {
+      "item": "mi:control_board"
+    },
+    "S": {
+      "item": "mi:steel_plate"
+    }
+  },
+  "result": {
+    "id": "mi:spi_video_card",
+    "count": 1
+  }
+}

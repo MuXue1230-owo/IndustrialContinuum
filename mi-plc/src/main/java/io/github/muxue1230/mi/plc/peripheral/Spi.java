@@ -15,7 +15,7 @@ public final class Spi {
     public static final int CLOCKS = 16 * 4;
     public static final int BASE_RATE = 1024, FAST_RATE = 8192;
     public static final int READY = 1, ERROR = 2, ALARM = 4;
-    public static final int ADC_PWM = 0x1101, NETWORK = 0x2101, FAST_NETWORK = 0x2102, HID = 0x3101, MEDIA = 0x4101;
+    public static final int ADC_PWM = 0x1101, NETWORK = 0x2101, FAST_NETWORK = 0x2102, HID = 0x3101, MEDIA = 0x4101, VIDEO = 0x5101;
 
     /** Native word view for CPUs that cannot transfer a halfword with one instruction. */
     public static final int WIDE = 0x100;
@@ -25,7 +25,7 @@ public final class Spi {
     public static boolean matches(PlcExpansionCard card) {
         if (card.registers().isEmpty()) return false;
         int id = card.registers().getFirst().resetValue();
-        return (id == ADC_PWM || id == NETWORK || id == FAST_NETWORK || id == HID || id == MEDIA) && card.equals(card(card.id(), id));
+        return (id == ADC_PWM || id == NETWORK || id == FAST_NETWORK || id == HID || id == MEDIA || id == VIDEO) && card.equals(card(card.id(), id));
     }
 
     public static PlcExpansionCard card(String name, int id) {
@@ -61,6 +61,12 @@ public final class Spi {
         private final SpiNic.Channel channel;
         private SpiHid hid;
         private SpiMedia media;
+        private SpiVideo video;
+
+        public SpiVideo video() {
+            if (video == null) video = new SpiVideo();
+            return video;
+        }
 
         public SpiMedia media() {
             if (media == null) media = new SpiMedia();
@@ -84,6 +90,7 @@ public final class Spi {
             nic.reset();
             if (hid != null) hid.disconnect();
             if (media != null) media.reset();
+            if (video != null) video.reset();
         }
 
         public int period() { return period; }
@@ -98,6 +105,7 @@ public final class Spi {
 
         public int transfer(int type, int frame, Pins pins, long now, Input input) {
             if (type == MEDIA) return media().transfer(frame, now);
+            if (type == VIDEO) return video().transfer(frame);
             if (frame < 0 || frame > 0xffff) return -1;
             int op = frame >>> 12, data = frame & 4095;
             if (op == 0 && data == 0) return type;

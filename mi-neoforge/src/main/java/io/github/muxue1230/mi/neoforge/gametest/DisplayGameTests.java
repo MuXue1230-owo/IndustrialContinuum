@@ -5,6 +5,7 @@ import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.control.plc.DisplayFrame;
 import io.github.muxue1230.mi.machines.control.plc.MatrixTileBlock;
+import io.github.muxue1230.mi.machines.control.plc.PlcSocket;
 import io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock.Panel;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
 import io.github.muxue1230.mi.plc.bios.BiosDisplay;
@@ -277,6 +278,128 @@ public final class DisplayGameTests {
             var now = DisplayFrame.DARK.receive(front.getUpdateTag(regs));
             check(h, now.color() && now.abgr(639, 359) == 0xff0000c9 && now.abgr(3, 0) == 0xff247df9
                     && !now.lit(1, 0), "One shared saved SRAM for both panels");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 110)
+    public static void dualVideoFirmwareDrivesThreeRealDisplaysBeforeMain(GameTestHelper h) throws java.io.IOException {
+        var level = h.getLevel();
+        var at = h.absolutePos(new BlockPos(4, 1, 4));
+        put(h, at, MiControl.FACTORY_CONTROLLER.get().defaultBlockState());
+        var host = (PlcBlockEntity) level.getBlockEntity(at);
+        host.setItem(host.cpuSlot(), new ItemStack(MiItems.RISC_CPU_3.get()));
+        host.setItem(host.ramSlot1(), new ItemStack(MiItems.RAM_1M.get()));
+        host.setItem(host.biosSlot(), new ItemStack(MiItems.ROM_2.get()));
+        for (int socket : new int[]{PlcSocket.X0.ordinal(), PlcSocket.X1.ordinal()}) {
+            var card = new ItemStack(MiItems.SPI_VIDEO_CARD.get());
+            check(h, host.canPlaceItem(socket, card), "Video card slot");
+            host.setItem(socket, card);
+        }
+        host.accept(20_000, 0);
+        var source = ManualGameTests.program("plc_advanced", "zh_cn", "spi/video", "c", 0);
+        check(h, source.equals(ManualGameTests.program("plc_advanced", "en_us", "spi/video", "c", 0)),
+                "Mismatched tutorials");
+        String error = host.installBios(source);
+        check(h, error.isEmpty(), "Video firmware " + error);
+        var north = panel(h, at, Direction.NORTH);
+        var south = panel(h, at, Direction.SOUTH);
+        var east = panel(h, at, Direction.EAST);
+        h.runAfterDelay(48, () -> {
+            check(h, host.booting() && host.runtime() == null && host.scans() == 0
+                    && north.frame().color() && north.frame().abgr(0, 0) == 0xff00ff00
+                    && north.frame().abgr(320, 210) == 0xffff0000 && north.frame().abgr(639, 359) == 0xff0000ff,
+                    "Wrong X0 colour pattern " + displayStatus(host, north));
+            check(h, south.frame().direct() && !south.frame().color() && !south.frame().lit(0, 0)
+                    && south.frame().lit(40, 3) && south.frame().lit(639, 359), "X1 must have its own 1-bit plane");
+            check(h, east.frame().connected() && !east.frame().direct() && !east.frame().color(), "Primary signal stolen");
+            int striped = 0;
+            for (int x = 0; x < 640; x++) if (east.frame().lit(x, 173)) striped++;
+            check(h, striped < 48, "DMA reached the primary console: " + striped + " unexpected bright pixels");
+            var saved = host.saveWithFullMetadata(level.registryAccess());
+            check(h, saved.contains("bios_boundary") && saved.getIntArray("spi_video_0").length == 4,
+                    "Cannot checkpoint the resident video driver");
+            host.loadWithComponents(saved, level.registryAccess());
+            check(h, host.booting() && host.bootFault().isEmpty(), "Boot restore " + host.bootFault());
+            host.setDebugEnabled(false);
+        });
+        h.runAfterDelay(58, () -> {
+            check(h, !east.frame().connected() && north.frame().color() && south.frame().lit(639, 359),
+                    "A debug pin is not a hardware interlock");
+            host.removeItem(host.biosSlot(), 1);
+            host.setDebugEnabled(true);
+        });
+        h.runAfterDelay(72, () -> {
+            check(h, !north.frame().connected() && !south.frame().connected()
+                    && east.frame().connected() && !east.frame().color(), "Stock ROM cannot program the X slots");
+            host.removeItem(PlcSocket.X0.ordinal(), 1);
+        });
+        h.runAfterDelay(84, () -> {
+            check(h, north.frame().connected() && !north.frame().color() && !south.frame().connected(),
+                    "Removing X0 must restore only its original mirror");
+            System.out.println("[mi-video] resident=true main=false x0=gbr x1=mono onboard=mono debug-independent=ok");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void mainVideoDmaLatchesSurviveWarmLoadButNeverAColdBoot(GameTestHelper h) {
+        var level = h.getLevel();
+        var regs = level.registryAccess();
+        var at = h.absolutePos(new BlockPos(4, 1, 4));
+        put(h, at, MiControl.FACTORY_CONTROLLER.get().defaultBlockState());
+        var host = (PlcBlockEntity) level.getBlockEntity(at);
+        PlcGameTests.equipStandard(host);
+        host.setItem(host.cpuSlot(), new ItemStack(MiItems.CISC_CPU_3.get()));
+        host.setItem(host.ramSlot1(), new ItemStack(MiItems.RAM_1M.get()));
+        host.setItem(PlcSocket.X0.ordinal(), new ItemStack(MiItems.SPI_VIDEO_CARD.get()));
+        check(h, host.writeProgramToRom("""
+                #!MI-PLC 2
+                #@language c
+                #@target central
+                #include <miplcstd.h>
+                void scan(void) {
+                    mi_reg_write(0x9000, 0x81);
+                    volatile uint16_t *tx = (volatile uint16_t *)0x9200;
+                    tx[0] = MI_GFX_LO;
+                    tx[1] = MI_GFX_MID | 1;
+                    tx[2] = MI_GFX_HI | 16;
+                    tx[3] = MI_GFX_FLIP | MI_GFX_MONO;
+                    mi_reg_write(MI_DMA_SRC, 0x9200);
+                    mi_reg_write(MI_DMA_DST, 0x9400);
+                    mi_reg_write(MI_DMA_DESC, MI_DMA_X0_BURST | 8);
+                    mi_reg_write(MI_DMA_GO, 1);
+                }
+                """), host.buildError());
+        host.setRunning(false);
+        var north = panel(h, at, Direction.NORTH);
+        h.runAfterDelay(10, () -> {
+            check(h, !north.frame().connected() && host.step(level) && host.fault() == null, "First burst " + host.fault());
+        });
+        h.runAfterDelay(18, () -> {
+            var saved = host.saveWithFullMetadata(regs);
+            var config = new CompoundTag();
+            host.writeConfig(config, regs);
+            check(h, north.frame().direct() && north.frame().lit(0, 0) && north.frame().lit(7, 0)
+                    && !north.frame().lit(1, 0) && saved.getIntArray("spi_video_0").length == 4
+                    && !config.contains("spi_video_0") && host.videoBytes() == 0, "Wrong direct frame or leaked latch");
+            host.loadWithComponents(saved, regs);
+        });
+        h.runAfterDelay(26, () -> {
+            check(h, north.frame().lit(7, 0) && host.scans() == 1, "Chunk load lost frame or replayed TX");
+            var off = host.saveWithFullMetadata(regs);
+            off.putLong("energy", 0);
+            host.loadWithComponents(off, regs);
+        });
+        h.runAfterDelay(34, () -> {
+            check(h, !north.frame().connected(), "Unpowered image");
+            host.accept(20000, 0);
+        });
+        h.runAfterDelay(44, () -> {
+            check(h, !north.frame().connected() && host.step(level), "Stale latch on cold power");
+        });
+        h.runAfterDelay(52, () -> {
+            check(h, north.frame().lit(7, 0), "No signal after new burst");
             h.succeed();
         });
     }

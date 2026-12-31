@@ -5,6 +5,8 @@
 
 > **配套手册**：[PLC 编程全书](../docs/plc.md) · [MI-RISC / MI-CISC 指令速查表](../docs/plc-asm.md) · 游戏内安装 Patchouli 可阅读《PLC基础入门》、《PLC高阶控制指南》与《MI-C / MI-CISC / MI-RISC 语言精通》五册专著。
 
+下载单独的 JAR 后，在空目录里运行 `java -jar mi-plc-cli.jar example` 查看自带示例。用 `java -jar mi-plc-cli.jar example video.c` 查看双屏固件。装有 JDK 21 时，`jar xf mi-plc-cli.jar examples` 可把整套示例展开到当前目录，已有同名文件会被覆盖。后续命令中的 `build/libs/mi-plc-cli.jar` 换成 `mi-plc-cli.jar` 即可。
+
 ## 测试一个排水联锁
 
 [ST](examples/drain.st)、[C](examples/drain.c)、[RISC ASM](examples/drain.mrasm) 和 [CISC ASM](examples/drain.mcasm) 四份程序做同一件事。采掘机组报告涌水时打开水泵，涌水消失时关闭。测试只检查控制信号。
@@ -108,6 +110,7 @@ java -jar build/libs/mi-plc-cli.jar cluster examples/network.micluster
 | `bios east boot.c` | 给 B 槽安装源码或 `.mirm`。加可选 `mirror` 把本机 MAIN 镜像也装入 LIB，供读取启动介质。文件用相对路径 |
 | `link 2 east.X0 delay=4` | 设置此网卡以后发送的单程延迟，范围 1 至 4096 刻，默认 1。用 `down` 断线、`up` 接通、`drop` 丢下一个实际发出的包 |
 | `pin 3 east.X1 7` | 从第 3 刻起模拟量卡采到红石 7，即 1911 |
+| `panel 21 east on` | 在第 21 刻接上板载显示器，用 `off` 拔掉。可在同一场景复现开机后接屏时的显存冲突。接线状态跨断电保留 |
 | `power 10 * off` | 切断电源，恢复安全输出，清空临时状态和在途包。用 `on` 冷启动。已提交的 FRAM 和存储卡扇区在本次场景内保留 |
 | `expect 6 east.@X0_SENT 2` | 读硬件计数。替换成 `watch 6 east.@X0_SENT` 可只打印值 |
 
@@ -257,6 +260,18 @@ java -jar build/libs/mi-plc-cli.jar test console.mirm --expect "@VIDEO=1" --expe
 
 要检查固件执行位置，运行 `simulate console.mrasm --cpu risc_3 --central --ram 65536 --scans 8`。常驻程序会按通电刻数继续执行，用 `--scans` 控制观察长度，可通过 `@PC` 核对结束时的程序计数器。保留源文件和引用的头文件时，诊断会带上文件、行、列和处理器停机时的 PC。直接运行无源码的 `.mirm` 时，用 PC 和原构建的符号表排查。
 
+### 对比南北两块显示器
+
+用 [video.c](examples/video.c) 驱动两张独立视频卡。北侧是彩色三条带，南侧是单色条纹，板载显示寄存器保持原厂模式。以下命令可在 PowerShell 运行。
+
+```sh
+java -jar build/libs/mi-plc-cli.jar test examples/video.c --cpu 'risc_3,cisc_3' --ram 1048576 --x0 video --x1 video --scans 40 --panel --expect '@PANEL_BYTES=28800' --expect '@X0_VFAULT=0' --expect '@X0_VFIRST=65280' --expect '@X0_VLAST=16711680' --expect '@X1_VFIRST=0' --expect '@X1_VLAST=1'
+```
+
+`--panel` 连接板载屏，显示固件会在程序的真实 SRAM 里写入单色画面。用 `@PANEL_LOW` 和 `@PANEL_LOW_BYTES` 查低位起点和长度，用 `@PANEL_HIGH` 和 `@PANEL_HIGH_BYTES` 查高位。把页表或画面写进同一段内存时，两边都可能被覆盖。示例把两张表放在 `0x10000` 和 `0x11000`，北屏的写入端和读出端都通过 IOMMU 跨过板载高位显存。`@PANEL_DIRECT=1` 表示寄存器已接管输出，`@PANEL_FIRST` 和 `@PANEL_LAST` 可读首尾像素。移除 `--panel` 可对照无板载屏的结果，`cluster` 同样可选。
+
+`@X0_VMODE` 读锁存的格式，`@X0_VBASE` 读实际帧地址，`@X0_VFAULT` 检查最近一次 DMA。实验台给每张 `video` 卡接一块虚拟屏，按 4 刻周期读显存。首末像素探针 `VFIRST` 和 `VLAST` 对单色返回 0 或 1，对彩色返回十进制表示的 `0xRRGGBB`，显存中仍按 G、B、R 排列。集群运行这个示例时要传 `--ram 1048576`，可用 `card A.X0 video` 和 `expect 40 A.@X0_VMODE 2`。
+
 ### 离线检查开机时的网卡和模拟量卡
 
 按[双机启动练习](../docs/plc.md#在主程序启动前交换数据)准备的程序可以先离线测试。每次执行都会创建一块独立主板。下例用同一份双架构镜像检查 RISC II 和 CISC III 的断线处理。请在 `mi-plc` 目录执行。
@@ -275,7 +290,7 @@ java -jar build/libs/mi-plc-cli.jar test link.mirm --cpu "risc_2,cisc_3" --main-
 java -jar build/libs/mi-plc-cli.jar test examples/media.c --cpu "risc_3,cisc_3" --x0 media --expect "@HOLD=0" --expect "@TTY_BYTES=9"
 ```
 
-- `--x0` 和 `--x1` 可填 `media`、`hid`、`nic`、`fast-nic` 或 `adc=0` 至 `adc=15`。省略表示空槽。模拟量卡按每级 273 采样，15 对应 4095。
+- `--x0` 和 `--x1` 可填 `media`、`video`、`hid`、`nic`、`fast-nic` 或 `adc=0` 至 `adc=15`。省略表示空槽。模拟量卡按每级 273 采样，15 对应 4095。
 - `@X0_PERIOD`、`@X0_DUTY` 检查 X0 模拟量卡的周期和占空值。检查另一槽时将 X0 换成 X1。
 - `--lib-rom` 指定普通 LIB 镜像，`--rescue-rom` 指定恢复片。两者占同一个插槽，每次只能用其一。所有输入镜像都只读。
 

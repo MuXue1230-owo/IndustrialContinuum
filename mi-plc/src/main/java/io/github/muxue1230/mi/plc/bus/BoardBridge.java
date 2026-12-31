@@ -39,7 +39,7 @@ public final class BoardBridge {
     private int panelPins;
     // An immutable event shared only at the worker boundary. Identity distinguishes
     // consecutive failed frames even if both attempted exactly the same address.
-    private record DisplayFault(int address, int reason) {}
+    private record DisplayFault(int master, int address, int reason) {}
     private DisplayFault lastDisplayFault;
     private int maxHz, ratedHz;
     private int ramHz = 1_000_000, waitStates;
@@ -172,7 +172,7 @@ public final class BoardBridge {
         var event = committed.lastDisplayFault;
         if (event != null && event != lastDisplayFault) {
             lastDisplayFault = event;
-            fault(DISPLAY, event.address, READ, event.reason);
+            fault(event.master, event.address, READ, event.reason);
         }
     }
 
@@ -316,12 +316,15 @@ public final class BoardBridge {
 
     /** Scanout only reads ordinary board storage. A bad frame must never expose
      * a partial buffer, perform MMIO reads or interrupt the host renderer. */
-    public boolean scanout(byte[] frame) {
+    public boolean scanout(byte[] frame) { return scanout(DISPLAY, frame(), frame); }
+
+    public boolean scanout(int master, int address, byte[] frame) {
+        if (master != DISPLAY && master != SPI0 && master != SPI1) throw new IllegalArgumentException("Video master");
         try {
-            bus.deviceRead(DISPLAY, frame(), frame);
+            bus.deviceRead(master, address, frame);
             return true;
         } catch (MemoryBus.Fault fault) {
-            lastDisplayFault = new DisplayFault(get(FAULT_ADDR), get(FAULT_INFO) & 255);
+            lastDisplayFault = new DisplayFault(master, get(FAULT_ADDR), get(FAULT_INFO) & 255);
             java.util.Arrays.fill(frame, (byte) 0);
             return false;
         }

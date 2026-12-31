@@ -600,7 +600,13 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
             setChanged();
         }
 
-        DisplayFrame scanout(long now) {
+        DisplayFrame scanout(ServerLevel level, BlockPos receiver, Direction front, long now) {
+            // A physical X connector only replaces its own rear-facing signal.
+            int slot = front == Direction.NORTH ? 0 : front == Direction.SOUTH ? 1 : -1;
+            if (slot >= 0 && spi != null && spi.video(slot) && receiver.equals(worldPosition.relative(front))) {
+                if (onlineRack(level) == null) return DisplayFrame.DARK;
+                return spi.scanout(slot, booting() ? startup.machine() : runtime.machine().bios());
+            }
             panelSeen = now;
             // Panel ticks run between Pre and Post. Never draw into an already detached scan here.
             if (captured == null) captured = DisplayFrame.capture(display);
@@ -894,6 +900,7 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
                         if (saved.getBoolean("bios_pending")) throw new IllegalArgumentException("BIOS_INTERRUPTED");
                         if (saved.contains("bios_boundary")) {
                             boot = boot.resumeBoundary(BinaryTags.get(saved, "bios_boundary", boot.boundaryLimit()));
+                            if (spi != null) spi.restoreVideo(saved);
                         } else if (saved.contains("bios_frames") || saved.contains("plc_boundary")) {
                             boot = boot.completed(saved.getString("bios_digest"), saved.getInt("bios_frames"),
                                     saved.getLong("bios_ticks"), saved.getInt("bios_peak"), saved.getInt("bios_video"),
@@ -2445,7 +2452,10 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
             if (powerFault) tag.putBoolean("power_loss", true);
             if (booting()) {
                 if (startup.pendingTx()) tag.putBoolean("bios_pending", true);
-                else BinaryTags.putOwned(tag, "bios_boundary", startup.saveBoundary(), startup.boundaryLimit());
+                else {
+                    BinaryTags.putOwned(tag, "bios_boundary", startup.saveBoundary(), startup.boundaryLimit());
+                    if (spi != null) spi.saveVideo(tag);
+                }
             } else if (startup != null && startup.frames() > 0 && !startup.held()) {
                 tag.putString("bios_digest", startup.identity());
                 tag.putInt("bios_frames", startup.frames());
@@ -2499,6 +2509,7 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
                 BinaryTags.putOwned(tag, "plc_boundary", runtime.machine().save(), runtime.machine().snapshotLimit());
                 if (videoRegisters != null) tag.putByteArray("video_regs", videoRegisters);
                 else if (display != null && display.active() && !display.direct()) tag.putByteArray("video_regs", display.registers());
+                if (spi != null) spi.saveVideo(tag);
                 requests.save(tag);
             } else if (requests.hasTransactions()) tag.putBoolean("plc_review", true);
             if (!forced().isEmpty()) {
@@ -2707,6 +2718,7 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
                         runtime.machine().restore(BinaryTags.get(tag, "plc_boundary", runtime.machine().snapshotLimit()));
                         if (tag.contains("plc_boot")) bootGeneration = tag.getLong("plc_boot");
                         requests.restore(tag, runtime.machine());
+                        if (spi != null) spi.restoreVideo(tag);
                         byte[] regs = tag.getByteArray("video_regs");
                         if (regs.length == 3 && !debugOff) videoRegisters = regs;
                     } else if (tag.contains("plc_requests")) throw new IllegalStateException(PlcRequests.UNCONFIRMED);

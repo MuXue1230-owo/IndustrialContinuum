@@ -1,4 +1,6 @@
 {
+  "item.mi.spi_video_card": "SPI Video Output Card",
+  "item.mi.spi_video_card.desc": "X0 north / X1 south. A separate mono or GBR888 display from system RAM. Software selects the frame address.",
   "block.mi.matrix_wall": "Video Wall Receiver",
   "block.mi.matrix_tile": "Video Wall Extension",
   "mi.matrix.rectangle": "Place the receiver at bottom left. Fill a flat rectangle up to 8 × 5 with matching, front-facing extensions.",

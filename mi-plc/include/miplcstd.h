@@ -84,6 +84,20 @@ mi_spi_reply mi_spi(int slot, int frame);
 #define MI_MEDIA_BYTE 0x8000
 #define MI_MEDIA_SECTORS 256
 #define MI_MEDIA_SECTOR_BYTES 128
+
+/* X0 north / X1 south. Stage address bits 0..11, 12..23, 24..31.
+ * FLIP latches the address and low two bits (0 off, 1 mono, 2 GBR).
+ * STATUS reads the active mode, plus MI_GFX_FAULT on a failed DMA. */
+#define MI_GFX_ID 0x5101
+#define MI_GFX_LO 0x1000
+#define MI_GFX_MID 0x2000
+#define MI_GFX_HI 0x3000
+#define MI_GFX_FLIP 0x4000
+#define MI_GFX_STATUS 0x5000
+#define MI_GFX_FAULT 0x0100
+#define MI_GFX_OFF 0
+#define MI_GFX_MONO 1
+#define MI_GFX_GBR 2
 #define MI_SPI_READY 1
 #define MI_SPI_ERROR 2
 #define MI_SPI_ALARM 4

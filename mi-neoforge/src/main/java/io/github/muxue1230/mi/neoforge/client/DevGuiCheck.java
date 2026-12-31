@@ -9,6 +9,7 @@ import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
 import io.github.muxue1230.mi.machines.MiControl;
+import io.github.muxue1230.mi.machines.control.plc.PlcSocket;
 import io.github.muxue1230.mi.machines.MiFluids;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
@@ -1060,6 +1061,7 @@ public final class DevGuiCheck {
     private static void matrixScene(Minecraft mc) {
         boolean gbr = "1".equals(System.getenv("MI_GUICHECK_GBR"));
         boolean wall = gbr && "1".equals(System.getenv("MI_GUICHECK_WALL"));
+        boolean heads = gbr && !wall && "1".equals(System.getenv("MI_GUICHECK_HEADS"));
         boolean bios = !gbr && "1".equals(System.getenv("MI_GUICHECK_BIOS"));
         if (tick == 20) {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
@@ -1077,7 +1079,14 @@ public final class DevGuiCheck {
                     level.setBlock(base.offset(x, -2, z), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
                     if (Math.abs(x) + Math.abs(z) <= 1) level.setBlock(base.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
                 }
-                level.setBlock(base, (bios ? MiControl.FACTORY_CONTROLLER.get() : MiControl.PLC.get()).defaultBlockState(), 3);
+                // The fixture world is reused between desktop and wall checks.
+                for (var face : Direction.Plane.HORIZONTAL) level.setBlock(base.relative(face), Blocks.AIR.defaultBlockState(), 3);
+                if (!wall) for (int x = -1; x <= 6; x++) for (int y = 0; y <= 4; y++) {
+                    var at = base.west(x).above(y);
+                    level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
+                    level.setBlock(at.north(), Blocks.AIR.defaultBlockState(), 3);
+                }
+                level.setBlock(base, (bios || heads ? MiControl.FACTORY_CONTROLLER.get() : MiControl.PLC.get()).defaultBlockState(), 3);
                 if (wall) {
                     // The origin sits on a chunk boundary. View the far corner in the adjacent chunk.
                     for (int x = -1; x <= 6; x++) for (int y = -1; y <= 4; y++) {
@@ -1102,6 +1111,11 @@ public final class DevGuiCheck {
                     plc.setItem(plc.biosSlot(), new ItemStack(MiItems.ROM_2.get()));
                     try {
                         var path = java.nio.file.Path.of(System.getProperty("mi.gbrExample"));
+                        if (heads) {
+                            path = path.resolveSibling("video.c");
+                            plc.setItem(PlcSocket.X0.ordinal(), new ItemStack(MiItems.SPI_VIDEO_CARD.get()));
+                            plc.setItem(PlcSocket.X1.ordinal(), new ItemStack(MiItems.SPI_VIDEO_CARD.get()));
+                        }
                         String result = plc.installBios(java.nio.file.Files.readString(path));
                         if (!result.isEmpty()) throw new IllegalStateException("B firmware " + result);
                     } catch (java.io.IOException missing) {
@@ -1170,6 +1184,44 @@ public final class DevGuiCheck {
         }
         if (bios) {
             biosScene(mc);
+            return;
+        }
+        if (heads) {
+            if (tick == 52 && (!(mc.level.getBlockEntity(base.north()) instanceof
+                    io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock.Panel a)
+                    || !a.frame().color() || a.frame().abgr(639, 359) != 0xff0000ff
+                    || !(mc.level.getBlockEntity(base.south()) instanceof
+                    io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock.Panel b)
+                    || !b.frame().direct() || !b.frame().lit(639, 359) || b.frame().color()
+                    || !(mc.level.getBlockEntity(base.east()) instanceof
+                    io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock.Panel c)
+                    || !c.frame().connected() || c.frame().color() || c.frame().direct())) {
+                if (++waitForPanel == 40) server((level, player) -> {
+                    var host = (io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity) level.getBlockEntity(base);
+                    System.out.println("[mi-heads] waiting B=" + host.booting() + " power=" + host.fault()
+                            + " status=" + host.bootFault() + " video=" + host.videoBytes());
+                    for (var face : Direction.Plane.HORIZONTAL) {
+                        var panel = (io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock.Panel)
+                                level.getBlockEntity(base.relative(face));
+                        if (panel == null) continue;
+                        var f = panel.frame();
+                        System.out.println("[mi-heads] " + face + " connected=" + f.connected() + " direct=" + f.direct()
+                                + " gbr=" + f.color() + " last=" + Integer.toHexString(f.abgr(639,359)));
+                    }
+                });
+                if (waitForPanel > 200) throw new IllegalStateException("Missing independent video outputs");
+                tick--;
+                return;
+            }
+            switch (tick) {
+                case 54 -> shot("heads_north");
+                case 78 -> shot("heads_primary");
+                case 102 -> shot("heads_south");
+                case 110 -> {
+                    System.out.println("[mi-heads] PASS x0=GBR x1=MONO onboard=basic");
+                    mc.stop();
+                }
+            }
             return;
         }
         if (gbr) {

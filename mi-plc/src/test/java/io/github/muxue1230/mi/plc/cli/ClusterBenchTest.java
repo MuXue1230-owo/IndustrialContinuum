@@ -115,6 +115,66 @@ class ClusterBenchTest {
         assertTrue(cluster(0, plan.toString()).contains("assertions=192"));
     }
 
+    @Test void connectingAStockPanelReallyWritesGuestRamAndMayClobberAnOverlappingPageTable() throws IOException {
+        Files.copy(Path.of("examples/boot-loader.c"), dir.resolve("main.c"));
+        var source = Files.readString(Path.of("examples/video.c"));
+        file("north.c", source);
+        file("overlap.c", source.replace("#define TABLE 0x11000", "#define TABLE 0x9200"));
+        var plan = file("hotplug.micluster", """
+                ticks 42
+                station good risc_3 main.c
+                station bad risc_3 main.c
+                bios good north.c
+                bios bad overlap.c
+                card *.X0 video
+                card *.X1 video
+                expect 18 *.@X0_VFIRST 65280
+                expect 18 *.@PANEL_BYTES 0
+                panel 21 * on
+                expect 26 *.@PANEL_BYTES 28800
+                expect 26 bad.@X0_VFAULT 1
+                expect 26 bad.@X0_VFIRST 0
+                expect 26 good.@X0_VFAULT 0
+                expect 26 good.@X0_VLAST 16711680
+                expect 26 *.@X1_VLAST 1
+                panel 28 * off
+                expect 30 *.@PANEL_BYTES 0
+                power 31 bad off
+                power 32 bad on
+                expect 42 good.@X0_VFIRST 65280
+                expect 42 bad.@PANEL_BYTES 0
+                """);
+        assertTrue(run(0, "cluster", plan.toString(), "--ram", "1048576").contains("assertions=16"));
+    }
+
+    @Test void videoResetsOnlyWithItsOwnStationPower() throws IOException {
+        for (var name : List.of("boot-loader.c", "video.c"))
+            Files.copy(Path.of("examples", name), dir.resolve(name));
+        var plan = file("video.micluster", """
+                ticks 60
+                station n1 risc_3 boot-loader.c
+                station n2 cisc_3 boot-loader.c
+                bios * video.c
+                card *.X0 video
+                card *.X1 video
+                expect 18 *.@PANEL_BYTES 28800
+                expect 18 *.@X0_VMODE 2
+                expect 18 *.@X0_VFIRST 65280
+                expect 18 *.@X1_VLAST 1
+                power 20 n1 off
+                expect 21 n1.@PANEL_BYTES 0
+                expect 21 n1.@X0_VFIRST 0
+                expect 21 n2.@X0_VLAST 16711680
+                power 22 n1 on
+                expect 60 *.@PANEL_BYTES 28800
+                expect 60 *.@X0_VLAST 16711680
+                expect 60 *.@X1_VMODE 1
+                expect 60 *.@BOOTING 1
+                expect 60 *.@SCANS 0
+                """);
+        assertTrue(run(0, "cluster", plan.toString(), "--ram", "1048576", "--panel").contains("assertions=21"));
+    }
+
     @Test void pinChangesAndMailboxReceiptsAgreeWithTheSingleBoardRunner() throws IOException {
         var program = file("pin.st", """
                 SCAN 1

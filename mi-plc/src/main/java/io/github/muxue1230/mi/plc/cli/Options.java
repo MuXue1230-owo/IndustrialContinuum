@@ -23,7 +23,7 @@ final class Options {
     final BiosPreview.Socket[] sockets = new BiosPreview.Socket[2];
     int mainCapacity;
     SourceLanguage language;
-    boolean central;
+    boolean central, panel;
     boolean scanCountSpecified;
     int scans = 1, rom = 262144, nvram = 8192;
     private String ram = "65536";
@@ -47,7 +47,7 @@ final class Options {
             String option = args[i];
             if (args[0].equals("cluster") && option.startsWith("-")
                     && !Set.of("-I", "--include", "--pack", "--lib", "--external", "--header", "--param",
-                    "--central", "--ram", "--rom", "--nvram").contains(option))
+                    "--central", "--panel", "--ram", "--rom", "--nvram").contains(option))
                 throw new IllegalArgumentException("Unsupported cluster option " + option);
             if ((args[0].equals("world-check") || args[0].equals("migrate")) && option.startsWith("-")
                     && !Set.of("--cpu", "--lib", "-o", "--output").contains(option)) {
@@ -55,6 +55,12 @@ final class Options {
             }
             if (!option.startsWith("-")) {
                 inputs.add(Path.of(option));
+                continue;
+            }
+            if (option.equals("--panel")) {
+                if (editor != null || !Set.of("test", "simulate", "analyze", "cluster").contains(args[0]))
+                    throw new IllegalArgumentException("--panel requires an offline run");
+                panel = true;
                 continue;
             }
             if (option.equals("--central")) {

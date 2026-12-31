@@ -88,6 +88,25 @@ final class PlcSpiRack {
                 && receiver.receive(source, payload);
     }
 
+    boolean video(int index) { return type[index] == Spi.VIDEO; }
+
+    DisplayFrame scanout(int index, Bios board) {
+        var head = cards[index].video();
+        if (head.size() == 0) return DisplayFrame.DARK;
+        var raster = new byte[head.size()];
+        return head.read(board.cpu().bus().bridge(), index, raster) ? DisplayFrame.direct(raster) : DisplayFrame.DARK;
+    }
+
+    void saveVideo(CompoundTag tag) {
+        for (int i = 0; i < cards.length; i++)
+            if (video(i)) tag.putIntArray("spi_video_" + i, cards[i].video().save());
+    }
+
+    void restoreVideo(CompoundTag tag) {
+        for (int i = 0; i < cards.length; i++)
+            if (video(i)) cards[i].video().restore(tag.getIntArray("spi_video_" + i));
+    }
+
     void capture(ServerLevel level) {
         for (int i = 0; i < cards.length; i++) {
             if (type[i] == 0) continue;

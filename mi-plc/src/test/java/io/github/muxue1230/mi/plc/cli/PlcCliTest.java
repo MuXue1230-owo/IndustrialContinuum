@@ -29,11 +29,46 @@ class PlcCliTest {
     }
 
     @Test
+    void onlyIndexedExamplesAreReadableAndTheirTextMatchesTheSources() throws Exception {
+        var names = run(0, "example").lines().toList();
+        assertTrue(names.containsAll(java.util.List.of("video.c", "boot-exchange.c", "network.micluster", "include/plant.h")));
+        for (var name : names) {
+            assertTrue(name.matches("[a-zA-Z0-9_/\\-]+[.][a-zA-Z]+"));
+            assertEquals(java.nio.file.Files.readString(Path.of("examples", name)).replace("\r\n", "\n"),
+                    run(0, "example", name), name);
+        }
+        run(1, "example", "../mi-plc/include/miplcstd.h");
+        run(1, "example", "video.c", "boot.c");
+    }
+
+    @Test
+    void videoCardsReadTwoDifferentBootRastersOnBothArchitectures() {
+        String src = Path.of("examples", "video.c").toString();
+        run(0, "test", src, "--cpu", "risc_3,cisc_3", "--ram", "1048576", "--x0", "video", "--x1", "video",
+                "--scans", "40", "--panel", "--expect", "@RESIDENT=1", "--expect", "@VIDEO_FORMAT=0",
+                "--expect", "@PANEL_BYTES=28800", "--expect", "@PANEL_DIRECT=0",
+                "--expect", "@X0_VMODE=2", "--expect", "@X0_VFIRST=65280", "--expect", "@X0_VLAST=16711680",
+                "--expect", "@X1_VMODE=1", "--expect", "@X1_VFIRST=0", "--expect", "@X1_VLAST=1",
+                "--expect", "@X0_VFAULT=0", "--expect", "@X1_VFAULT=0");
+        run(0, "test", src, "--cpu", "risc_3", "--ram", "65536", "--x0", "video", "--expect", "@HOLD=30");
+        run(1, "test", src, "--cpu", "risc_3", "--ram", "65536", "--x0", "media", "--expect", "@X0_VMODE=1");
+    }
+
+    @Test
+    void panelRunsOnApplicationScansAndRequiresAnOfflineAction() {
+        run(0, "test", "examples/drain.st", "--cpu", "risc_3", "--ram", "65536",
+                "--input", "rig.FLOODED=1", "--expect", "drain.RUN=1",
+                "--panel", "--expect", "@PANEL_BYTES=28800");
+        run(1, "check", "examples/drain.st", "--panel");
+    }
+
+    @Test
     void gbrExampleRunsFromResetWithoutAMainImage() {
         String src = Path.of("examples", "boot-gbr.c").toString();
         String result = run(0, "test", src, "--cpu", "risc_3", "--ram", "1048576", "--scans", "24",
                 "--expect", "@RESIDENT=1", "--expect", "@CPU_HZ=16000000", "--expect", "@VIDEO_FORMAT=2",
-                "--expect", "@VIDEO_BASE=268500992");
+                "--expect", "@VIDEO_BASE=268500992", "--panel", "--expect", "@PANEL_DIRECT=1",
+                "--expect", "@PANEL_BYTES=691200", "--expect", "@PANEL_FIRST=65280", "--expect", "@PANEL_LAST=16777215");
         assertTrue(result.contains("POST=RESIDENT"));
         assertTrue(result.contains("video=gbr888"));
         assertTrue(result.contains("PC=0x"));
