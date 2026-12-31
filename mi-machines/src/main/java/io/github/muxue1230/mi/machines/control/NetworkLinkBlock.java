@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.machines.control;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -19,9 +20,9 @@ public final class NetworkLinkBlock extends RotatedPillarBlock {
     public enum Part { PORT, SWITCH, TRUNK }
     private final Part part;
     private final int rate;
-    private static final VoxelShape X = box(0, 5, 5, 16, 11, 11);
-    private static final VoxelShape Y = box(5, 0, 5, 11, 16, 11);
-    private static final VoxelShape Z = box(5, 5, 0, 11, 11, 16);
+    private static final BlockProfile TRUNK = BlockProfile.pillar(BlockProfile.union(
+            box(6, 0, 6, 10, 16, 10), box(5, 0, 5, 11, 3, 11),
+            box(5, 7, 5, 11, 9, 11), box(5, 13, 5, 11, 16, 11)));
 
     public NetworkLinkBlock(Properties properties, Part part, int rate) {
         super(properties);
@@ -39,7 +40,7 @@ public final class NetworkLinkBlock extends RotatedPillarBlock {
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         if (part != Part.TRUNK) return super.getShape(state, level, pos, ctx);
-        return switch (state.getValue(AXIS)) { case X -> X; case Y -> Y; case Z -> Z; };
+        return TRUNK.shape(state);
     }
 
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {

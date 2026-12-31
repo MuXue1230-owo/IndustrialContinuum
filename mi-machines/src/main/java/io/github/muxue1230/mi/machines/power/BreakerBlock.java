@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.machines.power;
 
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.multiblock.MiMultiblock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -25,6 +27,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -35,6 +39,20 @@ import org.jetbrains.annotations.Nullable;
 public class BreakerBlock extends LineBlock implements EntityBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     public static final IntegerProperty SETTING = IntegerProperty.create("setting", 0, 3);
+    private static final BlockProfile[] BODIES = {body(6), body(5), body(4), body(3)};
+    private final BlockProfile body;
+
+    private static BlockProfile body(int inset) {
+        var box = box(3, 3, 3, 13, 13, 13);
+        var open = BlockProfile.connections(BlockProfile.union(box, box(7, 5, 1, 9, 7, 3)), arm(inset));
+        var closed = BlockProfile.connections(BlockProfile.union(box, box(7, 9, 1, 9, 11, 3)), arm(inset));
+        return state -> (state.getValue(OPEN) ? open : closed).shape(state);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return body.shape(state);
+    }
 
     /** 直流断路器（主规格 4.6）：普通交流断路器装在直流电网里不算保护装置（直流没有过零点，难以开断）。 */
     private final boolean dc;
@@ -45,6 +63,7 @@ public class BreakerBlock extends LineBlock implements EntityBlock {
 
     public BreakerBlock(Properties properties, VoltageTier tier, boolean dc) {
         super(properties, EnergyMedium.ELECTRIC, tier, 0.0001);
+        this.body = BODIES[6 - inset(tier)];
         this.dc = dc;
         registerDefaultState(defaultBlockState().setValue(OPEN, false).setValue(SETTING, 3));
     }

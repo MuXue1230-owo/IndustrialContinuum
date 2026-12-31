@@ -1,0 +1,152 @@
+package io.github.muxue1230.mi.neoforge.gametest;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.logistics.MiLogistics;
+import io.github.muxue1230.mi.machines.MiControl;
+import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.control.DataCableBlock;
+import io.github.muxue1230.mi.machines.power.BreakerBlock;
+import io.github.muxue1230.mi.machines.power.LineBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import static io.github.muxue1230.mi.neoforge.gametest.MultiblockGameTests.check;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.TEMPLATE;
+import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.put;
+
+@GameTestHolder(MiConstants.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class BlockShapeGameTests {
+    private BlockShapeGameTests() {}
+
+    private static boolean contains(VoxelShape shape, double x, double y, double z) {
+        return shape.toAabbs().stream().anyMatch(box -> box.contains(x / 16, y / 16, z / 16));
+    }
+
+    private static VoxelShape shape(GameTestHelper h, BlockState state) {
+        var outline = state.getShape(h.getLevel(), BlockPos.ZERO);
+        var collision = state.getCollisionShape(h.getLevel(), BlockPos.ZERO);
+        if (outline != collision && Shapes.joinIsNotEmpty(outline, collision, BooleanOp.NOT_SAME))
+            h.fail("Selection and collision differ for " + state);
+        return outline;
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void everyPipeAndCableMaskHasOnlyItsConnectedArms(GameTestHelper h) {
+        int count = 0;
+        for (var block : BuiltInRegistries.BLOCK) {
+            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(MiConstants.MOD_ID)) continue;
+            if (!(block instanceof LineBlock line && !line.isShaft() || block instanceof DataCableBlock
+                    || block instanceof io.github.muxue1230.mi.logistics.pipe.PipeBlock)) continue;
+            for (int mask = 0; mask < 64; mask++) {
+                BlockState state = block.defaultBlockState();
+                for (var d : Direction.values()) state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d),
+                        (mask & 1 << d.ordinal()) != 0);
+                var s = shape(h, state);
+                if (!contains(s, 8, 8, 8) || contains(s, 1, 1, 1)) h.fail("Missing hub or blocked corner " + state);
+                for (var d : Direction.values()) {
+                    boolean hit = contains(s, 8 + d.getStepX() * 7.5, 8 + d.getStepY() * 7.5, 8 + d.getStepZ() * 7.5);
+                    if (hit != state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d))) h.fail("Wrong " + d + " arm " + state);
+                }
+                count++;
+            }
+        }
+        check(h, count >= 25 * 64, "Missing connected block variants " + count);
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void insulationFlangesHandlesAndCouplingsFollowTheirModels(GameTestHelper h) {
+        var wires = java.util.List.of(MiPower.LV_CABLE, MiPower.MV_CABLE, MiPower.HV_CABLE,
+                MiPower.EHV_CABLE, MiPower.UHV_CABLE, MiPower.SUPERCONDUCTING_CABLE, MiPower.HEAT_PIPE);
+        int[] widths = {4, 6, 6, 8, 10, 8, 8};
+        for (int i = 0; i < wires.size(); i++) {
+            var bounds = shape(h, wires.get(i).get().defaultBlockState()).bounds();
+            check(h, bounds.getXsize() * 16 == widths[i], "Wrong conductor width " + wires.get(i).get());
+        }
+        var pipe = MiLogistics.STEEL_FLUID_PIPE.get().defaultBlockState().setValue(BlockStateProperties.NORTH, true);
+        var s = shape(h, pipe);
+        check(h, contains(s, 4.5, 8, .5) && !contains(s, 4.5, 8, 2), "End flange and bore must differ");
+        check(h, contains(shape(h, pipe.rotate(Rotation.CLOCKWISE_90)), 15.5, 8, 4.5), "Pipe did not turn east");
+        check(h, contains(shape(h, pipe.mirror(Mirror.LEFT_RIGHT)), 8, 8, 15.5), "Pipe did not mirror south");
+        var breaker = MiControl.LV_BREAKER.get().defaultBlockState();
+        var closed = shape(h, breaker);
+        var open = shape(h, breaker.setValue(BreakerBlock.OPEN, true));
+        check(h, contains(closed, 8, 10, 2) && !contains(open, 8, 10, 2)
+                && contains(open, 8, 6, 2) && !contains(closed, 8, 6, 2), "Breaker lever is stale");
+        var shaft = shape(h, MiPower.SHAFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        check(h, contains(shaft, 8, 5.5, 8) && !contains(shaft, 1, 5.5, 8) && contains(shaft, 1, 8, 8), "Shaft collar");
+        var fibre = shape(h, MiControl.OPTICAL_TRUNK.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        check(h, contains(fibre, 5.5, 8, 1) && !contains(fibre, 5.5, 8, 5), "Trunk coupling");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void restoringUnconnectedStatesJoinsBothEndsAndKeepsOtherProperties(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(3, 3, 3));
+        var cable = MiControl.DATA_CABLE.get().defaultBlockState();
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        level.setBlock(pos.west(), MiControl.BASIC_CONTROLLER.get().defaultBlockState(), flags);
+        level.setBlock(pos, cable, flags);
+        level.setBlock(pos.east(), cable, flags);
+        level.setBlock(pos.east(2), MiControl.TELEMETRY_BOARD.get().defaultBlockState(), flags);
+        var breaker = MiControl.LV_BREAKER.get().defaultBlockState().setValue(BreakerBlock.OPEN, true);
+        level.setBlock(pos.below(), breaker, flags);
+        level.setBlock(pos.below().east(), MiPower.LV_CABLE.get().defaultBlockState(), flags);
+        check(h, level.getBlockState(pos) == cable, "Fixture must start with the old arm-less state");
+        h.runAfterDelay(2, () -> {
+            for (var at : java.util.List.of(pos, pos.east())) {
+                var state = level.getBlockState(at);
+                check(h, state.getValue(BlockStateProperties.WEST) && state.getValue(BlockStateProperties.EAST),
+                        "Missing data cable arm after restore " + state);
+            }
+            var restored = level.getBlockState(pos.below());
+            check(h, restored.getValue(BreakerBlock.OPEN) && restored.getValue(BlockStateProperties.EAST)
+                    && level.getBlockState(pos.below().east()).getValue(BlockStateProperties.WEST),
+                    "Restoring a power cable must preserve the open circuit");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void addingAndRemovingAnArmChangesActualRayAndCollision(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(3, 3, 3));
+        var point = Vec3.atLowerCornerOf(pos).add(.94, .5, .5);
+        var box = AABB.ofSize(point, .04, .04, .04);
+        var ray = new ClipContext(point.add(0, .45, 0), point.add(0, -.45, 0),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty());
+        for (var line : java.util.List.of(MiPower.LV_CABLE.get(), MiLogistics.COPPER_FLUID_PIPE.get(), MiControl.DATA_CABLE.get())) {
+            put(h, pos, line.defaultBlockState());
+            check(h, level.noCollision(box) && level.clip(ray).getType() == HitResult.Type.MISS, "Isolated arm " + line);
+            put(h, pos.east(), line.defaultBlockState());
+            var hit = level.clip(ray);
+            check(h, !level.noCollision(box) && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos),
+                    "Cannot touch or pick connected arm " + line);
+            put(h, pos.east(), Blocks.AIR.defaultBlockState());
+            check(h, level.noCollision(box) && level.clip(ray).getType() == HitResult.Type.MISS, "Ghost arm " + line);
+        }
+        h.succeed();
+    }
+}

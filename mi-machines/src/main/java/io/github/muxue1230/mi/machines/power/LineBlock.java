@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.machines.power;
 
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.core.block.BlockProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +10,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -22,10 +25,28 @@ import org.jetbrains.annotations.Nullable;
  * 放置和破坏时让网络失效重建，运行时不扫描。
  */
 public class LineBlock extends ServiceBlock {
-    private static final VoxelShape CABLE = Block.box(5, 5, 5, 11, 11, 11);
-    private static final VoxelShape SHAFT_X = Block.box(0, 6, 6, 16, 10, 10);
-    private static final VoxelShape SHAFT_Y = Block.box(6, 0, 6, 10, 16, 10);
-    private static final VoxelShape SHAFT_Z = Block.box(6, 6, 0, 10, 10, 16);
+    private static final BlockProfile SHAFT = BlockProfile.pillar(BlockProfile.union(
+            box(6, 0, 6, 10, 16, 10), box(5, 7, 5, 11, 9, 11)));
+    private static final BlockProfile[] CABLES = {cable(6), cable(5), cable(4), cable(3)};
+    private final BlockProfile profile;
+
+    private static BlockProfile cable(int inset) {
+        return BlockProfile.connections(box(inset, inset, inset, 16 - inset, 16 - inset, 16 - inset), arm(inset));
+    }
+
+    protected static VoxelShape arm(int inset) {
+        return box(inset, inset, 0, 16 - inset, 16 - inset, inset);
+    }
+
+    protected static int inset(@Nullable VoltageTier tier) {
+        if (tier == null) return 4; // insulated heat pipe
+        return switch (tier) {
+            case LV -> 6;
+            case MV, HV -> 5;
+            case EHV -> 4;
+            case UHV -> 3;
+        };
+    }
 
     private final EnergyMedium medium;
     private final @Nullable VoltageTier tier;
@@ -36,6 +57,7 @@ public class LineBlock extends ServiceBlock {
         super(properties);
         this.medium = medium;
         this.tier = tier;
+        this.profile = isShaft() ? SHAFT : CABLES[6 - inset(tier)];
         this.ohmPerBlock = ohmPerBlock;
         BlockState s = stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.Y).setValue(BlockStateProperties.POWERED, false);
         for (var p : SIDES.values()) s = s.setValue(p, false);
@@ -105,18 +127,19 @@ public class LineBlock extends ServiceBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
-        return RotatedPillarBlock.rotatePillar(state, rotation);
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return isShaft() ? RotatedPillarBlock.rotatePillar(state, rotation)
+                : BlockProfile.transformConnections(state, rotation, Mirror.NONE);
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return isShaft() ? state : BlockProfile.transformConnections(state, Rotation.NONE, mirror);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        if (!isShaft()) return CABLE;
-        return switch (state.getValue(BlockStateProperties.AXIS)) {
-            case X -> SHAFT_X;
-            case Y -> SHAFT_Y;
-            case Z -> SHAFT_Z;
-        };
+        return profile.shape(state);
     }
 
     @Override

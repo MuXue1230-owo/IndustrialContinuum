@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "data": "mi:block/data_cable_data",
+    "particle": "mi:block/data_cable_data"
+  },
+  "elements": [
+    {
+      "from": [6, 6, 0],
+      "to": [10, 10, 5],
+      "faces": {
+        "north": { "texture": "#data" },
+        "east": { "texture": "#data" },
+        "south": { "texture": "#data" },
+        "west": { "texture": "#data" },
+        "up": { "texture": "#data" },
+        "down": { "texture": "#data" }
+      }
+    }
+  ]
+}

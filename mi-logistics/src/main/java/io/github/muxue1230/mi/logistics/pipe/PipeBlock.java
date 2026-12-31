@@ -1,11 +1,14 @@
 package io.github.muxue1230.mi.logistics.pipe;
 
 import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.core.block.BlockProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -18,7 +21,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 耐火内衬管耐腐蚀。
  */
 public class PipeBlock extends Block {
-    private static final VoxelShape SHAPE = Block.box(4, 4, 4, 12, 12, 12);
+    private static final BlockProfile SHAPE = BlockProfile.connections(box(5, 5, 5, 11, 11, 11),
+            BlockProfile.union(box(5, 5, 0, 11, 11, 5), box(4, 4, 0, 12, 12, 1)));
     /** 六个方向的外观连接（纯外观：网络连通按方块类型判断，不读这些属性）。 */
     public static final java.util.Map<net.minecraft.core.Direction, net.minecraft.world.level.block.state.properties.BooleanProperty> SIDES =
             net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
@@ -104,7 +108,17 @@ public class PipeBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPE;
+        return SHAPE.shape(state);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return BlockProfile.transformConnections(state, rotation, Mirror.NONE);
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return BlockProfile.transformConnections(state, Rotation.NONE, mirror);
     }
 
     @Override

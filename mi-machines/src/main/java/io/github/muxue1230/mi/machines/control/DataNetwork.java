@@ -69,7 +69,11 @@ public final class DataNetwork {
 
         public boolean connected(ServerLevel level) {
             for (var n : links) {
-                if (!level.isLoaded(n.pos) || level.getBlockState(n.pos) != n.state) return false;
+                if (!level.isLoaded(n.pos)) return false;
+                var current = level.getBlockState(n.pos);
+                // Attaching another instrument changes the visible cable arms, not this route.
+                if (current != n.state && !(n.state.getBlock() instanceof DataCableBlock && current.is(n.state.getBlock())))
+                    return false;
                 if (n.radio && !n.pos.equals(MicrowaveRelayBlock.peer(level, n.previous.pos, n.previous.state)))
                     return false;
             }
