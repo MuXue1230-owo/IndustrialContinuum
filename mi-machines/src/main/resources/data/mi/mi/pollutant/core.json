@@ -61,6 +61,18 @@
     "mi:fuel_oil": {
       "water": 15
     },
+    "mi:lubricating_oil": {
+      "water": 15
+    },
+    "mi:zinc_slurry": {
+      "water": 15
+    },
+    "mi:zinc_leachate": {
+      "water": 15
+    },
+    "mi:zinc_solution": {
+      "water": 10
+    },
     "mi:heavy_oil": {
       "water": 15
     },

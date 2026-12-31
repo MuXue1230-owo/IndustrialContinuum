@@ -1,0 +1,74 @@
+{
+  "kind": "fixed",
+  "controller": "mi:solvent_extractor_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "S": "mi:steel_frame",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    },
+    "G": "mi:industrial_glass",
+    "A": "mi:agitator"
+  },
+  "layers": [
+    {
+      "rows": [
+        "SCS",
+        "CCC",
+        "SCS"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "PAP",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CGC",
+        "GAG",
+        "CGC"
+      ]
+    },
+    {
+      "rows": [
+        "CGC",
+        "GAG",
+        "CGC"
+      ]
+    },
+    {
+      "rows": [
+        "CPC",
+        "PCP",
+        "CPC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 0,
+      "max": 4
+    },
+    "fluid": {
+      "min": 0,
+      "max": 6
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:solvent_extractor",
+    "tick_interval": 4
+  }
+}

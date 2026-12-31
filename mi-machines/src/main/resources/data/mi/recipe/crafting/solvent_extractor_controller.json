@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "ABA",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "A": {
+      "item": "mi:agitator"
+    },
+    "P": {
+      "item": "mi:stainless_steel_fluid_pipe"
+    },
+    "B": {
+      "item": "mi:control_board"
+    },
+    "G": {
+      "item": "mi:industrial_glass"
+    }
+  },
+  "result": {
+    "id": "mi:solvent_extractor_controller",
+    "count": 1
+  }
+}

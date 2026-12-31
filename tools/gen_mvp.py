@@ -309,19 +309,21 @@ for l, props in LIQ.items():
 OPS = {"turning": "mi:lathe", "milling": "mi:milling_machine", "drilling": "mi:drill_press", "grinding": "mi:grinder"}
 structure("machining_center", {
     "kind": "fixed", "controller": "mi:machining_center_controller",
-    "keys": {"C": "mi:machine_casing", "F": "mi:steel_frame", "P": port(["item", "fluid", "energy"]), "W": WINDOW,
+    "keys": {"C": "mi:machine_casing", "F": "mi:steel_frame", "P": port(["item", "fluid", "energy", "maintenance"]), "W": WINDOW,
              "1": {"slot": "station_1"}, "2": {"slot": "station_2"}, "3": {"slot": "station_3"}, "4": {"slot": "station_4"}},
     "slots": {f"station_{i}": {"modules": list(OPS.values()) + ["mi:five_axis_spindle"], "required": False} for i in range(1, 5)},
     "layers": [{"rows": ["CCCCC"] * 5},
-               {"rows": ["PP@PP", "W1.2W", "W...W", "W3.4W", "CCPCC"]},
+               {"rows": ["PP@PP", "W1.2W", "W...W", "W3.4W", "CPPPC"]},
                {"rows": ["FWWWF", "W...W", "W...W", "W...W", "FWWWF"]},
                {"rows": ["CCCCC", "CWWWC", "CWWWC", "CWWWC", "CCCCC"]}],
-    "ports": {"item": {"min": 2, "max": 4}, "fluid": {"min": 0, "max": 1}, "energy": {"min": 1, "max": 1}},
+    "ports": {"item": {"min": 2, "max": 4}, "fluid": {"min": 0, "max": 2}, "energy": {"min": 1, "max": 1},
+              "maintenance": {"min": 0, "max": 1}},
     "logic": "mi:machining_center",
     "parameters": {"process": "mi:machining_center", "station_power": 6000,
                    "wear": [{"part": "tool", "life": 500, "per": "batch", "replace": {"item": "mi:hss_tool", "count": 1,
                        "alternatives": [{"item": "mi:carbon_tool_steel_tool", "life": 0.25, "treated": True},
-                                        {"item": "mi:carbide_tool", "life": 3.0}]}}]}})
+                                        {"item": "mi:carbide_tool", "life": 3.0}]},
+                        "swap": {"hot": True, "seconds": 2, "scrap": "mi:worn_machining_tool", "scrap_count": 1}}]}})
 
 
 def machining(name, items_in, items_out, ops, scrap="mi:steel_scrap"):
@@ -722,6 +724,57 @@ recipe("flotation", "nonferrous_scrap_eddy", [("mi:nonferrous_scrap", 4)], [],
 for m, t in (("iron", 1600), ("steel", 1600), ("pig_iron", 1250)):
     recipe("electric_arc_furnace", f"{m}_scrap", [(f"mi:{m}_scrap", 9)], [], [("mi:slag", 1, 1, True), ("mi:eaf_dust", 1, 0.5, True)],
            [(f"mi:molten_{m}", 1296, t)], duration=800, energy=("electric", 600000))
+# 二次资源线。入口和出口全部走普通端口，副产物独立时能直接把回水、回酸接回上游。
+def separation_vessel(name, rows, keys, item_min, fluid_min, stages=0):
+    params = {"process": f"mi:{name}", "tick_interval": 4}
+    if stages:
+        params.update(residence_stages=stages, relief_pressure_bar=20)
+    structure(name, {
+        "kind": "fixed", "controller": f"mi:{name}_controller",
+        "keys": {"C": "mi:machine_casing", "S": "mi:steel_frame", "P": port(["item", "fluid", "energy"]), **keys},
+        "layers": [{"rows": layer} for layer in rows],
+        "ports": {"item": {"min": item_min, "max": 4}, "fluid": {"min": fluid_min, "max": 6},
+                  "energy": {"min": 1, "max": 1}},
+        "logic": "mi:process_machine", "parameters": params})
+
+
+separation_vessel("gas_liquid_separator", [
+    ["SCS", "CCC", "SCS"], ["P@P", "PXP", "CPC"], ["CGC", "PGP", "CPC"]],
+    {"G": "mi:industrial_glass", "X": "mi:cooling_coil"}, 0, 3, stages=2)
+separation_vessel("filter_press", [
+    ["SCCCS", "CCCCC", "SCCCS"], ["PP@PP", "SFFFS", "CPPPC"], ["SSSSS", "CFFFC", "SSSSS"]],
+    {"F": "mi:industrial_glass"}, 1, 1)
+separation_vessel("solvent_extractor", [
+    ["SCS", "CCC", "SCS"], ["P@P", "PAP", "CPC"], ["CGC", "GAG", "CGC"],
+    ["CGC", "GAG", "CGC"], ["CPC", "PCP", "CPC"]],
+    {"G": "mi:industrial_glass", "A": "mi:agitator"}, 0, 4)
+separation_vessel("crystallizer", [
+    ["SCS", "CCC", "CCC", "SCS"], ["P@P", "PXP", "GXG", "CPC"], ["CPC", "CGC", "PGP", "CPC"]],
+    {"G": "mi:industrial_glass", "X": "mi:cooling_coil"}, 1, 3)
+
+recipe("gas_liquid_separator", "wet_gas", [],
+       [("mi:refinery_gas", 1000), ("minecraft:water", 500, {"max_temperature": 25})], [],
+       [("mi:fuel_gas", 750, 30, False, 3), ("mi:naphtha", 25, 25), ("minecraft:water", 500, 45, True)],
+       duration=80, energy=("electric", 8000), conditions={"min_pressure": 4})
+recipe("gas_liquid_separator", "break_emulsion", [], [("mi:cutting_fluid", 1000)], [("mi:sludge", 1)],
+       [("mi:lubricating_oil", 40, 40), ("minecraft:water", 800, 40, True)], duration=120, energy=("electric", 6000))
+recipe("solvent_extractor", "base_oil", [], [("mi:heavy_oil", 500), ("mi:naphtha", 50)], [],
+       [("mi:lubricating_oil", 300, 40), ("mi:fuel_oil", 100, 60, True)], duration=160, energy=("electric", 12000))
+recipe("filter_press", "dewater", [("mi:sludge", 4)], [], [("mi:slag_powder", 1)],
+       [("minecraft:water", 200, 25)], duration=120, energy=("electric", 4000))
+
+# 新增的老设备配方排在已有 PLC 数字索引之后。
+recipe("chemical_reactor", "dust_leach", [("mi:eaf_dust", 8)], [("mi:sulfuric_acid", 500), ("minecraft:water", 500)], [],
+       [("mi:zinc_slurry", 1000, 60)], duration=200, energy=("electric", 8000), conditions={"capabilities": STIR}, priority=-101)
+recipe("filter_press", "zinc", [], [("mi:zinc_slurry", 1000)], [("mi:slag", 2, 1, True)],
+       [("mi:zinc_leachate", 900, 45)], duration=100, energy=("electric", 6000))
+recipe("solvent_extractor", "zinc", [], [("mi:zinc_leachate", 900), ("mi:flotation_reagent", 100)], [("mi:sludge", 1)],
+       [("mi:zinc_solution", 600, 40), ("mi:sulfuric_acid", 200, 35, True)], duration=160, energy=("electric", 14000))
+recipe("crystallizer", "zinc", [], [("mi:zinc_solution", 600), ("mi:brine", 500, {"max_temperature": 0})],
+       [("mi:zinc_crystals", 5)], [("mi:brine", 500, 25, True)], duration=200, energy=("electric", 12000))
+recipe("electrolysis", "zinc_crystals", [("mi:zinc_crystals", 5)], [("minecraft:water", 500)],
+       [("mi:zinc_ingot", 5)], [], duration=800, energy=("electric", 24000), purity="high", priority=-100)
+
 # 锌回收：电弧炉化废钢时锌（镀锌层）进烟尘，酸浸后得锌粉
 recipe("chemical_reactor", "eaf_dust_zinc", [("mi:eaf_dust", 4)], [("mi:sulfuric_acid", 250)],
        [("mi:zinc_dust", 2), ("mi:slag", 1, 1, True)], duration=200, energy=("electric", 6000), conditions={"capabilities": HEAT})
@@ -910,6 +963,10 @@ structure("battery_bank", {
 
 LIQ4 = {"trichlorosilane": {"density": 1340, "specific_heat": 960, "hazardous": True, "corrosive": True},
         "photoresist": {"density": 1050, "specific_heat": 2000, "hazardous": True},
+        "zinc_slurry": {"density": 1360, "specific_heat": 2910, "corrosive": True},
+        "zinc_leachate": {"density": 1170, "specific_heat": 3560, "corrosive": True},
+        "zinc_solution": {"density": 1110, "specific_heat": 3710},
+        "lubricating_oil": {"density": 870, "specific_heat": 1950},
         "cutting_fluid": {"density": 1000, "specific_heat": 3900},
         "seawater": {"density": 1025, "specific_heat": 3990}}
 for l, props in LIQ4.items():
@@ -1066,6 +1123,8 @@ write("mi/pollutant/core.json", {
         "mi:butadiene": {"air": 30}, "mi:hydrogen": {},
         "mi:sulfuric_acid": {"water": 20}, "mi:caustic_soda": {"water": 20}, "mi:cutting_fluid": {"water": 8},
         "mi:crude_oil": {"water": 15}, "mi:naphtha": {"water": 12}, "mi:diesel": {"water": 12}, "mi:fuel_oil": {"water": 15},
+        "mi:lubricating_oil": {"water": 15}, "mi:zinc_slurry": {"water": 15},
+        "mi:zinc_leachate": {"water": 15}, "mi:zinc_solution": {"water": 10},
         "mi:heavy_oil": {"water": 15}, "mi:light_oil_mix": {"water": 12}, "mi:coal_tar": {"water": 15},
         "mi:titanium_tetrachloride": {"water": 30}, "mi:trichlorosilane": {"water": 30}, "mi:photoresist": {"water": 20},
         "mi:vanadium_electrolyte": {"water": 25}, "mi:flotation_reagent": {"water": 10}, "mi:pine_oil": {"water": 5},

@@ -1,0 +1,62 @@
+{
+  "name": "Filter Press",
+  "icon": "mi:filter_press_controller",
+  "category": "mi:facilities",
+  "sortnum": 59,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:filter_press_controller",
+      "title": "Filter Press",
+      "link_recipe": false,
+      "text": "Collect filtered liquid and press cake separately. When treating zinc slurry, keep the slag outlet clear or the liquor will stop as well."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Filter Press",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:filter_press_controller[facing=south]",
+          "C": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "BCCCB",
+            "AAAAA"
+          ],
+          [
+            "BBBBB",
+            "ACCCA",
+            "BB0BB"
+          ],
+          [
+            "ABBBA",
+            "BBBBB",
+            "ABBBA"
+          ]
+        ]
+      },
+      "text": "Swap the shown casing for ports where needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)First run$()$(br)Use an agitated chemical reactor to leach eight portions of electric arc furnace dust with 500 mB each of acid and water. Keep heating off or pin the slurry recipe so the simpler route does not take the dust first.$(br2)Pump the whole bucket of slurry through this press. Send 900 mB leachate to the extraction column. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Collect two slag from a byproduct port. Four sludge from treatment can also be pressed into one slag powder and 200 mB water."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A water-treatment line can also send sludge here for dewatering.$(li)Structure: 5×3×3 (W×D×H); controller: Filter Press Controller$(li)Ports: Item 0–4, Fluid 0–6, Energy 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Sludge ×4 → Slag Powder ×1 + Water 200 mB (6 s, 4 kW electric)$(li)Zinc Slurry 1000 mB → Slag ×2 + Zinc Leachate 900 mB (5 s, 6 kW electric)"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:solvent_extractor",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:heavy_oil",
+      "amount": 500
+    },
+    {
+      "fluid": "mi:naphtha",
+      "amount": 50
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:lubricating_oil",
+      "amount": 300,
+      "temperature": 40,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:fuel_oil",
+      "amount": 100,
+      "temperature": 60,
+      "byproduct": true
+    }
+  ],
+  "duration": 160,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  }
+}

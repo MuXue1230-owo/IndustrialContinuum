@@ -33,16 +33,22 @@ public final class JobShop<R> {
 
         /** Optional measurements move with the piece through machine changes and the rack. */
         default @Nullable ProductionLot openedLot() { return null; }
+        default @Nullable Supplies openedSupplies() { return null; }
 
         default void advance(R recipe, @Nullable ProductionLot lot, int ticks) {}
 
         default boolean emit(R recipe, @Nullable ProductionLot lot) { return emit(recipe); }
+        default boolean emit(R recipe, @Nullable ProductionLot lot, @Nullable Supplies supplies) {
+            return emit(recipe, lot);
+        }
 
         /** 给 working 台正在加工的机床供能 dt tick。@return 是否够 */
         boolean power(int working, int dt);
     }
 
     public record Op(String type, int ticks) {}
+    /** Metered at admission, independent of the optional production-quality service. */
+    public record Supplies(boolean cooled, boolean lubricated) {}
 
     static final class Piece<R> {
         final R recipe;
@@ -50,6 +56,7 @@ public final class JobShop<R> {
         int op;
         int progress;
         @Nullable ProductionLot lot;
+        @Nullable Supplies supplies;
 
         Piece(R recipe) {
             this.recipe = recipe;
@@ -139,7 +146,7 @@ public final class JobShop<R> {
                 if (p == null) continue;
                 List<Op> ops = env.ops(p.recipe);
                 if (p.op >= ops.size()) {
-                    if (env.emit(p.recipe, p.lot)) {
+                    if (env.emit(p.recipe, p.lot, p.supplies)) {
                         list.set(i, null);
                         completed++;
                         changed = true;
@@ -158,7 +165,7 @@ public final class JobShop<R> {
             Piece<R> p = it.next();
             List<Op> ops = env.ops(p.recipe);
             if (p.op >= ops.size()) {
-                if (env.emit(p.recipe, p.lot)) {
+                if (env.emit(p.recipe, p.lot, p.supplies)) {
                     it.remove();
                     completed++;
                     changed = true;
@@ -177,6 +184,7 @@ public final class JobShop<R> {
                 if (r == null) break;
                 Piece<R> piece = new Piece<>(r);
                 piece.lot = env.openedLot();
+                piece.supplies = env.openedSupplies();
                 list.set(i, piece);
                 changed = true;
             }
@@ -217,6 +225,10 @@ public final class JobShop<R> {
         t.putInt("op", p.op);
         t.putInt("progress", p.progress);
         if (p.lot != null) p.lot.save(t);
+        if (p.supplies != null) {
+            t.putBoolean("cooled", p.supplies.cooled());
+            t.putBoolean("lubricated", p.supplies.lubricated());
+        }
         t.putString("machine", machine);
         t.putInt("slot", slot);
         return t;
@@ -234,6 +246,8 @@ public final class JobShop<R> {
             p.op = c.getInt("op");
             p.progress = c.getInt("progress");
             p.lot = ProductionLot.load(c);
+            if (c.contains("cooled")) p.supplies = new Supplies(c.getBoolean("cooled"), c.getBoolean("lubricated"));
+            else if (c.contains("workpiece")) p.supplies = new Supplies(c.getCompound("workpiece").getBoolean("cooled"), false);
             List<Piece<R>> l = machines.get(c.getString("machine"));
             int slot = c.getInt("slot");
             if (l != null && slot >= 0 && slot < l.size() && l.get(slot) == null) l.set(slot, p);

@@ -61,6 +61,7 @@ ERAS = {
     3: ["crystal_puller_controller", "wafer_fab_controller", "battery_bank_controller"],
     4: ["gas_turbine_controller", "heat_recovery_boiler_controller", "precision_casting_controller", "flow_battery_controller",
         "air_separation_unit_controller", "continuous_reactor_controller",
+        "gas_liquid_separator_controller", "filter_press_controller", "solvent_extractor_controller", "crystallizer_controller",
         "ehv_substation_controller", "cubic_press_controller", "reverse_engineering_lab_controller"],
 }
 # 规格 8.1 的反向检查：第 N 轮里这些必须不可达（岩棉、金刚石线锯、铂铑热电偶这三道门槛，CI 用 --strict 检查）

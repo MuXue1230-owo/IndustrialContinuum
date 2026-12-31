@@ -1,0 +1,63 @@
+{
+  "kind": "fixed",
+  "controller": "mi:crystallizer_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "S": "mi:steel_frame",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    },
+    "G": "mi:industrial_glass",
+    "X": "mi:cooling_coil"
+  },
+  "layers": [
+    {
+      "rows": [
+        "SCS",
+        "CCC",
+        "CCC",
+        "SCS"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "PXP",
+        "GXG",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CPC",
+        "CGC",
+        "PGP",
+        "CPC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 0,
+      "max": 4
+    },
+    "fluid": {
+      "min": 0,
+      "max": 6
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:crystallizer",
+    "tick_interval": 4
+  }
+}

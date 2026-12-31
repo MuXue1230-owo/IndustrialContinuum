@@ -1,0 +1,69 @@
+{
+  "name": "溶剂萃取塔",
+  "icon": "mi:solvent_extractor_controller",
+  "category": "mi:facilities",
+  "sortnum": 60,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:solvent_extractor_controller",
+      "title": "溶剂萃取塔",
+      "link_recipe": false,
+      "text": "用浮选药剂从浸出液中萃取锌，并回收酸供下一次浸出。换用重油和石脑油可制取加工中心的润滑油。两条线最好分开，也可以锁定配方。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "溶剂萃取塔",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:solvent_extractor_controller[facing=south]",
+          "C": "mi:agitator",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BDB",
+            "DCD",
+            "BDB"
+          ],
+          [
+            "BDB",
+            "DCD",
+            "BDB"
+          ],
+          [
+            "BBB",
+            "BCB",
+            "B0B"
+          ],
+          [
+            "ABA",
+            "BBB",
+            "ABA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)首次试车$()$(br)按份送入 900 mB 锌浸出液和 100 mB 浮选药剂。收集 600 mB 净化锌液、200 mB 回收硫酸和一份污泥。把酸送回浸出入口，下一轮再补 300 mB 新酸。$(br2)加工中心需要润滑油时可换用 500 mB 重油和 50 mB 石脑油。收取 300 mB 润滑油，另将 100 mB 燃料油送往燃烧设备。两路出口不要并管。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)结构：3×3×5（宽×深×高）；控制器：溶剂萃取塔控制器$(li)端口：物品 0–4，流体 0–6，能源 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)重油 500 mB + 石脑油 50 mB → 润滑油 300 mB + 燃料油 100 mB（8 s，12 kW 电）$(li)锌浸出液 900 mB + 浮选药剂 100 mB → 污泥 ×1 + 净化锌液 600 mB + 硫酸 200 mB（8 s，14 kW 电）"
+    }
+  ]
+}

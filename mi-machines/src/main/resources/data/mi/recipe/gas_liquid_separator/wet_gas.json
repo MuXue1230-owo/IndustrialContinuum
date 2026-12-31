@@ -1,0 +1,44 @@
+{
+  "type": "mi:process",
+  "process": "mi:gas_liquid_separator",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:refinery_gas",
+      "amount": 1000
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 500,
+      "max_temperature": 25
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:fuel_gas",
+      "amount": 750,
+      "temperature": 30,
+      "byproduct": false,
+      "pressure_bar": 3
+    },
+    {
+      "fluid": "mi:naphtha",
+      "amount": 25,
+      "temperature": 25,
+      "byproduct": false
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 500,
+      "temperature": 45,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_pressure": 4
+  },
+  "duration": 80,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 8000
+  }
+}

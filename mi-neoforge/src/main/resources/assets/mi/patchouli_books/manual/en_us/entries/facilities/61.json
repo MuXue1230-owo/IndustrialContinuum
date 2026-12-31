@@ -1,0 +1,66 @@
+{
+  "name": "Cooling Crystallizer",
+  "icon": "mi:crystallizer_controller",
+  "category": "mi:facilities",
+  "sortnum": 61,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:crystallizer_controller",
+      "title": "Cooling Crystallizer",
+      "link_recipe": false,
+      "text": "Bring chilled brine and purified zinc solution to separate inlets. Supply power, collect the crystals for electrowinning and recirculate the brine through your heat pump."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Cooling Crystallizer",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:crystallizer_controller[facing=south]",
+          "C": "mi:cooling_coil",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BDB",
+            "BDB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "DCD",
+            "BCB",
+            "B0B"
+          ],
+          [
+            "ABA",
+            "BBB",
+            "BBB",
+            "ABA"
+          ]
+        ]
+      },
+      "text": "Swap the shown casing for ports where needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)First run$()$(br)Chill brine to 0 °C or below. Pipe 500 mB into one inlet and 600 mB of purified zinc solution into another. If the machine waits for feed despite two full tanks, press D and check the inlet temperature."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "After 200 ticks, send all five crystals to the electrolysis plant with 500 mB water for five high-purity zinc ingots. Return 500 mB brine at 25 °C to the heat pump."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Structure: 3×4×3 (W×D×H); controller: Cooling Crystallizer Controller$(li)Ports: Item 0–4, Fluid 0–6, Energy 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Purified Zinc Solution 600 mB + Brine 500 mB (≤0 °C) → Zinc Sulfate Crystals ×5 + Brine 500 mB (10 s, 12 kW electric)"
+    }
+  ]
+}

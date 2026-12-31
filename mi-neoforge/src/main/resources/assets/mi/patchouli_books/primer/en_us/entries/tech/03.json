@@ -67,6 +67,22 @@
     {
       "type": "patchouli:text",
       "text": "$(li)Fit an agitator and cooling coil for polyethylene or rubber. Each charge returns one spent catalyst. Regenerate four spent charges with 200 mB hydrogen in an ordinary stirred chemical reactor. You get three fresh charges back, so add one for every four used."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Commissioning a dust recovery line$()$(li)Fit an agitator to a chemical reactor. Feed eight portions of arc furnace dust and half a bucket each of sulfuric acid and water for a bucket of zinc slurry. If a heating jacket is installed too, press D to pin the slurry recipe. The heated route still produces zinc dust directly."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Press the slurry into 900 mB leachate and two slag. Add 100 mB flotation reagent at the extraction column. Send 600 mB purified solution to crystallization, return 200 mB acid to leaching and collect sludge for a separate press. Supply 500 mB brine at or below 0 °C to the crystallizer. Chill the return for reuse. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Feed five zinc sulfate crystals and 500 mB water to electrolysis for five high-purity zinc ingots.$(li)On a separate extraction line, 500 mB heavy oil and 50 mB naphtha give 300 mB lubricating oil and 100 mB fuel oil. The machining center accepts two optional feeds per workpiece. Oil alone (10 mB) saves a quarter of normal wear, cutting fluid alone (50 mB) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "saves half and both save three quarters. The machine meters both at admission. Adding oil during an output jam only benefits later work."
     }
   ]
 }

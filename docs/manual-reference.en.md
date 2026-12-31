@@ -266,6 +266,7 @@ Splits brine into caustic soda, chlorine and hydrogen, and refines crude copper 
 | Copper Ingot ×1 + Sulfuric Acid 10 mB | Copper Ingot ×1 | 30 s | 16 kW electric | — |
 | Gallium Slag ×4 + Caustic Soda Solution 250 mB | Gallium ×1 | 20 s | 16 kW electric | — |
 | Nickel Concentrate ×2 + Sulfuric Acid 100 mB | Nickel Ingot ×1 | 20 s | 18 kW electric | — |
+| Zinc Sulfate Crystals ×5 + Water 500 mB | Zinc Ingot ×5 | 40 s | 24 kW electric | — |
 | Zinc Calcine ×2 + Sulfuric Acid 100 mB | Zinc Ingot ×1 | 20 s | 16 kW electric | — |
 
 ## Alumina Refinery
@@ -326,7 +327,7 @@ The last machine on the rolling line; it coils finished wire and pipe. A line th
 Turns plate and rod into gears, bearings, shafts and pump casings with lathe, mill, drill and grinder modules. Different parts need different module combinations. Tools wear, so check their life before a long run, and send used cutting fluid to water treatment.
 
 - Structure: 5×5×4 (W×D×H); controller: Machining Center Controller
-- Ports: Item 0–4, Fluid 0–1, Energy 1–1, Maintenance 0–1
+- Ports: Item 0–4, Fluid 0–2, Energy 1–1, Maintenance 0–1
 - 4 module slot(s): Drill Press, Five-Axis Spindle, Grinder, Lathe, Milling Machine
 - Wear part: High-Speed Steel Tool ×1, lasts 500 batches
 
@@ -503,6 +504,7 @@ The general-purpose vessel of the chemical industry: ammonia, flotation reagent,
 | Naphtha 1000 mB + Low-Pressure Steam 500 mB | Butadiene 300 mB @12 bar + Fuel Gas 400 mB | 15 s | 12 kW electric | heating jacket |
 | Polyethylene Pellets ×2 + Copper Plate ×1 + Sulfuric Acid 50 mB | Circuit Board ×2 | 10 s | 4 kW electric | agitator |
 | Heavy Oil 100 mB + Water 900 mB | Cutting Fluid 1000 mB | 5 s | 4 kW electric | agitator |
+| Arc Furnace Dust ×8 + Sulfuric Acid 500 mB + Water 500 mB | Zinc Slurry 1000 mB | 10 s | 8 kW electric | agitator |
 | Arc Furnace Dust ×8 + Technical Dossier (Recirculating leach) (not consumed) ×1 + Sulfuric Acid 450 mB | Zinc Dust ×4 + Slag ×2 | 18 s | 7 kW electric | heating jacket |
 | Arc Furnace Dust ×8 + Technical Dossier (Low-acid leach) (not consumed) ×1 + Sulfuric Acid 350 mB | Zinc Dust ×4 + Slag ×2 | 20 s | 6 kW electric | heating jacket |
 | Arc Furnace Dust ×8 + Technical Dossier (Fast recovery) (not consumed) ×1 + Sulfuric Acid 500 mB | Zinc Dust ×4 + Slag ×2 | 14 s | 9 kW electric | heating jacket |
@@ -929,6 +931,53 @@ Stagger up to four charges of the same recipe. A heating jacket supports ammonia
 | Gypsum ×1 + Ammonia 250 mB + Oxygen 200 mB + Water 100 mB | Mineral Fertilizer ×6 | 6 s | 9 kW electric | agitator |
 | Polymerization Catalyst ×1 + Ethylene 2000 mB | Polyethylene Pellets ×16 + Spent Polymerization Catalyst ×1 | 28 s | 16 kW electric | ≥10 bar, agitator, cooling coil |
 | Polymerization Catalyst ×1 + Butadiene 1000 mB | Synthetic Rubber ×12 + Spent Polymerization Catalyst ×1 | 28 s | 16 kW electric | ≥8 bar, agitator, cooling coil |
+
+## Gas–Liquid Separator
+
+After compression, cool the refinery gas and collect the condensed naphtha. Keep the dry gas, liquid product and cooling-water return in separate tanks. A second recipe splits cutting emulsion into recovered oil, water and sludge.
+
+- Structure: 3×3×3 (W×D×H); controller: Gas–Liquid Separator Controller
+- Ports: Item 0–4, Fluid 0–6, Energy 1–1
+
+| Input | Output | Time | Energy | Conditions |
+|---|---|---|---|---|
+| Cutting Fluid 1000 mB | Sludge ×1 + Lubricating Oil 40 mB + Water 800 mB | 6 s | 6 kW electric | — |
+| Refinery Gas 1000 mB + Water 500 mB (≤25 °C) | Fuel Gas 750 mB @3 bar + Naphtha 25 mB + Water 500 mB | 4 s | 8 kW electric | ≥4 bar |
+
+## Filter Press
+
+Collect filtered liquid and press cake separately. When treating zinc slurry, keep the slag outlet clear or the liquor will stop as well. A water-treatment line can also send sludge here for dewatering.
+
+- Structure: 5×3×3 (W×D×H); controller: Filter Press Controller
+- Ports: Item 0–4, Fluid 0–6, Energy 1–1
+
+| Input | Output | Time | Energy | Conditions |
+|---|---|---|---|---|
+| Sludge ×4 | Slag Powder ×1 + Water 200 mB | 6 s | 4 kW electric | — |
+| Zinc Slurry 1000 mB | Slag ×2 + Zinc Leachate 900 mB | 5 s | 6 kW electric | — |
+
+## Solvent Extraction Column
+
+Separate the zinc liquor using flotation reagent and recover acid for the next leach. A heavy oil and naphtha feed produces lubricant for machining centres. Keep the two lines separate or pin the intended recipe.
+
+- Structure: 3×3×5 (W×D×H); controller: Solvent Extraction Column Controller
+- Ports: Item 0–4, Fluid 0–6, Energy 1–1
+
+| Input | Output | Time | Energy | Conditions |
+|---|---|---|---|---|
+| Heavy Oil 500 mB + Naphtha 50 mB | Lubricating Oil 300 mB + Fuel Oil 100 mB | 8 s | 12 kW electric | — |
+| Zinc Leachate 900 mB + Flotation Reagent 100 mB | Sludge ×1 + Purified Zinc Solution 600 mB + Sulfuric Acid 200 mB | 8 s | 14 kW electric | — |
+
+## Cooling Crystallizer
+
+Bring chilled brine and purified zinc solution to separate inlets. Supply power, collect the crystals for electrowinning and recirculate the brine through your heat pump.
+
+- Structure: 3×4×3 (W×D×H); controller: Cooling Crystallizer Controller
+- Ports: Item 0–4, Fluid 0–6, Energy 1–1
+
+| Input | Output | Time | Energy | Conditions |
+|---|---|---|---|---|
+| Purified Zinc Solution 600 mB + Brine 500 mB (≤0 °C) | Zinc Sulfate Crystals ×5 + Brine 500 mB | 10 s | 12 kW electric | — |
 
 ## Hand Crusher (single block)
 

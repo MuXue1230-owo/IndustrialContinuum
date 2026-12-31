@@ -230,6 +230,22 @@ Feed compressed air at 6–20 bar and brine at −5 °C or colder. Give nitrogen
 
 Stagger up to four charges of the same recipe. A heating jacket supports ammonia and silicon, an agitator with a cooling coil handles polymers. Stop the feed and let the line drain before changing chemistry.
 
+## Gas–Liquid Separator
+
+After compression, cool the refinery gas and collect the condensed naphtha. Keep the dry gas, liquid product and cooling-water return in separate tanks. A second recipe splits cutting emulsion into recovered oil, water and sludge.
+
+## Filter Press
+
+Collect filtered liquid and press cake separately. When treating zinc slurry, keep the slag outlet clear or the liquor will stop as well. A water-treatment line can also send sludge here for dewatering.
+
+## Solvent Extraction Column
+
+Separate the zinc liquor using flotation reagent and recover acid for the next leach. A heavy oil and naphtha feed produces lubricant for machining centres. Keep the two lines separate or pin the intended recipe.
+
+## Cooling Crystallizer
+
+Bring chilled brine and purified zinc solution to separate inlets. Supply power, collect the crystals for electrowinning and recirculate the brine through your heat pump.
+
 ## Hand Crusher (single block)
 
 Your first machine: put ore on it and right-click the crank until it produces crushed ore. Crushed ore smelts into more ingots than raw ore, so it is worth cranking even by hand. Automate it later with the jaw crusher.

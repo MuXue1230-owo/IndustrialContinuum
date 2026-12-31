@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "PCP",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "mi:industrial_glass"
+    },
+    "C": {
+      "item": "mi:cooling_coil"
+    },
+    "P": {
+      "item": "mi:high_pressure_pipe"
+    },
+    "B": {
+      "item": "mi:control_board"
+    }
+  },
+  "result": {
+    "id": "mi:gas_liquid_separator_controller",
+    "count": 1
+  }
+}

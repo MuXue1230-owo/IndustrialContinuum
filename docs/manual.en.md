@@ -223,6 +223,12 @@ Industrial chains reward integration: 1 raw iron via crushing → flotation → 
 4. To switch products, press D, select Ports and hold the feed. When the in-process count reaches zero, reconnect the pipes and resume feeding. A PLC can write `HOLD_FEED` and read `IN_FLIGHT` and `FLOW_STAGES`. A power cut pauses the line with the contents still inside.
 5. Fit an agitator and cooling coil for polyethylene or rubber. Each charge returns one spent catalyst. Regenerate four spent charges with 200 mB hydrogen in an ordinary stirred chemical reactor. You get three fresh charges back, so add one for every four used.
 
+**Commissioning a dust recovery line**
+
+- Fit an agitator to a chemical reactor. Feed eight portions of arc furnace dust and half a bucket each of sulfuric acid and water for a bucket of zinc slurry. If a heating jacket is installed too, press D to pin the slurry recipe. The heated route still produces zinc dust directly.
+- Press the slurry into 900 mB leachate and two slag. Add 100 mB flotation reagent at the extraction column. Send 600 mB purified solution to crystallization, return 200 mB acid to leaching and collect sludge for a separate press. Supply 500 mB brine at or below 0 °C to the crystallizer. Chill the return for reuse. Feed five zinc sulfate crystals and 500 mB water to electrolysis for five high-purity zinc ingots.
+- On a separate extraction line, 500 mB heavy oil and 50 mB naphtha give 300 mB lubricating oil and 100 mB fuel oil. The machining center accepts two optional feeds per workpiece. Oil alone (10 mB) saves a quarter of normal wear, cutting fluid alone (50 mB) saves half and both save three quarters. The machine meters both at admission. Adding oil during an output jam only benefits later work.
+
 ### T3
 
 - **Direct Reduction Furnace** (3×3×6 refractory): reduces 4 iron concentrate → 3 sponge iron using 500 mB natural gas (30 kW LV + 250 mB flue gas) or 1,000 mB hydrogen (40 kW), feeding the EAF without coke; also reduces tungsten oxide to tungsten powder.

@@ -1,0 +1,34 @@
+{
+  "type": "mi:process",
+  "process": "mi:electrolysis",
+  "priority": -100,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:zinc_crystals"
+      },
+      "count": 5
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 500
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:zinc_ingot",
+        "count": 5
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 800,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 24000
+  },
+  "output_purity": "high"
+}

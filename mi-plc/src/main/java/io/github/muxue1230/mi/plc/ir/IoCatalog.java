@@ -94,7 +94,8 @@ public final class IoCatalog {
             case "YMIN", "YMAX" -> new Point(INT, true, true, Integer.MIN_VALUE, Integer.MAX_VALUE, 0);
             case "MODE" -> new Point(INT, true, true, 0, 1, 0);
             case "LAB_TEST" -> new Point(INT, true, true, 0, 30, 0);
-            case "LAB_PASS" -> Point.input(BOOL);
+            case "LAB_PASS", "LUBRICATED" -> Point.input(BOOL);
+            case "IN_FLIGHT", "FLOW_STAGES" -> Point.input(INT);
             case "LAB_RUN", "LAB_STEP", "LAB_PROBE", "LAB_VALUE", "LAB_METRIC" -> Point.input(INT);
             case "MI_EVENT", "MI_EVENT_VALUE", "MI_EVENT_ITEM", "MI_EVENT_DEPTH", "MI_EVENT_LOST" -> Point.input(INT);
             case "SP", "COIL_SP", "TOWER_SP", "SETPOINT_RPM", "EXCITATION", "OVERSPEED",

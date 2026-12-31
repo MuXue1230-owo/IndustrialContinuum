@@ -1,0 +1,58 @@
+{
+  "name": "压滤机",
+  "icon": "mi:filter_press_controller",
+  "category": "mi:facilities",
+  "sortnum": 59,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:filter_press_controller",
+      "title": "压滤机",
+      "link_recipe": false,
+      "text": "滤液和滤饼分开收集。处理含锌矿浆时，先给炉渣留好去路，否则滤液也会停。污水处理线的污泥也可送来脱水。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "压滤机",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:filter_press_controller[facing=south]",
+          "C": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "BCCCB",
+            "AAAAA"
+          ],
+          [
+            "BBBBB",
+            "ACCCA",
+            "BB0BB"
+          ],
+          [
+            "ABBBA",
+            "BBBBB",
+            "ABBBA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)首次试车$()$(br)给普通反应釜装搅拌器，送入八份电弧炉烟尘、500 mB 硫酸和 500 mB 水。拆下加热夹套或锁定矿浆配方，防止旧配方抢料。$(br2)将一桶含锌矿浆送进压滤机。把 900 mB 浸出液接到萃取塔，物品副产物口应收到两份炉渣。也可送入四份污泥，压出一份矿渣粉和 200 mB 水。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)结构：5×3×3（宽×深×高）；控制器：压滤机控制器$(li)端口：物品 0–4，流体 0–6，能源 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)污泥 ×4 → 矿渣粉 ×1 + 水 200 mB（6 s，4 kW 电）$(li)含锌矿浆 1000 mB → 炉渣 ×2 + 锌浸出液 900 mB（5 s，6 kW 电）"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "name": "Solvent Extraction Column",
+  "icon": "mi:solvent_extractor_controller",
+  "category": "mi:facilities",
+  "sortnum": 60,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:solvent_extractor_controller",
+      "title": "Solvent Extraction Column",
+      "link_recipe": false,
+      "text": "Separate the zinc liquor using flotation reagent and recover acid for the next leach. A heavy oil and naphtha feed produces lubricant for machining centres."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Solvent Extraction Column",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:solvent_extractor_controller[facing=south]",
+          "C": "mi:agitator",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BDB",
+            "DCD",
+            "BDB"
+          ],
+          [
+            "BDB",
+            "DCD",
+            "BDB"
+          ],
+          [
+            "BBB",
+            "BCB",
+            "B0B"
+          ],
+          [
+            "ABA",
+            "BBB",
+            "ABA"
+          ]
+        ]
+      },
+      "text": "Swap the shown casing for ports where needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)First run$()$(br)Meter 900 mB filtered zinc leachate and 100 mB flotation reagent. Collect 600 mB purified solution, 200 mB recovered acid and one sludge. Put the acid back on the leach feed, then add 300 mB fresh acid for the next charge.$(br2)For your machine shop, feed 500 mB heavy oil and 50 mB naphtha instead. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Collect 300 mB lubricant and return 100 mB fuel oil to a burner. Never join the two discharge pipes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Keep the two lines separate or pin the intended recipe.$(li)Structure: 3×3×5 (W×D×H); controller: Solvent Extraction Column Controller$(li)Ports: Item 0–4, Fluid 0–6, Energy 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Heavy Oil 500 mB + Naphtha 50 mB → Lubricating Oil 300 mB + Fuel Oil 100 mB (8 s, 12 kW electric)$(li)Zinc Leachate 900 mB + Flotation Reagent 100 mB → Sludge ×1 + Purified Zinc Solution 600 mB + Sulfuric Acid 200 mB (8 s, 14 kW electric)"
+    }
+  ]
+}

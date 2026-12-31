@@ -1,0 +1,42 @@
+{
+  "type": "mi:process",
+  "process": "mi:solvent_extractor",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:zinc_leachate",
+      "amount": 900
+    },
+    {
+      "fluid": "mi:flotation_reagent",
+      "amount": 100
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:sludge",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:zinc_solution",
+      "amount": 600,
+      "temperature": 40,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 200,
+      "temperature": 35,
+      "byproduct": true
+    }
+  ],
+  "duration": 160,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 14000
+  }
+}

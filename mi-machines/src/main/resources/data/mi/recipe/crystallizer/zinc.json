@@ -1,0 +1,37 @@
+{
+  "type": "mi:process",
+  "process": "mi:crystallizer",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:zinc_solution",
+      "amount": 600
+    },
+    {
+      "fluid": "mi:brine",
+      "amount": 500,
+      "max_temperature": 0
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:zinc_crystals",
+        "count": 5
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:brine",
+      "amount": 500,
+      "temperature": 25,
+      "byproduct": true
+    }
+  ],
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  }
+}

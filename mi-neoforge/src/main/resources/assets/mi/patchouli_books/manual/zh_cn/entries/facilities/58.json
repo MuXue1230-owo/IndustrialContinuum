@@ -1,0 +1,59 @@
+{
+  "name": "气液分离器",
+  "icon": "mi:gas_liquid_separator_controller",
+  "category": "mi:facilities",
+  "sortnum": 58,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:gas_liquid_separator_controller",
+      "title": "气液分离器",
+      "link_recipe": false,
+      "text": "压缩炼厂气，冷却后回收石脑油。干气、凝液和冷却回水分别存放。也可分离切削液，回收油、水和污泥。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "气液分离器",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:gas_liquid_separator_controller[facing=south]",
+          "C": "mi:cooling_coil",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BDB",
+            "BDB"
+          ],
+          [
+            "BBB",
+            "BCB",
+            "B0B"
+          ],
+          [
+            "ABA",
+            "BBB",
+            "ABA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)首次试车$()$(br)压缩机调到 6 bar，检查出口读数后再接分离器。输入 1,000 mB 炼厂气和 500 mB 不高于 25 °C 的水，留两个普通出口和一个流体副产物口。$(br2)应当收到 750 mB 燃气和 25 mB 石脑油。将 500 mB 温水送回冷却设备。改做切削液分离时记得接污泥出口，把润滑油和水分开送。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：气液分离器控制器$(li)端口：物品 0–4，流体 0–6，能源 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)切削液 1000 mB → 污泥 ×1 + 润滑油 40 mB + 水 800 mB（6 s，6 kW 电）$(li)炼厂气 1000 mB + 水 500 mB（≤25 °C） → 燃料气 750 mB @3 bar + 石脑油 25 mB + 水 500 mB（4 s，8 kW 电，≥4 bar）"
+    }
+  ]
+}

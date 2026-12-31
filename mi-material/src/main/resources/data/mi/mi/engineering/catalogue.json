@@ -644,6 +644,7 @@
     "thermal_w_mk": 6.5,
     "items": [
       "ammonium_paratungstate",
+      "zinc_crystals",
       "gypsum",
       "rock_salt"
     ]
@@ -962,6 +963,10 @@
       "caster_controller",
       "air_separation_unit_controller",
       "continuous_reactor_controller",
+      "gas_liquid_separator_controller",
+      "filter_press_controller",
+      "solvent_extractor_controller",
+      "crystallizer_controller",
       "chemical_reactor_controller",
       "chunk_loader",
       "cleanroom_controller",
@@ -1294,6 +1299,22 @@
   "crude_oil": {
     "fluid": "mi:crude_oil",
     "thermal_w_mk": 0.134
+  },
+  "zinc_slurry": {
+    "fluid": "mi:zinc_slurry",
+    "thermal_w_mk": 0.48
+  },
+  "zinc_leachate": {
+    "fluid": "mi:zinc_leachate",
+    "thermal_w_mk": 0.53
+  },
+  "zinc_solution": {
+    "fluid": "mi:zinc_solution",
+    "thermal_w_mk": 0.55
+  },
+  "lubricating_oil": {
+    "fluid": "mi:lubricating_oil",
+    "thermal_w_mk": 0.14
   },
   "cutting_fluid": {
     "fluid": "mi:cutting_fluid",

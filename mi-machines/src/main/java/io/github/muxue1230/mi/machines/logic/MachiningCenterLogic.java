@@ -40,8 +40,9 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
     private final List<WearPart> wear = new ArrayList<>();
     private final MaintenanceSession maint = new MaintenanceSession();
     static final long CUTTING_FLUID_PER_PIECE = 50;
+    static final long LUBRICANT_PER_PIECE = 10;
     private final ProductionQuality quality = new ProductionQuality();
-    private boolean lastCooled;
+    private boolean lastCooled, lastLubricated;
     private double wearCarry;
     private final JobShop<RecipeHolder<ProcessRecipe>> shop = new JobShop<>();
     private final Map<ResourceLocation, List<JobShop.Op>> opsCache = new HashMap<>();
@@ -123,9 +124,14 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
         ReasonCode[] why = {ReasonCode.MISSING_INPUT};
         long before = shop.completed();
         var coolant = io.github.muxue1230.mi.machines.MiFluids.CUTTING_FLUID.get();
-        int[] inspected = {0}, wet = {0};
+        var oil = io.github.muxue1230.mi.machines.MiFluids.LUBRICATING_OIL.get();
+        int[] metered = {0}, wet = {0}, oiled = {0};
         boolean changed = shop.tick(new JobShop.Env<>() {
             private @Nullable ProductionLot staged;
+            private @Nullable JobShop.Supplies supplies;
+
+            @Override
+            public @Nullable JobShop.Supplies openedSupplies() { return supplies; }
 
             @Override
             public @Nullable ProductionLot openedLot() { return staged; }
@@ -150,11 +156,13 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
                     for (var in : h.value().itemInputs()) {
                         if (in.consumed()) ports.extractItems(in.ingredient(), in.count(), staged);
                     }
-                    // Reserve coolant once per admitted piece. Later arrivals cannot cool a finished cut.
-                    if (staged != null && ports.countFluid(coolant, t -> true) >= CUTTING_FLUID_PER_PIECE) {
-                        ports.extractFluid(coolant, CUTTING_FLUID_PER_PIECE, t -> true);
-                        staged.state().putBoolean("cooled", true);
-                    }
+                    // Both independent feeds are optional. A blocked rack never consumes a second dose.
+                    boolean cooled = ports.countFluid(coolant, t -> true) >= CUTTING_FLUID_PER_PIECE;
+                    boolean lubricated = ports.countFluid(oil, t -> true) >= LUBRICANT_PER_PIECE;
+                    if (cooled) ports.extractFluid(coolant, CUTTING_FLUID_PER_PIECE, t -> true);
+                    if (lubricated) ports.extractFluid(oil, LUBRICANT_PER_PIECE, t -> true);
+                    supplies = new JobShop.Supplies(cooled, lubricated);
+                    if (staged != null) staged.state().putBoolean("cooled", cooled);
                     return h;
                 }
                 return null;
@@ -174,11 +182,11 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
 
             @Override
             public boolean emit(RecipeHolder<ProcessRecipe> r) {
-                return emit(r, null);
+                return emit(r, null, null);
             }
 
             @Override
-            public boolean emit(RecipeHolder<ProcessRecipe> r, @Nullable ProductionLot lot) {
+            public boolean emit(RecipeHolder<ProcessRecipe> r, @Nullable ProductionLot lot, @Nullable JobShop.Supplies used) {
                 List<ItemStack> main = new ArrayList<>();
                 List<ItemStack> by = new ArrayList<>();
                 ProductionLot.items(lot, r.value(), 1, ctx.level().getRandom(), main, by);
@@ -190,9 +198,10 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
                 for (ItemStack s : main) PortSet.insertItem(ports.itemTargets(false), s);
                 for (ItemStack s : by) PortSet.insertItem(ports.itemTargets(true), s);
                 quality.commit(lot);
-                if (lot != null) {
-                    inspected[0]++;
-                    if (lot.state().getBoolean("cooled")) wet[0]++;
+                if (used != null) {
+                    metered[0]++;
+                    if (used.cooled()) wet[0]++;
+                    if (used.lubricated()) oiled[0]++;
                 }
                 return true;
             }
@@ -210,8 +219,8 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
         }, dt);
         long made = shop.completed() - before;
         if (made > 0) {
-            // 切削液（可选）：每件 50 mB，刀具寿命 ×2
-            long legacy = made - inspected[0];
+            // Only pre-metering workpieces from old saves can draw coolant at discharge.
+            long legacy = made - metered[0];
             long need = CUTTING_FLUID_PER_PIECE * legacy;
             long cooled = wet[0];
             if (need > 0 && ports.countFluid(coolant, t -> true) >= need) {
@@ -219,8 +228,9 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
                 cooled += legacy;
             }
             lastCooled = cooled == made;
-            // 磨损只能加速不能减速：用切削液时按半件计，零头攒着
-            double units = made - cooled * .5 + wearCarry;
+            lastLubricated = oiled[0] == made;
+            // Dry = 1, oil only = 3/4, coolant only = 1/2, both = 1/4.
+            double units = made - cooled * .5 - oiled[0] * .25 + wearCarry;
             long whole = (long) Math.floor(units);
             wearCarry = units - whole;
             if (whole > 0) for (WearPart w : wear) if (w.perBatch()) w.state().apply(whole, 1.0);
@@ -346,6 +356,7 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
         for (WearPart w : wear) w.state().writeDataPoints(sink);
         if (!wear.isEmpty()) maint.writeDataPoints(sink, maintenanceParts());
         sink.put("cutting_fluid", lastCooled);
+        sink.put("lubricated", lastLubricated);
         quality.data(sink);
     }
 
@@ -367,7 +378,7 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
         for (WearPart part : wear) part.state().load(w);
         maint.load(tag, registries);
         quality.load(tag);
-        wearCarry = Math.clamp(tag.getDouble("wear_carry"), 0, .5);
+        wearCarry = Math.clamp(tag.getDouble("wear_carry"), 0, .75);
     }
 
     @Override

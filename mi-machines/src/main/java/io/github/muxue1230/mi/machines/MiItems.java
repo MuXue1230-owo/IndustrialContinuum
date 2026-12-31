@@ -124,6 +124,7 @@ public final class MiItems {
     public static final RegistryRef<Item> POLYETHYLENE = simple("polyethylene");
     public static final RegistryRef<Item> SPENT_POLYMER_CATALYST = simple("spent_polymer_catalyst");
     public static final RegistryRef<Item> MINERAL_FERTILIZER = register("mineral_fertilizer", () -> new net.minecraft.world.item.BoneMealItem(new Item.Properties()));
+    public static final RegistryRef<Item> ZINC_CRYSTALS = simple("zinc_crystals");
     public static final RegistryRef<Item> POLYMERIZATION_CATALYST = simple("polymerization_catalyst");
     /** 合成橡胶：丁二烯在反应釜里聚合。 */
     public static final RegistryRef<Item> SYNTHETIC_RUBBER = simple("synthetic_rubber");

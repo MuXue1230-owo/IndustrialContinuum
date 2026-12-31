@@ -289,6 +289,14 @@ CONTROLLERS3 = {"oil_pump_controller": ("steel_frame", "pump_assembly"),
                 "chemical_reactor_controller": ("machine_casing", "motor_assembly")}
 for c, (frame, key) in CONTROLLERS3.items():
     shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
+shaped("gas_liquid_separator_controller", ["SGS", "PCP", "SBS"], {"S": "mi:steel_plate", "G": "industrial_glass",
+       "C": "cooling_coil", "P": "high_pressure_pipe", "B": "mi:control_board"})
+shaped("filter_press_controller", ["SFS", "PBP", "SFS"], {"S": "mi:steel_plate", "P": "minecraft:piston",
+       "B": "mi:control_board", "F": "mi:polyethylene"})
+shaped("solvent_extractor_controller", ["PGP", "ABA", "SPS"], {"S": "mi:stainless_steel_plate", "A": "agitator",
+       "P": "stainless_steel_fluid_pipe", "B": "mi:control_board", "G": "industrial_glass"})
+shaped("crystallizer_controller", ["ICI", "GBG", "SCS"], {"I": "insulation", "S": "mi:stainless_steel_plate",
+       "C": "cooling_coil", "B": "mi:control_board", "G": "industrial_glass"})
 shaped("air_separation_unit_controller", ["ICI", "GBP", "SXS"], {"I": "insulation", "C": "cooling_coil",
        "G": "gas_compressor", "B": "mi:advanced_control_board", "P": "stainless_steel_fluid_pipe",
        "S": "mi:stainless_steel_plate", "X": "plate_heat_exchanger"})

@@ -1,0 +1,32 @@
+{
+  "type": "mi:process",
+  "process": "mi:filter_press",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:zinc_slurry",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:slag",
+        "count": 2
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:zinc_leachate",
+      "amount": 900,
+      "temperature": 45,
+      "byproduct": false
+    }
+  ],
+  "duration": 100,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 6000
+  }
+}

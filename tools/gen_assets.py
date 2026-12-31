@@ -222,6 +222,10 @@ CONTROLLERS["oil_pump_controller"] = (60, 50, 40)
 CONTROLLERS["petrochemical_plant_controller"] = (230, 140, 60)
 CONTROLLERS["air_separation_unit_controller"] = (96, 198, 230)
 CONTROLLERS["continuous_reactor_controller"] = (128, 188, 103)
+CONTROLLERS["gas_liquid_separator_controller"] = (98, 180, 199)
+CONTROLLERS["filter_press_controller"] = (186, 164, 122)
+CONTROLLERS["solvent_extractor_controller"] = (221, 185, 88)
+CONTROLLERS["crystallizer_controller"] = (123, 207, 179)
 CONTROLLERS["chemical_reactor_controller"] = (130, 200, 130)
 CONTROLLERS["brick_furnace_controller"] = (180, 90, 60)
 CONTROLLERS["direct_reduction_furnace_controller"] = (200, 110, 90)
@@ -378,6 +382,7 @@ ITEMS["prospector"] = ((200, 180, 60), 6, "rod")
 ITEMS["polyethylene"] = ((235, 240, 245), 6, "dust")
 ITEMS["spent_polymer_catalyst"] = ((97, 77, 90), 17, "dust")
 ITEMS["mineral_fertilizer"] = ((199, 211, 169), 17, "dust")
+ITEMS["zinc_crystals"] = ((159, 206, 214), 12, "lump")
 ITEMS["polymerization_catalyst"] = ((160, 90, 160), 10, "dust")
 ITEMS["synthetic_rubber"] = ((40, 40, 42), 6, "lump")
 ITEMS["chromite"] = ((50, 46, 50), 20, "lump")
@@ -456,6 +461,7 @@ LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]
 LIQUIDS += ["trichlorosilane", "photoresist", "vanadium_electrolyte"]
+LIQUIDS += ["zinc_slurry", "zinc_leachate", "zinc_solution", "lubricating_oil"]
 LIQUIDS += ["cutting_fluid", "seawater"]  # 气体（蒸汽、煤气）没有方块和桶
 
 

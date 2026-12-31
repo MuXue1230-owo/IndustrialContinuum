@@ -1,0 +1,62 @@
+{
+  "name": "冷却结晶器",
+  "icon": "mi:crystallizer_controller",
+  "category": "mi:facilities",
+  "sortnum": 61,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:crystallizer_controller",
+      "title": "冷却结晶器",
+      "link_recipe": false,
+      "text": "用两个入口分别接冷盐水和净化锌液。送电后将晶体送去电积，盐水经热泵制冷后回用。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "冷却结晶器",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:crystallizer_controller[facing=south]",
+          "C": "mi:cooling_coil",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BDB",
+            "BDB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "DCD",
+            "BCB",
+            "B0B"
+          ],
+          [
+            "ABA",
+            "BBB",
+            "BBB",
+            "ABA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)首次试车$()$(br)把盐水降到 0 °C 或更低，送入 500 mB。另接 600 mB 净化锌液。如果两罐都有料却不开机，按 D 核对入口温度。$(br2)200 刻后，把五份晶体一起送进电解车间，加 500 mB 水，得到五锭高纯锌。出液口返回 500 mB、25 °C 的盐水，接回热泵。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)结构：3×4×3（宽×深×高）；控制器：冷却结晶器控制器$(li)端口：物品 0–4，流体 0–6，能源 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)净化锌液 600 mB + 盐水 500 mB（≤0 °C） → 硫酸锌晶体 ×5 + 盐水 500 mB（10 s，12 kW 电）"
+    }
+  ]
+}

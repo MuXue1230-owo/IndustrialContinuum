@@ -170,6 +170,30 @@ Test a second line with an agitator and a cooling coil. Feed one catalyst and 1,
 
 For fertilizer, mix gypsum with ammonia, oxygen and water. Take a stack to your farm and use it like bone meal.
 
+## gas_liquid_separator
+
+Set the gas compressor to 6 bar and check the outlet before connecting the separator. Add 1,000 mB refinery gas and 500 mB water no warmer than 25 °C. Reserve two ordinary outlets and a liquid byproduct return.
+
+Expect 750 mB fuel gas and 25 mB naphtha. Return 500 mB of warm water to a cooler. To break a cutting emulsion instead, connect a sludge outlet and keep the oil separate from the water.
+
+## filter_press
+
+Use an agitated chemical reactor to leach eight portions of electric arc furnace dust with 500 mB each of acid and water. Keep heating off or pin the slurry recipe so the simpler route does not take the dust first.
+
+Pump the whole bucket of slurry through this press. Send 900 mB leachate to the extraction column. Collect two slag from a byproduct port. Four sludge from treatment can also be pressed into one slag powder and 200 mB water.
+
+## solvent_extractor
+
+Meter 900 mB filtered zinc leachate and 100 mB flotation reagent. Collect 600 mB purified solution, 200 mB recovered acid and one sludge. Put the acid back on the leach feed, then add 300 mB fresh acid for the next charge.
+
+For your machine shop, feed 500 mB heavy oil and 50 mB naphtha instead. Collect 300 mB lubricant and return 100 mB fuel oil to a burner. Never join the two discharge pipes.
+
+## crystallizer
+
+Chill brine to 0 °C or below. Pipe 500 mB into one inlet and 600 mB of purified zinc solution into another. If the machine waits for feed despite two full tanks, press D and check the inlet temperature.
+
+After 200 ticks, send all five crystals to the electrolysis plant with 500 mB water for five high-purity zinc ingots. Return 500 mB brine at 25 °C to the heat pump.
+
 ## chemical_reactor
 
 Start with a mixer and make copper-clad boards. Load two polyethylene pellets and one copper plate. Feed 50 mB of sulfuric acid through a separate port. Ten seconds at 4 kW should yield two boards.

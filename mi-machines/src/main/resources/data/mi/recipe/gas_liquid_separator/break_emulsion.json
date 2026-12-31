@@ -1,0 +1,38 @@
+{
+  "type": "mi:process",
+  "process": "mi:gas_liquid_separator",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:cutting_fluid",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:sludge",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:lubricating_oil",
+      "amount": 40,
+      "temperature": 40,
+      "byproduct": false
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 800,
+      "temperature": 40,
+      "byproduct": true
+    }
+  ],
+  "duration": 120,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 6000
+  }
+}

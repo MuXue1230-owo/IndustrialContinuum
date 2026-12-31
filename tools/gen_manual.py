@@ -24,7 +24,8 @@ ORDER = ["brick_furnace", "coke_oven", "blast_furnace", "hot_stove", "converter"
               "heat_treatment_furnace", "forge_press", "drawing_bench",
               "flue_gas_scrubber", "water_treatment_plant", "tailings_pond", "cubic_press", "seawater_intake", "reverse_engineering_lab",
               "steam_engine", "steam_hammer", "mining_rig",
-              "air_separation_unit", "continuous_reactor"]
+              "air_separation_unit", "continuous_reactor",
+              "gas_liquid_separator", "filter_press", "solvent_extractor", "crystallizer"]
 
 
 def load_lang(code):

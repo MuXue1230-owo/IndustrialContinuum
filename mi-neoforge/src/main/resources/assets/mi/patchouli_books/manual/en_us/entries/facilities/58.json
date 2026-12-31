@@ -1,0 +1,63 @@
+{
+  "name": "Gas–Liquid Separator",
+  "icon": "mi:gas_liquid_separator_controller",
+  "category": "mi:facilities",
+  "sortnum": 58,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:gas_liquid_separator_controller",
+      "title": "Gas–Liquid Separator",
+      "link_recipe": false,
+      "text": "After compression, cool the refinery gas and collect the condensed naphtha. Keep the dry gas, liquid product and cooling-water return in separate tanks."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Gas–Liquid Separator",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:gas_liquid_separator_controller[facing=south]",
+          "C": "mi:cooling_coil",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BDB",
+            "BDB"
+          ],
+          [
+            "BBB",
+            "BCB",
+            "B0B"
+          ],
+          [
+            "ABA",
+            "BBB",
+            "ABA"
+          ]
+        ]
+      },
+      "text": "Swap the shown casing for ports where needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)First run$()$(br)Set the gas compressor to 6 bar and check the outlet before connecting the separator. Add 1,000 mB refinery gas and 500 mB water no warmer than 25 °C. Reserve two ordinary outlets and a liquid byproduct return."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Expect 750 mB fuel gas and 25 mB naphtha. Return 500 mB of warm water to a cooler. To break a cutting emulsion instead, connect a sludge outlet and keep the oil separate from the water."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A second recipe splits cutting emulsion into recovered oil, water and sludge.$(li)Structure: 3×3×3 (W×D×H); controller: Gas–Liquid Separator Controller$(li)Ports: Item 0–4, Fluid 0–6, Energy 1–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Cutting Fluid 1000 mB → Sludge ×1 + Lubricating Oil 40 mB + Water 800 mB (6 s, 6 kW electric)$(li)Refinery Gas 1000 mB + Water 500 mB (≤25 °C) → Fuel Gas 750 mB @3 bar + Naphtha 25 mB + Water 500 mB (4 s, 8 kW electric, ≥4 bar)"
+    }
+  ]
+}

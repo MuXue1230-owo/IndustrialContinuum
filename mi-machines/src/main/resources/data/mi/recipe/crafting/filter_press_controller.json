@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SFS",
+    "PBP",
+    "SFS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "B": {
+      "item": "mi:control_board"
+    },
+    "F": {
+      "item": "mi:polyethylene"
+    }
+  },
+  "result": {
+    "id": "mi:filter_press_controller",
+    "count": 1
+  }
+}
