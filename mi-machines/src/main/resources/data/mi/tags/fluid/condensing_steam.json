@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "mi:low_pressure_steam",
+    "mi:high_pressure_steam"
+  ]
+}

@@ -1141,6 +1141,44 @@ public final class ProcessGameTests {
         });
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void hotExhaustIsNotWaterVapour(GameTestHelper h) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(h, MiLogistics.STEEL_FLUID_PIPE.get(), ports, pipes);
+        var exhaust = MiFluids.HOT_EXHAUST.get();
+        ports[1].tank().fill(new TemperedFluid(exhaust, 16000, Temperature.ofCelsius(380),
+                io.github.muxue1230.mi.api.unit.Units.bar(8), TemperedFluid.DEFAULT_PURITY), false);
+        var nets = io.github.muxue1230.mi.logistics.pipe.FluidNetworks.get(h.getLevel());
+        h.succeedWhen(() -> {
+            check(h, ports[1].tank().isEmpty(), "Waiting for all flue gas");
+            var net = nets.netAt(pipes.getFirst());
+            check(h, net != null && net.totalCondensed() == 0 && ports[0].tank().fluid() == exhaust
+                    && ports[0].tank().amount() == 16000,
+                    "Exhaust must never condense to water, arrived " + ports[0].tank().amount());
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 410)
+    public static void blockedPipeDoesNotChargeFutureSteamForIdleHeatLoss(GameTestHelper h) {
+        var ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(h, MiLogistics.STEEL_FLUID_PIPE.get(), ports, pipes);
+        var steam = MiFluids.LOW_PRESSURE_STEAM.get();
+        ports[0].tank().fill(Fluids.WATER, 500, Temperature.AMBIENT, false);
+        ports[1].tank().fill(new TemperedFluid(steam, 10, Temperature.ofCelsius(180),
+                io.github.muxue1230.mi.api.unit.Units.bar(10), TemperedFluid.DEFAULT_PURITY), false);
+        h.runAfterDelay(280, () -> {
+            check(h, ports[1].tank().amount() == 10, "No transfer into incompatible tank");
+            ports[0].tank().drain(Fluids.WATER, 500, false);
+        });
+        h.runAfterDelay(350, () -> {
+            check(h, ports[0].tank().fluid() == steam && ports[0].tank().amount() == 10,
+                    "A new 10 mB shipment cannot pay for 280 idle ticks");
+            h.succeed();
+        });
+    }
+
     /** 蒸汽沿管道散热，部分冷凝成水，送达的蒸汽相应减少。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void steamCondensesInPipes(GameTestHelper helper) {

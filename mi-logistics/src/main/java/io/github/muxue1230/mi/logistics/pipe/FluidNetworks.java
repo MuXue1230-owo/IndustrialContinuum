@@ -46,6 +46,8 @@ public final class FluidNetworks {
     static final long VOLUME_PER_BLOCK = 250;
     /** 蒸汽冷凝放出的热 J/mB（与低压蒸汽 1 mB = 2 kJ 的可用焓降一致）。 */
     static final double LATENT_J_PER_MB = 2000;
+    private static final net.minecraft.tags.TagKey<Fluid> STEAM = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.FLUID, io.github.muxue1230.mi.api.MiConstants.id("condensing_steam"));
     /** 额定流量对应的压差 Pa。 */
     static final long REFERENCE_DP = 100_000;
     /** 腐蚀性流体每流过这么多 mB，网里每格不耐腐蚀的管道腐蚀一级。 */
@@ -396,11 +398,6 @@ public final class FluidNetworks {
             frozen = false;
             lastArrival = arrive;
             TemperedFluid sample = mixed.withTemperature(arrive);
-            // 蒸汽沿途散热：散掉的热按汽化潜热折成冷凝水（凝结在管里，从流量里扣除，能接收水的设备收走，否则排掉）
-            if (props.gaseous()) {
-                condenseCarry += Math.max(0, lossK * (temperature - Temperature.AMBIENT) / 10.0 - heater) * period / 20.0 / LATENT_J_PER_MB;
-            }
-
             // 先模拟分配，再从源头取出实际要送的量
             long[] plan = new long[n];
             long remaining = budget;
@@ -430,8 +427,14 @@ public final class FluidNetworks {
                 if (taken >= total) break;
                 taken += s.take(total - taken).amount();
             }
-            long condensed = Math.min(taken, (long) condenseCarry);
-            condenseCarry -= condensed;
+            // Steam alone forms water. A blocked pipe has no moving mass to charge for later.
+            long condensed = 0;
+            if (taken > 0 && props.gaseous() && fluid.is(STEAM)) {
+                double loss = Math.max(0, lossK * (temperature - Temperature.AMBIENT) / 10.0 - heater);
+                condenseCarry += Math.min(taken, loss * period / 20.0 / LATENT_J_PER_MB);
+                condensed = Math.min(taken, (long) condenseCarry);
+                condenseCarry -= condensed;
+            }
             totalCondensed += condensed;
             long left = taken - condensed;
             for (int i = 0; i < n && left > 0; i++) {
@@ -444,7 +447,8 @@ public final class FluidNetworks {
                         externalSides.get(i - endpoints.size()), fluid, amount, arrive, false);
             }
             if (condensed > 0) {
-                TemperedFluid water = new TemperedFluid(net.minecraft.world.level.material.Fluids.WATER, condensed, Temperature.ofCelsius(100));
+                TemperedFluid water = new TemperedFluid(net.minecraft.world.level.material.Fluids.WATER, condensed,
+                        Temperature.ofCelsius(100)).withPurity(mixed.purity());
                 long cw = condensed;
                 for (FluidEndpoint e : endpoints) {
                     if (cw <= 0) break;
