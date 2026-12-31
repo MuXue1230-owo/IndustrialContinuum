@@ -407,6 +407,18 @@ Data cables join sensors, actuators and controllers into one data domain address
 - **Debugging & Portability**: single-step while stopped, force variables/points (`name=value` / `-name`), **F8 jump to faulting source/header line**, F3+H `MIRM`/`MAP` SHA-256 verification, program cards, copy package / share codes and `.mirm` binary export/import.
 - Full tutorials live in the five dedicated PLC in-game books: **PLC Fundamentals**, **PLC Advanced Control**, **PLC: Mastering MI-C**, **PLC: Mastering MI-CISC** and **PLC: Mastering MI-RISC**, plus the online [PLC guide](plc.md) and [CLI README](../mi-plc/README.md).
 
+**Set up plant utilities**　Label a steam header, heat pump and weigh feeder `steam`, `cold` and `coal`. Wire them to the PLC with data cable. Stop the PLC, flash this ST program to ROM and step once. Check that the header reduces pressure, the chiller targets −10 °C and the scale shows a 1,300 g target with a 250 g unit mass. Connect power and materials before running.
+
+```st
+steam.REDUCE := 1;
+cold.TARGET := -10;
+coal.UNIT_G := 250;
+coal.TARGET := 1300;
+```
+
+- Select `BYPASS` to pass both streams through a plate exchanger or heat pump unchanged. A dock uses `UNLOAD` to select direction and `TARGET` for an item count or ladle volume in mB.
+- Set `PHASE` (0–3), `CAP` (0–8), `DELAY` (0–3) and `SOFT` on a distribution board. Pulse `RESET` to reset protection, `TARE` to clear the scale or `SEAL` to close a partial load. Clear the pulse on the next scan.
+
 ### Factory Network (T6)
 
 - **Unified Control Surface**: conveyors, sorters, arms, funnels, pumps, gearboxes, breakers, HVDC converters and all facilities expose live control points (`.run`, `.speed`, `.divert`, `.filter`, `.ratio`, `.closed`/`.close`/`.open`/`.setting`, `.inverting`, `.quota`, `.batches`, `.recipe`). Plants with built-in control loops expose `.sp`, manual actuator override (`0–100%`, `-1` returns to auto) and `.auto`; `.relief` and `.overspeed` allow bounded safety-limit tuning.

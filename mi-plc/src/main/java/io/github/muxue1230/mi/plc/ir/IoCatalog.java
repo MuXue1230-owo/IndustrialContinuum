@@ -81,9 +81,14 @@ public final class IoCatalog {
         if (feedback(k)) return Point.input(BOOL);
         if (k.endsWith(".REPLACE")) return new Point(BOOL, true, true, 0, 1, 0);
         return switch (k) {
-            case "RUN", "CLOSE", "INVERTING" -> new Point(BOOL, true, true, 0, 1, 0);
+            case "RUN", "CLOSE", "INVERTING", "SOFT", "UNLOAD", "REDUCE", "BYPASS" ->
+                    new Point(BOOL, true, true, 0, 1, 0);
+            case "RESET", "TARE", "SEAL" -> new Point(BOOL, false, true, 0, 1, 0);
+            case "TARGET" -> new Point(INT, true, true, -20, 100_000_000, 0);
+            case "UNIT_G" -> new Point(INT, true, true, 0, 100_000_000, 0);
+            case "CAP" -> new Point(INT, true, true, 0, 8, 0);
             case "DIVERT" -> new Point(INT, true, true, 0, 2, 0);
-            case "RATIO", "SETTING", "ROLL" -> new Point(INT, true, true, 0, 3, 0);
+            case "RATIO", "SETTING", "ROLL", "PHASE", "DELAY" -> new Point(INT, true, true, 0, 3, 0);
             case "FILTER" -> new Point(ID, true, true, 0, Integer.MAX_VALUE, 0);
             case "X0", "X1", "Z0", "Z1" -> new Point(INT, true, true, -16, 16, 0);
             case "YMIN", "YMAX" -> new Point(INT, true, true, Integer.MIN_VALUE, Integer.MAX_VALUE, 0);

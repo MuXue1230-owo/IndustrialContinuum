@@ -26,7 +26,25 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Full tutorials live in the five dedicated PLC in-game books: $(l)PLC Fundamentals$(), $(l)PLC Advanced Control$(), $(l)PLC: Mastering MI-C$(), $(l)PLC: Mastering MI-CISC$() and $(l)PLC: Mastering MI-RISC$(), plus the online PLC guide and CLI README."
+      "text": "$(li)Full tutorials live in the five dedicated PLC in-game books: $(l)PLC Fundamentals$(), $(l)PLC Advanced Control$(), $(l)PLC: Mastering MI-C$(), $(l)PLC: Mastering MI-CISC$() and $(l)PLC: Mastering MI-RISC$(), plus the online PLC guide and CLI README.$(br2)$(l)Set up plant utilities$()　Label a steam header, heat pump and weigh feeder $(#155A63)steam$(), $(#155A63)cold$() and $(#155A63)coal$(). Wire them to the PLC with data cable. Stop the PLC, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "flash this ST program to ROM and step once. Check that the header reduces pressure, the chiller targets −10 °C and the scale shows a 1,300 g target with a 250 g unit mass. Connect power and materials before running."
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "st",
+      "source": "steam.REDUCE := 1;\ncold.TARGET := -10;\ncoal.UNIT_G := 250;\ncoal.TARGET := 1300;",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Select $(#155A63)BYPASS$() to pass both streams through a plate exchanger or heat pump unchanged. A dock uses $(#155A63)UNLOAD$() to select direction and $(#155A63)TARGET$() for an item count or ladle volume in mB."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Set $(#155A63)PHASE$() (0–3), $(#155A63)CAP$() (0–8), $(#155A63)DELAY$() (0–3) and $(#155A63)SOFT$() on a distribution board. Pulse $(#155A63)RESET$() to reset protection, $(#155A63)TARE$() to clear the scale or $(#155A63)SEAL$() to close a partial load. Clear the pulse on the next scan."
     }
   ]
 }
