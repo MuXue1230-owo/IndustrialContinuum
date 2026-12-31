@@ -25,7 +25,7 @@ import java.util.Locale;
 /** 多方块设施界面（见 {@link FacilityMenu}）。主面板 176×186，右侧附加信息栏。 */
 public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
     static final int SIDE_W = 118;
-    private Button prevIn, nextIn, prevOut, nextOut, power, lab;
+    private Button prevIn, nextIn, prevOut, nextOut, power, lab, inspect;
     private ResearchScreen workbench;
     /** 侧栏里可悬停的区域与提示。 */
     private final List<Hover> hovers = new ArrayList<>();
@@ -56,6 +56,10 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
         super.init();
         // 主面板和侧栏一起居中
         if (!compact()) leftPos = (width - imageWidth - SIDE_W - 2) / 2;
+        inspect = addRenderableWidget(Button.builder(Component.literal("?"), b -> inspect())
+                .bounds(leftPos + 154, topPos + 16, 14, 11)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("mi.check.hint"))).build());
+        inspect.visible = formed();
         prevIn = addRenderableWidget(small("<", leftPos + 8, FacilityMenu.BTN_PREV_IN));
         nextIn = addRenderableWidget(small(">", leftPos + 52, FacilityMenu.BTN_NEXT_IN));
         prevOut = addRenderableWidget(small("<", leftPos + 116, FacilityMenu.BTN_PREV_OUT));
@@ -68,6 +72,21 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
         power = addRenderableWidget(Button.builder(Component.empty(), b -> click(FacilityMenu.BTN_POWER))
                 .bounds(compact() ? leftPos + imageWidth - 46 : leftPos + 75, compact() ? topPos + 4 : topPos + 70,
                         compact() ? 30 : 26, compact() ? 12 : 14).build());
+    }
+
+    private void inspect() {
+        if (!formed()) return;
+        click(FacilityMenu.INSPECT);
+        minecraft.setScreen(new InspectionScreen(this));
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_D && formed()) {
+            inspect();
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
     }
 
     private Button small(String label, int x, int id) {
@@ -93,7 +112,7 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
         boolean f = formed();
         prevIn.visible = nextIn.visible = f && d.getInt("in") > 1;
         prevOut.visible = nextOut.visible = f && d.getInt("out") > 1;
-        power.visible = f;
+        power.visible = inspect.visible = f;
         lab.visible = f && d.contains("lab");
         boolean off = "off".equals(d.getString("status"));
         power.setMessage(Component.translatable(off ? "mi.gui.power_on" : "mi.gui.power_off"));
@@ -176,7 +195,7 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
         MutableComponent line = Component.translatable("mi.machine_status." + status);
         String reason = d.getString("reason");
         if (!reason.isEmpty() && !reason.endsWith(".none")) line.append(" · ").append(Component.translatable(reason));
-        g.drawString(font, font.plainSubstrByWidth(line.getString(), 160), 8, 17, darker(statusColor(status)), false);
+        g.drawString(font, font.plainSubstrByWidth(line.getString(), 144), 8, 17, darker(statusColor(status)), false);
     }
 
     private static int darker(int c) {

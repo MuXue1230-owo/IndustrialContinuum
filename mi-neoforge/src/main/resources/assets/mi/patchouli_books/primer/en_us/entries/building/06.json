@@ -1,16 +1,20 @@
 {
-  "name": "Chunk Loading & Admin",
+  "name": "Cleanrooms & Rolling",
   "icon": "mi:wrench",
   "category": "mi:building",
   "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Industrial chunk loader$(): draws 2 kW LV AC to keep its 3×3 chunk area loaded while powered, releasing after 40 ticks (2 s) without power. Overlapping loaders release safely by reference count. Back critical loaders with a supercapacitor or battery bank.$(br2)$(l)Server administration$():"
+      "text": "$(l)Cleanroom$() (spatial structure): enclose a completely sealed room (floor and ceiling included) with $(l)clean wall panels$() and $(l)clean glass$() (use iron doors or iron trapdoors—open doors always count as leaks). Embed a $(l)cleanroom controller$() into a wall from outside (facing inward) and place $(l)HEPA filter units$() "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(#155A63)/mi profile [count]$() (op level 2): ranks formed multiblocks by average logic tick time (µs); $(#155A63)/mi profile reset$() clears stats.$(li)$(l)Legacy placeholders & save migration$(): removed block IDs remap to legacy placeholders that report their old ID and drop stored items when broken; controllers and structure indices migrate cleanly via $(#155A63)mi_data_version$()."
+      "text": "in the ceiling or walls. The controller flood-fills up to 32,768 interior blocks (max 64 per edge). Once sealed and powered (5 W/m³, min 100 W), it purges for 30 s and grants every facility inside a cleanliness bonus of $(#155A63)min(4, filters × 128 ÷ volume)$() on top of its own filters. Any breach removes the bonus on the next 5-second rescan.$(br2)$(l)Hot rolling line order$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "(composite structure): chain from a $(l)Continuous Caster$() through link ports into $(l)0–6 Rolling Stands$(), up to $(l)1 Flying Shear$() and up to $(l)1 Coiler$() in strict order. If the caster reports an invalid line, check downstream station order, counts and link port facings."
     }
   ]
 }

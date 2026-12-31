@@ -2,6 +2,8 @@ package io.github.muxue1230.mi.machines.gui;
 
 import io.github.muxue1230.mi.api.machine.MachineStatus;
 import io.github.muxue1230.mi.api.machine.ReasonCode;
+import io.github.muxue1230.mi.machines.logic.ProcessInspection;
+import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
 import io.github.muxue1230.mi.api.multiblock.PortInfo;
 import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.StructureState;
@@ -39,6 +41,8 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
     private final @Nullable ServerPlayer player;
     private final List<ItemPortBlockEntity> inPorts = new ArrayList<>();
     private final List<ItemPortBlockEntity> outPorts = new ArrayList<>();
+    public static final int INSPECT = 5, BACK = 6, PREVIOUS = 7, NEXT = 8, PIN = 9, AUTO = 10;
+    private @Nullable ProcessInspection inspection;
     private int selIn, selOut;
     private CompoundTag data = new CompoundTag();
     private int tick;
@@ -142,7 +146,29 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
     @Override
     public boolean clickMenuButton(Player p, int id) {
         if (be == null) return false;
-        switch (id) {
+        if (id >= INSPECT) {
+            if (p != player || p.containerMenu != this || !stillValid(p) || be.state() != StructureState.FORMED) return false;
+            long now = p.level().getGameTime();
+            if (lastRequest != now) { requests = 0; lastRequest = now; }
+            if (++requests > 5) return false;
+            if (id == INSPECT) {
+                if (inspection == null) inspection = new ProcessInspection();
+            } else if (id == BACK) {
+                inspection = null;
+            } else {
+                if (inspection == null || !(be.logic() instanceof ProcessMachineLogic machine)) return false;
+                if (id == NEXT || id == PREVIOUS) inspection.step(id == NEXT ? 1 : -1);
+                else {
+                    if (p.isSpectator() || !p.mayBuild() || !p.level().mayInteract(p, pos)) return false;
+                    if (id == PIN) {
+                        if (!inspection.pin(be.context(), machine)) return false;
+                    } else if (id == AUTO) {
+                        machine.selectRecipe(0);
+                        be.setChanged();
+                    } else return false;
+                }
+            }
+        } else switch (id) {
             case BTN_PREV_IN -> selIn = cycle(selIn, -1, inPorts.size());
             case BTN_NEXT_IN -> selIn = cycle(selIn, 1, inPorts.size());
             case BTN_PREV_OUT -> selOut = cycle(selOut, -1, outPorts.size());
@@ -188,6 +214,8 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
         if (tick++ % 10 != 0) return;
         if (tick % 40 == 1) collectPorts(); // 结构重新成型后端口可能变了
         CompoundTag tag = FacilitySync.build(be);
+        if (inspection != null && be.state() == StructureState.FORMED)
+            tag.put("inspection", FacilitySync.inspect(be, inspection));
         tag.putInt("in", inPorts.size());
         tag.putInt("out", outPorts.size());
         tag.putInt("sel_in", selIn);

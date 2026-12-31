@@ -1,32 +1,16 @@
 {
-  "name": "Copy a Production Line",
+  "name": "Blueprints & Builders",
   "icon": "mi:wrench",
   "category": "mi:building",
   "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Config Copier$() (single-device safe copy): sneak-right-click a source machine to capture settings, right-click a matching target to apply, with optional label/binding prefix remapping. Like the Create 6.0.11 safe-NBT schematic bridge, it copies $(l)only settings$()—never items, fluids, stored energy, wear, programmed chips, "
+      "text": "$(l)Engineering blueprint$(): craft from 8 paper around 1 lapis lazuli. Right-click an unformed controller to project the full structure: missing cells show cyan ghost frames, wrong cells red frames, and the action bar names the expected vs actual block under your crosshair. Right-click air to cycle layer views; "
     },
     {
       "type": "patchouli:text",
-      "text": "prismarine screens, rolls or pump drain authorization.$(br2)$(l)Factory Surveyor & Factory Builder$() (whole-line construction from real materials):"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)$(l)Survey$(): sneak-right-click two opposite corners with a Factory Blueprint (inclusive, skips air). Maximum 64 blocks per edge, 32,768 volume and 2,048 non-air blocks. Only layout and safe settings are stored."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)$(l)Stage and align$(): place a single chest or barrel directly beneath a $(l)Factory Builder$() containing plain, unrenamed materials. Right-click the builder with the blueprint, then open its screen. Construction anchors one block south and expands east, south and up. In $(l)Layout$(), rotate, mirror and press Enter to save a prefix for labels and bindings."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)$(l)Preview and build$(): enable $(l)Preview$() and hold the blueprint to verify placement; check $(l)Parts$() for red shortages and supply everything before starting. Matching blocks already in place are skipped; obstacles or shortages pause construction until cleared. Cancelling keeps placed blocks.$(li)$(l)Optional PLC commissioning$(): by default only empty PLC chassis are placed. Enable $(l)Fit PLC$() "
-    },
-    {
-      "type": "patchouli:text",
-      "text": "to take one CPU, one RAM and one blank ROM per sourced program in chest order and flash them (leaving controllers stopped). Missing libraries or build failures return parts and keep source pending; binary-only chassis record ROM requirements only. Wrench each machine to form, then verify bindings, drain permissions and room pairings before starting."
+      "text": "sneak-right-click air to clear. Modular plants project at minimum length.$(br2)$(l)Auto builder$(): place against an unformed controller, attach a chest of building blocks and supply LV power. It places one block every 5 ticks bottom-up (1 kJ per block), automatically forming the plant on completion. It only fills air, never breaks wrong blocks, and skips cells lacking materials."
     }
   ]
 }

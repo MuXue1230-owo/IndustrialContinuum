@@ -550,6 +550,13 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     }
 
     private List<RecipeHolder<ProcessRecipe>> recipes(RecipeManager rm) {
+        var out = orderedRecipes(rm, pinnedRecipe == 0);
+        if (pinnedRecipe > 0) return pinnedRecipe <= out.size() ? List.of(out.get(pinnedRecipe - 1)) : List.of();
+        return out;
+    }
+
+    // Stable numeric order is shared with PLC RECIPE. Automatic selection alone prioritises dossiers.
+    List<RecipeHolder<ProcessRecipe>> orderedRecipes(RecipeManager rm, boolean auto) {
         List<RecipeHolder<ProcessRecipe>> out = new ArrayList<>();
         for (RecipeHolder<ProcessRecipe> h : rm.getAllRecipesFor(MiProcess.TYPE.get())) {
             if (h.value().process().equals(process)) out.add(h);
@@ -559,9 +566,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         Comparator<RecipeHolder<ProcessRecipe>> order = Comparator
                 .comparingInt((RecipeHolder<ProcessRecipe> h) -> h.value().priority()).reversed()
                 .thenComparing(h -> h.id().toString());
-        if (pinnedRecipe == 0) order = Comparator.comparing(ProcessMachineLogic::usesDossier).reversed().thenComparing(order);
+        if (auto) order = Comparator.comparing(ProcessMachineLogic::usesDossier).reversed().thenComparing(order);
         out.sort(order);
-        if (pinnedRecipe > 0) return pinnedRecipe <= out.size() ? List.of(out.get(pinnedRecipe - 1)) : List.of();
         return out;
     }
 
@@ -668,14 +674,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         quality.outputs(lot, r, main, fMain);
         // 主产物与副产物可能共用出料口：合并后一起模拟
         if (!ports.outputsFit(main, by)) return false;
-        boolean sharedFluids = ports.fluidTargets(true) == ports.fluidTargets(false);
-        if (sharedFluids) {
-            List<TemperedFluid> all = new ArrayList<>(fMain);
-            all.addAll(fBy);
-            if (!PortSet.fluidsFit(ports.fluidTargets(false), all)) return false;
-        } else if (!PortSet.fluidsFit(ports.fluidTargets(false), fMain) || !PortSet.fluidsFit(ports.fluidTargets(true), fBy)) {
-            return false;
-        }
+        if (!ports.fluidOutputsFit(fMain, fBy)) return false;
         for (ItemStack s : main) PortSet.insertItem(ports.itemTargets(false), s);
         for (ItemStack s : by) PortSet.insertItem(ports.itemTargets(true), s);
         for (TemperedFluid f : fMain) PortSet.insertFluid(ports.fluidTargets(false), f);
@@ -753,6 +752,12 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
      * 每批可用功率：能源口存量折算成本次步长内的功率，按批数平分；转速高于额定时做得更快，
      * 每秒耗能也按同一倍率增加，所以可用功率再除以转速倍率。
      */
+    io.github.muxue1230.mi.api.process.ProcessEnvironment inspectEnvironment(StructureContext ctx, PortSet ports, ProcessRecipe r, int n) {
+        return env(ctx, ports, r, n, tickInterval);
+    }
+
+    int activeBatches() { return batches; }
+
     private Env env(StructureContext ctx, PortSet ports, ProcessRecipe r, int batches, int step) {
         Map<EnergyMedium, Long> power = new HashMap<>();
         double factor = rpmFactor(r, ports);

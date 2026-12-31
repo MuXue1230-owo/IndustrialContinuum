@@ -1,32 +1,20 @@
 {
-  "name": "Service & Spares",
+  "name": "Check a stalled batch",
   "icon": "mi:wrench",
   "category": "mi:building",
   "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Wear parts$(): jaw plates, blast furnace refractory linings, EAF carbon electrodes, machining tools, drawing dies, rolling stand rolls, turbine blades and generator windings, mining rig cutter picks and catalyst beds wear with use (accelerated by overheating or reverse power) and stop the plant when exhausted."
+      "text": "Press $(l)D$() or click $(l)?$() beside the status line. On a converter, use the arrows to preview $(#155A63)mi:converter/steel$(). A reading of $(#155A63)1008 / 1296 mB (−288)$() calls for another 288 mB of hot metal. Metal below 1200 °C is excluded and its temperature is shown separately. Scroll to see the remaining checks. Select $(l)Ports$() "
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Manual and unattended replacement$():$(li)Manual swap: right-click any member of a formed structure while holding enough replacement parts (stop/cool first if safety conditions apply)."
+      "text": "and click a row to return to the world with that port highlighted for ten seconds.$(br2)Browsing never charges the machine or changes the recipe. $(l)Lock recipe$() restricts the next charge to your selection. $(l)Auto$() restores automatic matching. PLC writes affect the same setting. Once a batch starts, its inputs are already paid for. "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Automatic maintenance: install a $(l)maintenance port$() ($(#155A63)mi:maintenance$(), max 1 per structure) in a port cell. It offers $(l)4 spare slots$() (accepting only valid replacements for that plant) and $(l)2 scrap slots$() (receiving spent parts; worn jaw plates, tools, dies, rolls, blades and picks remelt in the EAF). Spares placed in ordinary item inputs are never used for maintenance."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)$(l)Hot-swap vs safe-shutdown swap$(): machining tools, drawing dies and catalyst beds hot-swap in 2–5 s without stopping. Jaw plates, electrodes, furnace linings, rolls, cutter picks, turbine blades and windings require the plant to be stopped and safe (e.g. blast furnace below 600 °C, turbines below 300 rpm), entering maintenance mode until complete."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)$(l)Control commands$(): trigger swaps via PLC ($(#155A63)<dev>.<part>.replace := 1$()), basic controller ($(#155A63)REPLACE <dev> <part>$()) or Factory Controller ($(#155A63)CALL(\"mi:maintain\", ...)$()). Monitor $(#155A63)<dev>.maint$() ($(#155A63)0$() idle, $(#155A63)1$() swapping, $(#155A63)2$() missing spares, $(#155A63)3$() rejected by safety condition), $(#155A63)<dev>.<part>.remaining$() ($(#155A63)0–1$()), $(#155A63).spares$(), $(#155A63).swapping$() and $(#155A63).life_factor$(). Writing $(#155A63)<stand>.roll := 1/2/3$() "
-    },
-    {
-      "type": "patchouli:text",
-      "text": "on a rolling stand switches roll profiles and returns the old roll with remaining durability intact to the scrap slot."
+      "text": "The panel checks its operating conditions and space for guaranteed recipe outputs. Random drops and material quality can change actual space requirements. Equipment without generic process recipes opens directly on the port list."
     }
   ]
 }

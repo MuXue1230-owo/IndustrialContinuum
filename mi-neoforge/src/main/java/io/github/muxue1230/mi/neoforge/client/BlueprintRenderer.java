@@ -47,11 +47,20 @@ public final class BlueprintRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         BlueprintPayload p = BlueprintClient.current();
         Minecraft mc = Minecraft.getInstance();
-        if (p == null || mc.level == null || !holdingBlueprint(mc)) return;
+        if (mc.level == null) return;
+        var port = BlueprintClient.marked(mc.level);
+        boolean plan = p != null && holdingBlueprint(mc);
+        if (!plan && port == null) return;
         Vec3 cam = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         float pulse = 0.5f + 0.25f * (float) Math.sin((mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.2);
+        if (port != null && port.distToCenterSqr(cam) <= MAX_DIST_SQ) {
+            var box = new AABB(port).inflate(0.018 + pulse * 0.03).move(-cam.x, -cam.y, -cam.z);
+            LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), box, 1, 0.72f, 0.08f, 1);
+            buffers.endBatch(RenderType.lines());
+        }
+        if (!plan) return;
         for (BlueprintPayload.Ghost g : p.ghosts()) {
             if (g.pos().distToCenterSqr(cam) > MAX_DIST_SQ) continue;
             BlockState now = mc.level.getBlockState(g.pos());

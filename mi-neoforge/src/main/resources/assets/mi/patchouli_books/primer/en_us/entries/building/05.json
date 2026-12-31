@@ -1,20 +1,32 @@
 {
-  "name": "Cleanrooms & Rolling",
+  "name": "Copy a Production Line",
   "icon": "mi:wrench",
   "category": "mi:building",
   "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Cleanroom$() (spatial structure): enclose a completely sealed room (floor and ceiling included) with $(l)clean wall panels$() and $(l)clean glass$() (use iron doors or iron trapdoors—open doors always count as leaks). Embed a $(l)cleanroom controller$() into a wall from outside (facing inward) and place $(l)HEPA filter units$() "
+      "text": "$(l)Config Copier$() (single-device safe copy): sneak-right-click a source machine to capture settings, right-click a matching target to apply, with optional label/binding prefix remapping. Like the Create 6.0.11 safe-NBT schematic bridge, it copies $(l)only settings$()—never items, fluids, stored energy, wear, programmed chips, "
     },
     {
       "type": "patchouli:text",
-      "text": "in the ceiling or walls. The controller flood-fills up to 32,768 interior blocks (max 64 per edge). Once sealed and powered (5 W/m³, min 100 W), it purges for 30 s and grants every facility inside a cleanliness bonus of $(#155A63)min(4, filters × 128 ÷ volume)$() on top of its own filters. Any breach removes the bonus on the next 5-second rescan.$(br2)$(l)Hot rolling line order$() "
+      "text": "prismarine screens, rolls or pump drain authorization.$(br2)$(l)Factory Surveyor & Factory Builder$() (whole-line construction from real materials):"
     },
     {
       "type": "patchouli:text",
-      "text": "(composite structure): chain from a $(l)Continuous Caster$() through link ports into $(l)0–6 Rolling Stands$(), up to $(l)1 Flying Shear$() and up to $(l)1 Coiler$() in strict order. If the caster reports an invalid line, check downstream station order, counts and link port facings."
+      "text": "$(li)$(l)Survey$(): sneak-right-click two opposite corners with a Factory Blueprint (inclusive, skips air). Maximum 64 blocks per edge, 32,768 volume and 2,048 non-air blocks. Only layout and safe settings are stored."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Stage and align$(): place a single chest or barrel directly beneath a $(l)Factory Builder$() containing plain, unrenamed materials. Right-click the builder with the blueprint, then open its screen. Construction anchors one block south and expands east, south and up. In $(l)Layout$(), rotate, mirror and press Enter to save a prefix for labels and bindings."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Preview and build$(): enable $(l)Preview$() and hold the blueprint to verify placement; check $(l)Parts$() for red shortages and supply everything before starting. Matching blocks already in place are skipped; obstacles or shortages pause construction until cleared. Cancelling keeps placed blocks.$(li)$(l)Optional PLC commissioning$(): by default only empty PLC chassis are placed. Enable $(l)Fit PLC$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "to take one CPU, one RAM and one blank ROM per sourced program in chest order and flash them (leaving controllers stopped). Missing libraries or build failures return parts and keep source pending; binary-only chassis record ROM requirements only. Wrench each machine to form, then verify bindings, drain permissions and room pairings before starting."
     }
   ]
 }

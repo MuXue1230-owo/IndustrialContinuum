@@ -1,16 +1,32 @@
 {
-  "name": "Blueprints & Builders",
+  "name": "Service & Spares",
   "icon": "mi:wrench",
   "category": "mi:building",
   "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Engineering blueprint$(): craft from 8 paper around 1 lapis lazuli. Right-click an unformed controller to project the full structure: missing cells show cyan ghost frames, wrong cells red frames, and the action bar names the expected vs actual block under your crosshair. Right-click air to cycle layer views; "
+      "text": "$(l)Wear parts$(): jaw plates, blast furnace refractory linings, EAF carbon electrodes, machining tools, drawing dies, rolling stand rolls, turbine blades and generator windings, mining rig cutter picks and catalyst beds wear with use (accelerated by overheating or reverse power) and stop the plant when exhausted."
     },
     {
       "type": "patchouli:text",
-      "text": "sneak-right-click air to clear. Modular plants project at minimum length.$(br2)$(l)Auto builder$(): place against an unformed controller, attach a chest of building blocks and supply LV power. It places one block every 5 ticks bottom-up (1 kJ per block), automatically forming the plant on completion. It only fills air, never breaks wrong blocks, and skips cells lacking materials."
+      "text": "$(l)Manual and unattended replacement$():$(li)Manual swap: right-click any member of a formed structure while holding enough replacement parts (stop/cool first if safety conditions apply)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Automatic maintenance: install a $(l)maintenance port$() ($(#155A63)mi:maintenance$(), max 1 per structure) in a port cell. It offers $(l)4 spare slots$() (accepting only valid replacements for that plant) and $(l)2 scrap slots$() (receiving spent parts; worn jaw plates, tools, dies, rolls, blades and picks remelt in the EAF). Spares placed in ordinary item inputs are never used for maintenance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Hot-swap vs safe-shutdown swap$(): machining tools, drawing dies and catalyst beds hot-swap in 2–5 s without stopping. Jaw plates, electrodes, furnace linings, rolls, cutter picks, turbine blades and windings require the plant to be stopped and safe (e.g. blast furnace below 600 °C, turbines below 300 rpm), entering maintenance mode until complete."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Control commands$(): trigger swaps via PLC ($(#155A63)<dev>.<part>.replace := 1$()), basic controller ($(#155A63)REPLACE <dev> <part>$()) or Factory Controller ($(#155A63)CALL(\"mi:maintain\", ...)$()). Monitor $(#155A63)<dev>.maint$() ($(#155A63)0$() idle, $(#155A63)1$() swapping, $(#155A63)2$() missing spares, $(#155A63)3$() rejected by safety condition), $(#155A63)<dev>.<part>.remaining$() ($(#155A63)0–1$()), $(#155A63).spares$(), $(#155A63).swapping$() and $(#155A63).life_factor$(). Writing $(#155A63)<stand>.roll := 1/2/3$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "on a rolling stand switches roll profiles and returns the old roll with remaining durability intact to the scrap slot."
     }
   ]
 }

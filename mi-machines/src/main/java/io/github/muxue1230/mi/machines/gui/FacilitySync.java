@@ -49,6 +49,22 @@ public final class FacilitySync {
         rows.add(0, row);
     }
 
+    public static CompoundTag inspect(ControllerBlockEntity be, io.github.muxue1230.mi.machines.logic.ProcessInspection view) {
+        CompoundTag result = be.logic() instanceof io.github.muxue1230.mi.machines.logic.ProcessMachineLogic machine
+                ? view.view(be.context(), machine) : new CompoundTag();
+        ListTag ports = new ListTag();
+        for (PortInfo p : be.context().ports()) {
+            if (ports.size() >= 256 || !be.getLevel().isLoaded(p.pos())) continue;
+            CompoundTag port = new CompoundTag();
+            port.putLong("pos", p.pos().asLong());
+            port.putString("block", be.getLevel().getBlockState(p.pos()).getBlock().getDescriptionId());
+            port.putString("role", p.role().getSerializedName());
+            ports.add(port);
+        }
+        result.put("ports", ports);
+        return result;
+    }
+
     public static CompoundTag build(ControllerBlockEntity be) {
         CompoundTag tag = new CompoundTag();
         tag.putString("state", be.state().getSerializedName());

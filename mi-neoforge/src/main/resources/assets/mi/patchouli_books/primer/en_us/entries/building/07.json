@@ -1,28 +1,16 @@
 {
-  "name": "Safety",
+  "name": "Chunk Loading & Admin",
   "icon": "mi:wrench",
   "category": "mi:building",
   "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(l)Client config$() ($(#155A63)config/mi-client.toml$()): switch temperature ($(#155A63)CELSIUS$() / $(#155A63)KELVIN$()) and pressure ($(#155A63)BAR$() / $(#155A63)KPA$()) across screens, tooltips, JEI, EMI and Jade; set $(#155A63)render.detail$() ($(#155A63)FULL$(), $(#155A63)REDUCED$(), $(#155A63)MINIMAL$()); toggle $(#155A63)render.waterTint$().$(br2)$(l)Workplace Hazards$() (creative immune; "
+      "text": "$(l)Industrial chunk loader$(): draws 2 kW LV AC to keep its 3×3 chunk area loaded while powered, releasing after 40 ticks (2 s) without power. Overlapping loaders release safely by reference count. Back critical loaders with a supercapacitor or battery bank.$(br2)$(l)Server administration$():"
     },
     {
       "type": "patchouli:text",
-      "text": "configurable via $(#155A63)hazards$() and $(#155A63)hazardDamageMultiplier$()):$(li)$(l)Active furnaces, boilers, EAF, gas turbine, petrochem plant$(): Burn and fire (fire resistance protects)$(li)$(l)Active substations, converter stations, battery banks$(): Electric shock, knockback, slowness"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)$(l)Energized HV / EHV / UHV bare lines$(): Severe electrocution, slowness & weakness (LV/MV insulated cables and unpowered lines are safe)$(li)$(l)Superconducting cable$(): Cryogenic freeze damage$(li)$(l)Active crushers, rolling stands, turbines & spinning shafts$(): Entanglement damage and knockback$(li)$(l)Molten metals$(): Lava-like burn and fire"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)$(l)Sulfuric acid, vanadium electrolyte / caustic soda$(): Armor-piercing chemical burn, poison/weakness$(li)$(l)Naphtha, photoresist / crude, heavy oil, tar$(): Nausea or viscous slowness$(br2)$(l)Environmental Engineering$(): chunks track air, water and soil pollution (mild/moderate/severe at 1,000 / 4,000 / 12,000), "
-    },
-    {
-      "type": "patchouli:text",
-      "text": "decaying and spreading every 400 ticks by wind and connected water—slowing crops, reducing animal breeding, halting water pumps at moderate water pollution (with murky tinting) and weakening players in severe air pollution. Mitigate with $(l)Flue Gas Scrubbers$() (3×3×5), $(l)Water Treatment Plants$() (5×3×3), $(l)Tailings Ponds$() (5×5×2, capacity 4,096, settles 12/min), $(l)Environment Monitors$(), trees and $(l)Soil Conditioner$()."
+      "text": "$(li)$(#155A63)/mi profile [count]$() (op level 2): ranks formed multiblocks by average logic tick time (µs); $(#155A63)/mi profile reset$() clears stats.$(li)$(l)Legacy placeholders & save migration$(): removed block IDs remap to legacy placeholders that report their old ID and drop stored items when broken; controllers and structure indices migrate cleanly via $(#155A63)mi_data_version$()."
     }
   ]
 }

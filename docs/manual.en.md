@@ -52,6 +52,12 @@ Every core facility in MI is a multiblock: throughput, power draw, purity, tempe
 
 **Status and sleep**: top indicators show machine state (off, idle, running, blocked, maintenance, faulted) and exact reason codes (no input, output full, no power, too cold, low pressure, low purity, low cleanliness, missing module, flooded, worn out, overpressure, hardware fault). Idle plants sleep with near-zero server cost and wake immediately when inputs arrive; faults latch until resolved.
 
+### Check a stalled batch
+
+Press **D** or click **?** beside the status line. On a converter, use the arrows to preview `mi:converter/steel`. A reading of `1008 / 1296 mB (−288)` calls for another 288 mB of hot metal. Metal below 1200 °C is excluded and its temperature is shown separately. Scroll to see the remaining checks. Select **Ports** and click a row to return to the world with that port highlighted for ten seconds.
+
+Browsing never charges the machine or changes the recipe. **Lock recipe** restricts the next charge to your selection. **Auto** restores automatic matching. PLC writes affect the same setting. Once a batch starts, its inputs are already paid for. The panel checks its operating conditions and space for guaranteed recipe outputs. Random drops and material quality can change actual space requirements. Equipment without generic process recipes opens directly on the port list.
+
 ### Service & Spares
 
 **Wear parts**: jaw plates, blast furnace refractory linings, EAF carbon electrodes, machining tools, drawing dies, rolling stand rolls, turbine blades and generator windings, mining rig cutter picks and catalyst beds wear with use (accelerated by overheating or reverse power) and stop the plant when exhausted.

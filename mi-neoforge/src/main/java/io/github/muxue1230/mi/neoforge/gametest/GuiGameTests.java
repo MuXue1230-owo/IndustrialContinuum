@@ -41,6 +41,42 @@ public final class GuiGameTests {
     private GuiGameTests() {}
 
     @GameTest(template = MvpGameTests.TEMPLATE, timeoutTicks = 100)
+    public static void inspectSteelWithoutConsumingOrSelecting(GameTestHelper h) {
+        var ctrl = new BlockPos(4, 1, 1);
+        var be = build(h, "converter", ctrl, F, new int[0]);
+        var metal = fluidIn(h, ctrl, -2, 0, 0);
+        var air = fluidIn(h, ctrl, -1, 0, 0);
+        var steel = MvpGameTests.fluidOut(h, ctrl, 1, 0, 0);
+        itemOut(h, ctrl, 2, 0, 0);
+        check(h, be.tryForm(null, true), "converter should form");
+        var pig = io.github.muxue1230.mi.material.MiMaterials.fluid(MiConstants.id("pig_iron"), MiConstants.id("molten")).orElseThrow().get();
+        metal.fillExternal(new TemperedFluid(pig, 1008, Temperature.ofCelsius(1500)), false);
+        air.fillExternal(new TemperedFluid(MiFluids.COMPRESSED_AIR.get(), 4000, Temperature.AMBIENT), false);
+        var viewer = new io.github.muxue1230.mi.machines.logic.ProcessInspection();
+        var machine = (io.github.muxue1230.mi.machines.logic.ProcessMachineLogic) be.logic();
+        var info = FacilitySync.inspect(be, viewer);
+        check(h, info.getString("id").endsWith("converter/steel"), "nearest recipe " + info);
+        check(h, info.getList("ports", Tag.TAG_COMPOUND).size() >= 4, "port positions missing");
+        var rows = info.getList("rows", Tag.TAG_COMPOUND);
+        check(h, rows.getCompound(0).getString("v").equals("1008 / 1296 mB  (−288)") && !rows.getCompound(0).getBoolean("ok"),
+                "incorrect shortage " + rows);
+        check(h, rows.getCompound(1).getBoolean("ok"), "air should be sufficient");
+        viewer.step(1);
+        var next = FacilitySync.inspect(be, viewer);
+        check(h, !next.getString("id").equals(info.getString("id")) && machine.selectedRecipe() == 0, "browsing changed control");
+        check(h, viewer.pin(be.context(), machine) && machine.selectedRecipe() == next.getInt("index"), "pin mismatch");
+        check(h, metal.tank().amount() == 1008 && air.tank().amount() == 4000 && steel.tank().isEmpty(), "preview changed inventory");
+        machine.selectRecipe(0);
+        viewer.step(-1);
+        metal.tank().drain(pig, 1008, false);
+        metal.fillExternal(new TemperedFluid(pig, 1296, Temperature.ofCelsius(950)), false);
+        var cold = FacilitySync.inspect(be, viewer).getList("rows", Tag.TAG_COMPOUND);
+        check(h, !cold.getCompound(0).getBoolean("ok") && cold.getCompound(1).getString("v").contains("1200")
+                && !cold.getCompound(1).getBoolean("ok"), "cold metal should not count " + cold);
+        h.succeed();
+    }
+
+    @GameTest(template = MvpGameTests.TEMPLATE, timeoutTicks = 100)
     public static void facilityMenuMirrorsPorts(GameTestHelper h) {
         BlockPos ctrl = new BlockPos(4, 2, 1);
         ControllerBlockEntity be = build(h, "electrolysis_plant", ctrl, F, new int[]{2});

@@ -87,6 +87,14 @@ final class PortSet {
         return itemsFit(itemOut, all);
     }
 
+    boolean fluidOutputsFit(List<TemperedFluid> main, List<TemperedFluid> by) {
+        if (!fluidByproduct.isEmpty()) return fluidsFit(fluidOut, main) && fluidsFit(fluidByproduct, by);
+        if (by.isEmpty()) return fluidsFit(fluidOut, main);
+        List<TemperedFluid> all = new ArrayList<>(main);
+        all.addAll(by);
+        return fluidsFit(fluidOut, all);
+    }
+
     List<FluidPortBlockEntity> fluidTargets(boolean byproduct) {
         return byproduct && !fluidByproduct.isEmpty() ? fluidByproduct : fluidOut;
     }
