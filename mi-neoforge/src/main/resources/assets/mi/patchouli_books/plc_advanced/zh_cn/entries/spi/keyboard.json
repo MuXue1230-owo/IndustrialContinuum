@@ -2,7 +2,7 @@
   "name": "键鼠卡与B槽拦截驱动",
   "icon": "mi:spi_hid_card",
   "category": "mi:spi",
-  "sortnum": 3,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",

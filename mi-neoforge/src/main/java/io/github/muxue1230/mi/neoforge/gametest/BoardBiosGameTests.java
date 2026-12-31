@@ -6,6 +6,8 @@ import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.control.plc.PlcRomItem;
 import io.github.muxue1230.mi.machines.control.plc.PlcSocket;
+import io.github.muxue1230.mi.machines.control.plc.PlcSpiItem;
+import io.github.muxue1230.mi.plc.peripheral.SpiMedia;
 import io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock.Panel;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
 import io.github.muxue1230.mi.plc.bios.BoardBios;
@@ -44,6 +46,78 @@ public final class BoardBiosGameTests {
         check(h, plc.writeProgramToRom("n := n + 1;"), plc.buildError());
         plc.setRunning(false);
         return plc;
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void sectorCardTravelsBetweenArchitecturesAndRejectsTornWrites(GameTestHelper h)
+            throws java.io.IOException {
+        var source = ManualGameTests.program("plc_advanced", "zh_cn", "spi/media", "c", 0);
+        check(h, source.equals(ManualGameTests.program("plc_advanced", "en_us", "spi/media", "c", 0)),
+                "Storage tutorials must be identical");
+        var level = h.getLevel();
+        var regs = level.registryAccess();
+        var a = board(h, h.absolutePos(new BlockPos(2, 2, 2)));
+        var b = board(h, h.absolutePos(new BlockPos(6, 2, 2)));
+        b.setItem(b.cpuSlot(), new ItemStack(MiItems.CISC_CPU_3.get()));
+        check(h, b.writeProgramToRom("n := n + 1;"), b.buildError());
+        b.setRunning(false);
+        int slot = PlcSocket.X0.ordinal();
+        var blank = new ItemStack(MiItems.SPI_MEDIA_CARD.get());
+        check(h, a.canPlaceItem(slot, blank), "X0 must accept storage");
+        var original = a.installedImage();
+        a.setItem(slot, blank);
+        a.setItem(a.biosSlot(), new ItemStack(MiItems.ROM_2.get()));
+        var error = a.installBios(source);
+        check(h, error.isEmpty() && a.booting() && a.scans() == 0 && ItemStack.matches(blank, a.getItem(slot)),
+                "Dry run touched the card " + error + " " + a.bootFault());
+        byte[] expected = new byte[SpiMedia.CAPACITY];
+        for (int i = 0; i < 128; i++) expected[7 * 128 + i] = (byte) i;
+        var reader = new SpiMedia();
+        h.runAfterDelay(19, () -> {
+            check(h, a.runtime() != null && !a.booting() && a.bootFault().isEmpty() && a.step(level)
+                    && Arrays.equals(original, a.installedImage()), "RISC handoff " + a.bootFault());
+            var plan = new CompoundTag();
+            a.writeConfig(plan, regs);
+            check(h, !plan.contains("Items") && !plan.toString().contains("mi_spi_media"), "Card leaked into a blueprint");
+            a.loadWithComponents(a.saveWithFullMetadata(regs), regs);
+            SpiMedia restored = new SpiMedia();
+            PlcSpiItem.mount(a.getItem(slot), restored);
+            check(h, Arrays.equals(expected, restored.image()), "Reloaded media differs");
+            a.removeItem(a.biosSlot(), 1);
+            var moved = a.removeItem(slot, 1);
+            check(h, !moved.isEmpty() && a.getItem(slot).isEmpty(), "Card could not be extracted");
+            b.setItem(slot, moved);
+            b.setItem(b.biosSlot(), new ItemStack(MiItems.ROM_2.get()));
+            String result = b.installBios(source);
+            check(h, result.isEmpty() && b.booting(), "CISC POST " + result);
+        });
+        h.runAfterDelay(37, () -> {
+            check(h, !b.booting() && b.bootFault().isEmpty() && b.runtime() != null && b.step(level),
+                    "CISC handoff " + b.bootFault());
+            String result = b.installBios("""
+                    #!MI-PLC 2
+                    #@target bios
+                    #@language c
+                    #include <miplcstd.h>
+                    void scan(void) {
+                        mi_bios_spi(0, MI_MEDIA_WRITE | 7);
+                        for (int i = 0; i < 128; i++) mi_bios_spi(0, MI_MEDIA_BYTE | (i << 8) | 255);
+                        mi_bios_spi(0, MI_MEDIA_SEAL | 7);
+                    }
+                    """);
+            check(h, result.isEmpty() && b.booting(), "Start interrupted write " + result);
+        });
+        h.runAfterDelay(48, () -> {
+            check(h, b.booting() && meta(h, b).getInt("bios_frames") >= 4, "Did not reach partial write");
+            var removed = b.removeItem(slot, 1);
+            PlcSpiItem.mount(removed, reader);
+            check(h, Arrays.equals(expected, reader.image()), "Partial sector reached the medium");
+            b.setItem(slot, blank);
+            PlcSpiItem.mount(b.getItem(slot), reader);
+            check(h, Arrays.equals(new byte[SpiMedia.CAPACITY], reader.image()), "Old sector followed the socket");
+            System.out.println("[mi-media] BIOS RISC III -> reload -> CISC III, 32768 B matched after extraction during write");
+            h.succeed();
+        });
     }
 
     private static CompoundTag meta(GameTestHelper h, PlcBlockEntity host) {

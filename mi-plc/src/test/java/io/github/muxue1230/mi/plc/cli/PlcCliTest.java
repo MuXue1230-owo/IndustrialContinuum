@@ -398,6 +398,15 @@ class PlcCliTest {
     }
 
     @Test
+    void mediaExampleCompletesDuringPoweredPostOnBothArchitectures() throws IOException {
+        String src = Path.of("examples", "media.c").toString();
+        String log = run(0, "test", src, "--cpu", "risc_3,cisc_3", "--x0", "media",
+                "--expect", "@HOLD=0", "--expect", "@TTY_BYTES=9");
+        assertEquals(2, log.lines().filter(l -> l.contains("SPI frames=262")).count(), log);
+        run(0, "test", src, "--cpu", "risc_3", "--x0", "nic", "--expect", "@HOLD=10");
+    }
+
+    @Test
     void isolatedBiosBoardsUseRealRegistersWithoutTouchingAnotherMachine() throws IOException {
         var firmware = dir.resolve("ports.c");
         var image = dir.resolve("ports.mirm");

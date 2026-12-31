@@ -65,7 +65,17 @@ final class BiosInput implements Spi.Input {
         } else guest.trap(CpuFault.Code.FAULT_CAPABILITY, number);
     }
 
+    /** Several HID frames share one Post service allowance, including player code. */
+    @Override public Spi.Input burst() {
+        long end = cpu.ticks() + budget;
+        return (device, frame) -> cpu.ticks() >= end ? -1 : exchange(device, frame, end);
+    }
+
     @Override public int exchange(SpiHid device, int frame) {
+        return exchange(device, frame, cpu.ticks() + budget);
+    }
+
+    private int exchange(SpiHid device, int frame, long end) {
         if (cpu.fault() != null || cpu.inHandler() || frame < 0 || frame > 65535) return -1;
         request = frame;
         replied = false;
@@ -76,7 +86,6 @@ final class BiosInput implements Spi.Input {
         cpu.bus().clearServiceScratch();
         cpu.enterTask(cpu.boot().entry());
         int command = -1;
-        long end = cpu.ticks() + budget;
         while (cpu.runnable()) {
             cpu.runInstruction(end - cpu.ticks());
             if (!port.pending(Spi.TX)) continue;

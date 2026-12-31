@@ -34,8 +34,8 @@ mi_plc_reply mi_plc_flash(const char *device);
 mi_plc_reply mi_plc_start(const char *device);
 mi_plc_reply mi_plc_stop(const char *device);
 
-/* Select X0 or X1. The high nibble is the command, the low 12 bits its
- * argument. A register write and a call share one frame per slot per scan. */
+/* Select X0 or X1. A register write, DMA and a call share the same bus.
+ * A single transaction can be either one direct frame or one duplex burst. */
 typedef struct {
     int ok, err, rx, clocks, card;
 } mi_spi_reply;
@@ -66,6 +66,27 @@ mi_spi_reply mi_spi(int slot, int frame);
 #define MI_NIC_COUNT 0xe000
 #define MI_NIC_MTU 256
 #define MI_NIC_DEPTH 4
+
+/* 32 KiB removable media. READ selects a sector. WORD reads a little-endian
+ * word 0..63. WRITE starts a new buffer. Append all 128 bytes in order using
+ * MI_MEDIA_BYTE | (offset << 8) | value. SEAL must repeat the sector number.
+ * CLOCK latches world ticks. CLOCK+1..3 return the remaining 16-bit words.
+ * ALARM | delay arms a one-shot interrupt (0 cancels). CLOCK+4 is 0/1/2. */
+#define MI_MEDIA_ID 0x4101
+#define MI_MEDIA_ABORT 1
+#define MI_MEDIA_INFO 0x1000
+#define MI_MEDIA_READ 0x2000
+#define MI_MEDIA_WRITE 0x3000
+#define MI_MEDIA_SEAL 0x4000
+#define MI_MEDIA_WORD 0x5000
+#define MI_MEDIA_CLOCK 0x6000
+#define MI_MEDIA_ALARM 0x7000
+#define MI_MEDIA_BYTE 0x8000
+#define MI_MEDIA_SECTORS 256
+#define MI_MEDIA_SECTOR_BYTES 128
+#define MI_SPI_READY 1
+#define MI_SPI_ERROR 2
+#define MI_SPI_ALARM 4
 
 /* Keyboard and pointer slave. POP consumes one edge. Other commands are
  * level reads, independent of the FIFO. A key number is a GLFW key token. */
@@ -115,6 +136,15 @@ mi_spi_reply mi_spi(int slot, int frame);
 #define MI_DMA_X0_RX 0x20002
 #define MI_DMA_X1_TX 0x30002
 #define MI_DMA_X1_RX 0x40002
+/* OR in an even byte count. TX and RX are equally sized arrays of uint16_t.
+ * GO completes on the powered board at Post. Check it before using RX. */
+#define MI_DMA_X0_BURST 0x50000
+#define MI_DMA_X1_BURST 0x60000
+#define MI_DMA_BURST_BYTES 528
+#define MI_DMA_DONE 1
+#define MI_DMA_FAULT 2
+#define MI_DMA_BUSY 3
+#define MI_DMA_REJECTED 4
 #define MI_VIDEO_FORMAT 0xf370
 #define MI_VIDEO_BASE 0xf374
 #define MI_VIDEO_AUTO 0

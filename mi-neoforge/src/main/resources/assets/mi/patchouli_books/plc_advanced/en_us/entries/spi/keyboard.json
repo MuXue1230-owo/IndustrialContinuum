@@ -2,7 +2,7 @@
   "name": "HID Card & BIOS Key Remapper",
   "icon": "mi:spi_hid_card",
   "category": "mi:spi",
-  "sortnum": 3,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",

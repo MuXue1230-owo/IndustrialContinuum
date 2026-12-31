@@ -1,0 +1,34 @@
+{
+  "name": "存储卡、时钟与整块传输",
+  "icon": "mi:spi_media_card",
+  "category": "mi:spi",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "停机后把空白 $(l)SPI 存储时钟卡$()插入 X0。准备 RISC III 或 CISC III、64 KiB SRAM、主 ROM 和一颗 32 KiB B 槽 ROM。在主片写一个计数程序，在 B 槽烧入下面的示例。它会使用 SRAM 的 $(#155A63)0x9000$() 和 $(#155A63)0x9200$() 两段缓冲区。"
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "c",
+      "source": "#!MI-PLC 2\n#@target bios\n#@language c\n#@name SPI sector test\n#include <miplcstd.h>\n\n/* Use a spare X0 card. Sector 7 gets the test pattern only if it was all zero.\n * TX and RX occupy scratch SRAM below 0x9400 during POST. Reserve both ranges. */\n#define TX 0x9000\n#define RX 0x9200\n#define SECTOR 7\n\nint burst(int words) {\n    mi_reg_write(MI_DMA_SRC, TX);\n    mi_reg_write(MI_DMA_DST, RX);\n    mi_reg_write(MI_DMA_DESC, MI_DMA_X0_BURST | (words * 2));\n    mi_reg_write(MI_DMA_GO, 1);\n    /* Reset firmware resumes after the card replies. MAIN must check next scan. */\n    return mi_reg_read(MI_DMA_GO) == MI_DMA_DONE;\n}\n\nint inspect(void) {\n    volatile uint16_t *tx = (volatile uint16_t *)TX;\n    volatile uint16_t *rx = (volatile uint16_t *)RX;\n    tx[0] = MI_MEDIA_READ | SECTOR;\n    for (int i = 0; i < 64; i++) tx[i + 1] = MI_MEDIA_WORD | i;\n    if (!burst(65)) return -1;\n    int blank = 1;\n    int match = 1;\n    for (int i = 0; i < 64; i++) {\n        int word = rx[i + 1];\n        if (word != 0) blank = 0;\n        if (word != ((2 * i) | ((2 * i + 1) << 8))) match = 0;\n    }\n    if (blank) return 0;\n    if (match) return 1;\n    return -1;\n}\n\nvoid scan(void) {\n    if (mi_bios_spi(0, MI_SPI_ID) != MI_MEDIA_ID) { mi_bios_hold(10); return; }\n    if (mi_bios_spi(0, MI_MEDIA_CLOCK) < 0) { mi_bios_hold(11); return; }\n    int state = inspect();\n    if (state < 0) { mi_bios_hold(12); return; }\n    if (!state) {\n        volatile uint16_t *tx = (volatile uint16_t *)TX;\n        tx[0] = MI_MEDIA_WRITE | SECTOR;\n        for (int i = 0; i < 128; i++) tx[i + 1] = MI_MEDIA_BYTE | (i << 8) | i;\n        tx[129] = MI_MEDIA_SEAL | SECTOR;\n        if (!burst(130) || inspect() != 1) { mi_bios_hold(13); return; }\n    }\n    mi_print(\"MEDIA OK\\n\");\n}\n",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "按单步启动主程序。固件先读卡号 $(#155A63)0x4101$() 和时钟，再检查第 7 扇区。空扇区会写入 0 到 127 并逐字读回。再次开机发现相同数据时只读。看到 $(#155A63)MEDIA OK$() 就表示可以交给主程序。停在 10 时检查 X0，11 表示读时钟失败，12 表示原数据不同或不能读，13 表示写入或复核失败。$(br2)取卡移到另一台中控，重新运行同一份固件。卡上的 32 KiB 随物品移动，配置复制器只带走设置。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "每扇区 128 字节。用 $(#155A63)0x2000 | 扇区号$() 选读，用 $(#155A63)0x5000 | 字序号$() 取小端 16 位字。字序号从 0 到 63。写入时依次发 $(#155A63)0x3000 | 扇区号$()、128 帧带偏移的字节、$(#155A63)0x4000 | 同一扇区号$() 才会落盘。写到一半断电或发错序号，旧数据仍在。$(br2)读 $(#155A63)0x6000$() 锁存 64 位世界游戏刻并取低 16 位。再读 $(#155A63)0x6001$() 到 $(#155A63)0x6003$() 拼回高位。切换昼夜不会拨动这个时钟。发 $(#155A63)0x7000 | 延迟刻$() 定一次提醒，"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "范围 1 到 4095，写 0 取消。到点后下一次带电提交置状态掩码 4，启用中断时还会上报 IRQ 10 或 11。比较器在停机后清零。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "X0 用 $(#155A63)MI_DMA_X0_BURST$()，X1 用 $(#155A63)MI_DMA_X1_BURST$()，与 2 到 528 的偶数字节数按位或。两侧使用同一个卡槽的 IOMMU。B 槽等待交换，主程序要等下一次扫描看 $(#155A63)GO$()。读到 3 还在忙，1 表示完成，2 表示地址或参数无效，4 表示某一帧被拒绝。出错帧和余下回复为 $(#155A63)0xffff$()，已完成的命令不会回滚。"
+    }
+  ]
+}

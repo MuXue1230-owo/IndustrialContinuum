@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "ABA",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "mi:integrated_circuit"
+    },
+    "B": {
+      "item": "mi:circuit_board"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "A": {
+      "item": "mi:copper_wire"
+    }
+  },
+  "result": {
+    "id": "mi:spi_media_card",
+    "count": 1
+  }
+}

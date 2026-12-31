@@ -147,7 +147,7 @@ Use data cables for small benches; scale up with **Network Ports** flush against
 - A Fast NIC inside a Factory Controller connects straight to fast switches/fiber; plain PLCs use external Fast Network Ports.
 - **Bottleneck rule:** a single copper/data-cable block throttles the entire path down to 1 KiB/t. Concurrent transfers share bandwidth; uncontested time = `ceil(image_bytes ÷ rate) + 1` ticks (final tick verifies & writes).
 
-## spi mi:spi_analog_card SPI Expansion, NIC & HID Input
+## spi mi:spi_analog_card SPI Cards, Storage & Input
 
 Factory Controllers provide **X0 and X1** independent 16-bit SPI Mode 0 masters (MSB-first, 1/4 CPU clock, 64 CPU cycles/frame).
 
@@ -213,6 +213,20 @@ void scan(void) {
     }
 }
 ```
+
+### media mi:spi_media_card Sector transfers and world clock
+
+Stop a factory controller and fit a blank **SPI Storage & Clock Card** in X0. Use a RISC III or CISC III, 64 KiB SRAM, a MAIN ROM and a 32 KiB B ROM. Install a counter on MAIN and burn this example to B. Leave two scratch buffers at `0x9000` and `0x9200` free during reset.
+
+@example media.c
+
+Step MAIN. The firmware checks ID `0x4101`, reads the clock and inspects sector 7. It writes bytes 0 through 127 only if all words are zero. On later boots it recognizes the same pattern without writing. `MEDIA OK` means it can hand over. Hold 10 points to the slot, 11 to the clock, 12 to different data or a read fault, 13 to a failed write or readback.
+
+Move the card to another controller and try the same firmware. Its 32 KiB travel with the item. The configuration copier leaves data behind. Select a sector with `0x2000 | sector` and read little-endian words 0 through 63 using `0x5000 | index`. To write, send `0x3000 | sector`, all 128 indexed byte frames, then `0x4000 | sector`. Losing power or skipping an offset preserves the previous sector.
+
+Read `0x6000` to latch world ticks and get the low word. Read `0x6001` through `0x6003` for the upper words. Changing daylight has no effect. Set a one-shot alarm with `0x7000 | delay` for 1 to 4095 ticks. Zero cancels it. At the next powered commit after expiry, status mask 4 is set and IRQ 10 or 11 fires if enabled. Stopping clears the comparator.
+
+OR `MI_DMA_X0_BURST` or `MI_DMA_X1_BURST` with an even byte count from 2 to 528. Both buffers use that socket's IOMMU. B waits for the exchange. Check `GO` on MAIN's next scan. The values are 3 busy, 1 done, 2 invalid address or descriptor, 4 rejected command. From a rejected word onward replies are `0xffff`. Earlier commands stand.
 
 ### keyboard mi:spi_hid_card HID Card & BIOS Key Remapper
 

@@ -900,6 +900,7 @@
       "program_card",
       "spi_analog_card",
       "spi_hid_card",
+      "spi_media_card",
       "telemetry_board",
       "thermoelectric_leg"
     ]

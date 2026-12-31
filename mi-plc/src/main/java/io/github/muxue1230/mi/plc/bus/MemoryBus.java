@@ -730,12 +730,16 @@ public final class MemoryBus {
     }
 
     void deviceWrite(int master, int address, byte[] src) {
-        device(master, address, src, Access.WRITE);
+        writePinned(pinWrite(master, address, src), src);
+    }
+
+    int[] pinWrite(int master, int address, byte[] data) {
+        return device(master, address, data, Access.WRITE);
     }
 
     /** Devices never read an MMIO register through a descriptor. Pin both sides
      * of a two-page store so a page-table alias cannot redirect the second half. */
-    private void device(int master, int address, byte[] data, Access access) {
+    private int[] device(int master, int address, byte[] data, Access access) {
         if (address < 0 || address > Integer.MAX_VALUE - data.length) {
             bridge.fault(master, address, access, BoardBridge.RANGE);
             throw failure(address, data.length, access, BoardBridge.RANGE);
@@ -755,13 +759,16 @@ public final class MemoryBus {
             else copyChunk(a, data, i, n, false);
             i += n;
         }
-        if (write) {
-            int i = 0;
-            for (int a : pages) {
-                int n = span(a, data.length - i);
-                copyChunk(a, data, i, n, true);
-                i += n;
-            }
+        return pages;
+    }
+
+    /** Physical addresses validated by pinWrite. Never rewalk guest PTEs during Post. */
+    void writePinned(int[] pages, byte[] data) {
+        int i = 0;
+        for (int a : pages) {
+            int n = span(a, data.length - i);
+            copyChunk(a, data, i, n, true);
+            i += n;
         }
     }
 

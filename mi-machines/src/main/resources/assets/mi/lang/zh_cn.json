@@ -1,4 +1,9 @@
 {
+  "mi.spi.media.blank": "32 KiB · 空白",
+  "mi.spi.media.used": "32 KiB · 已写入玩家数据",
+  "mi.spi.media.damaged": "扇区数据损坏。只能使用世界时钟。",
+  "item.mi.spi_media_card": "SPI 存储时钟卡",
+  "item.mi.spi_media_card.desc": "插入中控 X0 或 X1。256 个 128 字节扇区。时钟跟随世界游戏刻，关机后仍可校时。",
   "mi.lab.chain.lining": "热障砖可改造大型锅炉，也是直流锅炉的内衬。",
   "mi.lab.chain.rotor": "汽轮机和燃气轮机均可换装。接超临界蒸汽须全部换装。",
   "mi.lab.chain.boiler": "盘管配热障砖搭直流锅炉，用超临界保温管接全精密转子的汽轮机。",
@@ -289,7 +294,7 @@
   "research.mi.rotor_balance_fast.desc": "以 42 kW 在 300 刻内制成一个精密转子。",
   "mi.lab.tree.heat": "热工研发",
   "mi.lab.tree.precision": "精密研发",
-  "mi.lab.tree.pilot": "标准资料随量产投料，另放中试坯可制样件。每次专精验证销毁一件样件和三套试验料。",
+  "mi.lab.tree.pilot": "标准投料加中试坯可制样件。专精验证消耗一件样件和三套试验料。",
   "mi.lab.page.heat": "热工 >",
   "mi.lab.page.heat.tip": "热工研发\n热障内衬、动平衡、直流锅炉、复叠制冷",
   "mi.lab.page.precision": "精密 >",

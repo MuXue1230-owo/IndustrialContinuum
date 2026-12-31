@@ -1,0 +1,34 @@
+{
+  "name": "Sector transfers and world clock",
+  "icon": "mi:spi_media_card",
+  "category": "mi:spi",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Stop a factory controller and fit a blank $(l)SPI Storage & Clock Card$() in X0. Use a RISC III or CISC III, 64 KiB SRAM, a MAIN ROM and a 32 KiB B ROM. Install a counter on MAIN and burn this example to B. Leave two scratch buffers at $(#155A63)0x9000$() and $(#155A63)0x9200$() free during reset."
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "c",
+      "source": "#!MI-PLC 2\n#@target bios\n#@language c\n#@name SPI sector test\n#include <miplcstd.h>\n\n/* Use a spare X0 card. Sector 7 gets the test pattern only if it was all zero.\n * TX and RX occupy scratch SRAM below 0x9400 during POST. Reserve both ranges. */\n#define TX 0x9000\n#define RX 0x9200\n#define SECTOR 7\n\nint burst(int words) {\n    mi_reg_write(MI_DMA_SRC, TX);\n    mi_reg_write(MI_DMA_DST, RX);\n    mi_reg_write(MI_DMA_DESC, MI_DMA_X0_BURST | (words * 2));\n    mi_reg_write(MI_DMA_GO, 1);\n    /* Reset firmware resumes after the card replies. MAIN must check next scan. */\n    return mi_reg_read(MI_DMA_GO) == MI_DMA_DONE;\n}\n\nint inspect(void) {\n    volatile uint16_t *tx = (volatile uint16_t *)TX;\n    volatile uint16_t *rx = (volatile uint16_t *)RX;\n    tx[0] = MI_MEDIA_READ | SECTOR;\n    for (int i = 0; i < 64; i++) tx[i + 1] = MI_MEDIA_WORD | i;\n    if (!burst(65)) return -1;\n    int blank = 1;\n    int match = 1;\n    for (int i = 0; i < 64; i++) {\n        int word = rx[i + 1];\n        if (word != 0) blank = 0;\n        if (word != ((2 * i) | ((2 * i + 1) << 8))) match = 0;\n    }\n    if (blank) return 0;\n    if (match) return 1;\n    return -1;\n}\n\nvoid scan(void) {\n    if (mi_bios_spi(0, MI_SPI_ID) != MI_MEDIA_ID) { mi_bios_hold(10); return; }\n    if (mi_bios_spi(0, MI_MEDIA_CLOCK) < 0) { mi_bios_hold(11); return; }\n    int state = inspect();\n    if (state < 0) { mi_bios_hold(12); return; }\n    if (!state) {\n        volatile uint16_t *tx = (volatile uint16_t *)TX;\n        tx[0] = MI_MEDIA_WRITE | SECTOR;\n        for (int i = 0; i < 128; i++) tx[i + 1] = MI_MEDIA_BYTE | (i << 8) | i;\n        tx[129] = MI_MEDIA_SEAL | SECTOR;\n        if (!burst(130) || inspect() != 1) { mi_bios_hold(13); return; }\n    }\n    mi_print(\"MEDIA OK\\n\");\n}\n",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Step MAIN. The firmware checks ID $(#155A63)0x4101$(), reads the clock and inspects sector 7. It writes bytes 0 through 127 only if all words are zero. On later boots it recognizes the same pattern without writing. $(#155A63)MEDIA OK$() means it can hand over. Hold 10 points to the slot, 11 to the clock, 12 to different data or a read fault, 13 to a failed write or readback."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Move the card to another controller and try the same firmware. Its 32 KiB travel with the item. The configuration copier leaves data behind. Select a sector with $(#155A63)0x2000 | sector$() and read little-endian words 0 through 63 using $(#155A63)0x5000 | index$(). To write, send $(#155A63)0x3000 | sector$(), all 128 indexed byte frames, then $(#155A63)0x4000 | sector$(). Losing power or skipping an offset preserves the previous sector."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Read $(#155A63)0x6000$() to latch world ticks and get the low word. Read $(#155A63)0x6001$() through $(#155A63)0x6003$() for the upper words. Changing daylight has no effect. Set a one-shot alarm with $(#155A63)0x7000 | delay$() for 1 to 4095 ticks. Zero cancels it. At the next powered commit after expiry, status mask 4 is set and IRQ 10 or 11 fires if enabled. Stopping clears the comparator.$(br2)OR $(#155A63)MI_DMA_X0_BURST$() or $(#155A63)MI_DMA_X1_BURST$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "with an even byte count from 2 to 528. Both buffers use that socket's IOMMU. B waits for the exchange. Check $(#155A63)GO$() on MAIN's next scan. The values are 3 busy, 1 done, 2 invalid address or descriptor, 4 rejected command. From a rejected word onward replies are $(#155A63)0xffff$(). Earlier commands stand."
+    }
+  ]
+}

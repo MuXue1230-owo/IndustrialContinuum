@@ -1,6 +1,7 @@
 package io.github.muxue1230.mi.plc.peripheral;
 
 import io.github.muxue1230.mi.api.plc.PlcExpansionCard;
+import io.github.muxue1230.mi.plc.bus.BoardBridge;
 import io.github.muxue1230.mi.plc.bus.MemoryBus;
 import io.github.muxue1230.mi.plc.bus.Region;
 
@@ -37,6 +38,8 @@ public final class ExpansionWindow {
     private final PlcExpansionCard card;
     private final InterruptController irq;
     private final int vector;
+    private final BoardBridge bridge;
+    private final int slot;
     private final Map<Integer, Integer> indices = new HashMap<>();
     private final int[] values;
     private final BitSet dirty = new BitSet();
@@ -49,7 +52,9 @@ public final class ExpansionWindow {
         int base = slot == 0 ? Region.EXT_0.base : Region.EXT_1.base;
         values = new int[card.registers().size()];
         boolean spi = Spi.matches(card);
-        if (spi) bus.bridge().wireSpi(slot);
+        this.slot = slot;
+        this.bridge = spi ? bus.bridge() : null;
+        if (spi) bridge.wireSpi(slot, () -> dirty.get(indices.get(Spi.TX)));
         for (int i = 0; i < values.length; i++) {
             int index = i;
             var reg = card.registers().get(i);
@@ -58,7 +63,10 @@ public final class ExpansionWindow {
             java.util.function.IntSupplier read = reg.access() == WRITE ? null : () -> values[index];
             java.util.function.IntConsumer write = reg.access() == READ ? null : value -> {
                 if (reg.access() == W1C) values[index] &= ~value;
-                else {
+                else if (spi && reg.offset() == Spi.TX && bridge.pendingSpi(slot)) {
+                    // A whole burst already owns the output latch until Post.
+                    values[indices.get(Spi.STATUS)] |= Spi.ERROR;
+                } else {
                     values[index] = value;
                     dirty.set(index);
                 }
@@ -89,7 +97,19 @@ public final class ExpansionWindow {
 
     public PlcExpansionCard card() { return card; }
 
+    public int pendingFrames() {
+        if (bridge == null) return 0;
+        return dirty.get(indices.get(Spi.TX)) ? 1 : bridge.spiFrames(slot);
+    }
+
+    boolean burst() { return bridge != null && bridge.pendingSpi(slot); }
+
+    int complete(java.util.function.IntUnaryOperator exchange) {
+        return bridge.completeSpi(slot, exchange);
+    }
+
     public boolean pending(int offset) {
+        if (offset == Spi.TX && burst()) return true;
         Integer index = indices.get(offset);
         return index != null && dirty.get(index);
     }

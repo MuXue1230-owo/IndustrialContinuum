@@ -23,15 +23,17 @@ final class BiosPreview {
             if (value.matches("adc=([0-9]|1[0-5])"))
                 return new Socket(Spi.ADC_PWM, new Spi.Pins(Integer.parseInt(value.substring(4)), 0, 0, 0, 0));
             return switch (value) {
+                case "media" -> new Socket(Spi.MEDIA, new Spi.Pins(0, 0, 0, 0, 0));
                 case "hid" -> new Socket(Spi.HID, new Spi.Pins(0, 0, 0, 0, 0));
                 case "nic" -> new Socket(Spi.NETWORK, new Spi.Pins(0, Spi.BASE_RATE, 0, 0, 0));
                 case "fast-nic" -> new Socket(Spi.FAST_NETWORK, new Spi.Pins(0, Spi.FAST_RATE, 0, 0, 0));
-                default -> throw new IllegalArgumentException("Expected hid, nic, fast-nic or adc=0..15");
+                default -> throw new IllegalArgumentException("Expected media, hid, nic, fast-nic or adc=0..15");
             };
         }
 
         PlcExpansionCard card() {
             return Spi.card(switch (type) {
+                case Spi.MEDIA -> "mi:spi_media_card";
                 case Spi.HID -> "mi:spi_hid_card";
                 case Spi.NETWORK -> "mi:network_card";
                 case Spi.FAST_NETWORK -> "mi:fast_network_card";
@@ -65,11 +67,13 @@ final class BiosPreview {
         int transactions = 0;
         while (result.waiting() && result.frames() < clocks) {
             if (!result.pendingTx() && !opts.scanCountSpecified && result.frames() > 0) break;
-            if (result.pendingTx()) transactions++;
             int tick = result.frames() + 1;
             for (int i = 0; i < cards.length; i++) {
                 var spec = opts.sockets[i];
-                if (spec != null) cards[i].commit(loaded.devices().slot(i), spec.type(), spec.pins(), tick);
+                if (spec == null) continue;
+                var window = loaded.devices().slot(i);
+                transactions += window.pendingFrames();
+                cards[i].commit(window, spec.type(), spec.pins(), tick);
             }
             result = result.resume(tick);
         }

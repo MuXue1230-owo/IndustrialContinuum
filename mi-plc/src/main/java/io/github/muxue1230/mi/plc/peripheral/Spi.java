@@ -14,8 +14,8 @@ public final class Spi {
     public static final int ID = 0, TX = 2, RX = 4, STATUS = 6, IRQ_ENABLE = 8;
     public static final int CLOCKS = 16 * 4;
     public static final int BASE_RATE = 1024, FAST_RATE = 8192;
-    public static final int READY = 1, ERROR = 2;
-    public static final int ADC_PWM = 0x1101, NETWORK = 0x2101, FAST_NETWORK = 0x2102, HID = 0x3101;
+    public static final int READY = 1, ERROR = 2, ALARM = 4;
+    public static final int ADC_PWM = 0x1101, NETWORK = 0x2101, FAST_NETWORK = 0x2102, HID = 0x3101, MEDIA = 0x4101;
 
     /** Native word view for CPUs that cannot transfer a halfword with one instruction. */
     public static final int WIDE = 0x100;
@@ -25,7 +25,7 @@ public final class Spi {
     public static boolean matches(PlcExpansionCard card) {
         if (card.registers().isEmpty()) return false;
         int id = card.registers().getFirst().resetValue();
-        return (id == ADC_PWM || id == NETWORK || id == FAST_NETWORK || id == HID) && card.equals(card(card.id(), id));
+        return (id == ADC_PWM || id == NETWORK || id == FAST_NETWORK || id == HID || id == MEDIA) && card.equals(card(card.id(), id));
     }
 
     public static PlcExpansionCard card(String name, int id) {
@@ -48,6 +48,7 @@ public final class Spi {
     @FunctionalInterface
     public interface Input {
         int exchange(SpiHid device, int frame);
+        default Input burst() { return this; }
     }
 
     /** A negative return is an invalid opcode. The wire carries 0xffff and sets STATUS.ERROR. */
@@ -58,6 +59,12 @@ public final class Spi {
         private final SpiNic nic = new SpiNic();
         private final SpiNic.Channel channel;
         private SpiHid hid;
+        private SpiMedia media;
+
+        public SpiMedia media() {
+            if (media == null) media = new SpiMedia();
+            return media;
+        }
 
         public Slave() { this(null); }
         public Slave(SpiNic.Channel channel) { this.channel = channel; }
@@ -74,6 +81,7 @@ public final class Spi {
             interrupt = false;
             nic.reset();
             if (hid != null) hid.disconnect();
+            if (media != null) media.reset();
         }
 
         public int period() { return period; }
@@ -87,6 +95,7 @@ public final class Spi {
         }
 
         public int transfer(int type, int frame, Pins pins, long now, Input input) {
+            if (type == MEDIA) return media().transfer(frame, now);
             if (frame < 0 || frame > 0xffff) return -1;
             int op = frame >>> 12, data = frame & 4095;
             if (op == 0 && data == 0) return type;
@@ -125,6 +134,13 @@ public final class Spi {
         public Integer commit(ExpansionWindow window, int type, Pins pins, long now, Input input) {
             var writes = window.drainOutputs();
             if (writes.containsKey(IRQ_ENABLE)) interrupt = (writes.get(IRQ_ENABLE) & 1) != 0;
+            if (type == MEDIA && media().poll(now)) window.sample(Map.of(STATUS, ALARM), interrupt);
+            if (window.burst()) {
+                Input batch = input == null ? null : input.burst();
+                int result = window.complete(frame -> transfer(type, frame, pins, now, batch));
+                reply(window, result);
+                return result;
+            }
             var tx = writes.get(TX);
             if (tx == null) return null;
             int result = transfer(type, tx, pins, now, input);

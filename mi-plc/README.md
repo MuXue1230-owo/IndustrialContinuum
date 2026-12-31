@@ -241,7 +241,13 @@ java -jar build/libs/mi-plc-cli.jar test link.mirm --cpu "risc_2,cisc_3" --main-
 
 构建检查遇到第一条实际发送时显示 `POST=WAIT_HARDWARE`。执行 `test` 或 `simulate` 才会给模拟卡时钟。这里没有另一台中控，甲的第 8 帧发送未交付，程序选择停在 2。把源码中的 `LOCAL 1` 改成 `LOCAL 2`，重新构建，改查 `@FRAMES=35` 和 `@HOLD=3`，就能验证乙轮询 32 次后的处理。真实互发请在游戏内接线。
 
-- `--x0` 和 `--x1` 可填 `hid`、`nic`、`fast-nic` 或 `adc=0` 至 `adc=15`。省略表示空槽。模拟量卡按每级 273 采样，15 对应 4095。
+用空白存储时钟卡测试 B 槽的扇区读写、DMA 和交接。每个离线目标单独装一张空白卡，退出后不保留数据。两颗芯片各发 262 帧，校验成功应显示 `MEDIA OK`。
+
+```sh
+java -jar build/libs/mi-plc-cli.jar test examples/media.c --cpu "risc_3,cisc_3" --x0 media --expect "@HOLD=0" --expect "@TTY_BYTES=9"
+```
+
+- `--x0` 和 `--x1` 可填 `media`、`hid`、`nic`、`fast-nic` 或 `adc=0` 至 `adc=15`。省略表示空槽。模拟量卡按每级 273 采样，15 对应 4095。
 - `@X0_PERIOD`、`@X0_DUTY` 检查 X0 模拟量卡的周期和占空值。检查另一槽时将 X0 换成 X1。
 - `--lib-rom` 指定普通 LIB 镜像，`--rescue-rom` 指定恢复片。两者占同一个插槽，每次只能用其一。所有输入镜像都只读。
 

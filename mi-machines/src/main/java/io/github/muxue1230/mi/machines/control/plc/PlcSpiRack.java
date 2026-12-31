@@ -9,6 +9,7 @@ import io.github.muxue1230.mi.plc.peripheral.SpiNic;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /** Host-side pins. Pre samples redstone, Post latches a frame only after epoch/CPU validation. */
@@ -24,10 +25,21 @@ final class PlcSpiRack {
     PlcSpiRack(PlcBlockEntity host) {
         this.host = host;
         for (int slot = 0; slot < 2; slot++) {
-            if (host.getItem((slot == 0 ? PlcSocket.X0 : PlcSocket.X1).ordinal()).getItem() instanceof PlcSpiItem item)
+            if (stack(slot).getItem() instanceof PlcSpiItem item)
                 type[slot] = item.type();
+            if (type[slot] == Spi.MEDIA) PlcSpiItem.mount(stack(slot), cards[slot].media());
             if (type[slot] == Spi.HID) keyboards[slot] = new MatrixInput.Port(cards[slot].hid());
         }
+    }
+
+    private ItemStack stack(int slot) {
+        return host.getItem((slot == 0 ? PlcSocket.X0 : PlcSocket.X1).ordinal());
+    }
+
+    private void flush(int slot) {
+        if (type[slot] != Spi.MEDIA || !cards[slot].media().dirty()) return;
+        PlcSpiItem.store(stack(slot), cards[slot].media());
+        host.setChanged();
     }
 
     void handoff(@Nullable BoardBios.Result boot) {
@@ -103,6 +115,7 @@ final class PlcSpiRack {
             if (window == null) continue;
             sent[i] = reset ? cards[i].commit(window, type[i], pins[i], now) != null
                     : cards[i].commit(window, type[i], pins[i], now, drivers[i]) != null;
+            flush(i);
         }
     }
 
@@ -115,6 +128,7 @@ final class PlcSpiRack {
         sent[slot] = true;
         int rx = cards[slot].transfer(type[slot], frame, pins[slot], now, drivers[slot]);
         cards[slot].reply(window, rx);
+        flush(slot);
         if (rx < 0) throw new IllegalArgumentException("SPI_FRAME");
         var reply = new CompoundTag();
         reply.putDouble("rx", rx);

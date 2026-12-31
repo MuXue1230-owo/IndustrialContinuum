@@ -4,7 +4,9 @@ import io.github.muxue1230.mi.plc.peripheral.Spi;
 import io.github.muxue1230.mi.plc.profile.CpuModel;
 
 import java.nio.ByteBuffer;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
+import java.util.function.IntUnaryOperator;
 
 import static io.github.muxue1230.mi.plc.bus.MemoryBus.Access.*;
 import static io.github.muxue1230.mi.plc.bus.PagedRam.PAGE;
@@ -28,6 +30,8 @@ public final class BoardBridge {
     public static final int CHIP_SIZE = 1 << 18;
     public static final int MAX_HZ = 16_000_000;
     public static final int IRQ_DMA = 12, IRQ_IO_FAULT = 13;
+    public static final int SPI0_BURST = 5, SPI1_BURST = 6, BURST_BYTES = 528;
+    public static final int DMA_DONE = 1, DMA_FAULT = 2, DMA_BUSY = 3, DMA_REJECTED = 4;
     public static final int RANGE = 1, TABLE = 2, RIGHTS = 3, UNMAPPED = 4;
     private static final int COUNT = (CONTROL - MMU) / 4 + 1;
     private final int[] state = new int[COUNT];
@@ -143,7 +147,10 @@ public final class BoardBridge {
 
     int[] snapshot() { return state.clone(); }
     void restore(int[] data) {
+        burst = null;
         System.arraycopy(data, 0, state, 0, COUNT);
+        // DMA descriptors are scan-local. A rejected worker can never resume an edge.
+        if (get(GO) == DMA_BUSY) set(GO, DMA_FAULT);
         if (clock() < 0 || clock() > maxHz) throw new IllegalArgumentException("Invalid oscillator");
         updateTiming();
     }
@@ -220,16 +227,23 @@ public final class BoardBridge {
     }
 
     // Low 16 bits: copy length in bytes. High 16 bits: 0=copy, 1/2=SPI0 TX/RX,
-    // 3/4=SPI1 TX/RX. GO is charged before any transfer and reads back 1/2.
+    // 3/4=SPI1 TX/RX, 5/6=duplex SPI0/1. All wire and memory cycles are paid at GO.
     int dmaWait() {
         int mode = get(DMA) >>> 16, n = get(DMA) & 0xffff;
         if (mode == 0) return n <= PAGE ? 2 * Math.ceilDiv(n, bus.target().busBytes()) * (1 + waits()) : 0;
+        if (mode == SPI0_BURST || mode == SPI1_BURST)
+            return n <= BURST_BYTES && (n & 1) == 0 ? n / 2 * Spi.CLOCKS
+                    + 2 * Math.ceilDiv(n, bus.target().busBytes()) * (1 + waits()) : 0;
         return mode <= 4 ? 1 + waits() + ((mode & 1) != 0 ? Spi.CLOCKS : 0) : 0;
     }
 
     private void start() {
         int mode = get(DMA) >>> 16, n = get(DMA) & 0xffff;
-        int master = mode == 0 ? COPY : mode <= 2 ? SPI0 : SPI1;
+        int master = mode == 0 ? COPY : mode <= 2 || mode == SPI0_BURST ? SPI0 : SPI1;
+        if (burst != null) {
+            fault(master, GO, WRITE, RANGE);
+            return;
+        }
         int source = get(SRC), destination = get(DST);
         try {
             if (mode == 0) {
@@ -237,8 +251,19 @@ public final class BoardBridge {
                 byte[] data = new byte[n];
                 bus.deviceRead(COPY, source, data);
                 bus.deviceWrite(COPY, destination, data);
+            } else if (mode == SPI0_BURST || mode == SPI1_BURST) {
+                int slot = master - SPI0;
+                if (n == 0 || n > BURST_BYTES || (n & 1) != 0 || spi[slot] == null || spi[slot].getAsBoolean())
+                    denied(master, source, READ, RANGE);
+                byte[] data = new byte[n];
+                bus.deviceRead(master, source, data);
+                // Validate every receive page before any card command may leave the board.
+                int[] pages = bus.pinWrite(master, destination, data);
+                burst = new Burst(slot, data, pages);
+                set(GO, DMA_BUSY);
+                return;
             } else {
-                if (mode > 4 || n != 2 || !spi[master - SPI0])
+                if (mode > 4 || n != 2 || spi[master - SPI0] == null)
                     denied(master, (mode & 1) == 0 ? destination : source, (mode & 1) == 0 ? WRITE : READ, RANGE);
                 int port = master == SPI0 ? Region.EXT_0.base : Region.EXT_1.base;
                 if ((mode & 1) != 0) {
@@ -250,15 +275,44 @@ public final class BoardBridge {
                     bus.deviceWrite(master, destination, new byte[]{(byte) word, (byte) (word >>> 8)});
                 }
             }
-            set(GO, 1);
+            set(GO, DMA_DONE);
             irq.accept(IRQ_DMA);
         } catch (MemoryBus.Fault fault) {
-            set(GO, 2);
+            set(GO, DMA_FAULT);
         }
     }
 
-    private final boolean[] spi = new boolean[2];
-    public void wireSpi(int slot) { spi[slot] = true; }
+    private final BooleanSupplier[] spi = new BooleanSupplier[2];
+    private record Burst(int slot, byte[] frames, int[] pages) {}
+    private Burst burst;
+
+    public void wireSpi(int slot) { wireSpi(slot, () -> false); }
+    public void wireSpi(int slot, BooleanSupplier occupied) { spi[slot] = occupied; }
+    public boolean pendingSpi(int slot) { return burst != null && burst.slot == slot; }
+    public int spiFrames(int slot) { return pendingSpi(slot) ? burst.frames.length / 2 : 0; }
+
+    /** Called once on the accepted board, by its installed SPI slave. A failed
+     * command ends the transaction. Valid earlier clocks are never replayed. */
+    public int completeSpi(int slot, IntUnaryOperator exchange) {
+        if (!pendingSpi(slot)) throw new IllegalStateException("No DMA transfer");
+        var descriptor = burst;
+        byte[] data = descriptor.frames;
+        burst = null;
+        int value = -1;
+        for (int i = 0; i < data.length; i += 2) {
+            value = exchange.applyAsInt((data[i] & 255) | (data[i + 1] & 255) << 8);
+            if (value < 0) {
+                java.util.Arrays.fill(data, i, data.length, (byte) 0xff);
+                break;
+            }
+            data[i] = (byte) value;
+            data[i + 1] = (byte) (value >>> 8);
+        }
+        bus.writePinned(descriptor.pages, data);
+        set(GO, value < 0 ? DMA_REJECTED : DMA_DONE);
+        irq.accept(IRQ_DMA);
+        return value;
+    }
 
     /** Scanout only reads ordinary board storage. A bad frame must never expose
      * a partial buffer, perform MMIO reads or interrupt the host renderer. */
