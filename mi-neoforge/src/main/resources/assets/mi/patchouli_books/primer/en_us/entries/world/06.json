@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)No item pipes: solid logistics use conveyors, sorters, robotic arms and logistics funnels (external pipe mods such as Pipez, LaserIO, Integrated Tunnels, XNet, Modular Routers and SFM interoperate cleanly)."
+      "text": "$(li)Use dedicated handling equipment for loose bulk and powders. Finished goods use conveyors, sorters, robotic arms and logistics funnels (external pipe mods such as Pipez, LaserIO, Integrated Tunnels, XNet, Modular Routers and SFM interoperate cleanly)."
     },
     {
       "type": "patchouli:text",

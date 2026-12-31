@@ -193,6 +193,22 @@ recipes["power_coupler"] = {"neoforge:conditions": [{"type": "neoforge:mod_loade
 
 # ---------- 物流 ----------
 shaped("conveyor", ["LLL", "IRI"], {"L": "minecraft:leather", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, count=8)
+# Directional transport. A slope costs the same either way and can be reversed at a bench.
+shaped("inclined_conveyor", ["  C", " CI", "CI "], {"C": "conveyor", "I": "minecraft:iron_ingot"}, count=3)
+shapeless("inclined_conveyor_reverse", ["declined_conveyor"], result="inclined_conveyor")
+shapeless("declined_conveyor", ["inclined_conveyor"])
+shaped("bucket_elevator", ["BCB", "GMS", "IFI"], {"B": "minecraft:bucket", "C": "minecraft:chain", "G": "steel_gear",
+       "M": "electric_motor", "S": "shaft", "I": "minecraft:iron_ingot", "F": "steel_frame"})
+shaped("bucket_elevator_segment", ["ICI", " B ", "ICI"], {"I": "minecraft:iron_bars", "C": "minecraft:chain", "B": "minecraft:bucket"}, count=4)
+shaped("screw_conveyor", [" H ", "MSG", "IFI"], {"H": "minecraft:hopper", "M": "electric_motor", "S": "screw_flight",
+       "G": "steel_gear", "I": "minecraft:iron_ingot", "F": "steel_frame"})
+shaped("screw_flight", [" PI", "SSS", "IP "], {"P": "steel_plate", "I": "minecraft:iron_ingot", "S": "shaft"}, count=3)
+shaped("pneumatic_conveyor", [" H ", "PVD", "SMS"], {"H": "minecraft:hopper", "P": "steel_fluid_pipe", "V": "valve",
+       "D": "pneumatic_duct", "S": "steel_plate", "M": "electric_motor"})
+shaped("pneumatic_duct", ["III", "P P", "III"], {"I": "minecraft:iron_ingot", "P": "steel_fluid_pipe"}, count=6)
+shaped("weigh_feeder", ["CCC", "WBW", "IMI"], {"C": "conveyor", "W": "minecraft:heavy_weighted_pressure_plate",
+       "B": "minecraft:comparator", "I": "minecraft:iron_ingot", "M": "electric_motor"})
+shaped("bulk_silo", ["P P", "PCP", "FHF"], {"P": "steel_plate", "C": "minecraft:chest", "H": "minecraft:hopper", "F": "steel_frame"})
 shaped("sorter", ["C", "Q"], {"C": "conveyor", "Q": "minecraft:comparator"})
 # 传送带三档：普通 2.5 格/秒、快速 5 格/秒、极速 10 格/秒
 shaped("fast_conveyor", ["CCC", "SMS"], {"C": "conveyor", "S": "mi:steel_plate", "M": "electric_motor"}, count=3)

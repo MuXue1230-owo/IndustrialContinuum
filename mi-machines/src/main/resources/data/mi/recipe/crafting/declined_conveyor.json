@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:inclined_conveyor"
+    }
+  ],
+  "result": {
+    "id": "mi:declined_conveyor",
+    "count": 1
+  }
+}

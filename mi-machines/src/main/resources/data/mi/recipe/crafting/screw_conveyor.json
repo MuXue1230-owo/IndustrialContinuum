@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "MSG",
+    "IFI"
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    },
+    "S": {
+      "item": "mi:screw_flight"
+    },
+    "G": {
+      "tag": "c:gears/steel"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "F": {
+      "item": "mi:steel_frame"
+    }
+  },
+  "result": {
+    "id": "mi:screw_conveyor",
+    "count": 1
+  }
+}

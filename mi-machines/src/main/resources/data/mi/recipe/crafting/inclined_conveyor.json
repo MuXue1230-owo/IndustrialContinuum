@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  C",
+    " CI",
+    "CI "
+  ],
+  "key": {
+    "C": {
+      "item": "mi:conveyor"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "mi:inclined_conveyor",
+    "count": 3
+  }
+}

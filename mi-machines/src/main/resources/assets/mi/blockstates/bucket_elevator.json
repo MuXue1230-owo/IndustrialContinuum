@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/bucket_elevator"
+    },
+    "facing=east": {
+      "model": "mi:block/bucket_elevator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/bucket_elevator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/bucket_elevator",
+      "y": 270
+    }
+  }
+}

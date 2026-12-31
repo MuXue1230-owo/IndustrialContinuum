@@ -87,6 +87,7 @@ public final class CreateCompat {
                 MiPower.CREATIVE_SOURCE_BLOCK_ENTITY.get(),
                 MiTransport.CONVEYOR_BLOCK_ENTITY.get(),
                 MiTransport.FUNNEL_BLOCK_ENTITY.get(),
+                MiTransport.BULK_ENTITY.get(), MiTransport.SILO_ENTITY.get(),
                 MiTransport.ARM_BLOCK_ENTITY.get(),
                 POWER_COUPLER_BLOCK_ENTITY.get());
     }

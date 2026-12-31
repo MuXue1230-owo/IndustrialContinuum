@@ -137,8 +137,12 @@ public class AirBlowerBlock extends ProfiledBlock implements EntityBlock {
             long sent = 0;
             for (Direction d : Direction.values()) {
                 if (sent >= mb) break;
-                if (level.getBlockEntity(worldPosition.relative(d)) instanceof FluidPortBlockEntity port) {
+                if (!level.isLoaded(worldPosition.relative(d))) continue;
+                var target = level.getBlockEntity(worldPosition.relative(d));
+                if (target instanceof FluidPortBlockEntity port) {
                     sent += port.fillExternal(new TemperedFluid(MiFluids.COMPRESSED_AIR.get(), mb - sent, Temperature.ofCelsius(25)), false);
+                } else if (target instanceof io.github.muxue1230.mi.machines.transport.BulkHandlingBlock.Head head) {
+                    sent += head.receive(new TemperedFluid(MiFluids.COMPRESSED_AIR.get(), mb - sent, Temperature.ofCelsius(25)), false);
                 }
             }
             if (sent > 0) {

@@ -351,6 +351,17 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 - **Logistics Funnel**: attaches to any inventory face (extracting up to 16 items every 8 ticks onto belts/inventories and accepting items from belts/arms into its host inventory).
 - **Golden Rule**: **inserting into ordinary chests/barrels requires a Logistics Funnel**; belts and arms cannot push directly into chests, though multiblock item outputs still push directly into adjacent containers.
 
+### Dose a batch into an overhead silo
+
+1. Place an uphill conveyor facing the direction of travel. Put the next belt one block higher. Craft a single uphill belt into a downhill belt and place it one block below the high exit. Leave headroom above both slopes.
+2. Line up a chest, weigh feeder and bucket elevator drive. Both drives take LV AC and feed from the rear. Stack two casings over the elevator and put a bulk silo in front of the top one. Stop the feeder and put 11 coal in the chest.
+3. Under Calibration, enter 250 g per item and a target of 1300 g. Save both fields and start. Expect five coal at the silo. At 1250 g the next item would overshoot. Set the next target to 1500 g and tare to deliver the remaining six. A target of zero means continuous feed. Auto calibration uses density and material form volume, assuming one litre for untyped portions and 1000 g if material data is missing.
+4. The 27-slot silo accepts one product and grade at a time. Feed from above or the sides, discharge through the front or bottom. Use a comparator or read `COUNT`, `CAPACITY` and `FILL` (0 to 1). On the feeder write `UNIT_G` and `TARGET`, read `WEIGHT` and pulse `TARE=1` once per new batch.
+
+**Choosing a route.** Elevators lift through 1–32 casings. For short horizontal runs add 1–12 straight flights to a screw drive. For bends, aim 1–48 directional ducts along the path from a powder injector. Supply compressed air by pipe or an adjacent powered air blower. Powder ducts accept only `mi:bulk_powders`. Other bulk equipment accepts `mi:bulk_materials`. Move finished goods on belts.
+
+**Troubleshooting.** All four drives expose writable `RUN` and report `COUNT`, `LENGTH`, `MOVED`, `ENERGY` and `STATUS`. Codes are 0 off, 1 waiting for feed, 2 invalid route, 3 outlet blocked, 4 no power, 5 no air, 6 dose complete, 7 next item too heavy, 8 wrong material, 9 moving. The drive retains undelivered cargo. For code 2, check missing sections, arrows and chunk loading.
+
 ## 7 Control
 
 **Storage events**　With a compatible storage add-on, name the rack `rack` and connect its controller to your data cable. Run `IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15` on a Basic Controller. After its first scan, deposit five items in a single transfer. The controller should output a redstone signal of 15.
@@ -435,7 +446,7 @@ Industrial Continuum automatically loads isolated compatibility adapters for Cre
 
 ## 9 Known Limitations
 
-- No item pipes: solid logistics use conveyors, sorters, robotic arms and logistics funnels (external pipe mods such as Pipez, LaserIO, Integrated Tunnels, XNet, Modular Routers and SFM interoperate cleanly).
+- Use dedicated handling equipment for loose bulk and powders. Finished goods use conveyors, sorters, robotic arms and logistics funnels (external pipe mods such as Pipez, LaserIO, Integrated Tunnels, XNet, Modular Routers and SFM interoperate cleanly).
 - AC grid frequency tracks generator RPM analytically rather than simulating sub-cycle AC waveforms.
 - Factory Controllers do not include a black-box auto-scheduler: splitting orders, reserving stock and handling faults belong to player programs (enable the built-in `mi_examples` data pack for complete reference programs).
 - Offline cluster simulation (`mi-plc-cli.jar cluster`) transfers scalar signals only and does not simulate world logistics, physical NIC framing or hardware receipts; test physical hardware and HID input on an in-world test bench.

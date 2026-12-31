@@ -27,7 +27,7 @@ JAVA = os.path.join(ROOT, "mi-machines", "src", "main", "java", "io", "github", 
 OVERWORLD = """
 anvil blast_furnace bone_meal ink_sac book brick bricks bucket calcite cauldron charcoal chest clay_ball clock coal cobblestone
 compass copper_block copper_ingot crafting_table dropper flint furnace glass glass_bottle glass_pane gold_nugget gold_ingot
-gravel grindstone heavy_weighted_pressure_plate hopper iron_bars iron_block iron_door iron_ingot iron_nugget iron_trapdoor
+chain gravel grindstone heavy_weighted_pressure_plate hopper iron_bars iron_block iron_door iron_ingot iron_nugget iron_trapdoor
 lapis_lazuli leather lever minecart mud_bricks packed_mud paper piston redstone redstone_block repeater sand shears smoker
 smooth_stone stone_button stick sticky_piston wool raw_copper raw_iron raw_gold water_bucket slime_ball ender_pearl pointed_dripstone
 gold_block copper_ore iron_ore

@@ -1,0 +1,32 @@
+{
+  "name": "Dose a batch into an overhead silo",
+  "icon": "mi:conveyor",
+  "category": "mi:logistics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Place an uphill conveyor facing the direction of travel. Put the next belt one block higher. Craft a single uphill belt into a downhill belt and place it one block below the high exit. Leave headroom above both slopes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Line up a chest, weigh feeder and bucket elevator drive. Both drives take LV AC and feed from the rear. Stack two casings over the elevator and put a bulk silo in front of the top one. Stop the feeder and put 11 coal in the chest.$(li)Under Calibration, enter 250 g per item and a target of 1300 g. Save both fields and start. Expect five coal at the silo. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At 1250 g the next item would overshoot. Set the next target to 1500 g and tare to deliver the remaining six. A target of zero means continuous feed. Auto calibration uses density and material form volume, assuming one litre for untyped portions and 1000 g if material data is missing."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)The 27-slot silo accepts one product and grade at a time. Feed from above or the sides, discharge through the front or bottom. Use a comparator or read $(#155A63)COUNT$(), $(#155A63)CAPACITY$() and $(#155A63)FILL$() (0 to 1). On the feeder write $(#155A63)UNIT_G$() and $(#155A63)TARGET$(), read $(#155A63)WEIGHT$() and pulse $(#155A63)TARE=1$() once per new batch.$(br2)$(l)Choosing a route.$() Elevators lift through 1–32 casings. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For short horizontal runs add 1–12 straight flights to a screw drive. For bends, aim 1–48 directional ducts along the path from a powder injector. Supply compressed air by pipe or an adjacent powered air blower. Powder ducts accept only $(#155A63)mi:bulk_powders$(). Other bulk equipment accepts $(#155A63)mi:bulk_materials$(). Move finished goods on belts.$(br2)$(l)Troubleshooting.$() All four drives expose writable $(#155A63)RUN$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "and report $(#155A63)COUNT$(), $(#155A63)LENGTH$(), $(#155A63)MOVED$(), $(#155A63)ENERGY$() and $(#155A63)STATUS$(). Codes are 0 off, 1 waiting for feed, 2 invalid route, 3 outlet blocked, 4 no power, 5 no air, 6 dose complete, 7 next item too heavy, 8 wrong material, 9 moving. The drive retains undelivered cargo. For code 2, check missing sections, arrows and chunk loading."
+    }
+  ]
+}

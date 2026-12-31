@@ -53,6 +53,17 @@ public class ConveyorBlock extends ProfiledBlock implements EntityBlock {
     public static final int MAX_STACK = 16;
 
     private final boolean sorter;
+    private final int slope;
+
+    private static BlockProfile incline(int sign) {
+        return sign == 0 ? BELT : BlockProfile.facing(
+                box(0, (sign > 0 ? 12 : 0), 0, 16, (sign > 0 ? 16 : 4), 4),
+                box(0, (sign > 0 ? 8 : 4), 4, 16, (sign > 0 ? 12 : 8), 8),
+                box(0, (sign > 0 ? 4 : 8), 8, 16, (sign > 0 ? 8 : 12), 12),
+                box(0, (sign > 0 ? 0 : 12), 12, 16, (sign > 0 ? 4 : 16), 16));
+    }
+
+    public int slope() { return slope; }
     private final int ticksPerBlock;
 
     public ConveyorBlock(Properties properties, boolean sorter) {
@@ -61,7 +72,12 @@ public class ConveyorBlock extends ProfiledBlock implements EntityBlock {
 
     /** @param ticksPerBlock 走一格要几 tick（普通 8、快速 4、极速 2） */
     public ConveyorBlock(Properties properties, boolean sorter, int ticksPerBlock) {
-        super(properties, sorter ? SORTER : BELT);
+        this(properties, sorter, ticksPerBlock, 0);
+    }
+
+    public ConveyorBlock(Properties properties, boolean sorter, int ticksPerBlock, int slope) {
+        super(properties, sorter ? SORTER : incline(slope));
+        this.slope = Integer.signum(slope);
         this.sorter = sorter;
         this.ticksPerBlock = Math.max(1, ticksPerBlock);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
@@ -338,8 +354,15 @@ public class ConveyorBlock extends ProfiledBlock implements EntityBlock {
                 return;
             }
             Direction out = outlet(stack);
-            BlockPos target = worldPosition.relative(out);
+            int incline = ((ConveyorBlock) getBlockState().getBlock()).slope;
+            BlockPos target = worldPosition.relative(out).above(incline > 0 ? 1 : 0);
             if (!level.isLoaded(target)) return;
+            if (incline != 0 && !level.getBlockState(worldPosition.above()).getCollisionShape(level, worldPosition.above()).isEmpty()) return;
+            // The descending belt sits in the lower block. Only use its high lip if the approach is clear.
+            if (level.isEmptyBlock(target) && level.getBlockState(target.below()).getBlock() instanceof ConveyorBlock lower
+                    && lower.slope < 0 && level.getBlockState(target.below()).getValue(BlockStateProperties.HORIZONTAL_FACING) == out) {
+                target = target.below();
+            } else if (level.getBlockState(target).getBlock() instanceof ConveyorBlock next && next.slope < 0) return;
             var targetEntity = level.getBlockEntity(target);
             ItemStack left;
             if (targetEntity instanceof ConveyorBlockEntity next) {
@@ -352,7 +375,7 @@ public class ConveyorBlock extends ProfiledBlock implements EntityBlock {
                 e.setDeltaMovement(out.getStepX() * 0.1, 0, out.getStepZ() * 0.1);
                 level.addFreshEntity(e);
                 left = ItemStack.EMPTY;
-            } else if (PortViews.hasItems(targetEntity)
+            } else if (targetEntity instanceof HandlingBlock.Device || PortViews.hasItems(targetEntity)
                     || targetEntity instanceof io.github.muxue1230.mi.machines.port.MaintenancePortBlockEntity) {
                 // 设施的进料口与维护口直接收货；箱子等普通容器要经过漏斗
                 left = MiPlatform.get().transfer().insertItem(level, target, out.getOpposite(), stack, false);

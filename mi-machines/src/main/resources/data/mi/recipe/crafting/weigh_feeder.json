@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "WBW",
+    "IMI"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:conveyor"
+    },
+    "W": {
+      "item": "minecraft:heavy_weighted_pressure_plate"
+    },
+    "B": {
+      "item": "minecraft:comparator"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:weigh_feeder",
+    "count": 1
+  }
+}

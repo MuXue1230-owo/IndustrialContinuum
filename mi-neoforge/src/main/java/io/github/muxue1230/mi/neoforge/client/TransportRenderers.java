@@ -57,7 +57,9 @@ public final class TransportRenderers {
             }
             int copies = stack.getCount() > 8 ? 3 : stack.getCount() > 1 ? 2 : 1;
             pose.pushPose();
-            pose.translate(0.5 + x, 4.5 / 16, 0.5 + z);
+            int slope = ((ConveyorBlock) be.getBlockState().getBlock()).slope();
+            double lift = slope > 0 ? t : slope < 0 ? 1 - t : 0;
+            pose.translate(0.5 + x, 4.5 / 16 + lift, 0.5 + z);
             pose.mulPose(Axis.YP.rotationDegrees(yaw(out)));
             pose.mulPose(Axis.XP.rotationDegrees(90));
             pose.scale(0.45f, 0.45f, 0.45f);

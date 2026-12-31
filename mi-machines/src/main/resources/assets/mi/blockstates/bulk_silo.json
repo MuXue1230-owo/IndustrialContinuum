@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/bulk_silo"
+    },
+    "facing=east": {
+      "model": "mi:block/bulk_silo",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/bulk_silo",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/bulk_silo",
+      "y": 270
+    }
+  }
+}

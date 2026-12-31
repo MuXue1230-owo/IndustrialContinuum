@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "P P",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "P": {
+      "item": "mi:steel_fluid_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:pneumatic_duct",
+    "count": 6
+  }
+}

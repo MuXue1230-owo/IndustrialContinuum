@@ -3,6 +3,12 @@ package io.github.muxue1230.mi.machines;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.transport.ConveyorBlock;
+import io.github.muxue1230.mi.machines.transport.BulkHandlingBlock;
+import io.github.muxue1230.mi.machines.transport.BulkRunBlock;
+import io.github.muxue1230.mi.machines.transport.BulkSiloBlock;
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
+import net.minecraft.world.level.block.Block;
 import io.github.muxue1230.mi.machines.transport.RoboticArmBlock;
 import io.github.muxue1230.mi.platform.MiPlatform;
 import io.github.muxue1230.mi.platform.RegistryRef;
@@ -24,6 +30,10 @@ public final class MiTransport {
     public static final RegistryRef<ConveyorBlock> EXPRESS_CONVEYOR = MiControl.register("express_conveyor",
             () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), false, 2));
+    public static final RegistryRef<ConveyorBlock> UPHILL = MiControl.register("inclined_conveyor",
+            () -> new ConveyorBlock(MiControl.props().noOcclusion(), false, 10, 1));
+    public static final RegistryRef<ConveyorBlock> DOWNHILL = MiControl.register("declined_conveyor",
+            () -> new ConveyorBlock(MiControl.props().noOcclusion(), false, 8, -1));
     public static final RegistryRef<ConveyorBlock> SORTER = MiControl.register("sorter",
             () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), true));
@@ -45,7 +55,7 @@ public final class MiTransport {
 
     public static final RegistryRef<BlockEntityType<ConveyorBlock.ConveyorBlockEntity>> CONVEYOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("conveyor", () -> MiPlatform.get().createBlockEntityType(
-                    ConveyorBlock.ConveyorBlockEntity::new, CONVEYOR.get(), FAST_CONVEYOR.get(), EXPRESS_CONVEYOR.get(), SORTER.get()));
+                    ConveyorBlock.ConveyorBlockEntity::new, CONVEYOR.get(), FAST_CONVEYOR.get(), EXPRESS_CONVEYOR.get(), SORTER.get(), UPHILL.get(), DOWNHILL.get()));
     public static final RegistryRef<BlockEntityType<RoboticArmBlock.ArmBlockEntity>> ARM_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("robotic_arm", () -> MiPlatform.get().createBlockEntityType(
                     RoboticArmBlock.ArmBlockEntity::new, ROBOTIC_ARM.get()));
@@ -61,6 +71,32 @@ public final class MiTransport {
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.transport.FunnelBlock.FunnelBlockEntity>> FUNNEL_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("item_funnel", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.transport.FunnelBlock.FunnelBlockEntity::new, FUNNEL.get()));
+
+    public static final RegistryRef<BulkHandlingBlock> BUCKET = drive("bucket_elevator", BulkHandlingBlock.Kind.ELEVATOR);
+    public static final RegistryRef<BulkHandlingBlock> SCREW = drive("screw_conveyor", BulkHandlingBlock.Kind.SCREW);
+    public static final RegistryRef<BulkHandlingBlock> PNEUMATIC = drive("pneumatic_conveyor", BulkHandlingBlock.Kind.AIR);
+    public static final RegistryRef<BulkHandlingBlock> SCALE = drive("weigh_feeder", BulkHandlingBlock.Kind.SCALE);
+    public static final RegistryRef<ProfiledBlock> BUCKET_SEGMENT = MiControl.register("bucket_elevator_segment",
+            () -> new ProfiledBlock(MiControl.props().noOcclusion(), BlockProfile.fixed(
+                    Block.box(2,0,3,14,16,13), Block.box(1,0,2,15,2,14), Block.box(1,14,2,15,16,14),
+                    Block.box(4,3,2,12,13,14), Block.box(4,4,1,12,6,3), Block.box(4,9,1,12,11,3))));
+    public static final RegistryRef<BulkRunBlock> SCREW_FLIGHT = MiControl.register("screw_flight",
+            () -> new BulkRunBlock(MiControl.props().noOcclusion()));
+    public static final RegistryRef<BulkRunBlock> AIR_DUCT = MiControl.register("pneumatic_duct",
+            () -> new BulkRunBlock.Duct(MiControl.props().noOcclusion()));
+    public static final RegistryRef<BulkSiloBlock> SILO = MiControl.register("bulk_silo",
+            () -> new BulkSiloBlock(MiControl.props().noOcclusion()));
+
+    public static final RegistryRef<BlockEntityType<BulkHandlingBlock.Head>> BULK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("bulk_drive", () -> MiPlatform.get().createBlockEntityType(
+                    BulkHandlingBlock.Head::new, BUCKET.get(), SCREW.get(), PNEUMATIC.get(), SCALE.get()));
+    public static final RegistryRef<BlockEntityType<BulkSiloBlock.Bin>> SILO_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("bulk_silo", () -> MiPlatform.get().createBlockEntityType(
+                    BulkSiloBlock.Bin::new, SILO.get()));
+
+    private static RegistryRef<BulkHandlingBlock> drive(String name, BulkHandlingBlock.Kind kind) {
+        return MiControl.register(name, () -> new BulkHandlingBlock(MiControl.props().noOcclusion(), kind));
+    }
 
     private MiTransport() {}
 

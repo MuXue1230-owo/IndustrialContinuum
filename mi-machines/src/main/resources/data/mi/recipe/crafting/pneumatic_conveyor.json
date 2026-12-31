@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "PVD",
+    "SMS"
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "P": {
+      "item": "mi:steel_fluid_pipe"
+    },
+    "V": {
+      "item": "mi:valve"
+    },
+    "D": {
+      "item": "mi:pneumatic_duct"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:pneumatic_conveyor",
+    "count": 1
+  }
+}

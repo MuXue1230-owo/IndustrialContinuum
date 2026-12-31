@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "GMS",
+    "IFI"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "G": {
+      "tag": "c:gears/steel"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    },
+    "S": {
+      "item": "mi:shaft"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "F": {
+      "item": "mi:steel_frame"
+    }
+  },
+  "result": {
+    "id": "mi:bucket_elevator",
+    "count": 1
+  }
+}

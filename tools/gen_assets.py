@@ -346,6 +346,8 @@ SIMPLE_BLOCKS = [
     "high_temperature_sensor", "ultra_high_temperature_sensor", "pyrometer_sensor", "vibration_sensor",
     "precise_vibration_sensor", "industrial_led_lamp", "thermoelectric_generator",
     "phasor_measurement_unit", "microwave_relay", "feeder_panel",
+    "inclined_conveyor", "declined_conveyor", "bucket_elevator", "bucket_elevator_segment", "screw_conveyor",
+    "screw_flight", "pneumatic_conveyor", "pneumatic_duct", "weigh_feeder", "bulk_silo",
 ]
 # 独立维护战利品表的方块也必须保留在镐子采掘标签中。
 EXTRA_PICKAXE_BLOCKS = [
@@ -695,6 +697,8 @@ def main():
     art_utilities.apply(mi_style.Writer(ASSETS))  # 独立能源设备与施工辅助设备
     import art_facilities  # noqa: E402
     art_facilities.apply(mi_style.Writer(ASSETS))  # 排烟、排污、洁净室与结构附件
+    import art_handling  # noqa: E402
+    art_handling.apply(mi_style.Writer(ASSETS))
     import art_instruments  # noqa: E402
     art_instruments.apply(mi_style.Writer(ASSETS))  # 环境采样、相量测量、定向天线和设备小面板
     import art_items  # noqa: E402

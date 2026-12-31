@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "skin": "mi:block/bulk_silo_galvanized",
+    "base": "mi:block/bulk_silo_foot",
+    "dark": "mi:block/bulk_silo_rubber",
+    "drive": "mi:block/bulk_silo_motor",
+    "warn": "mi:block/bulk_silo_ochre",
+    "glass": "mi:block/bulk_silo_glass",
+    "blue": "mi:block/bulk_silo_pneumatic",
+    "arrow": "mi:block/bulk_silo_direction",
+    "enamel": "mi:block/bulk_silo_enamel",
+    "pale": "mi:block/bulk_silo_pale",
+    "particle": "mi:block/bulk_silo_galvanized"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        0
+      ],
+      "to": [
+        12,
+        12,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#skin"
+        },
+        "east": {
+          "texture": "#skin"
+        },
+        "west": {
+          "texture": "#skin"
+        },
+        "up": {
+          "texture": "#skin"
+        },
+        "down": {
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        0
+      ],
+      "to": [
+        13,
+        13,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    }
+  ]
+}

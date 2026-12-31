@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " PI",
+    "SSS",
+    "IP "
+  ],
+  "key": {
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "item": "mi:shaft"
+    }
+  },
+  "result": {
+    "id": "mi:screw_flight",
+    "count": 3
+  }
+}

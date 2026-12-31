@@ -213,6 +213,7 @@ public final class FeederBlock extends ProfiledBlock implements EntityBlock {
         @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
             readConfig(tag, registries);
+            if (tag.getBoolean(CONFIG_ONLY_KEY)) return;
             trip = Math.clamp(tag.getInt("trip"), 0, 4);
             testPulse = 0;
             measured = -1;
