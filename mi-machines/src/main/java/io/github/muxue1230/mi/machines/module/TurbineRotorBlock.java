@@ -1,11 +1,17 @@
 package io.github.muxue1230.mi.machines.module;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.machines.MiBlocks;
 import io.github.muxue1230.mi.machines.anim.Spin;
 import io.github.muxue1230.mi.machines.anim.Spinning;
 import io.github.muxue1230.mi.multiblock.block.AxisAlignedMember;
 import io.github.muxue1230.mi.multiblock.block.CasingBlock;
 import io.github.muxue1230.mi.multiblock.block.MiBlockStateProperties;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -24,10 +30,25 @@ import org.jetbrains.annotations.Nullable;
  * 方块实体只在客户端记相位，不存数据、不 tick。
  */
 public class TurbineRotorBlock extends CasingBlock implements EntityBlock, AxisAlignedMember {
+    private static final BlockProfile ROTOR = BlockProfile.horizontalAxle(BlockProfile.union(
+            box(0, 6.9, 6.9, 16, 9.1, 9.1), stator(0.1, 1.3), stator(14.7, 15.9),
+            BlockProfile.disk(Direction.Axis.X, 5.8, 10.2, 8, 8, 2.6),
+            BlockProfile.disk(Direction.Axis.X, 6.8, 9.2, 8, 8, 7.6)));
+
+    private static VoxelShape stator(double start, double end) {
+        return Shapes.join(BlockProfile.disk(Direction.Axis.X, start, end, 8, 8, 7.9),
+                BlockProfile.disk(Direction.Axis.X, start, end, 8, 8, 2.4), BooleanOp.ONLY_FIRST);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return ROTOR.shape(state);
+    }
+
     private final float rpm;
 
     public TurbineRotorBlock(Properties properties, float rpm) {
-        super(properties);
+        super(properties.noOcclusion());
         this.rpm = rpm;
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z));
     }

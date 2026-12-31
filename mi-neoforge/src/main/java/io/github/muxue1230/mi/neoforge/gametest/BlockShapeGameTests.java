@@ -102,6 +102,40 @@ public final class BlockShapeGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void movingToolingHasStableAxlesAndAccessibleGaps(GameTestHelper h) {
+        for (String id : java.util.List.of("water_wheel", "large_water_wheel")) {
+            var base = BuiltInRegistries.BLOCK.get(MiConstants.id(id)).defaultBlockState();
+            for (var axis : Direction.Axis.values()) {
+                var state = base.setValue(BlockStateProperties.AXIS, axis);
+                var s = shape(h, state);
+                var shaft = Direction.get(Direction.AxisDirection.POSITIVE, axis);
+                var rim = axis == Direction.Axis.X ? Direction.UP : Direction.EAST;
+                var center = new Vec3(8, 8, 8);
+                var end = center.relative(shaft, 7.8);
+                var off = end.relative(rim, 5);
+                var edge = center.relative(rim, 7.5);
+                check(h, contains(s, end.x, end.y, end.z) && !contains(s, off.x, off.y, off.z)
+                        && !contains(s, .2, .2, .2), "Axle or corner " + state);
+                check(h, contains(s, edge.x, edge.y, edge.z) == id.equals("water_wheel"), "Hub width " + state);
+            }
+        }
+        for (String id : java.util.List.of("turbine_rotor", "iron_turbine_rotor", "flywheel")) {
+            var base = BuiltInRegistries.BLOCK.get(MiConstants.id(id)).defaultBlockState();
+            for (var axis : java.util.List.of(Direction.Axis.X, Direction.Axis.Z)) {
+                var state = base.setValue(BlockStateProperties.HORIZONTAL_AXIS, axis);
+                var s = shape(h, state);
+                boolean x = axis == Direction.Axis.X;
+                check(h, contains(s, 8, 15, 8) && !contains(s, x ? 3.5 : 8, 15, x ? 8 : 3.5)
+                        && contains(s, x ? 1 : 8, 8, x ? 8 : 1), "Rotor or side clearance " + state);
+                if (!id.equals("flywheel"))
+                    check(h, contains(s, x ? .5 : 8, 14, x ? 8 : .5)
+                            && !contains(s, x ? .5 : 8, 10, x ? 8 : .5), "Stator opening " + state);
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void mountedToolsBeltsAndFramesLeaveRealClearances(GameTestHelper h) {
         var level = h.getLevel();
         var pos = h.absolutePos(new BlockPos(3, 3, 3));

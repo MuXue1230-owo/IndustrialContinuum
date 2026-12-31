@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.energy.EnergyBuffer;
@@ -30,7 +31,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
@@ -53,6 +53,16 @@ public class WaterWheelBlock extends Block implements EntityBlock {
     public static final int LARGE_MAX_CELLS = 8;
     public static final double RPM = 60;
 
+    private static final VoxelShape AXLE = box(6, 0, 6, 10, 16, 10);
+    private static final BlockProfile WHEEL = BlockProfile.pillar(BlockProfile.union(AXLE,
+            BlockProfile.disk(Direction.Axis.Y, 1, 15, 8, 8, 8)));
+    // The large wheel's outboard paddles run in neighbouring water cells. Keep those cells
+    // free for flow and obstruction checks and model the hub and both spoke planes here.
+    private static final BlockProfile LARGE = BlockProfile.pillar(BlockProfile.union(AXLE,
+            BlockProfile.disk(Direction.Axis.Y, 1.4, 14.6, 8, 8, 6.4),
+            BlockProfile.disk(Direction.Axis.Y, 2, 4.5, 8, 8, 8),
+            BlockProfile.disk(Direction.Axis.Y, 11.5, 14, 8, 8, 8)));
+
     private final boolean large;
 
     public WaterWheelBlock(Properties properties) {
@@ -60,7 +70,7 @@ public class WaterWheelBlock extends Block implements EntityBlock {
     }
 
     public WaterWheelBlock(Properties properties, boolean large) {
-        super(properties);
+        super(properties.noOcclusion());
         this.large = large;
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
     }
@@ -113,7 +123,7 @@ public class WaterWheelBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return Shapes.block();
+        return (large ? LARGE : WHEEL).shape(state);
     }
 
     @Override
