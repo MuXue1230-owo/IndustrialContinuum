@@ -26,6 +26,7 @@ public final class MiCommon {
         CableConnections.register(io.github.muxue1230.mi.platform.MiPlatform.get().events());
         io.github.muxue1230.mi.machines.power.AddonPortTicks.register(io.github.muxue1230.mi.platform.MiPlatform.get().events());
         MiLogistics.init();
+        MiApi.Internal.install(io.github.muxue1230.mi.machines.power.CorePorts.INSTANCE);
         MiApi.structures().registerLogicType(ProcessMachineLogic.TYPE, ProcessMachineLogic::new);
         MiApi.structures().registerLogicType(ResearchLabLogic.TYPE, ResearchLabLogic::new);
         io.github.muxue1230.mi.machines.control.plc.MiDataCommands.register();

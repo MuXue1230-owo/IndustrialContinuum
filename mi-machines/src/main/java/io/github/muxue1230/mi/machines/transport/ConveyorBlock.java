@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.machines.transport;
 
 import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.core.block.ProfiledBlock;
+import io.github.muxue1230.mi.logistics.port.PortViews;
 import io.github.muxue1230.mi.machines.MiTransport;
 import io.github.muxue1230.mi.machines.control.DataLabels;
 import io.github.muxue1230.mi.platform.MiPlatform;
@@ -338,10 +339,12 @@ public class ConveyorBlock extends ProfiledBlock implements EntityBlock {
             }
             Direction out = outlet(stack);
             BlockPos target = worldPosition.relative(out);
+            if (!level.isLoaded(target)) return;
+            var targetEntity = level.getBlockEntity(target);
             ItemStack left;
-            if (level.getBlockEntity(target) instanceof ConveyorBlockEntity next) {
+            if (targetEntity instanceof ConveyorBlockEntity next) {
                 left = next.insert(stack, out.getOpposite(), false);
-            } else if (level.getBlockEntity(target) instanceof FunnelBlock.FunnelBlockEntity funnel) {
+            } else if (targetEntity instanceof FunnelBlock.FunnelBlockEntity funnel) {
                 // 漏斗正面对着传送带才收货（侧面撞上就堵着）
                 left = funnel.facing() == out ? funnel.accept(level, stack, false) : stack;
             } else if (level.getBlockState(target).isAir()) {
@@ -349,8 +352,8 @@ public class ConveyorBlock extends ProfiledBlock implements EntityBlock {
                 e.setDeltaMovement(out.getStepX() * 0.1, 0, out.getStepZ() * 0.1);
                 level.addFreshEntity(e);
                 left = ItemStack.EMPTY;
-            } else if (level.getBlockEntity(target) instanceof io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity
-                    || level.getBlockEntity(target) instanceof io.github.muxue1230.mi.machines.port.MaintenancePortBlockEntity) {
+            } else if (PortViews.hasItems(targetEntity)
+                    || targetEntity instanceof io.github.muxue1230.mi.machines.port.MaintenancePortBlockEntity) {
                 // 设施的进料口与维护口直接收货；箱子等普通容器要经过漏斗
                 left = MiPlatform.get().transfer().insertItem(level, target, out.getOpposite(), stack, false);
             } else {

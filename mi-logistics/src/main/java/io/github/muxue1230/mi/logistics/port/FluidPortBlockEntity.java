@@ -122,12 +122,12 @@ public class FluidPortBlockEntity extends PortBlockEntity implements FluidEndpoi
         // A public port can carry pressure and purity. A closed face must stay closed.
         var be = level.getBlockEntity(target);
         long n;
-        if (be instanceof FluidEndpoint.Sided sided) {
-            FluidEndpoint in = sided.endpoint(side);
+        if (be instanceof FluidEndpoint.Sided || be instanceof FluidEndpoint) {
+            FluidEndpoint in = PortViews.fluid(be, side);
             if (in == null) return;
-            n = in.receive(tank.content(), false);
-        } else if (be instanceof FluidEndpoint in) {
-            n = in.receive(tank.content(), false);
+            long offer = throttle(tank.amount(), true);
+            n = in.receive(tank.content().withAmount(offer), false);
+            if (n > 0) throttle(n, false);
         } else {
             n = platform().transfer().insertFluid(level, target, side, tank.fluid(), tank.amount(), tank.temperature(), false);
         }

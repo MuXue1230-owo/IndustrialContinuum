@@ -16,7 +16,8 @@ public record PortRateLimit(long perTick, long burst) {
 
     /** 每 tick perTick，突发上限为一秒的量。 */
     public static PortRateLimit perTick(long perTick) {
-        return perTick == Long.MAX_VALUE ? UNLIMITED : new PortRateLimit(perTick, Math.multiplyHigh(perTick, 20) != 0 ? Long.MAX_VALUE : perTick * 20);
+        if (perTick == Long.MAX_VALUE) return UNLIMITED;
+        return new PortRateLimit(perTick, perTick > Long.MAX_VALUE / 20 ? Long.MAX_VALUE : perTick * 20);
     }
 
     public boolean unlimited() {

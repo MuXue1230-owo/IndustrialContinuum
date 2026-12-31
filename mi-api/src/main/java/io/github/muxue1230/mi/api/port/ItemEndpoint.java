@@ -1,7 +1,9 @@
 package io.github.muxue1230.mi.api.port;
 
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
 
@@ -19,4 +21,10 @@ public interface ItemEndpoint {
 
     /** 端口里符合 filter 的物品数量（只读，不受限速约束）。 */
     int count(Predicate<ItemStack> filter);
+
+    /** 方向从设备朝外。返回 null 会关闭该面，优先于无方向的端口。@since 0.10.0 */
+    @ApiStatus.Experimental
+    interface Sided {
+        @Nullable ItemEndpoint itemEndpoint(Direction side);
+    }
 }

@@ -5,6 +5,7 @@ import io.github.muxue1230.mi.api.energy.EnergyPort;
 import io.github.muxue1230.mi.api.port.FluidEndpoint;
 import io.github.muxue1230.mi.logistics.pipe.FluidNetworks;
 import io.github.muxue1230.mi.logistics.pipe.PipeBlock;
+import io.github.muxue1230.mi.logistics.port.PortViews;
 import io.github.muxue1230.mi.platform.PlatformEvents;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
@@ -106,7 +107,7 @@ public final class AddonPortTicks {
             for (Direction side : SIDES) {
                 var pipe = pos.relative(side);
                 if (!level.isLoaded(pipe) || !(level.getBlockState(pipe).getBlock() instanceof PipeBlock)) continue;
-                var out = be instanceof FluidEndpoint.Sided sided ? sided.endpoint(side) : (FluidEndpoint) be;
+                var out = PortViews.fluid(be, side);
                 if (out != null && !out.offer().isEmpty()) FluidNetworks.get(level).activate(pipe);
             }
         }

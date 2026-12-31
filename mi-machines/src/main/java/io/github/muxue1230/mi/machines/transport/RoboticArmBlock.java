@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.machines.transport;
 
 import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.core.block.ProfiledBlock;
+import io.github.muxue1230.mi.logistics.port.PortViews;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.energy.EnergyBuffer;
@@ -246,6 +247,7 @@ public class RoboticArmBlock extends ProfiledBlock implements EntityBlock {
             Direction front = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
             BlockPos from = worldPosition.relative(front.getOpposite());
             BlockPos to = worldPosition.relative(front);
+            if (!level.isLoaded(from) || !level.isLoaded(to)) return;
             Predicate<ItemStack> f = filter.isEmpty() ? s -> true : s -> ItemStack.isSameItemSameComponents(s, filter);
             ItemStack peek = take(level, from, front, f, MAX_MOVE, true);
             if (peek.isEmpty()) return;
@@ -285,7 +287,7 @@ public class RoboticArmBlock extends ProfiledBlock implements EntityBlock {
             if (be instanceof ConveyorBlock.ConveyorBlockEntity c) return c.insert(s, null, simulate);
             // 往箱子里放要经过漏斗（漏斗正面朝着机械臂）；设施的进料口直接放
             if (be instanceof FunnelBlock.FunnelBlockEntity f) return f.facing() == front ? f.accept(level, s, simulate) : s;
-            if (be instanceof io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity
+            if (PortViews.hasItems(be)
                     || be instanceof io.github.muxue1230.mi.machines.port.MaintenancePortBlockEntity) {
                 return MiPlatform.get().transfer().insertItem(level, pos, front.getOpposite(), s, simulate);
             }

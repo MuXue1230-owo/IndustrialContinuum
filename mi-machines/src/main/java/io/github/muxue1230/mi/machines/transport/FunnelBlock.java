@@ -214,6 +214,7 @@ public class FunnelBlock extends ProfiledBlock implements EntityBlock {
             Direction out = f.getOpposite();
             BlockPos back = worldPosition.relative(f);
             BlockPos front = worldPosition.relative(out);
+            if (!level.isLoaded(front) || !level.isLoaded(back)) return;
             BlockEntity target = level.getBlockEntity(front);
             // 正面的传送带朝漏斗送货：这时漏斗是入口，不往外送
             if (target instanceof ConveyorBlock.ConveyorBlockEntity c && c.facing() == f) return;
@@ -247,7 +248,11 @@ public class FunnelBlock extends ProfiledBlock implements EntityBlock {
             } else {
                 left = t.insertItem(level, front, f, got, false);
             }
-            if (!left.isEmpty()) t.insertItem(level, back, out, left, false); // 放不下的退回去
+            if (!left.isEmpty()) {
+                var returned = t.insertItem(level, back, out, left, false);
+                if (!returned.isEmpty()) net.minecraft.world.Containers.dropItemStack(level,
+                        back.getX() + .5, back.getY() + 1, back.getZ() + .5, returned);
+            }
             moved += got.getCount() - left.getCount();
             setChanged();
         }

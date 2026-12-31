@@ -32,11 +32,11 @@ public final class TokenBucket {
             lastTick = gameTime;
             return;
         }
+        if (gameTime <= lastTick) return;
         long dt = gameTime - lastTick;
-        if (dt <= 0) return;
         lastTick = gameTime;
-        long add = dt > limit.burst() / limit.perTick() + 1 ? limit.burst() : dt * limit.perTick();
-        tokens = Math.min(limit.burst(), tokens + add);
+        long missing = limit.burst() - tokens;
+        tokens += dt <= 0 || dt > missing / limit.perTick() ? missing : dt * limit.perTick();
     }
 
     /** 现在最多能通过多少（不扣令牌）。 */

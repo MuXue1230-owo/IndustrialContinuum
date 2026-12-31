@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.neoforge.gametest;
 
+import io.github.muxue1230.mi.api.MiApi;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.control.ControlPoint;
 import io.github.muxue1230.mi.api.energy.CurrentType;
@@ -12,6 +13,8 @@ import io.github.muxue1230.mi.api.machine.DataPointSink;
 import io.github.muxue1230.mi.api.material.PurityGrade;
 import io.github.muxue1230.mi.api.port.FluidEndpoint;
 import io.github.muxue1230.mi.api.port.ItemEndpoint;
+import io.github.muxue1230.mi.api.port.PortRateLimit;
+import io.github.muxue1230.mi.api.port.TokenBucket;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.machines.MiControl;
@@ -21,6 +24,7 @@ import io.github.muxue1230.mi.machines.control.NetworkMonitorItem;
 import io.github.muxue1230.mi.machines.control.SensorBlock;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
 import io.github.muxue1230.mi.machines.power.EnergyEndpoints;
+import io.github.muxue1230.mi.machines.transport.ConveyorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -135,6 +139,128 @@ public final class AddonPortGameTests {
 
     private static final class Battery extends Port implements EnergyPort.Storage {
         Battery(BlockPos pos) { super(pos, Blocks.ENCHANTING_TABLE.defaultBlockState()); }
+    }
+
+    private static final class Limited extends Port implements ItemEndpoint.Sided, FluidEndpoint.Sided, PortRateLimit.Limited {
+        final TokenBucket bucket = new TokenBucket(new PortRateLimit(1, 4));
+        boolean selfCharge, reject, open = true;
+        Limited(BlockPos pos) { super(pos, Blocks.ENCHANTING_TABLE.defaultBlockState()); }
+        public ItemEndpoint itemEndpoint(Direction face) { return open && face == Direction.WEST ? this : null; }
+        public FluidEndpoint endpoint(Direction face) { return open && face == Direction.WEST ? this : null; }
+        public PortRateLimit rateLimit() { return bucket.limit(); }
+        public TokenBucket bucket() { return bucket; }
+        @Override public ItemStack insert(ItemStack stack, boolean simulate) {
+            if (reject && !simulate) return stack;
+            var left = super.insert(stack, simulate);
+            if (!simulate && selfCharge) bucket.take(stack.getCount() - left.getCount(), getLevel().getGameTime());
+            return left;
+        }
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void publicLookupHonoursFacesRateLimitsAndReplacement(GameTestHelper h) {
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var level = h.getLevel();
+        var port = install(h, new Limited(at));
+        var api = MiApi.ports();
+        check(h, api.item(level, at, Direction.EAST) == null && api.fluid(level, at, Direction.UP) == null,
+                "Fallback bypassed closed faces");
+        var item = api.item(level, at, Direction.WEST);
+        var fluid = api.fluid(level, at, Direction.WEST);
+        var goods = new ItemStack(Items.IRON_INGOT, 10);
+        var water = new TemperedFluid(Fluids.WATER, 10, Temperature.ofCelsius(60), 310_000, PurityGrade.HIGH);
+        long now = level.getGameTime();
+        check(h, item.insert(goods, true).getCount() == 6 && fluid.receive(water, true) == 4
+                && port.stock == 0 && port.bucket.available(now) == 4, "Simulation charged the port");
+        port.selfCharge = true;
+        check(h, item.insert(goods.copyWithCount(2), false).isEmpty() && port.bucket.available(now) == 2,
+                "Provider and Core consumed the same token twice");
+        check(h, fluid.receive(water, false) == 2 && port.fluid.equals(water.withAmount(2))
+                && port.bucket.available(now) == 0 && goods.getCount() == 10 && item.count(s -> true) == 2,
+                "Rate limit, fluid conditions, input stack or count");
+        port.open = false;
+        check(h, item.count(s -> true) == 0, "Old handle crossed a closed face");
+        port.open = true;
+        var energy = api.energy(level, at, EnergyMedium.ELECTRIC, Direction.EAST);
+        check(h, energy != null && energy.insert(22, true) == 22 && port.energy == 0, "Energy simulation");
+        put(h, at, Blocks.AIR.defaultBlockState());
+        var fresh = port(h, at);
+        check(h, item.insert(goods, false).getCount() == 10 && fluid.receive(water, false) == 0
+                && energy.insert(22, false) == 0 && fresh.energy == 0 && port.energy == 0, "Stale port was live");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void publicLookupPreservesNativeValveFacesAndFluidState(GameTestHelper h) {
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var level = h.getLevel();
+        put(h, at, MiLogistics.VALVE.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        var api = MiApi.ports();
+        var inlet = api.fluid(level, at, Direction.WEST);
+        var outlet = api.fluid(level, at, Direction.EAST);
+        var sample = new TemperedFluid(Fluids.WATER, 25, Temperature.ofCelsius(55), 215_000, PurityGrade.HIGH);
+        check(h, inlet != null && outlet != null && api.fluid(level, at, Direction.UP) == null
+                && api.item(level, at, Direction.WEST) == null && outlet.receive(sample, false) == 0,
+                "Accessed wrong face or kind of native valve");
+        check(h, inlet.receive(sample, true) == 25 && outlet.offer().isEmpty(), "Simulation filled a valve");
+        check(h, inlet.receive(sample, false) == 25 && outlet.take(25).equals(sample)
+                && outlet.offer().isEmpty(), "Valve changed the supplied fluid conditions");
+        var far = at.offset(at.getX() < 0 ? 1024 : -1024, 0, 1024);
+        check(h, !level.isLoaded(far) && api.item(level, far, Direction.UP) == null
+                && api.fluid(level, far, Direction.UP) == null
+                && api.energy(level, far, EnergyMedium.ELECTRIC, Direction.UP) == null
+                && !level.isLoaded(far), "Lookup forced an unloaded chunk");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void addOnCanPowerAnArmAndReceiveFromTheArmAndBelt(GameTestHelper h) {
+        var arm = h.absolutePos(new BlockPos(3, 2, 3));
+        var level = h.getLevel();
+        var from = port(h, arm.west());
+        from.stock = 11;
+        from.outlet = true;
+        var to = install(h, new Limited(arm.east()));
+        put(h, arm, MiTransport.ROBOTIC_ARM.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        var feed = MiApi.ports().energy(level, arm, EnergyMedium.ELECTRIC, Direction.UP);
+        check(h, feed != null && feed.tier() == VoltageTier.LV && feed.currentType() == CurrentType.AC
+                && MiApi.ports().energy(level, arm, EnergyMedium.HEAT, Direction.UP) == null, "Native arm energy lookup");
+        long room = feed.acceptable();
+        check(h, feed.insert(500, true) == 500 && feed.acceptable() == room
+                && feed.insert(500, false) == 500 && feed.acceptable() == room - 500, "Powering a native arm");
+        var belt = arm.south(2);
+        var receiver = install(h, new Limited(belt.east()));
+        receiver.open = false;
+        put(h, belt, MiTransport.EXPRESS_CONVEYOR.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        var conveyor = (ConveyorBlock.ConveyorBlockEntity) level.getBlockEntity(belt);
+        conveyor.insert(new ItemStack(Items.IRON_INGOT, 8), null, false);
+        h.runAfterDelay(13, () -> {
+            check(h, from.stock == 7 && to.stock == 4, "Powered arm failed to insert at a public contact");
+            check(h, receiver.stock == 0 && conveyor.stack().getCount() == 8, "Belt crossed a disabled face");
+            receiver.open = true;
+            h.runAfterDelay(7, () -> {
+                check(h, receiver.stock == 5 && conveyor.stack().getCount() == 3, "Belt lost a partial insertion");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void funnelReturnsRejectedMaterialEvenWhenTheSourceOnlyExtracts(GameTestHelper h) {
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var from = port(h, at.west());
+        from.outlet = true;
+        from.stock = 3;
+        var to = install(h, new Limited(at.east()));
+        to.reject = true;
+        put(h, at, MiTransport.FUNNEL.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+        h.runAfterDelay(12, () -> {
+            int dropped = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(at.west()).inflate(2)).stream()
+                    .filter(e -> e.getItem().is(Items.IRON_INGOT)).mapToInt(e -> e.getItem().getCount()).sum();
+            check(h, from.stock == 0 && to.stock == 0 && dropped == 3, "Unreturnable stack vanished or duplicated");
+            h.succeed();
+        });
     }
 
     private static final class Shaft extends Port implements EnergyPort.Rotary {

@@ -216,10 +216,12 @@ public class SensorBlock extends ProfiledBlock implements EntityBlock {
                         : dp.getOrDefault("pressure", Double.NaN);
                 case LEVEL -> be instanceof FluidPortBlockEntity p ? p.tank().amount() : dp.getOrDefault("amount", Double.NaN);
                 case INVENTORY -> {
+                    var port = MiApi.ports().item(sl, target, f.getOpposite());
+                    if (be instanceof io.github.muxue1230.mi.api.port.ItemEndpoint.Sided)
+                        yield port == null ? Double.NaN : port.count(s -> true);
                     var view = MiApi.inventory().view(sl, target, f.getOpposite());
                     if (view.slots() > 0) yield view.count(s -> true);
-                    yield be instanceof io.github.muxue1230.mi.api.port.ItemEndpoint port
-                            ? port.count(s -> true) : Double.NaN;
+                    yield port == null ? Double.NaN : port.count(s -> true);
                 }
                 case POWER -> {
                     if (sl.getBlockState(target).getBlock() instanceof LineBlock) {

@@ -94,7 +94,23 @@ public long extract(long joules, boolean simulate) { return 0; }
 
 蓄电池可以实现 `EnergyPort.Storage`。电量为零或充满时仍按储能处理，两块电池之间不会空转搬电。电动机可以让背面返回电端、正面返回 `EnergyPort.Rotary`。轴端在 `rpm()` 给出空载转速，在 `maxTorque()` 给出堵转扭矩。负载用 `loadTorque()` 提交需求并从 `onRotation(rpm)` 接收转速，电动机用 `onLoad(torque)` 读取负载。断轴后心跳会停止，设备应让过期读数失效。结算仍以 `insert` 和 `extract` 的实际返回值为准。
 
-**物品和流体**　只实现 [ItemEndpoint](src/main/java/io/github/muxue1230/mi/api/port/ItemEndpoint.java) 的设备可以接漏斗、传送带和机械臂。`insert` 返回剩余物品，`extract` 返回取出的物品，`count` 供库存传感器查询。已有 NeoForge 物品能力时优先使用该面的能力，拒收后不会重试第二条路径。整库快照和预留另用 `InventoryProvider`。流体使用 [FluidEndpoint](src/main/java/io/github/muxue1230/mi/api/port/FluidEndpoint.java)，每面有不同用途时实现 `FluidEndpoint.Sided`。用 `TemperedFluid` 传递温度、压力、纯度，管内仍有压降与热损。
+**物品和流体**　只实现 [ItemEndpoint](src/main/java/io/github/muxue1230/mi/api/port/ItemEndpoint.java) 的设备可以接漏斗、传送带和机械臂。`insert` 返回剩余物品，`extract` 返回取出的物品，`count` 供库存传感器查询。需要区分进出面时，在 0.10.0 中实现 `ItemEndpoint.Sided.itemEndpoint(side)`。Core 物流优先遵守该面的开关。没有分面接口时优先使用 NeoForge 的物品能力，拒收后不会再走第二条路径。整库快照与预留另用 `InventoryProvider`。
+
+流体使用 [FluidEndpoint](src/main/java/io/github/muxue1230/mi/api/port/FluidEndpoint.java)，每面有不同用途时实现 `FluidEndpoint.Sided`。用 `TemperedFluid` 传递温度、压力、纯度，管内仍有压降和热损。如果端口需要限速，给各物品口、流体口分别提供 `PortRateLimit.Limited` 和稳定的 `TokenBucket`。共享桶会共享额度。查询库存和模拟传输不消耗额度，实际传输只扣一次。
+
+**从附属查询设备（0.10.0 开发版）**　在服务器主线程用 [MiApi.ports()](src/main/java/io/github/muxue1230/mi/api/port/PortApi.java) 读取设备端口。例如机械臂在电源东面，电源接触的是机械臂西面。先检查介质、电压、交直流，下面的 `offered` 是电源已经备好的焦耳数，结算时只扣 `accepted`。
+
+```java
+var ports = MiApi.ports();
+var arm = ports.energy(level, supplyPos.east(), EnergyMedium.ELECTRIC, Direction.WEST);
+long accepted = 0;
+if (arm != null && arm.tier() == VoltageTier.LV && arm.currentType().compatibleWith(CurrentType.AC)) {
+    long fits = arm.insert(offered, true);
+    if (fits > 0) accepted = arm.insert(fits, false);
+}
+```
+
+同样可以调用 `ports.item(level, pos, side)` 和 `ports.fluid(level, pos, side)`。查询目标是设备端口，不能把导线、管段当作库存。未加载的区块、封闭面或介质不符会返回 `null`。每次操作重新查询，避免跨刻持有方块实体。普通箱子的快照与预留见下文。
 
 **数据点**　实现 `DataLabeled` 和 `DataPointProvider`，给设备设置标签 `rack`，在 `writeDataPoints` 中写入 `sink.put("busy", stock > 0)`。接好数据线后，ST 读取 `rack.busy`，基础控制器可写 `IF rack.busy = 1 THEN SIGNAL 13`。数值和布尔量能参与运算，字符串可用网络监视器潜行右击查看。只读、无标签的提供者默认地址由坐标组成，例如 (2, 64, -5) 对应 `point_2_64_n5`。需要控制时实现 `ControlPoint`，其同名读数优先，未知字段返回 `NaN` 后再查数据点。
 

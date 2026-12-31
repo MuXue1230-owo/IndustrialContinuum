@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.logistics.pipe;
 
 import io.github.muxue1230.mi.api.fluid.FluidProperties;
 import io.github.muxue1230.mi.api.port.FluidEndpoint;
+import io.github.muxue1230.mi.logistics.port.PortViews;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.logistics.fluid.FluidPropertiesManager;
 import io.github.muxue1230.mi.logistics.fluid.FluidThermal;
@@ -226,14 +227,20 @@ public final class FluidNetworks {
                 BlockPos pos = BlockPos.of(p);
                 if (!level.isLoaded(pos)) continue;
                 BlockEntity be = level.getBlockEntity(pos);
-                if (be instanceof FluidEndpoint.Sided sided) {
+                if (be instanceof FluidEndpoint.Sided) {
+                    int first = endpoints.size();
                     for (Direction d : Direction.values()) {
                         if (!pipes.contains(pos.relative(d).asLong())) continue;
-                        FluidEndpoint e = sided.endpoint(d);
-                        if (e != null && !endpoints.contains(e)) endpoints.add(e);
+                        var port = PortViews.fluid(be, d);
+                        if (port == null) continue;
+                        boolean duplicate = false;
+                        for (int i = first; i < endpoints.size(); i++)
+                            if (PortViews.sameFluid(endpoints.get(i), port)) duplicate = true;
+                        if (!duplicate) endpoints.add(port);
                     }
-                } else if (be instanceof FluidEndpoint e) {
-                    endpoints.add(e);
+                } else if (be instanceof FluidEndpoint) {
+                    var port = PortViews.fluid(be, Direction.UP);
+                    if (port != null) endpoints.add(port);
                 } else if (be != null && !(be instanceof PortBlockEntity)) {
                     for (Direction d : Direction.values()) {
                         if (pipes.contains(pos.relative(d).asLong())) {

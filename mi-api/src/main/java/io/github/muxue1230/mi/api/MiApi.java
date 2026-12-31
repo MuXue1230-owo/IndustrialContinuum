@@ -5,6 +5,7 @@ import io.github.muxue1230.mi.api.inventory.InventoryApi;
 import io.github.muxue1230.mi.api.material.MaterialRegistry;
 import io.github.muxue1230.mi.api.multiblock.StructureApi;
 import io.github.muxue1230.mi.api.plc.PlcApi;
+import io.github.muxue1230.mi.api.port.PortApi;
 import io.github.muxue1230.mi.api.storage.StorageApi;
 
 import java.util.Objects;
@@ -18,6 +19,7 @@ public final class MiApi {
     private static volatile MaterialRegistry materials;
     private static volatile InventoryApi inventory;
     private static volatile PlcApi plc;
+    private static volatile PortApi ports;
     private static final StorageApi STORAGE = new StorageApi();
     private static final io.github.muxue1230.mi.api.room.RoomApi ROOMS = new io.github.muxue1230.mi.api.room.RoomApi();
 
@@ -29,6 +31,12 @@ public final class MiApi {
 
     public static MaterialRegistry materials() {
         return Objects.requireNonNull(materials, "MI Core 尚未加载材料");
+    }
+
+    /** 查询指定接触面上的能源、物品和保留工况的流体端口。@since 0.10.0 */
+    @org.jetbrains.annotations.ApiStatus.Experimental
+    public static PortApi ports() {
+        return Objects.requireNonNull(ports, "MI Core 尚未初始化端口接口");
     }
 
     /** 统一库存读取与预留。 */
@@ -73,6 +81,10 @@ public final class MiApi {
 
         public static void install(PlcApi plcApi) {
             plc = plcApi;
+        }
+
+        public static void install(PortApi portApi) {
+            ports = portApi;
         }
 
         /** MI: Storage 启动时调用。 */
