@@ -4,6 +4,7 @@
 
 | 目标 | 编译依赖 | 运行时 |
 | --- | --- | --- |
+| [把普通方块实体接到电网、物流和数据线](#方块实体接入) | 沿用 `io.github.muxue1230.mi:mi-api:0.9.0` | 使用包含 [#2](https://github.com/MuXue1230-owo/IndustrialContinuum/issues/2) 修复的 Core。已发布的 0.8.2 缺少电网适配。 |
 | 使用[仓储与容器新接口](#仓储与容器接入) | `io.github.muxue1230.mi:mi-api:0.9.0` | 安装 [Core 0.8.2](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/tag/v0.8.2) 的 `industrial-continuum-neoforge-0.8.2.jar`。 |
 | 兼容已发布的 Core 0.8.1 | `io.github.muxue1230.mi:mi-api:0.8.0` | Core 0.8.1 内置 API 0.8.1。原有调用方可继续使用，下方蓝冰示例保留旧依赖。 |
 
@@ -57,6 +58,34 @@ side = "BOTH"
 | 读库存或接入新的库位 | [InventoryApi](src/main/java/io/github/muxue1230/mi/api/inventory/InventoryApi.java) | 只在服务端主线程取当前刻的快照。自定义提供者对不负责的位置返回 null，已接管的空仓返回空视图。 |
 | 注册存储条件、监听入出库 | [StorageApi](src/main/java/io/github/muxue1230/mi/api/storage/StorageApi.java) | 无 Storage 本体时也可注册。先查 `installed()`，有仓库提供者才能实际执行入库检查和产生事件。 |
 | 扩展 PLC 指令或扩展卡 | [PlcApi](src/main/java/io/github/muxue1230/mi/api/plc/PlcApi.java)、[PlcExpansionCard](src/main/java/io/github/muxue1230/mi/api/plc/PlcExpansionCard.java) | 用自己的 ID 声明参数、执行费用和作用。跨扫描保留状态，读回执后再决定下一步。 |
+
+### 方块实体接入
+
+**低压电缆供电**　让方块实体直接实现 [EnergyPort](src/main/java/io/github/muxue1230/mi/api/energy/EnergyPort.java)。下面是一个能存 1,000 J 的直流用电端。把 `energy` 和设备的其他持久字段一起读写。将创造发电机切换到直流，依次放置发电机、`mi:lv_cable` 和设备，运行一个电网周期后检查 `energy`。
+
+```java
+private long energy;
+public EnergyMedium medium() { return EnergyMedium.ELECTRIC; }
+public VoltageTier tier() { return VoltageTier.LV; }
+public CurrentType currentType() { return CurrentType.DC; }
+public long acceptable() { return Math.max(0, 1000 - energy); }
+public long available() { return 0; }
+public long insert(long joules, boolean simulate) {
+    long n = Math.clamp(joules, 0, acceptable());
+    if (!simulate && n > 0) {
+        energy += n;
+        setChanged();
+    }
+    return n;
+}
+public long extract(long joules, boolean simulate) { return 0; }
+```
+
+电网按焦耳结算。电压要匹配，交直流通用的设备可沿用 `currentType()` 默认值。电端必须提供电压等级，热端和机械端返回 `null`。发电时用 `available()` 报告可取量，在 `extract` 中扣除实际交付量。可收、可放两者同时为正时按储能调度，富余时充电，缺电时放电。模拟调用不得扣料、记账或发事件。休眠后恢复输出也不需要直接调用 Core 的网络类。
+
+**物品和流体**　只实现 [ItemEndpoint](src/main/java/io/github/muxue1230/mi/api/port/ItemEndpoint.java) 的设备可以接漏斗、传送带和机械臂。`insert` 返回剩余物品，`extract` 返回取出的物品，`count` 供库存传感器查询。已有 NeoForge 物品能力时优先使用该面的能力，拒收后不会重试第二条路径。整库快照和预留另用 `InventoryProvider`。流体使用 [FluidEndpoint](src/main/java/io/github/muxue1230/mi/api/port/FluidEndpoint.java)，每面有不同用途时实现 `FluidEndpoint.Sided`。用 `TemperedFluid` 传递温度、压力、纯度，管内仍有压降与热损。
+
+**数据点**　实现 `DataLabeled` 和 `DataPointProvider`，给设备设置标签 `rack`，在 `writeDataPoints` 中写入 `sink.put("busy", stock > 0)`。接好数据线后，ST 读取 `rack.busy`，基础控制器可写 `IF rack.busy = 1 THEN SIGNAL 13`。数值和布尔量能参与运算，字符串可用网络监视器潜行右击查看。只读、无标签的提供者默认地址由坐标组成，例如 (2, 64, -5) 对应 `point_2_64_n5`。需要控制时实现 `ControlPoint`，其同名读数优先，未知字段返回 `NaN` 后再查数据点。
 
 ### 注册时机和库存事务
 

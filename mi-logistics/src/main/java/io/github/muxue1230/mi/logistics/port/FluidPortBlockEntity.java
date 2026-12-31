@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.logistics.port;
 
+import io.github.muxue1230.mi.api.port.FluidEndpoint;
 import io.github.muxue1230.mi.api.port.PortRateLimit;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.core.config.MiServerConfig;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 流体口：单种流体的带温储罐，液体与气体共用（多方块框架 6.1）。
  * 外部（管道、其他模组）只能向进料口注入、从出料口抽出，且只在成型时。
  */
-public class FluidPortBlockEntity extends PortBlockEntity implements io.github.muxue1230.mi.api.port.FluidEndpoint {
+public class FluidPortBlockEntity extends PortBlockEntity implements FluidEndpoint {
     public static final long CAPACITY = 16_000;
     private final TemperedTank tank = new TemperedTank(CAPACITY);
 
@@ -118,7 +119,18 @@ public class FluidPortBlockEntity extends PortBlockEntity implements io.github.m
             io.github.muxue1230.mi.logistics.pipe.FluidNetworks.get(level).activate(target);
             return;
         }
-        long n = platform().transfer().insertFluid(level, target, side, tank.fluid(), tank.amount(), tank.temperature(), false);
+        // A public port can carry pressure and purity. A closed face must stay closed.
+        var be = level.getBlockEntity(target);
+        long n;
+        if (be instanceof FluidEndpoint.Sided sided) {
+            FluidEndpoint in = sided.endpoint(side);
+            if (in == null) return;
+            n = in.receive(tank.content(), false);
+        } else if (be instanceof FluidEndpoint in) {
+            n = in.receive(tank.content(), false);
+        } else {
+            n = platform().transfer().insertFluid(level, target, side, tank.fluid(), tank.amount(), tank.temperature(), false);
+        }
         if (n > 0) tank.drain(null, n, false);
     }
 

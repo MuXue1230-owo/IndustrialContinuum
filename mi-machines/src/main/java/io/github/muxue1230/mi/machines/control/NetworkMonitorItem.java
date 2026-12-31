@@ -1,6 +1,7 @@
 package io.github.muxue1230.mi.machines.control;
 
 import io.github.muxue1230.mi.api.control.DataLabeled;
+import io.github.muxue1230.mi.api.machine.DataPointProvider;
 import io.github.muxue1230.mi.api.machine.DataPointSink;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
@@ -34,15 +35,16 @@ public class NetworkMonitorItem extends Item {
         if (!(ctx.getLevel() instanceof ServerLevel level) || ctx.getPlayer() == null) return InteractionResult.sidedSuccess(ctx.getLevel().isClientSide);
         Player player = ctx.getPlayer();
         BlockPos pos = ctx.getClickedPos();
-        if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof ControllerBlockEntity c) {
-            List<String> points = dataPoints(c);
-            player.displayClientMessage(Component.translatable("mi.monitor.points", c.label(), points.size()).withStyle(ChatFormatting.GOLD), false);
+        DataLabeled self = DataNetwork.device(level.getBlockEntity(pos));
+        if (player.isShiftKeyDown() && (self instanceof ControllerBlockEntity || self instanceof DataPointProvider)) {
+            List<String> points = self instanceof ControllerBlockEntity c ? dataPoints(c) : dataPoints((DataPointProvider) self);
+            player.displayClientMessage(Component.translatable("mi.monitor.points", self.label(), points.size()).withStyle(ChatFormatting.GOLD), false);
             for (int i = 0; i < Math.min(MAX_LINES, points.size()); i++) player.displayClientMessage(Component.literal("  " + points.get(i)), false);
             if (points.size() > MAX_LINES) player.displayClientMessage(Component.translatable("mi.monitor.more", points.size() - MAX_LINES), false);
             return InteractionResult.CONSUME;
         }
         List<DataLabeled> devices = new ArrayList<>();
-        if (level.getBlockEntity(pos) instanceof DataLabeled self) devices.add(self);
+        if (self != null) devices.add(self);
         for (DataLabeled d : DataNetwork.collect(level, pos)) if (!devices.contains(d)) devices.add(d);
         if (devices.isEmpty()) {
             // 不在数据网络上：报所在区块的污染读数（主规格 8.9），没有污染时提示没有设备
@@ -67,6 +69,13 @@ public class NetworkMonitorItem extends Item {
 
     /** 设施公开的数据点，「名字 = 值」，按设施写出的顺序。 */
     public static List<String> dataPoints(ControllerBlockEntity c) {
+        return dataPoints(sink -> {
+            if (c.logic() != null) c.logic().writeDataPoints(sink);
+            c.machine().writeDataPoints(sink);
+        });
+    }
+
+    public static List<String> dataPoints(DataPointProvider provider) {
         List<String> out = new ArrayList<>();
         DataPointSink sink = new DataPointSink() {
             @Override public void put(String name, long value) { out.add(name + " = " + value); }
@@ -74,8 +83,7 @@ public class NetworkMonitorItem extends Item {
             @Override public void put(String name, boolean value) { out.add(name + " = " + (value ? 1 : 0)); }
             @Override public void put(String name, String value) { out.add(name + " = " + value); }
         };
-        if (c.logic() != null) c.logic().writeDataPoints(sink);
-        c.machine().writeDataPoints(sink);
+        provider.writeDataPoints(sink);
         return out;
     }
 

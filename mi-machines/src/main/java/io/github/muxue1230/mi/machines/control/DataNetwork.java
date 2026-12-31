@@ -1,6 +1,8 @@
 package io.github.muxue1230.mi.machines.control;
 
 import io.github.muxue1230.mi.api.control.DataLabeled;
+import io.github.muxue1230.mi.api.machine.DataPointProvider;
+import io.github.muxue1230.mi.api.machine.DataPointSink;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
 import io.github.muxue1230.mi.plc.peripheral.Spi;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -9,6 +11,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.*;
@@ -132,11 +135,29 @@ public final class DataNetwork {
         boolean visit(Node at, BlockPos position);
     }
 
+    /** A provider without a mutable label can still be addressed without holding a global name table. */
+    private record ReadOnlyDevice(String label, DataPointProvider points) implements DataLabeled, DataPointProvider {
+        @Override public void setLabel(String ignored) {}
+        @Override public void writeDataPoints(DataPointSink sink) {
+            if (points instanceof BlockEntity be && be.isRemoved()) return;
+            points.writeDataPoints(sink);
+        }
+    }
+
+    static DataLabeled device(BlockEntity be) {
+        if (be instanceof DataLabeled labeled) return labeled;
+        if (!(be instanceof DataPointProvider points)) return null;
+        var pos = be.getBlockPos();
+        String id = "point_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ();
+        return new ReadOnlyDevice(id.replace('-', 'n'), points);
+    }
+
     /** Discovery order is stable and independent of the player's upgrade tier. */
     public static List<DataLabeled> collect(ServerLevel level, BlockPos origin) {
         var out = new LinkedHashSet<DataLabeled>();
         if (level.isLoaded(origin)) traverse(level, origin, BASE, BASE, (at, pos) -> {
-            if (level.getBlockEntity(pos) instanceof DataLabeled device) out.add(device);
+            var device = device(level.getBlockEntity(pos));
+            if (device != null) out.add(device);
             return false;
         });
         return new ArrayList<>(out);

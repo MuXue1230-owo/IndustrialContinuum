@@ -23,6 +23,7 @@ public final class MiCommon {
         MiMultiblock.init();
         MiProcess.init();
         MiEnergy.init();
+        io.github.muxue1230.mi.machines.power.AddonPortTicks.register(io.github.muxue1230.mi.platform.MiPlatform.get().events());
         MiLogistics.init();
         MiApi.structures().registerLogicType(ProcessMachineLogic.TYPE, ProcessMachineLogic::new);
         MiApi.structures().registerLogicType(ResearchLabLogic.TYPE, ResearchLabLogic::new);

@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.machines.control;
 
 import io.github.muxue1230.mi.api.MiApi;
 import io.github.muxue1230.mi.api.control.DataLabeled;
+import io.github.muxue1230.mi.api.machine.DataPointProvider;
 import io.github.muxue1230.mi.api.machine.DataPointSink;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.api.unit.Units;
@@ -191,7 +192,8 @@ public class SensorBlock extends Block implements EntityBlock {
             BlockPos target = worldPosition.relative(f);
             if (!sl.isLoaded(target)) return Double.NaN;
             BlockEntity be = sl.getBlockEntity(target);
-            Map<String, Double> dp = be instanceof ControllerBlockEntity c ? dataPoints(c) : Map.of();
+            Map<String, Double> dp = dataPoints(be instanceof ControllerBlockEntity c ? c.logic()
+                    : be instanceof DataPointProvider provider ? provider : null);
             if (be instanceof io.github.muxue1230.mi.machines.power.ServiceEntity part && part.service().rating() != null) {
                 dp = Map.of("temperature", part.service().temperature(sl.getGameTime()),
                         "power", part.service().lastPower(sl.getGameTime()));
@@ -210,7 +212,9 @@ public class SensorBlock extends Block implements EntityBlock {
                 case LEVEL -> be instanceof FluidPortBlockEntity p ? p.tank().amount() : dp.getOrDefault("amount", Double.NaN);
                 case INVENTORY -> {
                     var view = MiApi.inventory().view(sl, target, f.getOpposite());
-                    yield view.slots() == 0 ? Double.NaN : view.count(s -> true);
+                    if (view.slots() > 0) yield view.count(s -> true);
+                    yield be instanceof io.github.muxue1230.mi.api.port.ItemEndpoint port
+                            ? port.count(s -> true) : Double.NaN;
                 }
                 case POWER -> {
                     if (sl.getBlockState(target).getBlock() instanceof LineBlock) {
@@ -231,7 +235,8 @@ public class SensorBlock extends Block implements EntityBlock {
                     }
                     yield dp.getOrDefault("rpm", Double.NaN);
                 }
-                case COUNTER -> be instanceof io.github.muxue1230.mi.api.control.ControlPoint cp ? cp.readControl("COUNT") : Double.NaN;
+                case COUNTER -> be instanceof io.github.muxue1230.mi.api.control.ControlPoint cp
+                        ? cp.readControl("COUNT") : dp.getOrDefault("count", Double.NaN);
                 case VIBRATION, PRECISE_VIBRATION -> {
                     if (!(be instanceof ControllerBlockEntity c)) yield Double.NaN;
                     yield vibration(c, kind() == Kind.PRECISE_VIBRATION);
@@ -273,13 +278,13 @@ public class SensorBlock extends Block implements EntityBlock {
             return v < 2 ? 0 : Math.round(v);
         }
 
-        static Map<String, Double> dataPoints(ControllerBlockEntity c) {
+        private static Map<String, Double> dataPoints(DataPointProvider source) {
+            if (source == null) return Map.of();
             Map<String, Double> out = new HashMap<>();
-            if (c.logic() == null) return out;
-            c.logic().writeDataPoints(new DataPointSink() {
-                @Override public void put(String name, long value) { out.put(name, (double) value); }
-                @Override public void put(String name, double value) { out.put(name, value); }
-                @Override public void put(String name, boolean value) { out.put(name, value ? 1.0 : 0.0); }
+            source.writeDataPoints(new DataPointSink() {
+                @Override public void put(String name, long value) { put(name, (double) value); }
+                @Override public void put(String name, double value) { out.put(name.toLowerCase(java.util.Locale.ROOT), value); }
+                @Override public void put(String name, boolean value) { put(name, value ? 1.0 : 0.0); }
                 @Override public void put(String name, String value) {}
             });
             return out;

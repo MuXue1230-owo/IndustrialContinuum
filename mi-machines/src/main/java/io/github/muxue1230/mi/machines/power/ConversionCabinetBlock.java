@@ -206,7 +206,8 @@ public class ConversionCabinetBlock extends Block implements EntityBlock {
             if (stored > 0) {
                 Direction f = facing();
                 EnergyEndpoint direct = EnergyEndpoints.find(level, worldPosition.relative(f), EnergyMedium.ELECTRIC, f.getOpposite());
-                if (direct != null && !direct.isProducer() && direct.currentType().compatibleWith(output.currentType())) {
+                if (direct != null && !direct.isProducer() && direct.tier() == output.tier()
+                        && direct.currentType().compatibleWith(output.currentType())) {
                     long n = direct.accept(Math.min(output.available(), direct.demand()), 0);
                     if (n > 0) output.extract(n);
                 }

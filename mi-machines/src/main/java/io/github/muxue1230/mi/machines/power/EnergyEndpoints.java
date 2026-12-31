@@ -1,6 +1,9 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.api.energy.CurrentType;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
+import io.github.muxue1230.mi.api.energy.EnergyPort;
+import io.github.muxue1230.mi.api.energy.VoltageTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -26,11 +29,42 @@ public final class EnergyEndpoints {
 
     /** @param side 从设备哪一面接入；null 表示不区分（分面设备此时找不到端）。 */
     public static @Nullable EnergyEndpoint find(ServerLevel level, BlockPos pos, EnergyMedium medium, @Nullable Direction side) {
+        if (!level.isLoaded(pos)) return null;
         var be = level.getBlockEntity(pos);
         if (be instanceof Sided s) return side == null ? null : s.endpoint(medium, side);
         if (be instanceof Multi m) return m.endpoint(medium);
-        if (be instanceof EnergyEndpoint e && e.medium().equals(medium)) return e;
+        if (be instanceof EnergyEndpoint e) return e.medium().equals(medium) ? e : null;
+        if (be instanceof EnergyPort port && medium.equals(port.medium())) {
+            // A missing voltage is not a universal transformer.
+            if (medium.equals(EnergyMedium.ELECTRIC) != (port.tier() != null)) return null;
+            return new PublicPort(port);
+        }
         return null;
+    }
+
+    /** A fresh view for this solve. Never retain a block entity across chunk unloads. */
+    private record PublicPort(EnergyPort port) implements EnergyEndpoint {
+        @Override public EnergyMedium medium() { return port.medium(); }
+        @Override public @Nullable VoltageTier tier() { return port.tier(); }
+        @Override public CurrentType currentType() { return port.currentType(); }
+        @Override public boolean isProducer() { return port.available() > 0 && port.acceptable() <= 0; }
+        @Override public boolean isStorage() { return port.available() > 0 && port.acceptable() > 0; }
+        @Override public long demand() { return Math.max(0, port.acceptable()); }
+        @Override public long available() {
+            long offered = port.available();
+            return offered <= 0 ? 0 : Math.clamp(port.extract(offered, true), 0, offered);
+        }
+        @Override public long extract(long joules) {
+            return joules <= 0 ? 0 : Math.clamp(port.extract(joules, false), 0, joules);
+        }
+        @Override public long accept(long joules, double rpm) {
+            long request = Math.min(joules, demand());
+            if (request <= 0) return 0;
+            long fits = Math.clamp(port.insert(request, true), 0, request);
+            return fits == 0 ? 0 : Math.clamp(port.insert(fits, false), 0, fits);
+        }
+        // The public contract has no destructive fault callback. Isolate only the mismatched load.
+        @Override public WrongCurrent wrongCurrent() { return WrongCurrent.NO_OUTPUT; }
     }
 
     /**
@@ -43,7 +77,7 @@ public final class EnergyEndpoints {
             long have = source.available();
             if (have <= 0) break;
             EnergyEndpoint e = find(level, pos.relative(d), source.medium(), d.getOpposite());
-            if (e == null || e.isProducer() || e == source) continue;
+            if (e == null || e.isProducer() || e == source || source.isStorage() && e.isStorage()) continue;
             if (source.tier() != null && e.tier() != null && source.tier() != e.tier()) continue;
             // 直接贴着的设备之间也要电流类型对得上（主规格 4.6）；对不上就不送，只提示
             if (!e.currentType().compatibleWith(source.currentType()) && e.wrongCurrent() != EnergyEndpoint.WrongCurrent.NONE) {

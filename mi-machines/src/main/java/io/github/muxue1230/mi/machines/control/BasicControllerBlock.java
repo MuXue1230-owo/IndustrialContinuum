@@ -9,7 +9,6 @@ import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.control.plc.BasicFirmware;
 import io.github.muxue1230.mi.machines.control.plc.PlcEventInputs;
 import io.github.muxue1230.mi.machines.control.plc.ProgramPackage;
-import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -381,13 +380,7 @@ public class BasicControllerBlock extends Block implements EntityBlock {
             }
             for (DataLabeled d : devices) {
                 if (!d.label().equals(dev)) continue;
-                if (field != null) return io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity.readDevice(d, field);
-                if (d instanceof SensorBlock.SensorBlockEntity s) return s.read();
-                if (d instanceof ControllerBlockEntity c) {
-                    if (c.logic() instanceof ControlReadable cr && !Double.isNaN(cr.controlValue())) return cr.controlValue();
-                    return c.machine().status() == MachineStatus.RUNNING ? 1 : 0;
-                }
-                if (d instanceof ValveBlock.ValveBlockEntity v) return v.opening();
+                return io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity.readDevice(d, field);
             }
             return Double.NaN;
         }
@@ -409,9 +402,9 @@ public class BasicControllerBlock extends Block implements EntityBlock {
                     boolean enabled = c.machine().status() != MachineStatus.OFF;
                     if (!enabled && value != 0) c.machine().turnOn(now);
                     if (enabled && value == 0) c.machine().turnOff(STOPPED_BY_PLC, now);
-                } else if ("RUN".equals(field) && d instanceof WaterPumpBlock.PumpBlockEntity pump) {
-                    // Use the same local authorization as PLC writes. A rule cannot arm a drain.
-                    hit |= pump.writeControl(field, value);
+                } else if (d instanceof io.github.muxue1230.mi.api.control.ControlPoint point) {
+                    // Devices decide whether this command is permitted, including the local pump interlock.
+                    hit |= point.writeControl(field.toUpperCase(java.util.Locale.ROOT), value);
                 } else if ("OPEN".equals(field)) {
                     if (d instanceof ValveBlock.ValveBlockEntity v) {
                         hit = true;

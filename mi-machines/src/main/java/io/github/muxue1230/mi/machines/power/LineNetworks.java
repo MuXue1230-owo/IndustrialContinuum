@@ -108,6 +108,7 @@ public final class LineNetworks {
     public void pump(BlockPos endpoint, EnergyMedium medium) {
         for (Direction d : Direction.values()) {
             BlockPos p = endpoint.relative(d);
+            if (!level.isLoaded(p)) continue;
             BlockState s = level.getBlockState(p);
             if (!(s.getBlock() instanceof LineBlock line) || !line.medium().equals(medium) || !line.connects(s, d.getOpposite())) continue;
             Net net = byPos.get(p.asLong());
@@ -398,8 +399,8 @@ public final class LineNetworks {
             java.util.Set<EnergyEndpoint> charging = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
             if (!storages.isEmpty()) {
                 long base = 0, want = 0;
-                for (EnergyEndpoint e : producers) base += Math.max(0, e.available());
-                for (EnergyEndpoint c : consumers) want += Math.max(0, c.demand());
+                for (EnergyEndpoint e : producers) base = io.github.muxue1230.mi.api.unit.FixedMath.add(base, Math.max(0, e.available()));
+                for (EnergyEndpoint c : consumers) want = io.github.muxue1230.mi.api.unit.FixedMath.add(want, Math.max(0, c.demand()));
                 for (EnergyEndpoint st : storages) {
                     if (base > want) {
                         consumers.add(st);

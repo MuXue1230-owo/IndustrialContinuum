@@ -26,6 +26,7 @@ import io.github.muxue1230.mi.api.control.DataLabeled;
 import io.github.muxue1230.mi.api.energy.CurrentType;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.api.machine.DataPointProvider;
 import io.github.muxue1230.mi.api.machine.DataPointSink;
 import io.github.muxue1230.mi.api.machine.MachineStatus;
 import io.github.muxue1230.mi.api.machine.ReasonCode;
@@ -1875,6 +1876,13 @@ public class PlcBlock extends Block implements EntityBlock {
 
         /** 设施的数据点（按名字，不分大小写）；没有返回 NaN。 */
         public static double dataPoint(ControllerBlockEntity c, String field) {
+            return readPoint(sink -> {
+                if (c.logic() != null) c.logic().writeDataPoints(sink);
+                c.machine().writeDataPoints(sink);
+            }, field);
+        }
+
+        private static double readPoint(DataPointProvider provider, String field) {
             double[] found = {Double.NaN};
             DataPointSink sink = new DataPointSink() {
                 @Override public void put(String name, long value) { if (name.equalsIgnoreCase(field)) found[0] = value; }
@@ -1882,8 +1890,7 @@ public class PlcBlock extends Block implements EntityBlock {
                 @Override public void put(String name, boolean value) { if (name.equalsIgnoreCase(field)) found[0] = value ? 1 : 0; }
                 @Override public void put(String name, String value) {}
             };
-            if (c.logic() != null) c.logic().writeDataPoints(sink);
-            c.machine().writeDataPoints(sink);
+            provider.writeDataPoints(sink);
             return found[0];
         }
 
@@ -1891,7 +1898,11 @@ public class PlcBlock extends Block implements EntityBlock {
         public static double readDevice(DataLabeled d, @Nullable String field) {
             String f = field == null ? "" : field.toUpperCase(Locale.ROOT);
             if (d instanceof SensorBlock.SensorBlockEntity s) return s.read();
-            if (d instanceof io.github.muxue1230.mi.api.control.ControlPoint cp) return cp.readControl(f);
+            if (d instanceof io.github.muxue1230.mi.api.control.ControlPoint cp) {
+                double value = cp.readControl(f);
+                if (!Double.isNaN(value) || !(d instanceof DataPointProvider)) return value;
+            }
+            if (d instanceof DataPointProvider points) return readPoint(points, f);
             if (d instanceof ValveBlock.ValveBlockEntity v) return v.opening();
             if (d instanceof PlcBlockEntity other) {
                 if (f.isEmpty()) return other.signal;

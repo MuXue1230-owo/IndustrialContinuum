@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.neoforge;
 
+import io.github.muxue1230.mi.api.port.ItemEndpoint;
 import io.github.muxue1230.mi.platform.Transfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,16 +27,20 @@ final class NeoForgeTransfer implements Transfer {
     @Override
     public ItemStack insertItem(ServerLevel level, BlockPos pos, Direction side, ItemStack stack, boolean simulate) {
         if (stack.isEmpty()) return ItemStack.EMPTY;
+        if (!level.isLoaded(pos)) return stack;
         IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
-        if (h == null) return stack;
-        return ItemHandlerHelper.insertItemStacked(h, stack, simulate);
+        // Keep sided capabilities authoritative, including a refusal. Never try both paths.
+        if (h != null) return ItemHandlerHelper.insertItemStacked(h, stack, simulate);
+        return level.getBlockEntity(pos) instanceof ItemEndpoint port ? port.insert(stack.copy(), simulate) : stack;
     }
 
     @Override
     public ItemStack extractItem(ServerLevel level, BlockPos pos, Direction side,
                                  java.util.function.Predicate<ItemStack> filter, int max, boolean simulate) {
+        if (max <= 0 || !level.isLoaded(pos)) return ItemStack.EMPTY;
         IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
-        if (h == null || max <= 0) return ItemStack.EMPTY;
+        if (h == null) return level.getBlockEntity(pos) instanceof ItemEndpoint port
+                ? port.extract(filter, max, simulate) : ItemStack.EMPTY;
         for (int i = 0; i < h.getSlots(); i++) {
             ItemStack in = h.getStackInSlot(i);
             if (in.isEmpty() || !filter.test(in)) continue;
