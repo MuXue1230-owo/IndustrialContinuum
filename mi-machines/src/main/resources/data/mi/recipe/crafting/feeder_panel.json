@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "WRW",
+    "CBC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "W": {
+      "tag": "c:wires/copper"
+    },
+    "I": {
+      "item": "mi:control_board"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    },
+    "B": {
+      "item": "mi:lv_breaker"
+    }
+  },
+  "result": {
+    "id": "mi:feeder_panel",
+    "count": 1
+  }
+}

@@ -116,6 +116,7 @@ public class ElectricMotorBlock extends ServiceBlock implements EntityBlock {
         final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, RATED_POWER, RATED_POWER, RATED_POWER);
         final EnergyBuffer shaft = new EnergyBuffer(EnergyMedium.MECHANICAL, null, RATED_POWER, RATED_POWER, RATED_POWER);
         boolean running;
+        private long lastStart = -1, lastInput = -1;
         final io.github.muxue1230.mi.machines.effect.RunIndicator indicator = new io.github.muxue1230.mi.machines.effect.RunIndicator();
         private final EnergyEndpoint electricEnd = new EnergyEndpoint() {
             @Override public EnergyMedium medium() { return EnergyMedium.ELECTRIC; }
@@ -125,11 +126,22 @@ public class ElectricMotorBlock extends ServiceBlock implements EntityBlock {
             @Override public long available() { return 0; }
             @Override public long extract(long joules) { return 0; }
             @Override public long demand() { return service.unavailable(now()) ? 0 : electric.capacity() - electric.stored(); }
+            @Override public double reactiveRatio(boolean softStart) {
+                // Re-energising a stopped motor draws locked-rotor current for its first second.
+                // PF approaches 0.80 at speed. A starter reduces the current but takes twice as long.
+                if (running && lastStart < 0) return .75;
+                long age = lastStart < 0 || (!running && now() - lastInput > 20) ? 0 : Math.max(0, now() - lastStart);
+                return .75 + (softStart ? .65 : 3.25) * Math.max(0, 1 - age / (softStart ? 40.0 : 20.0));
+            }
             @Override public long accept(long joules, double rpm) {
                 if (service.unavailable(now())) return 0;
                 electric.resetTick();
                 long n = electric.insert(joules, false);
-                if (n > 0) setChanged();
+                if (n > 0) {
+                    if (!running && (lastInput < 0 || now() - lastInput > 20)) lastStart = now();
+                    lastInput = now();
+                    setChanged();
+                }
                 return n;
             }
             @Override public void overvoltage() {

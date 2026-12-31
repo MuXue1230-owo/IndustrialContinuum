@@ -915,6 +915,7 @@
       "multimeter",
       "network_monitor",
       "overvoltage_protector",
+      "feeder_panel",
       "phasor_measurement_unit",
       "power_sensor",
       "precise_vibration_sensor",

@@ -305,6 +305,15 @@ Each electrically isolated cable network takes its current type (AC, DC or undet
 
 ![Current type mismatch](img/acdc_mismatch.png)
 
+**Commission one AC feeder**
+
+1. Place an **AC Distribution Board** directly above a cable. It selects the phase for loads connected to that section. Circuits without boards retain their existing behavior. A board engages branch-current and impedance calculations across the AC bus. Generators share the load in proportion to available energy. Use the multimeter's second page for phase currents, neutral current and cable temperature.
+2. Run a load on phase A. A 400 V, 32 kW LV circuit can deliver about 10.7 kW on one phase. Switch to ABC or split three similar loads across A, B and C. Check that the neutral current falls. Unbalanced and reactive loads occupy cable capacity. Line losses heat cables and high temperatures reduce their rating.
+3. Watch reactive power while starting a motor directly. Let it stop and try soft start for a two-second ramp. Each capacitor step supplies 1/16 of the selected phase rating. Add one step at a time until Q approaches zero. Negative Q indicates overcompensation.
+4. Put a second board over the upstream breaker and increase its overcurrent delay. Leave the branch delay at zero. Both protection tests open real breakers. Water over the cabinet terminals also causes an earth fault. Drain the water, reset the relay indication, then close the breaker separately. The board reports a missing AC breaker when it cannot trip one.
+
+Read `LIVE`, `P` (W), `Q` (var), `VA`, `PF`, `IA/IB/IC`, `NEUTRAL` (A), `UNBAL` (%) and `TRIP` (0 ready, 1 earth, 2 short, 3 overcurrent, 4 missing protection). Write `PHASE` (0 ABC, 1–3 single phase), `CAP` (0–8), `SOFT`, `DELAY` (0–3 steps of 10 ticks) and `RESET`. Reset does not reclose the breaker.
+
 ### Synchronization
 
 Connected AC networks share one synchronized frequency and phase (`miGridFrequency` game rule: 50 or 60 Hz). Closing a breaker or cable between two live AC systems requires all **three sync conditions**: phase difference **±10°**, frequency difference **±0.2 Hz** and voltage difference **±5%**.

@@ -134,7 +134,19 @@ public final class InstrumentMenu extends AbstractContainerMenu implements Synce
                 s.put("shed", fresh ? net.shedFraction() * 100 : 0, "%");
             } else if (line.isShaft()) s.put("speed", fresh ? net.lastRpm() : 0, "rpm");
             s.put("loss", net.lossWatts(), "W");
-            if (level.getBlockEntity(pos) instanceof ServiceEntity e && e.service().rating() != null) {
+            if (net.phases() != null) {
+                var r = net.phases();
+                s.put("pf", r.pf(), "");
+                s.put("vars", r.q(), "var");
+                s.put("ia", r.a(), "A");
+                s.put("ib", r.b(), "A");
+                s.put("ic", r.c(), "A");
+                s.put("in", r.neutral(), "A");
+            }
+            if (net.phases() != null && level.getBlockEntity(pos) instanceof io.github.muxue1230.mi.machines.power.ServiceLineBlock.Section section) {
+                s.put("temperature", section.celsius(now), "°C");
+                s.put("current", section.amps(now), "A");
+            } else if (level.getBlockEntity(pos) instanceof ServiceEntity e && e.service().rating() != null) {
                 s.put("temperature", e.service().temperature(now), "°C");
                 s.put("current", e.service().lastCurrent(now), "A");
             }

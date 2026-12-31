@@ -75,6 +75,29 @@ def phasor():
     return img
 
 
+def feeder(w):
+    panel = plain_steel(GRAPHITE_DK, 193)
+    for x, phase in [(3, (228, 164, 63)), (7, MINT), (11, (199, 73, 55))]:
+        fill(panel, (x, 2, x + 1, 4), phase)
+        fill(panel, (x, 5, x + 1, 7), tint(phase, -40))
+        fill(panel, (x, 8, x + 1, 9), STEEL_LT)
+    fill(panel, (3, 11, 12, 12), BLACK)
+    fill(panel, (3, 11, 9, 11), ICE)
+    tex = {"case": w.tex("feeder_panel", housing(STEEL, BLUE)),
+           "lid": w.tex("feeder_panel_lid", roof(GRAPHITE)),
+           "meter": w.tex("feeder_panel_meters", panel),
+           "trim": w.tex("feeder_panel_trim", plain_steel(GRAPHITE_DK, 194)),
+           "red": w.tex("feeder_panel_lever", plain_steel((183, 64, 46), 195))}
+    parts = [
+        el((1, 0, 1), (15, 2, 15), "trim"),
+        el((1, 2, 2), (15, 15, 14), "case", faces=SIDES),
+        el((0, 15, 1), (16, 16, 15), "trim", over={"up": "lid"}),
+        el((3, 6, 1), (13, 14, 2), "trim", over={"north": "meter"}),
+        el((11, 3, 0), (13, 6, 2), "red"),
+    ]
+    w.block("feeder_panel", tex, parts)
+
+
 def pmu(w):
     tex = {"case": w.tex("phasor_measurement_unit", phasor()),
            "skirt": w.tex("phasor_measurement_unit_skirt", housing(GRAPHITE, BLUE)),
@@ -216,6 +239,7 @@ def apply(w):
     w.tex("maintenance_port_conn", service_hatch())
     environment(w)
     pmu(w)
+    feeder(w)
     w.tex("microwave_relay_socket", rear_socket())
     w.tex("antenna_rim", plain_steel(PANEL, 68))
     w.tex("antenna_copper", plain_steel(COPPER, 69))

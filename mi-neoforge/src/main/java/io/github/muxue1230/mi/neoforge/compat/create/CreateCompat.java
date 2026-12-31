@@ -61,29 +61,33 @@ public final class CreateCompat {
         event.enqueueWork(() -> {
             SafeNbtWriterRegistry.SafeNbtWriter writer = (be, tag, registries) ->
                     tag.merge(MiConfigurable.exportSafe(be, registries));
-            BlockEntityType<?>[] configurableTypes = {
-                    MiMultiblock.CONTROLLER_BLOCK_ENTITY.get(),
-                    MiLogistics.VALVE_BLOCK_ENTITY.get(),
-                    MiControl.PLC_BLOCK_ENTITY.get(),
-                    MiControl.BASIC_CONTROLLER_BLOCK_ENTITY.get(),
-                    MiControl.TELEMETRY_BLOCK_ENTITY.get(),
-                    MiControl.SENSOR_BLOCK_ENTITY.get(),
-                    MiControl.BREAKER_BLOCK_ENTITY.get(),
-                    MiEnvironment.VENT_BLOCK_ENTITY.get(),
-                    MiEnvironment.MONITOR_BLOCK_ENTITY.get(),
-                    MiPower.GEARBOX_BLOCK_ENTITY.get(),
-                    MiPower.GAS_COMPRESSOR_BLOCK_ENTITY.get(),
-                    MiPower.PUMP_BLOCK_ENTITY.get(),
-                    MiPower.GRID_TIE_CONVERTER_BLOCK_ENTITY.get(),
-                    MiPower.CREATIVE_SOURCE_BLOCK_ENTITY.get(),
-                    MiTransport.CONVEYOR_BLOCK_ENTITY.get(),
-                    MiTransport.FUNNEL_BLOCK_ENTITY.get(),
-                    MiTransport.ARM_BLOCK_ENTITY.get(),
-                    POWER_COUPLER_BLOCK_ENTITY.get()
-            };
-            for (BlockEntityType<?> type : configurableTypes) {
+            for (BlockEntityType<?> type : configurableTypes()) {
                 SafeNbtWriterRegistry.REGISTRY.register(type, writer);
             }
         });
+    }
+
+    /** Explicit whitelist, cross-checked against every physical block by CreateGameTests. */
+    public static java.util.Set<BlockEntityType<?>> configurableTypes() {
+        return java.util.Set.of(
+                MiMultiblock.CONTROLLER_BLOCK_ENTITY.get(),
+                MiLogistics.VALVE_BLOCK_ENTITY.get(),
+                MiControl.PLC_BLOCK_ENTITY.get(),
+                MiControl.BASIC_CONTROLLER_BLOCK_ENTITY.get(),
+                MiControl.TELEMETRY_BLOCK_ENTITY.get(),
+                MiControl.SENSOR_BLOCK_ENTITY.get(),
+                MiControl.BREAKER_BLOCK_ENTITY.get(),
+                MiPower.FEEDER_ENTITY.get(),
+                MiEnvironment.VENT_BLOCK_ENTITY.get(),
+                MiEnvironment.MONITOR_BLOCK_ENTITY.get(),
+                MiPower.GEARBOX_BLOCK_ENTITY.get(),
+                MiPower.GAS_COMPRESSOR_BLOCK_ENTITY.get(),
+                MiPower.PUMP_BLOCK_ENTITY.get(),
+                MiPower.GRID_TIE_CONVERTER_BLOCK_ENTITY.get(),
+                MiPower.CREATIVE_SOURCE_BLOCK_ENTITY.get(),
+                MiTransport.CONVEYOR_BLOCK_ENTITY.get(),
+                MiTransport.FUNNEL_BLOCK_ENTITY.get(),
+                MiTransport.ARM_BLOCK_ENTITY.get(),
+                POWER_COUPLER_BLOCK_ENTITY.get());
     }
 }

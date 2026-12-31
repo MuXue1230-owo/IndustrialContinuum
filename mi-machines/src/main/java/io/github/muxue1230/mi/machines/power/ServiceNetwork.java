@@ -29,11 +29,17 @@ final class ServiceNetwork {
     private final double[] weight, limit;
     private final LineFlow flow;
     private final LineBudget budget = new LineBudget();
+    private final AcFeeder feeder;
+    private boolean activeAC;
+
+    io.github.muxue1230.mi.energy.ThreePhase.Reading phases() {
+        return activeAC ? feeder.reading() : null;
+    }
     private double shaftTorque, shaftEfficiency;
     private double seconds;
     private long now;
 
-    ServiceNetwork(ServerLevel level, LineBlock type, LongOpenHashSet lines) {
+    ServiceNetwork(ServerLevel level, LineBlock type, LongOpenHashSet lines, boolean equipped) {
         this.level = level;
         this.type = type;
         electrical = type.tier() != null;
@@ -71,11 +77,13 @@ final class ServiceNetwork {
             }
         }
         flow = new LineFlow(parent, from.toIntArray(), to.toIntArray());
+        feeder = equipped && electrical ? new AcFeeder(level, positions, indices, type.tier()) : null;
     }
 
     /** Refresh only on a solve. Never keep a removed tile as the target of a heat deposit. */
     boolean sample(long ticks) {
         now = level.getGameTime();
+        activeAC = false;
         seconds = ticks / 20.0;
         shaftTorque = Double.POSITIVE_INFINITY;
         shaftEfficiency = 1;
@@ -90,6 +98,10 @@ final class ServiceNetwork {
             if (electrical) {
                 weight[i] = unit == null ? line.ohmPerBlock() : unit.resistance(line.ohmPerBlock(), now);
                 if (unit != null) limit[i] = type.tier().lineCapacity() * unit.derating(now);
+                if (feeder != null && parts[i] instanceof ServiceLineBlock.Section section && unit.rating() == null) {
+                    limit[i] = type.tier().lineCapacity() * section.limit(now);
+                    weight[i] *= 1 + Math.max(0, section.celsius(now) - 25) * .0039;
+                }
             } else {
                 double efficiency = type.isShaft() ? 1 : 1 - line.ohmPerBlock();
                 if (unit != null && unit.rating() != null) {
@@ -127,16 +139,20 @@ final class ServiceNetwork {
                               long delivered, boolean ac) {
         flow.reset();
         if (delivered == 0 || supply == 0) return new Estimate(0, 0, 0);
+        if (activeAC) feeder.calculate(flow, weight, sources, offers, supply, sinks, amounts, delivered, seconds);
         for (int i = 0; i < sources.length; i++) flow.terminal(sources[i], offers[i] / (double) supply);
         for (int i = 0; i < sinks.length; i++) flow.terminal(sinks[i], -amounts[i] / (double) delivered);
         flow.solve(weight);
-        double sum = 0, length = 0, capacity = Double.POSITIVE_INFINITY;
+        double sum = 0, length = 0, capacity = activeAC
+                ? type.tier().lineCapacity() * (delivered / seconds) / Math.max(1, feeder.reading().thermalVA())
+                : Double.POSITIVE_INFINITY;
         for (int i = 0; i < positions.length; i++) {
             double share = flow.share(i);
-            if (share < 1e-12) continue;
+            double peak = activeAC ? feeder.peak(i) : share;
+            if (peak < 1e-12) continue;
             length += share;
-            sum += weight[i] * (electrical ? flow.squared(i) : share);
-            capacity = Math.min(capacity, limit[i] / share);
+            sum += weight[i] * (activeAC ? feeder.squared(i) : electrical ? flow.squared(i) : share);
+            capacity = Math.min(capacity, limit[i] / peak);
         }
         double loss;
         if (electrical) {
@@ -193,6 +209,12 @@ final class ServiceNetwork {
         }
 
         boolean ac = current == CurrentType.AC;
+        activeAC = ac && feeder != null;
+        if (activeAC) {
+            feeder.begin(now);
+            feeder.prepare(sinks, consumers);
+            if (feeder.protect(sources, offers)) return new Result(0, 0);
+        }
         long ceiling = supply;
         if (electrical) ceiling = Math.min(ceiling, (long) (type.tier().lineCapacity() * seconds));
         if (type.isShaft()) ceiling = Math.min(ceiling, (long) (shaftTorque * EnergyEndpoint.radPerSecond(rpm) * seconds));
@@ -245,15 +267,22 @@ final class ServiceNetwork {
         var payment = budget.settle(Math.max(delivered, paid), delivered, actual.loss);
         for (int i = 0; i < positions.length; i++) {
             var part = parts[i];
-            if (part == null || flow.share(i) < 1e-12) continue;
-            double fraction = electrical ? flow.squared(i) : flow.share(i);
+            double fraction = activeAC ? feeder.squared(i) : electrical ? flow.squared(i) : flow.share(i);
+            if (part == null || fraction < 1e-24) continue;
             double heat = actual.sum > 0 ? payment.heat() * weight[i] * fraction / actual.sum : 0;
             double amps = electrical ? Math.sqrt(fraction) * delivered / (seconds * type.tier().ratedVoltage()) : 0;
+            if (activeAC && part instanceof ServiceLineBlock.Section section) {
+                double nominal = type.tier().lineCapacity() / (double) type.tier().ratedVoltage();
+                double currentA = feeder.peak(i) * delivered / (seconds * type.tier().ratedVoltage() * Math.sqrt(3));
+                section.dissipate(now, heat, currentA, type.ohmPerBlock(), nominal);
+                amps = currentA;
+            }
             var unit = part.service();
             unit.work(now, seconds, delivered * flow.share(i) + heat, heat, amps);
             // Mark the chunk dirty without broadcasting comparator updates down an entire line.
             if (heat > 0 || unit.fitted()) level.blockEntityChanged(positions[i]);
         }
+        if (activeAC) feeder.settle(delivered / seconds, now);
         return new Result(delivered, payment.heat() / seconds);
     }
 }

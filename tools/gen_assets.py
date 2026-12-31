@@ -345,7 +345,7 @@ SIMPLE_BLOCKS = [
     "fast_conveyor", "express_conveyor", "gas_compressor", "chimney", "outfall", "environment_monitor",
     "high_temperature_sensor", "ultra_high_temperature_sensor", "pyrometer_sensor", "vibration_sensor",
     "precise_vibration_sensor", "industrial_led_lamp", "thermoelectric_generator",
-    "phasor_measurement_unit", "microwave_relay",
+    "phasor_measurement_unit", "microwave_relay", "feeder_panel",
 ]
 # 独立维护战利品表的方块也必须保留在镐子采掘标签中。
 EXTRA_PICKAXE_BLOCKS = [

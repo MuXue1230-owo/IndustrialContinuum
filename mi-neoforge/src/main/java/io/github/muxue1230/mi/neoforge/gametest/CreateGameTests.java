@@ -151,7 +151,9 @@ public final class CreateGameTests {
                 var exported = com.simibubi.create.foundation.utility.BlockHelper.prepareBlockEntityData(level, state, be);
                 check(h, MiConfigurable.exportSafe(be, level.registryAccess()).equals(exported), id + " 的 Create 配置与白名单不符");
             }
-            check(h, types.size() == 18, "应覆盖 18 类可配置实体，实际 " + types.size());
+            var allowed = io.github.muxue1230.mi.neoforge.compat.create.CreateCompat.configurableTypes();
+            check(h, types.equals(allowed) && types.contains(MiPower.FEEDER_ENTITY.get()),
+                    "可配置实体和 Create 导出白名单不一致 " + types.size() + " / " + allowed.size());
 
             // 1. PLC（满载 ROM/RAM/CPU + 电量 + 程序与绑定）
             BlockPos plcSrc = h.absolutePos(new BlockPos(1, 1, 2));

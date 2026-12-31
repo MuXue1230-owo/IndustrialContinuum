@@ -19,6 +19,26 @@
     {
       "type": "patchouli:text",
       "text": "$(li)$(l)Conversion Stations$(): single-block Rectifier (96%%), Inverter (96%%), DC Generator (16 kW, 90%%); Rectifier Station (3×3×4, 97%%), Inverter Station (3×3×4, 96%%), $(l)Grid-Forming Inverter$() (3×3×4, 96%%, islanded AC grids), DC-DC Converter (3×3×4, 96%%); and $(l)HVDC Converter Station$() (5×3×5, EHV 200 MW, 98.5%%, wrench/PLC flips rectify/invert; beats AC losses beyond ~2,000 blocks)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Commission one AC feeder$()$(li)Place an $(l)AC Distribution Board$() directly above a cable. It selects the phase for loads connected to that section. Circuits without boards retain their existing behavior. A board engages branch-current and impedance calculations across the AC bus. Generators share the load in proportion to available energy. Use the multimeter's second page for phase currents, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "neutral current and cable temperature.$(li)Run a load on phase A. A 400 V, 32 kW LV circuit can deliver about 10.7 kW on one phase. Switch to ABC or split three similar loads across A, B and C. Check that the neutral current falls. Unbalanced and reactive loads occupy cable capacity. Line losses heat cables and high temperatures reduce their rating."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Watch reactive power while starting a motor directly. Let it stop and try soft start for a two-second ramp. Each capacitor step supplies 1/16 of the selected phase rating. Add one step at a time until Q approaches zero. Negative Q indicates overcompensation."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Put a second board over the upstream breaker and increase its overcurrent delay. Leave the branch delay at zero. Both protection tests open real breakers. Water over the cabinet terminals also causes an earth fault. Drain the water, reset the relay indication, then close the breaker separately. The board reports a missing AC breaker when it cannot trip one."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Read $(#155A63)LIVE$(), $(#155A63)P$() (W), $(#155A63)Q$() (var), $(#155A63)VA$(), $(#155A63)PF$(), $(#155A63)IA/IB/IC$(), $(#155A63)NEUTRAL$() (A), $(#155A63)UNBAL$() (%%) and $(#155A63)TRIP$() (0 ready, 1 earth, 2 short, 3 overcurrent, 4 missing protection). Write $(#155A63)PHASE$() (0 ABC, 1–3 single phase), $(#155A63)CAP$() (0–8), $(#155A63)SOFT$(), $(#155A63)DELAY$() (0–3 steps of 10 ticks) and $(#155A63)RESET$(). Reset does not reclose the breaker."
     }
   ]
 }

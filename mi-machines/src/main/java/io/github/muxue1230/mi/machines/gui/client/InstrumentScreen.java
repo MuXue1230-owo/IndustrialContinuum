@@ -18,7 +18,8 @@ final class InstrumentScreen extends AbstractContainerScreen<InstrumentMenu> {
     private final ArrayDeque<CompoundTag> samples = new ArrayDeque<>();
     private int channel, second = 1, window = 120;
     private boolean hold;
-    private Button locate;
+    private Button locate, page;
+    private int start;
 
     InstrumentScreen(InstrumentMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -50,6 +51,7 @@ final class InstrumentScreen extends AbstractContainerScreen<InstrumentMenu> {
                 b.setMessage(tr(hold ? "resume" : "hold"));
             });
         }
+        if (!menu.scope()) page = button(9, 76, tr("more"), b -> start = start + 12 >= shown().getInt("n") ? 0 : start + 12);
         locate = button(204, 85, tr("pin"), b -> {
             if (minecraft.level != null && shown().contains("pin")) {
                 BlueprintClient.mark(minecraft.level, BlockPos.of(shown().getLong("pin")));
@@ -70,6 +72,10 @@ final class InstrumentScreen extends AbstractContainerScreen<InstrumentMenu> {
             while (samples.size() > (menu.scope() ? 241 : 1)) samples.removeFirst();
         }
         locate.active = shown().contains("pin");
+        if (page != null) {
+            page.visible = shown().getInt("n") > 12;
+            if (start >= shown().getInt("n")) start = 0;
+        }
     }
 
     @Override protected void renderLabels(GuiGraphics g, int mx, int my) {}
@@ -129,10 +135,10 @@ final class InstrumentScreen extends AbstractContainerScreen<InstrumentMenu> {
                 }
             }
         } else {
-            for (int i = 0; i < Math.min(12, data.getInt("n")); i++) {
+            for (int i = 0; i < Math.min(12, data.getInt("n") - start); i++) {
                 int dy = 46 + (i % 6) * 18, dx = i < 6 ? 10 : 151;
                 g.fill(x + dx, y + dy, x + dx + 137, y + dy + 16, 0xFF162932);
-                value(g, i, dx + 4, dy + 4, 129, i == 0 ? A : PAPER, "");
+                value(g, start + i, dx + 4, dy + 4, 129, i == 0 ? A : PAPER, "");
             }
         }
         String pin = data.contains("pin") ? tr("target", BlockPos.of(data.getLong("pin")).toShortString()).getString()

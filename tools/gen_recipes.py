@@ -174,6 +174,8 @@ shaped("industrial_led_lamp", ["AWA", "LLL", "GGG"], {"A": "#c:plates/aluminum",
 shaped("thermoelectric_generator", ["ALA", "LWL", "ALA"], {"A": "#c:plates/aluminum", "L": "mi:thermoelectric_leg", "W": "mi:copper_wire"})
 # 末影珍珠当高稳频率基准（恒温晶振 / 原子钟的作用）：PMU 与微波中继
 shaped("frequency_reference", ["QEQ", " I "], {"Q": "minecraft:quartz", "E": "minecraft:ender_pearl", "I": "mi:integrated_circuit"})
+shaped("feeder_panel", ["CIC", "WRW", "CBC"], {"C": "machine_casing", "W": "mi:copper_wire",
+       "I": "mi:control_board", "R": "minecraft:comparator", "B": "lv_breaker"})
 shaped("phasor_measurement_unit", [" F ", "CQC"], {"F": "mi:frequency_reference", "C": "machine_casing", "Q": "minecraft:comparator"})
 shaped("microwave_relay", ["AFA", "AIA", " M "], {"A": "#c:plates/aluminum", "F": "mi:frequency_reference", "I": "mi:integrated_circuit", "M": "machine_casing"}, count=2)
 # 海晶取水格栅：青铜框 + 海晶碎片格栅 + 海晶砂粒（防附着涂层）；大型海水取水口控制器

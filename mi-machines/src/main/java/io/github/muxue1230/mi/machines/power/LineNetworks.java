@@ -196,6 +196,8 @@ public final class LineNetworks {
         }
         for (long p : net.lines) {
             byPos.put(p, net);
+            if (type.tier() != null && !net.equipped
+                    && level.getBlockState(BlockPos.of(p).above()).getBlock() instanceof FeederBlock) net.equipped = true;
             if (level.getBlockState(BlockPos.of(p)).getBlock() instanceof BreakerBlock) net.breakers.add(p);
         }
         return net;
@@ -208,6 +210,11 @@ public final class LineNetworks {
         private final LongOpenHashSet isolated = new LongOpenHashSet();
         private final LongOpenHashSet open = new LongOpenHashSet();
         private ServiceNetwork service;
+        private boolean equipped;
+
+        public io.github.muxue1230.mi.energy.ThreePhase.@Nullable Reading phases() {
+            return liveSample() && service != null ? service.phases() : null;
+        }
 
         /** Only the affected branch opens. Restore it after hysteretic cooling or a refit. */
         private boolean reconnected() {
@@ -347,8 +354,8 @@ public final class LineNetworks {
             measuredLoss = 0;
             lastLoss = 0;
             lastPower = 0;
-            if (ServiceProfile.enabled()) {
-                if (service == null) service = new ServiceNetwork(level, type, lines);
+            if (ServiceProfile.enabled() || equipped) {
+                if (service == null) service = new ServiceNetwork(level, type, lines, equipped);
                 if (!service.sample(period)) {
                     if (type.isShaft()) showSpinning(0);
                     drop(this);
@@ -444,7 +451,7 @@ public final class LineNetworks {
                 lastPower = 0;
                 return;
             }
-            if (producers.isEmpty() || consumers.isEmpty()) {
+            if (producers.isEmpty() || consumers.isEmpty() && !equipped) {
                 if (type.isShaft()) showSpinning(producers.stream().mapToDouble(EnergyEndpoint::rpm).max().orElse(0));
                 lastPower = 0;
                 return;
@@ -488,6 +495,7 @@ public final class LineNetworks {
                 measuredLoss = lastLoss;
             }
             // 断路器：按约 1 秒的平均功率判定（躲开端口缓冲刚接上时的冲击），超过整定值就跳闸
+            if (equipped && currentType == io.github.muxue1230.mi.api.energy.CurrentType.AC) return;
             avgPower += (lastPower - avgPower) * 0.2;
             for (int i = 0; i < breakers.size(); i++) {
                 BlockPos bp = BlockPos.of(breakers.getLong(i));

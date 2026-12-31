@@ -208,6 +208,7 @@
     "mi:thermoelectric_generator",
     "mi:phasor_measurement_unit",
     "mi:microwave_relay",
+    "mi:feeder_panel",
     "mi:sphalerite_ore",
     "mi:bauxite_ore",
     "mi:fluorite_ore",

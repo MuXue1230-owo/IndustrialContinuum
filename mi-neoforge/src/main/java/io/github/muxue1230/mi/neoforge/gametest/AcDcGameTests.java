@@ -24,6 +24,121 @@ import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.put;
 public final class AcDcGameTests {
     private AcDcGameTests() {}
 
+    private static io.github.muxue1230.mi.machines.power.FeederBlock.Board board(GameTestHelper h, int x) {
+        var pos = p(h, x).above();
+        put(h, pos, MiPower.FEEDER.get().defaultBlockState());
+        return (io.github.muxue1230.mi.machines.power.FeederBlock.Board) h.getLevel().getBlockEntity(pos);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 120)
+    public static void feederMeasuresUnbalanceLossAndAvailablePower(GameTestHelper h) {
+        source(h, 1, CurrentType.AC);
+        for (int i = 2; i <= 6; i++) cable(h, i);
+        var meter = board(h, 6);
+        meter.writeControl("PHASE", 1);
+        put(h, p(h, 7), MiPower.LV_SUPERCAPACITOR.get().defaultBlockState());
+        var bank = (io.github.muxue1230.mi.machines.power.EnergyStorageBlock.StorageBlockEntity)
+                h.getLevel().getBlockEntity(p(h, 7));
+        double[] single = {0};
+        h.runAfterDelay(16, () -> {
+            single[0] = meter.readControl("P");
+            check(h, single[0] > 0 && single[0] <= 10_668 && bank.stored() > 0,
+                    "A phase alone carries at most a third of the line rating " + single[0]);
+            check(h, meter.readControl("UNBAL") > 190 && meter.readControl("NEUTRAL") > 0
+                    && meter.readControl("IB") == 0, "Single phase has no return");
+            meter.writeControl("PHASE", 0);
+        });
+        h.runAfterDelay(37, () -> {
+            check(h, meter.readControl("P") > 2 * single[0] && meter.readControl("NEUTRAL") < .0001
+                    && meter.readControl("PF") > .999, "Unbalanced after reconnecting " + meter.readControl("P"));
+            meter.writeControl("CAP", 4);
+        });
+        h.runAfterDelay(59, () -> {
+            check(h, meter.readControl("Q") == -8000 && meter.readControl("PF") < .99,
+                    "Overcompensation should be capacitive");
+            var section = (io.github.muxue1230.mi.machines.power.ServiceLineBlock.Section)
+                    h.getLevel().getBlockEntity(p(h, 4));
+            check(h, section.celsius(h.getLevel().getGameTime()) > io.github.muxue1230.mi.api.unit.Temperature.toCelsius(
+                    io.github.muxue1230.mi.api.unit.Temperature.AMBIENT), "Cable loss did not heat the conductor");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 120)
+    public static void relayTestDoesNotTripHealthySpurOrUpstreamBreaker(GameTestHelper h) {
+        source(h, 1, CurrentType.AC);
+        cable(h, 2);
+        breaker(h, 3, MiControl.LV_BREAKER.get());
+        cable(h, 4);
+        breaker(h, 5, MiControl.LV_BREAKER.get());
+        cable(h, 6);
+        var panel = board(h, 6);
+        var upstream = board(h, 3);
+        upstream.writeControl("DELAY", 2);
+        var other = p(h, 4).south();
+        put(h, other, MiControl.LV_BREAKER.get().defaultBlockState());
+        put(h, other.south(), MiPower.LV_SUPERCAPACITOR.get().defaultBlockState());
+        put(h, p(h, 7), MiPower.LV_SUPERCAPACITOR.get().defaultBlockState());
+        h.runAfterDelay(16, () -> check(h, panel.guiButton(
+                net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel()), 4), "Relay test unavailable"));
+        h.runAfterDelay(38, () -> {
+            check(h, panel.readControl("TRIP") == 1 && h.getLevel().getBlockState(p(h, 5)).getValue(BreakerBlock.OPEN),
+                    "Closest breaker did not trip");
+            check(h, !h.getLevel().getBlockState(p(h, 3)).getValue(BreakerBlock.OPEN)
+                    && !h.getLevel().getBlockState(other).getValue(BreakerBlock.OPEN), "Healthy branch lost power");
+            var tag = io.github.muxue1230.mi.core.config.MiConfigurable.exportSafe(panel, h.getLevel().registryAccess());
+            check(h, !tag.contains("trip"), "Relay latch copied into a fresh board");
+            check(h, BreakerBlock.tryClose(h.getLevel(), p(h, 5), null), "Failed to reclose");
+        });
+        h.runAfterDelay(60, () -> check(h, panel.guiButton(
+                net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel()), 5), "Short test unavailable"));
+        h.runAfterDelay(85, () -> {
+            check(h, panel.readControl("TRIP") == 2 && h.getLevel().getBlockState(p(h, 5)).getValue(BreakerBlock.OPEN),
+                    "Short test did not isolate branch");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void floodedTerminalTripsEvenWithoutDemand(GameTestHelper h) {
+        source(h, 1, CurrentType.AC);
+        cable(h, 2);
+        breaker(h, 3, MiControl.LV_BREAKER.get());
+        cable(h, 4);
+        var b = board(h, 4);
+        var at = b.getBlockPos().above();
+        for (var d : Direction.Plane.HORIZONTAL)
+            put(h, at.relative(d), net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState());
+        put(h, at, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+        h.runAfterDelay(24, () -> {
+            check(h, b.readControl("TRIP") == 1 && h.getLevel().getBlockState(p(h, 3)).getValue(BreakerBlock.OPEN),
+                    "A wet, unloaded feeder did not trip");
+            put(h, at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            b.writeControl("RESET", 1);
+            check(h, BreakerBlock.tryClose(h.getLevel(), p(h, 3), null), "Dry feeder did not reconnect");
+        });
+        h.runAfterDelay(55, () -> {
+            check(h, b.readControl("LIVE") == 1 && b.readControl("TRIP") == 0 &&
+                    !h.getLevel().getBlockState(p(h, 3)).getValue(BreakerBlock.OPEN), "Dry feeder tripped again");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 80)
+    public static void motorStartingVarsFallAtSpeed(GameTestHelper h) {
+        source(h, 1, CurrentType.AC);
+        cable(h, 2);
+        cable(h, 3);
+        var meter = board(h, 3);
+        put(h, p(h, 4), MiPower.ELECTRIC_MOTOR.get().defaultBlockState());
+        double[] peak = {0};
+        h.onEachTick(() -> peak[0] = Math.max(peak[0], meter.readControl("Q")));
+        h.runAfterDelay(42, () -> {
+            check(h, peak[0] >= 15000 && meter.readControl("Q") < peak[0], "No motor inrush " + peak[0]);
+            h.succeed();
+        });
+    }
+
     private static BlockPos p(GameTestHelper h, int x) {
         return h.absolutePos(new BlockPos(x, 1, 2));
     }

@@ -98,6 +98,9 @@ public interface EnergyEndpoint {
     /** 电网每次求解告诉取用端它是否接错了电流类型（GUI / Jade 显示用）。 */
     default void setCurrentMismatch(boolean mismatch) {}
 
+    /** Inductive var per watt at this instant. A passive load is resistive by default. */
+    default double reactiveRatio(boolean softStart) { return 0; }
+
     // ---- 机械网络的扭矩（主规格 4.3：过载时转速下降，扭矩不足则停转）----
 
     /** 产出端：额定功率 W（电动机 10 kW）；不限为 Long.MAX_VALUE。 */

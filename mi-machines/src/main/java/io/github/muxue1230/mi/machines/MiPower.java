@@ -179,6 +179,9 @@ public final class MiPower {
     public static final RegistryRef<io.github.muxue1230.mi.machines.power.PmuBlock> PMU = register("phasor_measurement_unit",
             () -> new io.github.muxue1230.mi.machines.power.PmuBlock(props().noOcclusion()), Rarity.UNCOMMON);
 
+    public static final RegistryRef<io.github.muxue1230.mi.machines.power.FeederBlock> FEEDER =
+            register("feeder_panel", () -> new io.github.muxue1230.mi.machines.power.FeederBlock(props().noOcclusion()), Rarity.UNCOMMON);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -245,6 +248,10 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity>> SYNCHROSCOPE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("synchroscope", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity::new, SYNCHROSCOPE.get()));
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.FeederBlock.Board>> FEEDER_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("feeder_panel", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.power.FeederBlock.Board::new, FEEDER.get()));
+
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.PmuBlock.PmuBlockEntity>> PMU_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("phasor_measurement_unit", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.power.PmuBlock.PmuBlockEntity::new, PMU.get()));
