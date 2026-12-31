@@ -1,0 +1,74 @@
+# io.github.muxue1230.mi:mi-api:0.9.0 (published JAR, SHA-256 1408279f7de7c05d23ef39a6be02832bc286cb4e63546eb5cebd50ea33a645d8)
+# Additions to the complete 0.8.0 baseline. No 0.8.0 signatures were removed.
+Subscription implements java/lang/AutoCloseable
+Subscription method 1 close()V
+Subscription requires close()V
+Subscription type 1537 java/lang/Object
+fluid/VesselSafety method 1 <init>()V
+fluid/VesselSafety method 1 load(Lnet/minecraft/nbt/CompoundTag;)V
+fluid/VesselSafety method 1 receive(Lio/github/muxue1230/mi/api/fluid/VesselSafety$FixedValve;Lio/github/muxue1230/mi/api/fluid/TemperedFluid;JJZ)Lio/github/muxue1230/mi/api/fluid/VesselSafety$Intake;
+fluid/VesselSafety method 1 receiveTank(Lio/github/muxue1230/mi/api/multiblock/StructureContext;JJZLio/github/muxue1230/mi/api/fluid/TemperedFluid;JJZ)Lio/github/muxue1230/mi/api/fluid/VesselSafety$Intake;
+fluid/VesselSafety method 1 repair()Z
+fluid/VesselSafety method 1 ruptured()Z
+fluid/VesselSafety method 1 save(Lnet/minecraft/nbt/CompoundTag;)V
+fluid/VesselSafety method 1 vented()J
+fluid/VesselSafety type 17 java/lang/Object
+fluid/VesselSafety$Action field 25 ACCEPT:Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;#0
+fluid/VesselSafety$Action field 25 BLOCK:Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;#2
+fluid/VesselSafety$Action field 25 LOCKED:Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;#4
+fluid/VesselSafety$Action field 25 RELIEVE:Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;#1
+fluid/VesselSafety$Action field 25 RUPTURE:Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;#3
+fluid/VesselSafety$Action method 9 valueOf(Ljava/lang/String;)Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;
+fluid/VesselSafety$Action method 9 values()[Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;
+fluid/VesselSafety$Action type 16409 java/lang/Enum Ljava/lang/Enum<Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;>;
+fluid/VesselSafety$FixedValve method 1 <init>(JJI)V
+fluid/VesselSafety$FixedValve method 1 ratedPa()J
+fluid/VesselSafety$FixedValve method 1 settingPa()J
+fluid/VesselSafety$FixedValve method 1 ventPermille()I
+fluid/VesselSafety$FixedValve method 17 equals(Ljava/lang/Object;)Z
+fluid/VesselSafety$FixedValve method 17 hashCode()I
+fluid/VesselSafety$FixedValve method 17 toString()Ljava/lang/String;
+fluid/VesselSafety$FixedValve type 25 java/lang/Record
+fluid/VesselSafety$Intake method 1 <init>(Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;JLio/github/muxue1230/mi/api/fluid/TemperedFluid;J)V
+fluid/VesselSafety$Intake method 1 action()Lio/github/muxue1230/mi/api/fluid/VesselSafety$Action;
+fluid/VesselSafety$Intake method 1 consumed()J
+fluid/VesselSafety$Intake method 1 released()J
+fluid/VesselSafety$Intake method 1 retained()Lio/github/muxue1230/mi/api/fluid/TemperedFluid;
+fluid/VesselSafety$Intake method 17 equals(Ljava/lang/Object;)Z
+fluid/VesselSafety$Intake method 17 hashCode()I
+fluid/VesselSafety$Intake method 17 toString()Ljava/lang/String;
+fluid/VesselSafety$Intake type 25 java/lang/Record
+multiblock/DropSink method 1 fluid(Lio/github/muxue1230/mi/api/fluid/TemperedFluid;)V
+multiblock/DropSink$SpillListener method 1 spilled(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lio/github/muxue1230/mi/api/fluid/TemperedFluid;)V
+multiblock/DropSink$SpillListener requires spilled(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lio/github/muxue1230/mi/api/fluid/TemperedFluid;)V
+multiblock/DropSink$SpillListener type 1545 java/lang/Object
+multiblock/StructureApi method 1 logicAt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Ljava/util/Optional; (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Ljava/util/Optional<Lio/github/muxue1230/mi/api/multiblock/StructureLogic;>;
+multiblock/StructureApi method 1 membersAt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Ljava/util/Set; (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Ljava/util/Set<Lnet/minecraft/core/BlockPos;>;
+multiblock/StructureApi method 1 onFluidSpill(Lio/github/muxue1230/mi/api/multiblock/DropSink$SpillListener;)Lio/github/muxue1230/mi/api/Subscription;
+multiblock/StructureApi method 1 spilledFluidAt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Ljava/util/Optional; (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Ljava/util/Optional<Lio/github/muxue1230/mi/api/fluid/TemperedFluid;>;
+multiblock/StructureApi method 1 structureAt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Ljava/util/Optional; (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Ljava/util/Optional<Lio/github/muxue1230/mi/api/multiblock/StructureRef;>;
+multiblock/StructureLogic method 1 onResumed(Lio/github/muxue1230/mi/api/multiblock/StructureContext;)V
+multiblock/StructureRef method 1 <init>(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/core/BlockPos;Lio/github/muxue1230/mi/api/multiblock/StructureState;)V
+multiblock/StructureRef method 1 controllerPos()Lnet/minecraft/core/BlockPos;
+multiblock/StructureRef method 1 state()Lio/github/muxue1230/mi/api/multiblock/StructureState;
+multiblock/StructureRef method 1 structureId()Lnet/minecraft/resources/ResourceLocation;
+multiblock/StructureRef method 17 equals(Ljava/lang/Object;)Z
+multiblock/StructureRef method 17 hashCode()I
+multiblock/StructureRef method 17 toString()Ljava/lang/String;
+multiblock/StructureRef type 17 java/lang/Record
+plc/PlcApi method 1 postEvent(Lio/github/muxue1230/mi/api/plc/PlcEvent;)Z
+plc/PlcApi method 1 subscribe(Ljava/util/function/Consumer;)Lio/github/muxue1230/mi/api/Subscription; (Ljava/util/function/Consumer<Lio/github/muxue1230/mi/api/plc/PlcEvent;>;)Lio/github/muxue1230/mi/api/Subscription;
+plc/PlcEvent field 25 RETRIEVE:I=2
+plc/PlcEvent field 25 STORE:I=1
+plc/PlcEvent method 1 <init>(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;II)V
+plc/PlcEvent method 1 <init>(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;III)V
+plc/PlcEvent method 1 code()I
+plc/PlcEvent method 1 itemId()I
+plc/PlcEvent method 1 level()Lnet/minecraft/server/level/ServerLevel;
+plc/PlcEvent method 1 source()Lnet/minecraft/core/BlockPos;
+plc/PlcEvent method 1 value()I
+plc/PlcEvent method 17 equals(Ljava/lang/Object;)Z
+plc/PlcEvent method 17 hashCode()I
+plc/PlcEvent method 17 toString()Ljava/lang/String;
+plc/PlcEvent type 17 java/lang/Record
+storage/StorageApi method 1 removeListener(Lio/github/muxue1230/mi/api/storage/StorageEvent$Listener;)Z

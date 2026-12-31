@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class MiConstants {
     public static final String MOD_ID = "mi";
     /** mi-api 独立于模组版本。1.0 之前的兼容范围见 mi-api/README.md 和 CHANGELOG-api.md。 */
-    public static final String API_VERSION = "0.9.0";
+    public static final String API_VERSION = "0.10.0";
     /** 存档数据版本，写入方块实体和 SavedData 根标签的 {@code mi_data_version}。 */
     public static final int DATA_VERSION = 1;
     public static final String DATA_VERSION_KEY = "mi_data_version";

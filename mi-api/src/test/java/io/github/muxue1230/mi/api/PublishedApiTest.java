@@ -17,18 +17,22 @@ import static org.objectweb.asm.Opcodes.*;
 /** Read class files without loading Minecraft. Keep the published API as a reviewable, offline baseline. */
 class PublishedApiTest {
     private static final String ROOT = "io/github/muxue1230/mi/api/";
-    private static final String BASE = "/compat/mi-api-0.8.0.txt";
+    private static final List<String> BASELINES = List.of(
+            "/compat/mi-api-0.8.0.txt", "/compat/mi-api-0.9.0.additions.txt");
 
     @Test void acceptAdditionsButPreserveExistingConsumersAndImplementors() throws Exception {
         var published = new TreeSet<String>();
-        try (var input = Objects.requireNonNull(getClass().getResourceAsStream(BASE))) {
-            new String(input.readAllBytes(), UTF_8).lines().filter(l -> !l.startsWith("#")).forEach(published::add);
+        for (String baseline : BASELINES) {
+            try (var input = Objects.requireNonNull(getClass().getResourceAsStream(baseline), baseline)) {
+                new String(input.readAllBytes(), UTF_8).lines().filter(l -> !l.startsWith("#")).forEach(published::add);
+            }
         }
+        assertTrue(published.size() >= 924, "Published API baseline is incomplete");
         assertTrue(published.contains("MiConstants type 17 java/lang/Object"));
         var origin = MiConstants.class.getProtectionDomain().getCodeSource().getLocation();
         var current = snapshot(Path.of(origin.toURI()));
         var issues = compare(published, current);
-        assertTrue(issues.isEmpty(), () -> "mi-api 0.8.0 compatibility:\n" + String.join("\n", issues));
+        assertTrue(issues.isEmpty(), () -> "mi-api 0.8.0 / 0.9.0 compatibility:\n" + String.join("\n", issues));
     }
 
     @Test void anOldProviderDoesNotImplementNewRequirements() {

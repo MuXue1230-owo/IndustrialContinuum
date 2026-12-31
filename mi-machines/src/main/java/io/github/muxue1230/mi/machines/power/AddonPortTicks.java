@@ -59,7 +59,8 @@ public final class AddonPortTicks {
     }
 
     private static boolean external(BlockEntity be) {
-        if (be instanceof EnergyPort) return true;
+        if (be == null || be.isRemoved()) return false;
+        if (be instanceof EnergyPort || be instanceof EnergyPort.Sided) return true;
         if (!(be instanceof FluidEndpoint || be instanceof FluidEndpoint.Sided)) return false;
         // Stock pumps, valves and formed output ports wake their own networks.
         return !BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).getNamespace().equals(MiConstants.MOD_ID);
@@ -80,7 +81,21 @@ public final class AddonPortTicks {
                 ports.remove(key);
                 continue;
             }
-            if (be instanceof EnergyPort port && port.available() > 0) {
+            if (be instanceof EnergyPort.Sided sided) {
+                for (var side : SIDES) {
+                    var next = pos.relative(side);
+                    if (!level.isLoaded(next)) continue;
+                    var state = level.getBlockState(next);
+                    if (!state.hasBlockEntity() && !(state.getBlock() instanceof LineBlock)) continue;
+                    var port = sided.energyPort(side);
+                    if (port != null && port.available() > 0) {
+                        var source = EnergyEndpoints.adapt(be, port);
+                        if (source == null) continue;
+                        if (source.isProducer()) EnergyEndpoints.feedAdjacent(level, pos, source, side);
+                        LineNetworks.get(level).pumpSide(pos, port.medium(), side);
+                    }
+                }
+            } else if (be instanceof EnergyPort port && port.available() > 0) {
                 var source = EnergyEndpoints.find(level, pos, port.medium());
                 if (source != null) {
                     if (source.isProducer()) EnergyEndpoints.feedAdjacent(level, pos, source);

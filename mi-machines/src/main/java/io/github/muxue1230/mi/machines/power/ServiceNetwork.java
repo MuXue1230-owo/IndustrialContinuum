@@ -112,10 +112,10 @@ final class ServiceNetwork {
     double shaftEfficiency() { return shaftEfficiency; }
 
     private int contact(EnergyEndpoint endpoint, BlockPos pos) {
-        boolean sided = level.getBlockEntity(pos) instanceof EnergyEndpoints.Sided;
+        boolean sided = EnergyEndpoints.sided(level.getBlockEntity(pos));
         for (Direction d : SIDES) {
             int at = indices.get(BlockPos.offset(pos.asLong(), d));
-            if (at >= 0 && (!sided || EnergyEndpoints.find(level, pos, type.medium(), d) == endpoint)) return at;
+            if (at >= 0 && (!sided || EnergyEndpoints.same(EnergyEndpoints.find(level, pos, type.medium(), d), endpoint))) return at;
         }
         return -1;
     }
@@ -153,6 +153,7 @@ final class ServiceNetwork {
     private static long debit(List<EnergyEndpoint> generators, long[] offers, long supply, long request) {
         long taken = 0;
         for (int i = 0; i < offers.length && taken < request && supply > 0; i++) {
+            if (EnergyEndpoints.external(generators.get(i))) continue; // already settled
             long cap = Math.min(supply, offers[i]);
             long share = FixedMath.mulDiv(request - taken, cap, supply);
             if (share > 0) taken += generators.get(i).extract(share);
@@ -161,6 +162,7 @@ final class ServiceNetwork {
         // A limited port may have declined some of its advertised share.
         for (int i = 0; i < offers.length && taken < request; i++) {
             var port = generators.get(i);
+            if (EnergyEndpoints.external(port)) continue;
             long n = Math.min(request - taken, port.available());
             if (n > 0) taken += port.extract(n);
         }
@@ -172,8 +174,10 @@ final class ServiceNetwork {
         int[] sources = new int[generators.size()], sinks = new int[consumers.size()];
         long[] offers = new long[sources.length], amounts = new long[sinks.length];
         long supply = 0;
+        boolean external = false;
         for (int i = 0; i < sources.length; i++) {
             var e = generators.get(i);
+            external |= EnergyEndpoints.external(e);
             sources[i] = contact(e, where.get(e));
             if (sources[i] < 0) return new Result(0, 0);
             offers[i] = Math.max(0, e.available());
@@ -206,6 +210,18 @@ final class ServiceNetwork {
             }
         }
 
+        ExternalSupply ticket = null;
+        if (external) {
+            long planned = 0;
+            for (long amount : amounts) planned += amount;
+            var estimate = estimate(sources, offers, supply, sinks, amounts, planned, ac);
+            long quote = budget.quote(supply, planned, estimate.loss);
+            ticket = new ExternalSupply(generators, offers, supply, quote);
+            if (ticket.capacity() < quote) {
+                long available = budget.affordable(ticket.capacity(), planned, estimate.loss, electrical);
+                for (var a : ElectricGridSolver.solve(available, requests).allocations()) amounts[a.id()] = a.granted();
+            }
+        }
         long delivered = 0;
         for (int i = 0; i < sinks.length; i++) {
             // A full shaft buffer still needs a rotation heartbeat to start its next recipe.
@@ -214,9 +230,14 @@ final class ServiceNetwork {
                 delivered += amounts[i];
             }
         }
-        if (delivered == 0) return new Result(0, 0);
+        if (delivered == 0) {
+            if (ticket != null) ticket.settle(0);
+            return new Result(0, 0);
+        }
         var actual = estimate(sources, offers, supply, sinks, amounts, delivered, ac);
-        long paid = debit(generators, offers, supply, budget.quote(supply, delivered, actual.loss));
+        long charge = budget.quote(ticket == null ? supply : Math.min(supply, ticket.capacity()), delivered, actual.loss);
+        long nativeCharge = ticket == null ? charge : ticket.settle(charge);
+        long paid = charge - nativeCharge + debit(generators, offers, ticket == null ? supply : ticket.nativeSupply(), nativeCharge);
         var payment = budget.settle(Math.max(delivered, paid), delivered, actual.loss);
         for (int i = 0; i < positions.length; i++) {
             var part = parts[i];

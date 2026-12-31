@@ -106,16 +106,18 @@ public final class LineNetworks {
      * 产出端在多方块里、电动机或创造模式能源里，由它们的 tick 调用。
      */
     public void pump(BlockPos endpoint, EnergyMedium medium) {
-        for (Direction d : Direction.values()) {
-            BlockPos p = endpoint.relative(d);
-            if (!level.isLoaded(p)) continue;
-            BlockState s = level.getBlockState(p);
-            if (!(s.getBlock() instanceof LineBlock line) || !line.medium().equals(medium) || !line.connects(s, d.getOpposite())) continue;
-            Net net = byPos.get(p.asLong());
-            if (net != null && net.reconnected()) net = null;
-            if (net == null || net.dead) net = build(p, line);
-            if (net != null) net.maybeSolve();
-        }
+        for (Direction d : Direction.values()) pumpSide(endpoint, medium, d);
+    }
+
+    void pumpSide(BlockPos endpoint, EnergyMedium medium, Direction side) {
+        BlockPos p = endpoint.relative(side);
+        if (!level.isLoaded(p)) return;
+        BlockState s = level.getBlockState(p);
+        if (!(s.getBlock() instanceof LineBlock line) || !line.medium().equals(medium) || !line.connects(s, side.getOpposite())) return;
+        Net net = byPos.get(p.asLong());
+        if (net != null && net.reconnected()) net = null;
+        if (net == null || net.dead) net = build(p, line);
+        if (net != null) net.maybeSolve();
     }
 
     /**
@@ -330,12 +332,12 @@ public final class LineNetworks {
 
         /** 边界位置上的设备端；分面设备（齿轮箱）按贴着本网络线路的那几面取端。 */
         private List<EnergyEndpoint> endpointsAt(BlockPos pos) {
-            if (level.getBlockEntity(pos) instanceof EnergyEndpoints.Sided) {
+            if (EnergyEndpoints.sided(level.getBlockEntity(pos))) {
                 List<EnergyEndpoint> list = new ArrayList<>(1);
                 for (Direction d : Direction.values()) {
                     if (!lines.contains(pos.relative(d).asLong())) continue;
                     EnergyEndpoint e = EnergyEndpoints.find(level, pos, type.medium(), d);
-                    if (e != null && !list.contains(e)) list.add(e);
+                    if (e != null && list.stream().noneMatch(existing -> EnergyEndpoints.same(existing, e))) list.add(e);
                 }
                 return list;
             }
@@ -492,6 +494,17 @@ public final class LineNetworks {
             long deliverable = supply - loss;
             if (tier != null) deliverable = Math.min(deliverable, io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(tier.lineCapacity(), periodTicks, 20)); // 回路容量
             ElectricGridSolver.Result r = ElectricGridSolver.solve(deliverable, req);
+            ExternalSupply ticket = null;
+            if (producers.stream().anyMatch(EnergyEndpoints::external)) {
+                long[] offers = producers.stream().mapToLong(e -> Math.max(0, e.available())).toArray();
+                long quote = legacyCost(r.delivered(), supply, loss);
+                ticket = new ExternalSupply(producers, offers, supply, quote);
+                if (ticket.capacity() < quote) {
+                    long possible = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(
+                            ticket.capacity(), supply - loss, Math.max(1, supply));
+                    r = ElectricGridSolver.solve(Math.min(deliverable, possible), req);
+                }
+            }
             long delivered = 0;
             for (ElectricGridSolver.Allocation a : r.allocations()) {
                 // A full shaft port still rotates. Without the RPM update an idle, full buffer
@@ -500,13 +513,19 @@ public final class LineNetworks {
                     delivered += consumers.get(a.id()).accept(a.granted(), rpm);
                 }
             }
-            long toTake = delivered + (delivered > 0 ? io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, delivered, Math.max(1, supply - loss)) : 0);
+            long toTake = legacyCost(delivered, supply, loss);
+            if (ticket != null) toTake = ticket.settle(toTake);
             for (EnergyEndpoint e : producers) {
                 if (toTake <= 0) break;
+                if (EnergyEndpoints.external(e)) continue;
                 toTake -= e.extract(Math.min(toTake, e.available()));
             }
             lastPower = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(delivered, 20, periodTicks);
             lastLoss = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, 20, periodTicks);
+        }
+
+        private static long legacyCost(long delivered, long supply, long loss) {
+            return delivered + io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, delivered, Math.max(1, supply - loss));
         }
 
         /**

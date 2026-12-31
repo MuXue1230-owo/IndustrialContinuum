@@ -4,6 +4,7 @@
 
 | 目标 | 编译依赖 | 运行时 |
 | --- | --- | --- |
+| 使用分面端口和轴端反馈 | 从本分支构建 `mi-api 0.10.0` | 对应的 Core 0.8.3-dev 开发构建。公开的 0.8.2 不含这些接口。 |
 | [把普通方块实体接到电网、物流和数据线](#方块实体接入) | 沿用 `io.github.muxue1230.mi:mi-api:0.9.0` | 使用包含 [#2](https://github.com/MuXue1230-owo/IndustrialContinuum/issues/2) 修复的 Core。已发布的 0.8.2 缺少电网适配。 |
 | 使用[仓储与容器新接口](#仓储与容器接入) | `io.github.muxue1230.mi:mi-api:0.9.0` | 安装 [Core 0.8.2](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/tag/v0.8.2) 的 `industrial-continuum-neoforge-0.8.2.jar`。 |
 | 兼容已发布的 Core 0.8.1 | `io.github.muxue1230.mi:mi-api:0.8.0` | Core 0.8.1 内置 API 0.8.1。原有调用方可继续使用，下方蓝冰示例保留旧依赖。 |
@@ -82,6 +83,16 @@ public long extract(long joules, boolean simulate) { return 0; }
 ```
 
 电网按焦耳结算。电压要匹配，交直流通用的设备可沿用 `currentType()` 默认值。电端必须提供电压等级，热端和机械端返回 `null`。发电时用 `available()` 报告可取量，在 `extract` 中扣除实际交付量。可收、可放两者同时为正时按储能调度，富余时充电，缺电时放电。模拟调用不得扣料、记账或发事件。休眠后恢复输出也不需要直接调用 Core 的网络类。
+
+**分面、储能和传动轴（0.10.0 开发版）**　如果上面的设备只允许从背后接电，再实现 `EnergyPort.Sided`。方向从设备朝外看。返回 `null` 会关闭该面。多个面共用一份库存时返回同一对象，电网只分配一次。
+
+```java
+@Override public EnergyPort energyPort(Direction side) {
+    return side == Direction.SOUTH ? this : null;
+}
+```
+
+蓄电池可以实现 `EnergyPort.Storage`。电量为零或充满时仍按储能处理，两块电池之间不会空转搬电。电动机可以让背面返回电端、正面返回 `EnergyPort.Rotary`。轴端在 `rpm()` 给出空载转速，在 `maxTorque()` 给出堵转扭矩。负载用 `loadTorque()` 提交需求并从 `onRotation(rpm)` 接收转速，电动机用 `onLoad(torque)` 读取负载。断轴后心跳会停止，设备应让过期读数失效。结算仍以 `insert` 和 `extract` 的实际返回值为准。
 
 **物品和流体**　只实现 [ItemEndpoint](src/main/java/io/github/muxue1230/mi/api/port/ItemEndpoint.java) 的设备可以接漏斗、传送带和机械臂。`insert` 返回剩余物品，`extract` 返回取出的物品，`count` 供库存传感器查询。已有 NeoForge 物品能力时优先使用该面的能力，拒收后不会重试第二条路径。整库快照和预留另用 `InventoryProvider`。流体使用 [FluidEndpoint](src/main/java/io/github/muxue1230/mi/api/port/FluidEndpoint.java)，每面有不同用途时实现 `FluidEndpoint.Sided`。用 `TemperedFluid` 传递温度、压力、纯度，管内仍有压降与热损。
 
@@ -197,7 +208,7 @@ Core 分层罐用 `receiveTank`。有阀时气体按压比折算，液体降压�
 ./gradlew :mi-api:unitTest :mi-neoforge:runGameTestServer
 ```
 
-兼容测试离线比对[已发布 JAR 的类型清单](src/test/resources/compat/mi-api-0.8.0.txt)。检查现有类型、字段、方法、泛型声明、编译期常量和枚举顺序，阻止给原有类型新增必实现方法。清单记录的内部符号仅用于发现意外改动。行为和存档语义还需游戏测试验证。不要用本次构建的输出直接覆盖基线。
+兼容测试离线比对已发布 JAR 的 [0.8.0 类型清单](src/test/resources/compat/mi-api-0.8.0.txt)和 [0.9.0 增量](src/test/resources/compat/mi-api-0.9.0.additions.txt)。检查现有类型、字段、方法、泛型声明、编译期常量和枚举顺序，阻止给原有类型新增必实现方法。清单记录的内部符号仅用于发现意外改动。行为和存档语义还需游戏测试验证。不要用本次构建的输出直接覆盖基线。
 
 ### 和 Physics 联测
 

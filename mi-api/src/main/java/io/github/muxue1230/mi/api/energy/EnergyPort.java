@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.api.energy;
 
+import net.minecraft.core.Direction;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -29,5 +31,35 @@ public interface EnergyPort {
     @org.jetbrains.annotations.ApiStatus.Experimental
     default CurrentType currentType() {
         return CurrentType.ANY;
+    }
+
+    /**
+     * 分面设备。方向从设备朝外，返回 null 的面封闭。共享同一个端口的多个面应返回同一个实例。
+     * 同时实现 EnergyPort 时优先使用分面规则。@since 0.10.0
+     */
+    @ApiStatus.Experimental
+    interface Sided {
+        @Nullable EnergyPort energyPort(Direction side);
+    }
+
+    /** 显式标识储能设备。空仓或满仓时仍参与先供负载、再用余量充电的调度。@since 0.10.0 */
+    @ApiStatus.Experimental
+    interface Storage extends EnergyPort {}
+
+    /**
+     * 可选的轴端。能量仍按焦耳结算，转速按 rpm、扭矩按 N·m、额定功率按 W。
+     * 负载可在无能量转移的求解周期收到转速心跳。断轴后不再产生心跳。
+     * @since 0.10.0
+     */
+    @ApiStatus.Experimental
+    interface Rotary extends EnergyPort {
+        @Override default EnergyMedium medium() { return EnergyMedium.MECHANICAL; }
+        @Override default @Nullable VoltageTier tier() { return null; }
+        default double rpm() { return 0; }
+        default long ratedPower() { return Long.MAX_VALUE; }
+        default double maxTorque() { return Double.POSITIVE_INFINITY; }
+        default double loadTorque() { return 0; }
+        default void onLoad(double torque) {}
+        default void onRotation(double rpm) {}
     }
 }

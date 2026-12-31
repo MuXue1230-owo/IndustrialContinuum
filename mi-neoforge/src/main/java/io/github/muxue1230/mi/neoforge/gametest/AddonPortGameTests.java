@@ -47,12 +47,12 @@ import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.put;
 public final class AddonPortGameTests {
     private AddonPortGameTests() {}
 
-    private static final class Port extends EnchantingTableBlockEntity implements EnergyPort, ItemEndpoint,
+    private static class Port extends EnchantingTableBlockEntity implements EnergyPort, ItemEndpoint,
             FluidEndpoint, ControlPoint, DataPointProvider {
         EnergyMedium medium = EnergyMedium.ELECTRIC;
         VoltageTier tier = VoltageTier.LV;
         CurrentType current = CurrentType.ANY;
-        long energy, capacity = 1000, output, limit = 1000;
+        long energy, capacity = 1000, output, limit = 1000, executionLimit = Long.MAX_VALUE;
         int deposits, withdrawals;
         int stock;
         boolean outlet;
@@ -108,17 +108,131 @@ public final class AddonPortGameTests {
         }
         public long extract(long joules, boolean simulate) {
             long n = Math.min(Math.min(joules, limit), available());
+            if (!simulate) n = Math.min(n, executionLimit);
             if (!simulate && n > 0) { energy -= n; withdrawals++; }
             return n;
         }
     }
 
     private static Port port(GameTestHelper h, BlockPos pos) {
-        var state = Blocks.ENCHANTING_TABLE.defaultBlockState();
-        put(h, pos, state);
-        var port = new Port(pos, state);
+        return install(h, new Port(pos, Blocks.ENCHANTING_TABLE.defaultBlockState()));
+    }
+
+    private static <P extends Port> P install(GameTestHelper h, P port) {
+        put(h, port.getBlockPos(), port.getBlockState());
         h.getLevel().setBlockEntity(port);
         return port;
+    }
+
+    private static final class Faced extends Port implements EnergyPort.Sided {
+        final java.util.Set<Direction> faces = java.util.EnumSet.noneOf(Direction.class);
+        Faced(BlockPos pos, Direction face) {
+            super(pos, Blocks.ENCHANTING_TABLE.defaultBlockState());
+            faces.add(face);
+        }
+        @Override public EnergyPort energyPort(Direction side) { return faces.contains(side) ? this : null; }
+    }
+
+    private static final class Battery extends Port implements EnergyPort.Storage {
+        Battery(BlockPos pos) { super(pos, Blocks.ENCHANTING_TABLE.defaultBlockState()); }
+    }
+
+    private static final class Shaft extends Port implements EnergyPort.Rotary {
+        double speed, load, torque, measured;
+        Shaft(BlockPos pos) {
+            super(pos, Blocks.ENCHANTING_TABLE.defaultBlockState());
+            medium = EnergyMedium.MECHANICAL;
+            tier = null;
+        }
+        public double rpm() { return speed; }
+        public double maxTorque() { return 100; }
+        public double loadTorque() { return torque; }
+        public void onLoad(double value) { load = value; }
+        public void onRotation(double value) { measured = value; }
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void publicFacesDoNotLeakOrDoubleCountSharedTerminals(GameTestHelper h) {
+        var wire = h.absolutePos(new BlockPos(3, 2, 3));
+        var source = install(h, new Faced(wire.west(), Direction.EAST));
+        source.capacity = 0;
+        source.output = source.energy = 800;
+        var closed = port(h, wire.west(2));
+        var sink = install(h, new Faced(wire.east(), Direction.WEST));
+        sink.faces.add(Direction.SOUTH);
+        var back = install(h, new Faced(wire.north(), Direction.NORTH));
+        sink.limit = 17;
+        for (var pos : java.util.List.of(wire, wire.south(), wire.south().east()))
+            put(h, pos, MiPower.LV_CABLE.get().defaultBlockState());
+        check(h, EnergyEndpoints.find(h.getLevel(), source.getBlockPos(), EnergyMedium.ELECTRIC) == null,
+                "A side-less lookup must not bypass a closed face");
+        h.runAfterDelay(24, () -> {
+            check(h, closed.energy == 0 && back.energy == 0, "Closed direct or cabled face accepted energy");
+            check(h, sink.energy > 0 && sink.deposits == source.withdrawals && sink.energy == 17L * sink.deposits,
+                    "A terminal touched twice was dispatched more than once");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void reducedRealWithdrawalsBoundCabledAndDirectCredits(GameTestHelper h) {
+        var base = h.absolutePos(new BlockPos(3, 2, 3));
+        var source = port(h, base);
+        var direct = port(h, base.west());
+        var remote = port(h, base.east(2));
+        put(h, base.east(), MiPower.LV_CABLE.get().defaultBlockState());
+        source.energy = 1000;
+        source.output = 100;
+        source.capacity = 0;
+        source.executionLimit = 10;
+        h.runAfterDelay(26, () -> {
+            check(h, direct.energy > 0 && remote.energy > 0 && direct.energy + remote.energy <= 1000 - source.energy,
+                    "Simulated supply created energy " + direct.energy + "/" + remote.energy + "/" + source.energy);
+            long actual = direct.energy + remote.energy;
+            source.executionLimit = 0;
+            h.runAfterDelay(15, () -> {
+                check(h, actual == direct.energy + remote.energy, "Rejected withdrawals credited consumers");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void explicitStorageNeverShuttlesBetweenEmptyAndFullNeighbours(GameTestHelper h) {
+        var wire = h.absolutePos(new BlockPos(3, 2, 3));
+        var full = install(h, new Battery(wire.west()));
+        var empty = install(h, new Battery(wire.east()));
+        full.energy = full.capacity;
+        full.output = empty.output = 100;
+        put(h, wire, MiPower.LV_CABLE.get().defaultBlockState());
+        h.runAfterDelay(22, () -> {
+            check(h, full.energy == full.capacity && empty.energy == 0, "Storage charged storage without a producer");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void publicRotaryPortsExchangeSpeedLoadAndWorkAcrossAShaft(GameTestHelper h) {
+        var wire = h.absolutePos(new BlockPos(3, 2, 3));
+        var motor = install(h, new Shaft(wire.west()));
+        motor.output = motor.energy = 800;
+        motor.capacity = 0;
+        motor.speed = 240;
+        var tool = install(h, new Shaft(wire.east()));
+        tool.torque = 12;
+        tool.capacity = 80;
+        put(h, wire, MiPower.SHAFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        h.runAfterDelay(20, () -> {
+            check(h, tool.measured > 0 && tool.measured <= 240 && Math.abs(motor.load - 12) < .001 && tool.energy > 0
+                    && motor.energy + tool.energy <= 800, "Shaft feedback " + tool.measured + "/" + motor.load + "/" + tool.energy);
+            var before = tool.energy;
+            tool.capacity = 1000;
+            tool.torque = 120;
+            h.runAfterDelay(18, () -> {
+                check(h, tool.energy == before, "Stalled external shaft still received work");
+                h.succeed();
+            });
+        });
     }
 
     @GameTest(template = TEMPLATE)

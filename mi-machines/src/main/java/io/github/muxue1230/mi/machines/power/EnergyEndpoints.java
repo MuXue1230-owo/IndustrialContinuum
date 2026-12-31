@@ -7,6 +7,7 @@ import io.github.muxue1230.mi.api.energy.VoltageTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 /** 查找某位置、某介质的能源设备端。 */
@@ -29,40 +30,77 @@ public final class EnergyEndpoints {
 
     /** @param side 从设备哪一面接入；null 表示不区分（分面设备此时找不到端）。 */
     public static @Nullable EnergyEndpoint find(ServerLevel level, BlockPos pos, EnergyMedium medium, @Nullable Direction side) {
-        if (!level.isLoaded(pos)) return null;
+        if (medium == null || !level.isLoaded(pos)) return null;
         var be = level.getBlockEntity(pos);
+        if (be == null || be.isRemoved()) return null;
         if (be instanceof Sided s) return side == null ? null : s.endpoint(medium, side);
         if (be instanceof Multi m) return m.endpoint(medium);
         if (be instanceof EnergyEndpoint e) return e.medium().equals(medium) ? e : null;
-        if (be instanceof EnergyPort port && medium.equals(port.medium())) {
-            // A missing voltage is not a universal transformer.
-            if (medium.equals(EnergyMedium.ELECTRIC) != (port.tier() != null)) return null;
-            return new PublicPort(port);
-        }
-        return null;
+        EnergyPort port = be instanceof EnergyPort.Sided sided ? (side == null ? null : sided.energyPort(side))
+                : be instanceof EnergyPort p ? p : null;
+        return port != null && medium.equals(port.medium()) ? adapt(be, port) : null;
+    }
+
+    static @Nullable EnergyEndpoint adapt(BlockEntity owner, EnergyPort port) {
+        var medium = port.medium();
+        // A missing voltage is not a universal transformer.
+        if (medium == null || medium.equals(EnergyMedium.ELECTRIC) != (port.tier() != null)) return null;
+        if (port instanceof EnergyPort.Rotary && !medium.equals(EnergyMedium.MECHANICAL)) return null;
+        return new PublicPort(owner, port);
+    }
+
+    static boolean sided(@Nullable BlockEntity be) {
+        return be instanceof Sided || be instanceof EnergyPort.Sided;
+    }
+
+    static boolean same(@Nullable EnergyEndpoint a, @Nullable EnergyEndpoint b) {
+        return a == b || a instanceof PublicPort x && b instanceof PublicPort y && x.owner == y.owner && x.port == y.port;
     }
 
     /** A fresh view for this solve. Never retain a block entity across chunk unloads. */
-    private record PublicPort(EnergyPort port) implements EnergyEndpoint {
+    private record PublicPort(BlockEntity owner, EnergyPort port) implements EnergyEndpoint {
         @Override public EnergyMedium medium() { return port.medium(); }
         @Override public @Nullable VoltageTier tier() { return port.tier(); }
         @Override public CurrentType currentType() { return port.currentType(); }
-        @Override public boolean isProducer() { return port.available() > 0 && port.acceptable() <= 0; }
-        @Override public boolean isStorage() { return port.available() > 0 && port.acceptable() > 0; }
-        @Override public long demand() { return Math.max(0, port.acceptable()); }
+        @Override public boolean isProducer() {
+            return !(port instanceof EnergyPort.Storage) && port.available() > 0 && port.acceptable() <= 0;
+        }
+        @Override public boolean isStorage() {
+            return port instanceof EnergyPort.Storage || port.available() > 0 && port.acceptable() > 0;
+        }
+        @Override public long demand() {
+            if (owner.isRemoved()) return 0;
+            long room = port.acceptable();
+            return room <= 0 ? 0 : Math.clamp(port.insert(room, true), 0, room);
+        }
         @Override public long available() {
+            if (owner.isRemoved()) return 0;
             long offered = port.available();
             return offered <= 0 ? 0 : Math.clamp(port.extract(offered, true), 0, offered);
         }
         @Override public long extract(long joules) {
-            return joules <= 0 ? 0 : Math.clamp(port.extract(joules, false), 0, joules);
+            return joules <= 0 || owner.isRemoved() ? 0 : Math.clamp(port.extract(joules, false), 0, joules);
         }
         @Override public long accept(long joules, double rpm) {
-            long request = Math.min(joules, demand());
+            if (owner.isRemoved()) return 0;
+            if (port instanceof EnergyPort.Rotary shaft) shaft.onRotation(rpm);
+            long request = Math.min(joules, port.acceptable());
             if (request <= 0) return 0;
             long fits = Math.clamp(port.insert(request, true), 0, request);
-            return fits == 0 ? 0 : Math.clamp(port.insert(fits, false), 0, fits);
+            return fits == 0 || owner.isRemoved() ? 0 : Math.clamp(port.insert(fits, false), 0, fits);
         }
+        @Override public double rpm() { return port instanceof EnergyPort.Rotary r ? finite(r.rpm()) : 0; }
+        @Override public double loadTorque() { return port instanceof EnergyPort.Rotary r ? finite(r.loadTorque()) : 0; }
+        @Override public long ratedPower() { return port instanceof EnergyPort.Rotary r ? Math.max(0, r.ratedPower()) : Long.MAX_VALUE; }
+        @Override public double maxTorque() {
+            if (!(port instanceof EnergyPort.Rotary r)) return Double.POSITIVE_INFINITY;
+            double torque = r.maxTorque();
+            return torque == Double.POSITIVE_INFINITY ? torque : finite(torque);
+        }
+        @Override public void onLoad(double torque) {
+            if (!owner.isRemoved() && port instanceof EnergyPort.Rotary r) r.onLoad(torque);
+        }
+        private static double finite(double value) { return Double.isFinite(value) ? Math.max(0, value) : 0; }
         // The public contract has no destructive fault callback. Isolate only the mismatched load.
         @Override public WrongCurrent wrongCurrent() { return WrongCurrent.NO_OUTPUT; }
     }
@@ -72,12 +110,17 @@ public final class EnergyEndpoints {
      * @return 送出的 J
      */
     public static long feedAdjacent(ServerLevel level, BlockPos pos, EnergyEndpoint source) {
+        return feedAdjacent(level, pos, source, null);
+    }
+
+    static long feedAdjacent(ServerLevel level, BlockPos pos, EnergyEndpoint source, @Nullable Direction output) {
         long sent = 0;
         for (Direction d : Direction.values()) {
+            if (output != null && d != output) continue;
             long have = source.available();
             if (have <= 0) break;
             EnergyEndpoint e = find(level, pos.relative(d), source.medium(), d.getOpposite());
-            if (e == null || e.isProducer() || e == source || source.isStorage() && e.isStorage()) continue;
+            if (e == null || e.isProducer() || same(e, source) || source.isStorage() && e.isStorage()) continue;
             if (source.tier() != null && e.tier() != null && source.tier() != e.tier()) continue;
             // 直接贴着的设备之间也要电流类型对得上（主规格 4.6）；对不上就不送，只提示
             if (!e.currentType().compatibleWith(source.currentType()) && e.wrongCurrent() != EnergyEndpoint.WrongCurrent.NONE) {
@@ -86,13 +129,33 @@ public final class EnergyEndpoints {
             }
             double rpm = source.rpm();
             if (source.medium().equals(EnergyMedium.MECHANICAL)
-                    && level.getBlockEntity(pos) instanceof ServiceEntity be && be.service().rating() != null) {
+                    && (source instanceof PublicPort || level.getBlockEntity(pos) instanceof ServiceEntity be && be.service().rating() != null)) {
+                if (source instanceof PublicPort) source.onLoad(e.loadTorque());
                 rpm = LineNetworks.loadedRpm(rpm, source.ratedPower(), e.loadTorque(), source.maxTorque());
                 if (rpm <= 0) continue;
             }
-            long n = e.accept(Math.min(have, e.demand()), rpm);
-            if (n > 0) sent += source.extract(n);
+            long request = Math.min(have, e.demand());
+            if (source instanceof PublicPort) {
+                // Simulation is advisory. Never credit a neighbour for more than was actually taken.
+                long taken = source.extract(request);
+                long used = e.accept(taken, rpm);
+                sent += taken - refund(source, taken - used);
+            } else {
+                long n = e.accept(request, rpm);
+                if (n > 0) sent += source.extract(n);
+            }
         }
         return sent;
+    }
+
+    static boolean external(EnergyEndpoint port) { return port instanceof PublicPort; }
+
+    static long refund(EnergyEndpoint source, long surplus) {
+        if (surplus <= 0 || !(source instanceof PublicPort view) || view.owner.isRemoved()) return 0;
+        var port = view.port;
+        long room = Math.min(surplus, port.acceptable());
+        if (room <= 0) return 0;
+        long n = Math.clamp(port.insert(room, true), 0, room);
+        return n == 0 ? 0 : Math.clamp(port.insert(n, false), 0, n);
     }
 }
