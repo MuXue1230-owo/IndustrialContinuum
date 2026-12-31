@@ -111,6 +111,8 @@ public final class MiNeoForge {
         bus.addListener(net.neoforged.neoforge.event.village.VillagerTradesEvent.class, MiTrades::onTrades);
 
         bus.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, MemberInteraction::onRightClick);
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
+                net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, MemberInteraction::onAddonLabel);
         MemberStatus.register();
         MiBlockChangeHook.install(events);
 

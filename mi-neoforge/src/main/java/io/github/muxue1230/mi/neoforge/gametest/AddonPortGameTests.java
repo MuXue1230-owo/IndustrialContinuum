@@ -20,6 +20,8 @@ import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiPower;
 import io.github.muxue1230.mi.machines.MiTransport;
+import io.github.muxue1230.mi.machines.control.DataNetwork;
+import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
 import io.github.muxue1230.mi.machines.control.NetworkMonitorItem;
 import io.github.muxue1230.mi.machines.control.SensorBlock;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
@@ -27,8 +29,10 @@ import io.github.muxue1230.mi.machines.power.EnergyEndpoints;
 import io.github.muxue1230.mi.machines.transport.ConveyorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -187,6 +191,57 @@ public final class AddonPortGameTests {
         var fresh = port(h, at);
         check(h, item.insert(goods, false).getCount() == 10 && fluid.receive(water, false) == 0
                 && energy.insert(22, false) == 0 && fresh.energy == 0 && port.energy == 0, "Stale port was live");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void externalLabelsRespectInteractionPermissionsAndRemoval(GameTestHelper h) {
+        var level = h.getLevel();
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var port = port(h, at);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "[MI Test]"));
+        var tag = new ItemStack(Items.NAME_TAG);
+        tag.set(DataComponents.CUSTOM_NAME, Component.literal("cold_rack"));
+        player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+        MultiblockGameTests.rightClick(player, at, tag);
+        check(h, port.label().equals("rack"), "Adventure player changed a device label");
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        MultiblockGameTests.rightClick(player, at, tag);
+        check(h, port.label().equals("cold_rack") && tag.getCount() == 1, "Public provider was not labelled");
+        var events = new io.github.muxue1230.mi.platform.PlatformEvents();
+        io.github.muxue1230.mi.machines.power.AddonPortTicks.register(events);
+        var chunk = level.getChunkAt(at);
+        long before = DataNetwork.version();
+        events.fireChunkLoad(level, chunk);
+        events.fireLevelTickEnd(level);
+        check(h, DataNetwork.version() > before, "Restored device did not invalidate cached controller inputs");
+        long loaded = DataNetwork.version();
+        events.fireChunkUnload(level, chunk);
+        check(h, DataNetwork.version() > loaded, "Device removal did not invalidate a cached input");
+        put(h, at, Blocks.AIR.defaultBlockState());
+        check(h, Double.isNaN(PlcBlockEntity.readDevice(port, "temperature")), "Removed device reported stale data");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void unlabelledDataUsesCoordinatesAndIgnoresStaleSamples(GameTestHelper h) {
+        var cable = h.absolutePos(new BlockPos(3, 2, 3));
+        var pos = cable.west();
+        var state = Blocks.ENCHANTING_TABLE.defaultBlockState();
+        class Gauge extends EnchantingTableBlockEntity implements DataPointProvider {
+            Gauge(BlockPos p, BlockState s) { super(p, s); }
+            @Override public void writeDataPoints(DataPointSink sink) { sink.put("temperature", 24.25); }
+        }
+        put(h, cable, MiControl.DATA_CABLE.get().defaultBlockState());
+        put(h, pos, state);
+        h.getLevel().setBlockEntity(new Gauge(pos, state));
+        var expected = ("point_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ()).replace('-', 'n');
+        var device = DataNetwork.collect(h.getLevel(), cable).stream().filter(d -> d.label().equals(expected))
+                .findFirst().orElseThrow();
+        check(h, PlcBlockEntity.readDevice(device, "TEMPERATURE") == 24.25, "Missing coordinate-only reading");
+        put(h, pos, Blocks.AIR.defaultBlockState());
+        check(h, Double.isNaN(PlcBlockEntity.readDevice(device, "TEMPERATURE")), "Stale coordinate-only reading");
         h.succeed();
     }
 

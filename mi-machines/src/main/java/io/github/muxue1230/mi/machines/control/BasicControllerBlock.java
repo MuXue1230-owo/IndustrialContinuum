@@ -376,14 +376,14 @@ public class BasicControllerBlock extends ProfiledBlock implements EntityBlock {
             if (PlcEventInputs.isEventField(field)) {
                 DataLabeled source = null;
                 for (var d : devices) {
-                    if (!d.label().equals(dev)) continue;
+                    if (DataNetwork.removed(d) || !d.label().equals(dev)) continue;
                     if (source != null) return Double.NaN;
                     source = d;
                 }
                 return eventInputs.read(level, source, field);
             }
             for (DataLabeled d : devices) {
-                if (!d.label().equals(dev)) continue;
+                if (DataNetwork.removed(d) || !d.label().equals(dev)) continue;
                 return io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity.readDevice(d, field);
             }
             return Double.NaN;
@@ -400,7 +400,7 @@ public class BasicControllerBlock extends ProfiledBlock implements EntityBlock {
             String field = key.substring(dot + 1);
             boolean hit = false;
             for (DataLabeled d : devices) {
-                if (!d.label().equals(target)) continue;
+                if (DataNetwork.removed(d) || !d.label().equals(target)) continue;
                 if ("RUN".equals(field) && d instanceof ControllerBlockEntity c) {
                     hit = true;
                     boolean enabled = c.machine().status() != MachineStatus.OFF;

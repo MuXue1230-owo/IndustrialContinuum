@@ -19,9 +19,11 @@ public final class DataLabels {
     /** 手持改过名的命名牌右键：设标签。@return 是否处理了 */
     public static boolean nameTag(ItemStack stack, Level level, BlockPos pos, Player player) {
         if (!stack.is(Items.NAME_TAG) || !stack.has(DataComponents.CUSTOM_NAME)) return false;
-        if (!(level.getBlockEntity(pos) instanceof DataLabeled d)) return false;
+        var owner = level.getBlockEntity(pos);
+        if (!(owner instanceof DataLabeled d) || owner.isRemoved()) return false;
         if (!level.isClientSide) {
             d.setLabel(stack.getHoverName().getString());
+            owner.setChanged();
             DataNetwork.changed();
             player.displayClientMessage(Component.translatable("mi.data.labeled", d.label()), true);
         }

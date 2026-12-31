@@ -148,7 +148,13 @@ public final class DataNetwork {
         }
     }
 
+    public static boolean removed(DataLabeled device) {
+        if (device instanceof ReadOnlyDevice view && view.points instanceof BlockEntity owner) return owner.isRemoved();
+        return device instanceof BlockEntity owner && owner.isRemoved();
+    }
+
     static DataLabeled device(BlockEntity be) {
+        if (be == null || be.isRemoved()) return null;
         if (be instanceof DataLabeled labeled) return labeled;
         if (!(be instanceof DataPointProvider points)) return null;
         var pos = be.getBlockPos();

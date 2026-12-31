@@ -48,6 +48,16 @@ public final class LineNetworks {
         return BY_LEVEL.computeIfAbsent(level, LineNetworks::new);
     }
 
+    public static synchronized void unload(ServerLevel level) {
+        BY_LEVEL.remove(level);
+    }
+
+    /** Chunk hooks must not create a grid in an empty dimension. */
+    public static synchronized void invalidateCached(ServerLevel level, BlockPos pos) {
+        var grid = BY_LEVEL.get(level);
+        if (grid != null && !grid.byPos.isEmpty()) grid.invalidate(pos);
+    }
+
     /** 每秒一次：超过 2 秒没求解的转动网络，把轴的外观停下来。 */
     public void sweepSpinning() {
         if (spinningNets.isEmpty()) return;

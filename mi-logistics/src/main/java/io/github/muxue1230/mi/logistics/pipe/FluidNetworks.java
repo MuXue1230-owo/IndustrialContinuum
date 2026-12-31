@@ -69,6 +69,26 @@ public final class FluidNetworks {
         return BY_LEVEL.computeIfAbsent(level, FluidNetworks::new);
     }
 
+    public static synchronized void unload(ServerLevel level) {
+        BY_LEVEL.remove(level);
+    }
+
+    /** A chunk edge only affects cached pipe components touching the newly available position. */
+    public static synchronized void invalidateCached(ServerLevel level, BlockPos pos) {
+        var grid = BY_LEVEL.get(level);
+        if (grid == null || grid.byPos.isEmpty()) return;
+        if (grid.byPos.containsKey(pos.asLong())) {
+            grid.invalidate(pos);
+            return;
+        }
+        for (var d : Direction.values()) {
+            if (grid.byPos.containsKey(pos.relative(d).asLong())) {
+                grid.invalidate(pos);
+                return;
+            }
+        }
+    }
+
     public static void tickEnd(ServerLevel level) {
         FluidNetworks n;
         synchronized (FluidNetworks.class) {
@@ -102,7 +122,7 @@ public final class FluidNetworks {
 
     /** 测试与调试：pos 处管道所在的网络（必要时重建）。 */
     public @Nullable Net netAt(BlockPos pos) {
-        if (!(level.getBlockState(pos).getBlock() instanceof PipeBlock)) return null;
+        if (!level.isLoaded(pos) || !(level.getBlockState(pos).getBlock() instanceof PipeBlock)) return null;
         Net net = byPos.get(pos.asLong());
         return net == null || net.dead ? build(pos) : net;
     }

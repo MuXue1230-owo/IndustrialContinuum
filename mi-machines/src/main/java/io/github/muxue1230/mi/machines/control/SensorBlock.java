@@ -242,8 +242,11 @@ public class SensorBlock extends ProfiledBlock implements EntityBlock {
                     }
                     yield dp.getOrDefault("rpm", Double.NaN);
                 }
-                case COUNTER -> be instanceof io.github.muxue1230.mi.api.control.ControlPoint cp
-                        ? cp.readControl("COUNT") : dp.getOrDefault("count", Double.NaN);
+                case COUNTER -> {
+                    double value = be instanceof io.github.muxue1230.mi.api.control.ControlPoint cp
+                            ? cp.readControl("COUNT") : Double.NaN;
+                    yield Double.isNaN(value) ? dp.getOrDefault("count", Double.NaN) : value;
+                }
                 case VIBRATION, PRECISE_VIBRATION -> {
                     if (!(be instanceof ControllerBlockEntity c)) yield Double.NaN;
                     yield vibration(c, kind() == Kind.PRECISE_VIBRATION);

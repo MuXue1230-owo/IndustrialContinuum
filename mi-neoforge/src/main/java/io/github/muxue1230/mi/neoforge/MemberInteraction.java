@@ -1,19 +1,23 @@
 package io.github.muxue1230.mi.neoforge;
 
+import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.core.config.MiConfigurable;
 import io.github.muxue1230.mi.core.gui.GuiDevices;
 import io.github.muxue1230.mi.logistics.port.PortBlockEntity;
 import io.github.muxue1230.mi.machines.control.ConfigCopierItem;
+import io.github.muxue1230.mi.machines.control.DataLabels;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlock;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
 import io.github.muxue1230.mi.multiblock.world.StructureInstance;
 import io.github.muxue1230.mi.multiblock.world.StructureWorld;
 import io.github.muxue1230.mi.multiblock.world.StructureWorlds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -31,6 +35,21 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  */
 public final class MemberInteraction {
     private MemberInteraction() {}
+
+    /** A pure DataLabeled provider need not depend on MI's block interaction classes. */
+    static void onAddonLabel(PlayerInteractEvent.RightClickBlock e) {
+        if (!e.getItemStack().is(Items.NAME_TAG) || e.getUseBlock() == TriState.FALSE || e.getUseItem() == TriState.FALSE
+                || e.isCanceled() || !(e.getEntity() instanceof ServerPlayer player) || !(e.getLevel() instanceof ServerLevel level))
+            return;
+        var pos = e.getPos();
+        if (player.isSpectator() || !player.mayBuild() || !level.isLoaded(pos) || !level.mayInteract(player, pos)) return;
+        var block = level.getBlockState(pos).getBlock();
+        if (BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(MiConstants.MOD_ID)) return;
+        if (DataLabels.nameTag(e.getItemStack(), level, pos, player)) {
+            e.setCanceled(true);
+            e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        }
+    }
 
     static void onRightClick(PlayerInteractEvent.RightClickBlock e) {
         // 两端都跳过设备的打开界面、设过滤等默认动作，仍由正常物品交互检查权限并调用 useOn。

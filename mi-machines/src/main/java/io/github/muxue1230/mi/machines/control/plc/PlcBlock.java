@@ -1868,7 +1868,7 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
         private @Nullable DataLabeled findDirect(String label) {
             DataLabeled found = null;
             for (DataLabeled d : devices) {
-                if (!d.label().equals(label)) continue;
+                if (DataNetwork.removed(d) || !d.label().equals(label)) continue;
                 if (found != null) return null;
                 found = d;
             }
@@ -1901,6 +1901,7 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
 
         /** 读信息网络上一台设备的字段（PLC 与遥测看板共用）；field 为 null 读主读数。读不到返回 NaN。 */
         public static double readDevice(DataLabeled d, @Nullable String field) {
+            if (DataNetwork.removed(d)) return Double.NaN;
             String f = field == null ? "" : field.toUpperCase(Locale.ROOT);
             if (d instanceof SensorBlock.SensorBlockEntity s) return s.read();
             if (d instanceof io.github.muxue1230.mi.api.control.ControlPoint cp) {
