@@ -20,6 +20,7 @@ import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
 import io.github.muxue1230.mi.machines.transport.FunnelBlock;
 import io.github.muxue1230.mi.machines.world.DepositFeature;
 import io.github.muxue1230.mi.machines.world.OreDeposits;
+import io.github.muxue1230.mi.machines.world.OilReservoirs;
 import io.github.muxue1230.mi.material.MiMaterials;
 import io.github.muxue1230.mi.multiblock.StructureRegistry;
 import io.github.muxue1230.mi.multiblock.Transform;
@@ -54,6 +55,12 @@ final class FactoryLine {
     private static final TicketType<ChunkPos> STARTUP = TicketType.create("mi_factory", Comparator.comparingLong(ChunkPos::toLong));
     private static final Direction FRONT = Direction.NORTH;
     private final ServerLevel world;
+    private final boolean selfSupply = Boolean.getBoolean("mi.factorySelfSupply");
+    private static final int PRIMING_FUEL = 1_000;
+    private FluidPortBlockEntity fieldFuel, gasOut, wash, cooling;
+    private final List<FluidPortBlockEntity> waterConsumers = new ArrayList<>();
+    private long extractedAtStart;
+    private long commissionedFuel;
     private final BlockPos origin;
     private final ChunkPos home;
     private final Set<BlockPos> reserved = new HashSet<>();
@@ -95,9 +102,9 @@ final class FactoryLine {
     }
 
     // Pick a natural grade II core. Each of these real ore blocks yields one unit before processing.
-    private static OreDeposits.Deposit select(long seed) {
+    private OreDeposits.Deposit select(long seed) {
         var type = OreDeposits.HEMATITE;
-        for (int z = 10; z < 110; z++) for (int x = 10; x < 110; x++) {
+        for (int z = 10; z < 410; z++) for (int x = 10; x < 110; x++) {
             var d = OreDeposits.inRegion(seed, type, x, z);
             if (d == null || d.grade() != 2 || d.center().getY() < 10) continue;
             int cx = d.center().getX() & 15, cz = d.center().getZ() & 15;
@@ -107,7 +114,14 @@ final class FactoryLine {
                 if (OreDeposits.noise(seed, type.salt(), p.getX(), p.getY(), p.getZ())
                         < d.fill(p.getX(), p.getY(), p.getZ())) count++;
             }
-            if (count >= 24 && count <= 30) return d;
+            if (count < 24 || count > 30) continue;
+            if (selfSupply) {
+                var cp = new ChunkPos(d.center().offset(9, 0, -12));
+                var well = OilReservoirs.at(world, cp);
+                if (well == null || well.reserve() < 1_000_000 || well.extracted() != 0) continue;
+                events.add("natural_well=" + cp + " reserve_mB=" + well.reserve());
+            }
+            return d;
         }
         throw new IllegalStateException("No suitable grade II hematite deposit");
     }
@@ -232,14 +246,18 @@ final class FactoryLine {
         form("drive");
         data.add(turbine.getBlockPos());
         // Keep a second full inlet for the loader and PLCs between orders in the 240k run.
-        supply(fuel, MiFluids.FUEL_OIL.get(), 16_000);
-        supply(reserve, MiFluids.FUEL_OIL.get(), 16_000);
+        if (selfSupply) supply(reserve, MiFluids.FUEL_OIL.get(), PRIMING_FUEL);
+        else {
+            supply(fuel, MiFluids.FUEL_OIL.get(), 16_000);
+            supply(reserve, MiFluids.FUEL_OIL.get(), 16_000);
+        }
         spares("drive", "blades", MiItems.SUPERALLOY_TURBINE_BLADE.get(), 16);
         spares("drive", "generator", MiBlocks.COPPER_COIL.get(), 8);
         // Black start on finite reserves while the used turbine and its winding are serviced.
-        for (int i = 0; i < 14; i++) {
-            boolean medium = i >= 12;
-            var at = p(medium ? 12 : 6, 15 + (i % 12), 5);
+        for (int i = 0; i < (selfSupply ? 22 : 14); i++) {
+            boolean medium = i == 12 || i == 13;
+            // An extra LV bank keeps the well and loader up through both turbine repairs.
+            var at = p(i >= 14 ? 5 : medium ? 12 : 6, 15 + (i % 12), 5);
             place(at, medium ? MiPower.MV_SUPERCAPACITOR.get() : MiPower.LV_SUPERCAPACITOR.get());
             var bank = (EnergyStorageBlock.StorageBlockEntity) world.getBlockEntity(at);
             bank.setStored(medium ? 2_500_000 : 450_000);
@@ -251,6 +269,94 @@ final class FactoryLine {
         place(loc, MiPower.CHUNK_LOADER.get());
         loader = (ChunkLoaderBlock.LoaderBlockEntity) world.getBlockEntity(loc);
         electric(loc, false);
+    }
+
+    /** A normal source pool and a powered pump. There is no tank mutation after construction. */
+    private void waterSupply(FluidPortBlockEntity sink, Direction side) {
+        var at = sink.getBlockPos().relative(side);
+        var pool = at.below();
+        expect(world.isEmptyBlock(at) && world.isEmptyBlock(pool), "Water intake space " + at.subtract(origin));
+        for (var dir : Direction.values()) {
+            if (dir == Direction.UP) continue;
+            var wall = pool.relative(dir);
+            if (world.isEmptyBlock(wall)) {
+                expect(!reserved.contains(wall), "Inside machine " + wall.subtract(origin));
+                place(wall, Blocks.STONE);
+            }
+        }
+        place(at, MiPower.WATER_PUMP.get());
+        electric(at, false);
+        place(pool, Blocks.WATER);
+        waterConsumers.add(sink);
+    }
+
+    private void supplyPlant() {
+        machine("well", "oil_pump", 11, 19, -10);
+        power(12, 19, -10, false);
+        fluid(11, 19, -8, false);
+        place(p(10, 19, -10), MiLogistics.FLUID_BYPRODUCT_PORT.get());
+        gasOut = (FluidPortBlockEntity) world.getBlockEntity(p(10, 19, -10));
+        form("well");
+        extractedAtStart = well().extracted();
+        for (int x : new int[]{10, 7}) {
+            machine(x == 10 ? "coker" : "paste", "chemical_reactor", x, 19, -7);
+            place(p(x, 19, -6), MiBlocks.AGITATOR.get());
+            place(p(x, 20, -6), MiBlocks.HEATING_JACKET.get());
+            power(x, 21, -7, true);
+        }
+        fluid(11, 19, -7, true);
+        fieldFuel = fluid(10, 19, -5, false);
+        place(p(9, 20, -6), MiLogistics.ITEM_BYPRODUCT_PORT.get());
+        item(8, 20, -6, true);
+        item(7, 19, -5, false);
+        place(p(7, 19, -4), Blocks.BARREL);
+        funnel("electrodes", 6, 19, -4, Direction.EAST, MiItems.CARBON_ELECTRODE.get());
+        for (int x = 5; x > -4; x--) belt(x, -4, Direction.WEST);
+        for (int z = -4; z <= 0; z++) belt(-4, z, Direction.SOUTH);
+        funnel("service_return", -4, 19, 1, Direction.SOUTH, MiItems.CARBON_ELECTRODE.get());
+        chute(-4, 2, 19, 17);
+        world.setBlock(p(-4, 16, 2), Blocks.HOPPER.defaultBlockState()
+                .setValue(BlockStateProperties.FACING_HOPPER, Direction.SOUTH), 3);
+        waterSupply(fluid(9, 19, -7, true), Direction.NORTH);
+        waterSupply(fluid(6, 19, -7, true), Direction.NORTH);
+        place(p(10, 19, -4), MiLogistics.STEEL_FLUID_PIPE.get());
+        form("coker");
+        form("paste");
+        waterSupply(wash, Direction.NORTH);
+        waterSupply(cooling, Direction.SOUTH);
+        wire(List.of(gasOut.getBlockPos(), gas.getBlockPos()), MiLogistics.STEEL_FLUID_PIPE.get());
+        events.add("startup fuel_mB=" + PRIMING_FUEL + " stored_J=" + charge()
+                + " gas_mB=0 process_water_mB=0 coke=0 electrodes_out=0");
+    }
+
+    private void belt(int x, int z, Direction facing) {
+        var at = p(x, 19, z);
+        expect(world.isEmptyBlock(at), "Belt collision " + at.subtract(origin));
+        world.setBlock(at, MiTransport.CONVEYOR.get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, facing), 3);
+    }
+
+    private OilReservoirs.Reservoir well() {
+        return Objects.requireNonNull(OilReservoirs.at(world, new ChunkPos(machines.get("well").getBlockPos())));
+    }
+
+    private long extraction() { return well().extracted() - extractedAtStart; }
+
+    private long burned() { return ((GasTurbineLogic) machines.get("drive").logic()).fuelBurned(); }
+
+    private long stock() { return transport.get("electrodes").moved(); }
+
+    private void verifySupply() {
+        long made = burned() + fuelLeft() + fieldFuel.tank().amount() - PRIMING_FUEL;
+        events.add("field crude_mB=" + extraction() + " fuel_mB=" + made + " burned_mB=" + burned()
+                + " electrodes=" + stock() + " water_intakes=" + waterConsumers.size());
+        expect(made >= 1200 && made % 300 == 0 && made / 300 * 1000 <= extraction(), "Field fuel balance");
+        expect(burned() > PRIMING_FUEL && commissionedFuel <= PRIMING_FUEL, "Started but never sustained the turbine");
+        expect(stock() >= 3 && stock() * 4L <= made / 300 && transport.get("service_return").moved() >= 3
+                && serviced.contains("furnace.electrodes"), "Electrodes never reached the furnace");
+        expect(waterConsumers.size() == 4 && waterConsumers.stream().allMatch(port -> port.tank().fluid() == Fluids.WATER),
+                "No pumped process water");
+        expect(reagent.tank().isEmpty() && gas.tank().fluid() == MiFluids.NATURAL_GAS.get(), "Magnetic separation or gas supply");
     }
 
     private void mining() {
@@ -298,7 +404,7 @@ final class FactoryLine {
         data.add(crusher.getBlockPos());
         spares("crusher", "jaw_plate", MiBlocks.JAW_PLATE.get(), 2);
         machine("flotation", "flotation_plant", -1, 31, -3, 1);
-        place(p(-1, 30, 0), MiBlocks.FLOTATION_CELL.get());
+        place(p(-1, 30, 0), selfSupply ? MiBlocks.MAGNETIC_SEPARATOR.get() : MiBlocks.FLOTATION_CELL.get());
         item(1, 31, -3, true);
         item(0, 31, -3, false);
         var water = fluid(-2, 31, -3, true);
@@ -307,8 +413,11 @@ final class FactoryLine {
         motor(0, 32, -3, Direction.NORTH);
         power(-2, 32, -3, false);
         form("flotation");
-        supply(water, Fluids.WATER, 16_000);
-        supply(reagent, MiFluids.FLOTATION_REAGENT.get(), 1_000);
+        if (selfSupply) wash = water;
+        else {
+            supply(water, Fluids.WATER, 16_000);
+            supply(reagent, MiFluids.FLOTATION_REAGENT.get(), 1_000);
+        }
     }
 
     private void steelmaking() {
@@ -319,7 +428,7 @@ final class FactoryLine {
         fluid(-1, 27, -2, false);
         power(-1, 26, -3, true);
         form("reducer");
-        supply(gas, MiFluids.NATURAL_GAS.get(), 16_000);
+        if (!selfSupply) supply(gas, MiFluids.NATURAL_GAS.get(), 16_000);
         var arc = machine("furnace", "electric_arc_furnace", -3, 16, 3);
         item(-1, 16, 3, true);
         item(-2, 16, 3, false);
@@ -329,7 +438,8 @@ final class FactoryLine {
         form("furnace");
         arc.machine().turnOff(BasicControllerBlock.STOPPED_BY_PLC, world.getGameTime());
         data.add(arc.getBlockPos());
-        spares("furnace", "electrodes", MiItems.CARBON_ELECTRODE.get(), 3);
+        if (selfSupply) spareCounts.put("furnace.electrodes", 0);
+        else spares("furnace", "electrodes", MiItems.CARBON_ELECTRODE.get(), 3);
     }
 
     private void rolling() {
@@ -352,7 +462,8 @@ final class FactoryLine {
         data.add(stand.getBlockPos());
         ((LineStationLogic) stand.logic()).setRoll("flat");
         spares("stand", "roll", MiLine.FLAT_ROLL.get(), 1);
-        supply(water, Fluids.WATER, 8_000);
+        if (selfSupply) cooling = water;
+        else supply(water, Fluids.WATER, 8_000);
         var structures = StructureWorlds.get(world);
         var line = io.github.muxue1230.mi.multiblock.composite.CompositeInstance.solve(
                 structures, structures.structureAt(stand.getBlockPos()));
@@ -471,6 +582,7 @@ final class FactoryLine {
         steelmaking();
         rolling();
         logistics();
+        if (selfSupply) supplyPlant();
         wearIn();
         plc("mining_pit_interlock", 29, false);
         plc("auto_maintenance", 27, false);
@@ -490,6 +602,7 @@ final class FactoryLine {
 
     void commission(int ticks) {
         firstStored = charge();
+        commissionedFuel = fuelLeft();
         expect(rig.flooded() && rig.mined() == 0 && world.getFluidState(p(0, 2, 0)).isSource()
                 && pump.readControl("DRAINED") == 0 && drained.tank().amount() == 0,
                 "Expected an untouched, flooded pit before PLC start: " + summary());
@@ -522,6 +635,11 @@ final class FactoryLine {
         expect(orders.orders().all().size() == 3, "Missing orders");
         for (String name : List.of("crusher", "flotation", "reducer", "caster", "stand", "shear")) {
             machines.get(name).machine().turnOn(world.getGameTime());
+        }
+        if (selfSupply) {
+            expect(gas.tank().isEmpty() && fuel.tank().isEmpty() && fieldFuel.tank().isEmpty()
+                    && commissionedFuel <= PRIMING_FUEL, "Unexpected process fuel before commissioning");
+            for (String name : List.of("well", "coker", "paste")) machines.get(name).machine().turnOn(world.getGameTime());
         }
         for (var plc : controls.values()) plc.setRunning(true);
         System.out.println("[MI-M8] commissioned " + events);
@@ -597,6 +715,9 @@ final class FactoryLine {
         if (loader != null) msg.append("loaded=").append(loader.loading()).append(" storage=").append(charge());
         if (rig != null) msg.append(" mined=").append(rig.mined()).append('/').append(ore).append(" water=").append(drained.tank().amount());
         if (fuel != null) msg.append(" fuel=").append(fuelLeft());
+        if (fieldFuel != null) msg.append(" coker_mB=").append(fieldFuel.tank().amount()).append(" gas_mB=")
+                .append(gas.tank().amount()).append(" gas_out=").append(gasOut.tank().amount())
+                .append(" crude_mB=").append(extraction()).append(" electrodes=").append(stock());
         if (molten != null) msg.append(" molten=").append(molten.tank().amount());
         if (dock != null) msg.append(" plates=").append(plates());
         return msg.append(" serviced=").append(serviced).append(" orders=").append(delivered).toString();
@@ -605,11 +726,11 @@ final class FactoryLine {
     void verify(int ticks) {
         events.add(summary());
         events.add("loaded=" + poweredTicks + " first_J=" + firstStored + " min_J=" + minStored + " max_J=" + maxStored
-                + " last_J=" + charge() + " fuel_used_mB=" + (32_000 - fuelLeft()));
+                + " last_J=" + charge() + " fuel_used_mB=" + burned());
         events.add("orders=" + orders.orders().all().size() + " delivered=" + delivered.size() + " late=" + late
                 + " wear_types=" + parts.size() + " serviced=" + serviced.size());
         expect(poweredTicks == ticks && ChunkLoaderBlock.heldChunks(world) == 9, "Unpowered chunk loader");
-        expect(minStored < firstStored && maxStored > minStored && generated && fuelLeft() < 32_000,
+        expect(minStored < firstStored && maxStored > minStored && generated && burned() > 0,
                 "No generator and storage cycle");
         events.add("pit flooded_observed=" + flooded + " buckets=" + pump.readControl("DRAINED")
                 + " water_mB=" + drained.tank().amount() + " empty=" + world.isEmptyBlock(p(0, 2, 0)));
@@ -617,10 +738,13 @@ final class FactoryLine {
                 && world.isEmptyBlock(p(0, 2, 0)), "Pit drainage did not complete");
         expect(rig.mined() == ore && transport.get("ore").moved() == ore, "Not all of the deposit reached the crusher");
         for (var link : transport.entrySet()) expect(link.getValue().moved() > 0, "No flow through " + link.getKey());
-        expect(reagent.tank().amount() < 1000 && gas.tank().amount() < 16000, "No flotation or direct reduction");
+        if (selfSupply) verifySupply();
+        else expect(reagent.tank().amount() < 1000 && gas.tank().amount() < 16000, "No flotation or direct reduction");
         expect(parts.keySet().equals(serviced), "Unserviced wear types " + parts.keySet() + " vs " + serviced);
-        for (var port : service.values()) for (int i = 0; i < 4; i++)
+        for (var port : service.values()) for (int i = 0; i < 4; i++) {
+            if (selfSupply && port == service.get("furnace") && port.getItem(i).is(MiItems.CARBON_ELECTRODE.get())) continue;
             expect(port.getItem(i).isEmpty(), "Unused spare " + port.getItem(i));
+        }
         expect(service.get("rig").getItem(4).getCount() == 4 && service.get("crusher").getItem(4).getCount() == 2
                 && service.get("stand").getItem(4).getDamageValue() == initialDamage.get("stand.roll")
                 && service.get("drive").getItem(4).getCount() == 16, "Missing worn parts");

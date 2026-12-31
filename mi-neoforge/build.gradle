@@ -131,7 +131,8 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', quality && !baseWithPhysics ? 'mi_quality' :
                     (soak != null || plcTicks != null) ? 'mi_soak' : project.mod_id
             if (soak != null) {
-                if (!(soak in ['24000', '240000'])) throw new GradleException('mi_factory_ticks must be 24000 or 240000')
+                if (!(soak in ['24000', '240000', '1000000'])) throw new GradleException('mi_factory_ticks must be 24000, 240000 or 1000000')
+                if (soak == '1000000' || project.hasProperty('mi_self_supply')) systemProperty 'mi.factorySelfSupply', 'true'
                 gameDirectory = layout.buildDirectory.dir('factory-server')
                 systemProperty 'mi.factoryTicks', soak
                 systemProperty 'mi.factorySamples', layout.buildDirectory.dir('factory-test').get().asFile.absolutePath

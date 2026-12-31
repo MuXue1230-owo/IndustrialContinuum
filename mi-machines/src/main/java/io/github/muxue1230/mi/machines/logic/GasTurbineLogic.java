@@ -82,6 +82,10 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
     private final int tickInterval;
     private final WearState blades;
     private double fuelCarry;
+    private long fuelBurned;
+
+    /** Positive displacement fuel meter, in mB. Only counts actual withdrawals. */
+    public long fuelBurned() { return fuelBurned; }
     private double exhaustCarry;
     private double power;
     private double heatRate;
@@ -259,9 +263,12 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
             if (!p.tank().isEmpty() && p.tank().fluid() == fuel) left -= p.tank().drain(fuel, left, false).amount();
         }
         long burnt = take - left;
+        fuelBurned += burnt;
         double heat = burnt * (double) value;
         if (heat <= 0) {
-            ctx.blocked(room < 1 ? ReasonCode.OUTPUT_FULL : ReasonCode.MISSING_INPUT);
+            if (room < 1) ctx.blocked(ReasonCode.OUTPUT_FULL);
+            else if (take == 0) ctx.idle(); // Waiting for a whole mB at low load, fuel is present.
+            else ctx.blocked(ReasonCode.MISSING_INPUT);
             ctx.setActive(false);
             return;
         }
@@ -408,6 +415,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
     public void writeDataPoints(DataPointSink sink) {
         sink.put("power", Math.round(power));
         sink.put("heat_input", Math.round(heatRate));
+        sink.put("fuel_burned", fuelBurned);
         sink.put("fuel", manualFuel < 0 ? -1 : Math.round(manualFuel));
         sink.put("sp", Math.round(sync.setpointRpm()));
         sink.put("auto", manualFuel < 0 ? 1 : 0);
@@ -422,6 +430,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
         sync.save(tag);
         tag.putBoolean("running", running);
         tag.putDouble("fuel_carry", fuelCarry);
+        tag.putLong("fuel_burned", fuelBurned);
         tag.putDouble("exhaust_carry", exhaustCarry);
         tag.putDouble("manual_fuel", manualFuel);
         CompoundTag w = new CompoundTag();
@@ -436,6 +445,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
         sync.load(tag);
         running = tag.getBoolean("running");
         fuelCarry = tag.getDouble("fuel_carry");
+        fuelBurned = tag.getLong("fuel_burned");
         exhaustCarry = tag.getDouble("exhaust_carry");
         manualFuel = tag.contains("manual_fuel") ? tag.getDouble("manual_fuel") : -1;
         blades.load(tag.getCompound("blades"));

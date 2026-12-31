@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 
 import static io.github.muxue1230.mi.neoforge.gametest.FactoryLine.expect;
 
-/** Opt in with -Pmi_factory_ticks=24000 or 240000. A separate template namespace isolates the server. */
+/** Opt in with -Pmi_factory_ticks=24000, 240000 or 1000000. The longest run always makes its fuel. A separate template namespace isolates the server. */
 @GameTestHolder("mi_soak")
 public final class UnattendedFactoryGameTests {
     private UnattendedFactoryGameTests() {}
