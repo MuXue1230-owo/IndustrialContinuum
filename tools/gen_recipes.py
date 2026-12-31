@@ -151,6 +151,10 @@ shaped("factory_controller", ["IPI", "PSP", "IDI"], {"I": "mi:integrated_circuit
                                                     "S": "mi:superconducting_wire", "D": "data_cable"})
 shaped("dot_matrix_display", ["GGG", "RIR", " D "], {"G": "minecraft:glass_pane", "I": "mi:integrated_circuit",
                                                      "R": "minecraft:redstone", "D": "data_cable"})
+shaped("matrix_tile", ["GGG", "RIR", "SDS"], {"G": "minecraft:black_stained_glass_pane",
+        "R": "minecraft:redstone", "I": "mi:integrated_circuit", "S": "mi:steel_plate", "D": "data_cable"}, count=3)
+shaped("matrix_wall", [" P ", "SDS", " C "], {"P": "matrix_tile", "S": "mi:steel_plate",
+        "D": "dot_matrix_display", "C": "mi:control_board"})
 shaped("telemetry_board", ["GGG", "IRI", " D "], {"G": "minecraft:glass_pane", "I": "mi:integrated_circuit",
                                                   "R": "minecraft:redstone", "D": "data_cable"})
 shaped("basic_controller", ["CRC", "RQR", "CRC"], {"C": "machine_casing", "R": "minecraft:redstone", "Q": "minecraft:comparator"})

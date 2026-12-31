@@ -152,6 +152,8 @@
     "mi:gearbox",
     "mi:valve",
     "mi:dot_matrix_display",
+    "mi:matrix_wall",
+    "mi:matrix_tile",
     "mi:basic_controller",
     "mi:factory_builder",
     "mi:programmable_controller",

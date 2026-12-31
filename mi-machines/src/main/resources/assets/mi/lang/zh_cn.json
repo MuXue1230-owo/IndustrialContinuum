@@ -1,4 +1,8 @@
 {
+  "block.mi.matrix_wall": "拼接屏接收器",
+  "block.mi.matrix_tile": "拼接屏扩展板",
+  "mi.matrix.rectangle": "面向屏幕，在左下角放接收器。向右、向上补齐同向的矩形扩展板，最大 8 × 5。",
+  "mi.matrix.receiver": "在左下角带铜标的接收器上切换调试引脚。",
   "mi.spi.media.blank": "32 KiB · 空白",
   "mi.spi.media.used": "32 KiB · 已写入玩家数据",
   "mi.spi.media.damaged": "扇区数据损坏。只能使用世界时钟。",

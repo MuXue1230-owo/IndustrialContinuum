@@ -13,6 +13,7 @@ import io.github.muxue1230.mi.machines.control.DataNetwork;
 import io.github.muxue1230.mi.machines.control.NetworkLinkBlock;
 import io.github.muxue1230.mi.machines.control.MicrowaveRelayBlock;
 import io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock;
+import io.github.muxue1230.mi.machines.control.plc.MatrixTileBlock;
 import io.github.muxue1230.mi.machines.power.BreakerBlock;
 import io.github.muxue1230.mi.platform.MiPlatform;
 import io.github.muxue1230.mi.platform.RegistryRef;
@@ -125,9 +126,13 @@ public final class MiControl {
             () -> new io.github.muxue1230.mi.machines.control.plc.PlcBlock(props().noOcclusion(), true));
     public static final RegistryRef<DotMatrixBlock> DOT_MATRIX = register("dot_matrix_display",
             () -> new DotMatrixBlock(props().noOcclusion()));
+    public static final RegistryRef<DotMatrixBlock> MATRIX_WALL = register("matrix_wall",
+            () -> new DotMatrixBlock(props().noOcclusion(), true));
+    public static final RegistryRef<MatrixTileBlock> MATRIX_TILE = register("matrix_tile",
+            () -> new MatrixTileBlock(props().noOcclusion()));
     public static final RegistryRef<BlockEntityType<DotMatrixBlock.Panel>> DOT_MATRIX_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("dot_matrix_display", () -> MiPlatform.get().createBlockEntityType(
-                    DotMatrixBlock.Panel::new, DOT_MATRIX.get()));
+                    DotMatrixBlock.Panel::new, DOT_MATRIX.get(), MATRIX_WALL.get()));
     public static final RegistryRef<io.github.muxue1230.mi.machines.control.TelemetryBoardBlock> TELEMETRY_BOARD = register("telemetry_board",
             () -> new io.github.muxue1230.mi.machines.control.TelemetryBoardBlock(props().noOcclusion()));
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.control.TelemetryBoardBlock.BoardBlockEntity>> TELEMETRY_BLOCK_ENTITY =

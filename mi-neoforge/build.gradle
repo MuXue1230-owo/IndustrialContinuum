@@ -534,7 +534,8 @@ def memoryCheck = guiScene == 'lab' && System.getenv('MI_GUICHECK_MEMORY') == '1
 if (guiScene in ['lab', 'plc_room'] || biosCheck || gbrCheck) {
     def directory = guiScene == 'plc_room' ? 'room' : guiScene
     def shots = layout.buildDirectory.dir(directory + '-client/screenshots')
-    def expected = gbrCheck ? ['matrix_gbr_block', 'matrix_gbr_full'] :
+    def expected = gbrCheck && System.getenv('MI_GUICHECK_WALL') == '1' ? ['wall_active', 'wall_gap', 'wall_repaired', 'wall_zoom'] :
+            gbrCheck ? ['matrix_gbr_block', 'matrix_gbr_full'] :
             pilotCheck ? ['lab_lining_verified', 'lab_rotor_verified', 'lab_boiler_verified', 'lab_cascade_verified',
                     'lab_purifier_verified', 'lab_insert_verified', 'lab_overlay_verified', 'lab_tape_verified',
                     'lab_tape_fast_confirm', 'lab_tape_fast_verified', 'lab_tree_completed', 'lab_output'] :

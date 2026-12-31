@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/matrix_tile"
+    },
+    "facing=east": {
+      "model": "mi:block/matrix_tile",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/matrix_tile",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/matrix_tile",
+      "y": 270
+    }
+  }
+}

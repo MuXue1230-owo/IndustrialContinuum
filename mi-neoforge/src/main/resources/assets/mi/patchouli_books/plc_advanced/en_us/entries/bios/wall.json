@@ -1,0 +1,20 @@
+{
+  "name": "Build a Video Wall",
+  "icon": "mi:matrix_wall",
+  "category": "mi:bios",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Check the colour bars on a desktop panel first. Craft it into a $(l)Video Wall Receiver$() with an extension, steel plates and a control board. Face its copper tab toward you and place the PLC behind it.$(br2)Start with a 4×3 wall. Place three $(l)Video Wall Extensions$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "to the right of the receiver, then two rows of four above it. All eleven extensions must face you. Fill any holes, correct backwards tiles and remove overhangs. Leave one block between walls.$(br2)One receiver drives up to 8×5 blocks from the same 640×360 image. Black borders preserve the aspect ratio. Right-click any tile to zoom. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sneak-use the receiver with an empty hand to toggle the debug pin. Stay near the receiver to use a keyboard. The stock ROM stays monochrome. For colour, drive the plane from your program or B firmware."
+    }
+  ]
+}

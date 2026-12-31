@@ -798,6 +798,22 @@ def dot_matrix_display(w):
     w.block(name, textures, parts, states={"variants": rot4("mi:block/" + name)})
 
 
+def matrix_wall(w):
+    textures = {"shell": "mi:block/machine_casing", "trim": "mi:block/telemetry_board_body",
+                "rail": "mi:block/programmable_controller_top", "glass": "minecraft:block/black_concrete",
+                "port": "mi:block/data_cable_data", "key": "minecraft:block/cut_copper",
+                "pilot": "minecraft:block/oxidized_copper"}
+    cover = [el((0, 0, 10), (16, 16, 11), "glass"), el((0, 0, 11), (16, 16, 13), "trim"),
+             el((1, 1, 13), (15, 15, 14), "shell")]
+    for name, back in {
+        "matrix_wall": [el((2, 2, 14), (14, 10, 15), "rail"), el((5, 4, 15), (11, 8, 16), "port"),
+                        el((0.5, 0, 9.75), (2.5, 0.375, 10), "key"), el((3, 0, 9.75), (3.75, 0.375, 10), "pilot")],
+        "matrix_tile": [el((2, 2, 14), (4, 14, 16), "rail"), el((12, 2, 14), (14, 14, 16), "rail"),
+                        el((4, 7, 14), (12, 9, 15), "port")],
+    }.items():
+        w.block(name, textures, cover + back, states={"variants": rot4("mi:block/" + name)})
+
+
 def t_plc():
     img = panel((80, 90, 100), GRAPHITE, 28)
     fill(img, (4, 4, 11, 7), (16, 30, 30))
@@ -1417,6 +1433,7 @@ def apply(assets, controllers, ores):
     w.block("telemetry_board", {"screen": t_telemetry_screen(), "body": t_plain(GRAPHITE)}, telemetry_board(),
             states={"variants": rot4("mi:block/telemetry_board")})
     dot_matrix_display(w)
+    matrix_wall(w)
     w.block("data_cable", {"data": t_data()}, data_cable())
     w.block("overvoltage_protector", {"base": base, "porcelain": t_porcelain(), "cap": t_plain(MV_C)}, arrester())
 

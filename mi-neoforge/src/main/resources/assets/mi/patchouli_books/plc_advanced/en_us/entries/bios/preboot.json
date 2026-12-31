@@ -2,7 +2,7 @@
   "name": "Cold-Boot Dual-Board Handshake",
   "icon": "mi:network_card",
   "category": "mi:bios",
-  "sortnum": 3,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",

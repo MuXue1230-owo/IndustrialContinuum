@@ -919,6 +919,8 @@
       "config_copier",
       "counter_sensor",
       "dot_matrix_display",
+      "matrix_wall",
+      "matrix_tile",
       "energy_meter",
       "environment_monitor",
       "flow_sensor",

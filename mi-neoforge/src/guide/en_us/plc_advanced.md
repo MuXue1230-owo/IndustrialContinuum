@@ -276,6 +276,14 @@ Stock BIOS is always monochrome. For 24-bit color on a 640×360 display, fit RIS
 - **`MI_VIDEO_FORMAT`:** `0` auto/BIOS, `1` direct mono (80 B/row), `2` GBR888 color, `3` off (disable while drawing, enable when ready).
 - This listing fills one row through a 4 KiB MMU aperture and DMA-copies the other 359 rows to render 8 color bars (green, blue, red first) over a grey ramp. Unreadable Display IOMMU pages raise IRQ 13 and show black. Pull the B chip while stopped to restore stock monochrome.
 
+### wall mi:matrix_wall Build a Video Wall
+
+Check the colour bars on a desktop panel first. Craft it into a **Video Wall Receiver** with an extension, steel plates and a control board. Face its copper tab toward you and place the PLC behind it.
+
+Start with a 4×3 wall. Place three **Video Wall Extensions** to the right of the receiver, then two rows of four above it. All eleven extensions must face you. Fill any holes, correct backwards tiles and remove overhangs. Leave one block between walls.
+
+One receiver drives up to 8×5 blocks from the same 640×360 image. Black borders preserve the aspect ratio. Right-click any tile to zoom. Sneak-use the receiver with an empty hand to toggle the debug pin. Stay near the receiver to use a keyboard. The stock ROM stays monochrome. For colour, drive the plane from your program or B firmware.
+
 ### custom mi:rom_1 Custom BIOS, Diagnostics & Services
 
 Both PLCs and Factory Controllers run removable B-slot firmware (`#@target bios`) in C, RISC ASM or CISC ASM. Flash `boot.c` to enforce a 64 KiB SRAM check (change `65536` to `131072` to observe `BIOS_HOLD 64`):

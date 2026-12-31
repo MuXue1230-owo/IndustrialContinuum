@@ -1,7 +1,6 @@
 package io.github.muxue1230.mi.machines.control.plc;
 
 import io.github.muxue1230.mi.core.block.BlockProfile;
-import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -13,17 +12,13 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +27,7 @@ import java.util.function.Consumer;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 /** A passive panel. No inventory, retained state, program or software renderer lives here. */
-public final class DotMatrixBlock extends ProfiledBlock implements EntityBlock {
+public final class DotMatrixBlock extends MatrixTileBlock implements EntityBlock {
     private static final BlockProfile BODY = BlockProfile.facing(
             box(2, 0, 3, 14, 1, 13), box(5, 1, 5, 11, 3, 11), box(0, 3, 1, 16, 15, 5),
             box(1, 4, 5, 15, 14, 11), box(3, 5, 11, 13, 13, 14), box(6, 7, 14, 10, 11, 16),
@@ -44,25 +39,10 @@ public final class DotMatrixBlock extends ProfiledBlock implements EntityBlock {
     static final int PERIOD = 4;
     public static Consumer<Panel> open = panel -> {};
 
-    public DotMatrixBlock(Properties properties) {
-        super(properties, BODY);
-        registerDefaultState(stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH));
-    }
+    public DotMatrixBlock(Properties properties) { this(properties, false); }
 
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HORIZONTAL_FACING);
-    }
-
-    @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(HORIZONTAL_FACING, ctx.getHorizontalDirection().getOpposite());
-    }
-
-    @Override protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(HORIZONTAL_FACING, rotation.rotate(state.getValue(HORIZONTAL_FACING)));
-    }
-
-    @Override protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(HORIZONTAL_FACING)));
+    public DotMatrixBlock(Properties properties, boolean wall) {
+        super(properties, wall ? RECEIVER : BODY);
     }
 
     @Override public Panel newBlockEntity(BlockPos pos, BlockState state) { return new Panel(pos, state); }
@@ -81,7 +61,9 @@ public final class DotMatrixBlock extends ProfiledBlock implements EntityBlock {
         boolean toggle = player.isShiftKeyDown() && player.getMainHandItem().isEmpty();
         if (level instanceof ServerLevel server) {
             var host = panel.controller(server);
-            if (host == null) {
+            if (panel.layout(server) == 0) {
+                player.displayClientMessage(Component.translatable("mi.matrix.rectangle"), true);
+            } else if (host == null) {
                 player.displayClientMessage(Component.translatable("mi.matrix.link"), true);
             } else if (toggle) {
                 if (player.isSpectator() || !player.mayBuild() || !server.mayInteract(player, pos)
@@ -102,9 +84,28 @@ public final class DotMatrixBlock extends ProfiledBlock implements EntityBlock {
     }
 
     public static final class Panel extends BlockEntity {
-        private DisplayFrame frame = DisplayFrame.DARK, previous = DisplayFrame.DARK;
+        private DisplayFrame frame = DisplayFrame.DARK;
+        private @Nullable DisplayFrame previous;
         private long next;
         private boolean input;
+        private int dimensions = 0x11;
+
+        public boolean wall() { return getBlockState().is(MiControl.MATRIX_WALL.get()); }
+        public int columns() { return dimensions >> 4; }
+        public int rows() { return dimensions & 15; }
+        public Direction right() { return getBlockState().getValue(HORIZONTAL_FACING).getCounterClockWise(); }
+
+        private int layout(Level level) {
+            return wall() ? measure(level, worldPosition, getBlockState().getValue(HORIZONTAL_FACING)) : 0x11;
+        }
+
+        public boolean inViewRange(net.minecraft.world.phys.Vec3 pos) {
+            if (!wall()) return worldPosition.closerToCenterThan(pos, 8);
+            if (dimensions == 0) return false;
+            var far = worldPosition.relative(right(), columns() - 1).above(rows() - 1);
+            return new net.minecraft.world.phys.AABB(worldPosition).minmax(new net.minecraft.world.phys.AABB(far))
+                    .distanceToSqr(pos) < 64;
+        }
 
         public boolean hasInput() { return input; }
 
@@ -138,12 +139,14 @@ public final class DotMatrixBlock extends ProfiledBlock implements EntityBlock {
         private void sample(ServerLevel level, @Nullable PlcBlockEntity host) {
             long now = level.getGameTime();
             next = now + PERIOD;
-            var scan = host == null ? DisplayFrame.DARK : host.scanout(now);
+            int shape = layout(level);
+            var scan = host == null || shape == 0 ? DisplayFrame.DARK : host.scanout(now);
             var rack = scan.connected() && host != null ? host.onlineRack(level) : null;
             boolean available = rack != null && rack.keyboard() != null;
-            if (frame.same(scan) && input == available) return;
+            if (frame.same(scan) && input == available && dimensions == shape) return;
             input = available;
-            previous = frame;
+            previous = dimensions == shape ? frame : null;
+            dimensions = shape;
             frame = scan;
             var state = getBlockState();
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
@@ -152,6 +155,7 @@ public final class DotMatrixBlock extends ProfiledBlock implements EntityBlock {
         private CompoundTag packet(@Nullable DisplayFrame previous) {
             var data = frame.packet(previous);
             if (input) data.putBoolean("hid", true);
+            if (wall()) data.putByte("wall", (byte) dimensions);
             return data;
         }
 
@@ -165,6 +169,14 @@ public final class DotMatrixBlock extends ProfiledBlock implements EntityBlock {
             if (level != null && level.isClientSide) {
                 frame = frame.receive(tag);
                 input = tag.getBoolean("hid");
+                if (wall()) {
+                    dimensions = tag.getByte("wall") & 255;
+                    if (columns() < 1 || columns() > WIDTH || rows() < 1 || rows() > HEIGHT) {
+                        dimensions = 0;
+                        frame = DisplayFrame.DARK;
+                        input = false;
+                    }
+                }
             }
         }
     }

@@ -4,6 +4,7 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.control.plc.DisplayFrame;
+import io.github.muxue1230.mi.machines.control.plc.MatrixTileBlock;
 import io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock.Panel;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
 import io.github.muxue1230.mi.plc.bios.BiosDisplay;
@@ -112,6 +113,92 @@ public final class DisplayGameTests {
         });
         h.runAfterDelay(52, () -> {
             check(h, plc.videoBytes() == 0, "Unplugging the last panel releases SRAM");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void fortyTilesConsumeOnePlaneAndCannotBridgeAGap(GameTestHelper h) {
+        var level = h.getLevel();
+        var regs = level.registryAccess();
+        var at = h.absolutePos(new BlockPos(8, 1, 4));
+        put(h, at, MiControl.PLC.get().defaultBlockState());
+        var host = (PlcBlockEntity) level.getBlockEntity(at);
+        PlcGameTests.equipStandard(host);
+        host.setItem(host.ramSlot1(), new ItemStack(MiItems.RAM_1M.get()));
+        host.setItem(host.cpuSlot(), new ItemStack(MiItems.RISC_CPU_3.get()));
+        check(h, host.writeProgramToRom("""
+                #!MI-PLC 2
+                #@language c
+                #@target plc
+                #include <miplcstd.h>
+                void scan(void) {
+                    uint32_t frame = MI_RAM_BASE + 65536;
+                    mi_reg_write(0x9000, frame + MI_PAGE_R + MI_PAGE_W);
+                    mi_reg_write(MI_MMU, 0x9000);
+                    mi_reg_write(MI_MMU + MI_PAGE_FIRST, 0xa000);
+                    mi_reg_write(MI_MMU + MI_PAGE_COUNT, 1);
+                    volatile uint8_t *gbr = (volatile uint8_t *)0xa000;
+                    gbr[0] = 1;
+                    gbr[1] = 2;
+                    gbr[2] = 3;
+                    mi_reg_write(0x9000, frame + 0xa8000 + MI_PAGE_R + MI_PAGE_W);
+                    gbr[0xbff] = 255;
+                    mi_reg_write(MI_VIDEO_BASE, frame);
+                    mi_reg_write(MI_VIDEO_FORMAT, MI_VIDEO_GBR888);
+                }
+                """), host.buildError());
+        host.setRunning(false);
+        var start = at.north();
+        var tile = MiControl.MATRIX_TILE.get().defaultBlockState();
+        put(h, start, MiControl.MATRIX_WALL.get().defaultBlockState());
+        var receiver = (Panel) level.getBlockEntity(start);
+        for (int x = 0; x < 8; x++) for (int y = 0; y < 5; y++) {
+            if (x == 0 && y == 0) continue;
+            var pos = start.west(x).above(y);
+            put(h, pos, tile);
+            check(h, level.getBlockEntity(pos) == null, "Passive tiles cannot own an image");
+        }
+        var far = start.west(7).above(4);
+        var middle = start.west(4).above(2);
+        h.runAfterDelay(10, () -> {
+            check(h, receiver.wall() && receiver.columns() == 8 && receiver.rows() == 5
+                    && MatrixTileBlock.receiver(level, far, Direction.NORTH) == receiver, "Missing far corner");
+            check(h, receiver.frame().connected() && !receiver.frame().color() && host.videoBytes() == BiosDisplay.BYTES,
+                    "The stock ROM still drives one mono plane");
+            check(h, host.step(level) && host.fault() == null, "Cannot write the colour plane " + host.fault());
+        });
+        h.runAfterDelay(18, () -> {
+            var packet = receiver.getUpdateTag(regs);
+            var frame = DisplayFrame.DARK.receive(packet);
+            check(h, (packet.getByte("wall") & 255) == 0x85 && frame.color() && frame.abgr(0, 0) == 0xff020103
+                    && frame.abgr(639, 359) == 0xff0000ff && host.videoBytes() == BiosDisplay.COLOR_BYTES,
+                    "One wall, one colour plane " + host.videoBytes());
+            check(h, !receiver.saveWithFullMetadata(regs).contains("plane"), "Never persist the wall image");
+            put(h, middle, Blocks.AIR.defaultBlockState());
+        });
+        h.runAfterDelay(26, () -> {
+            check(h, !receiver.frame().connected() && MatrixTileBlock.receiver(level, far, Direction.NORTH) == null,
+                    "Hole still carried light/input");
+            put(h, middle, tile.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        });
+        h.runAfterDelay(32, () -> {
+            check(h, !receiver.frame().connected(), "Perpendicular tile counted");
+            put(h, middle, tile);
+            put(h, start.west(8), tile);
+        });
+        h.runAfterDelay(38, () -> {
+            check(h, !receiver.frame().connected(), "Oversized wall");
+            put(h, start.west(8), Blocks.AIR.defaultBlockState());
+        });
+        h.runAfterDelay(48, () -> {
+            var packet = receiver.getUpdatePacket().getTag();
+            check(h, !packet.contains("patch") && DisplayFrame.DARK.receive(packet).abgr(639, 359) == 0xff0000ff,
+                    "A repaired wall must synchronize a complete image from player SRAM");
+            put(h, at, Blocks.AIR.defaultBlockState());
+        });
+        h.runAfterDelay(56, () -> {
+            check(h, !receiver.frame().connected(), "Unplugged controller still driving the wall");
             h.succeed();
         });
     }

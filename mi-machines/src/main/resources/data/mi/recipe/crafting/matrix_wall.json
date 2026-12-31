@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "SDS",
+    " C "
+  ],
+  "key": {
+    "P": {
+      "item": "mi:matrix_tile"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "D": {
+      "item": "mi:dot_matrix_display"
+    },
+    "C": {
+      "item": "mi:control_board"
+    }
+  },
+  "result": {
+    "id": "mi:matrix_wall",
+    "count": 1
+  }
+}

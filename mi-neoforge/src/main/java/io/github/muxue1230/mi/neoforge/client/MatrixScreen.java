@@ -21,7 +21,7 @@ public final class MatrixScreen extends Screen {
     private boolean tracking;
 
     MatrixScreen(Panel panel) {
-        super(Component.translatable("block.mi.dot_matrix_display"));
+        super(panel.getBlockState().getBlock().getName());
         this.panel = panel;
         controls = new MatrixControls(panel.getBlockPos(), request -> {
             if (minecraft.getConnection() != null) MiPlatform.get().sendToServer(request);
@@ -33,11 +33,16 @@ public final class MatrixScreen extends Screen {
     private boolean valid() {
         return minecraft.screen == this && minecraft.player != null && minecraft.player.isAlive()
                 && !panel.isRemoved() && panel.getLevel() == minecraft.level
-                && panel.getBlockPos().closerToCenterThan(minecraft.player.position(), 8) && panel.frame().connected();
+                && panel.inViewRange(minecraft.player.position()) && panel.frame().connected();
+    }
+
+    private boolean atKeyboard() {
+        return panel.hasInput() && minecraft.player != null
+                && panel.getBlockPos().closerToCenterThan(minecraft.player.position(), 8);
     }
 
     private boolean focused() {
-        return valid() && panel.hasInput() && minecraft.isWindowActive() && minecraft.getOverlay() == null;
+        return valid() && atKeyboard() && minecraft.isWindowActive() && minecraft.getOverlay() == null;
     }
 
     @Override public void tick() {
@@ -115,7 +120,7 @@ public final class MatrixScreen extends Screen {
     private View view() {
         var window = minecraft.getWindow();
         double gui = window.getGuiScale();
-        int available = window.getHeight() - (panel.hasInput() ? (int) Math.ceil(TRAY * gui) : 0);
+        int available = window.getHeight() - (atKeyboard() ? (int) Math.ceil(TRAY * gui) : 0);
         double fit = Math.min((double) window.getWidth() / WIDTH, (double) Math.max(1, available) / HEIGHT);
         double scale = fit >= 1 ? Math.floor(fit) : fit;
         return new View(Math.floor((window.getWidth() - WIDTH * scale) / 2) / gui,
@@ -225,7 +230,7 @@ public final class MatrixScreen extends Screen {
         graphics.fill(-3, -3, WIDTH + 3, HEIGHT + 3, 0xff394344);
         graphics.blit(MatrixTexture.get(panel), 0, 0, 0, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
         pose.popPose();
-        if (panel.hasInput()) {
+        if (atKeyboard()) {
             toolbar(graphics, mouseX, mouseY);
             return;
         }

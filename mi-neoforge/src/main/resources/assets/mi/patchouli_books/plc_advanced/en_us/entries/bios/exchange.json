@@ -2,7 +2,7 @@
   "name": "Boot two boards together",
   "icon": "mi:network_switch",
   "category": "mi:bios",
-  "sortnum": 4,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",

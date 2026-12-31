@@ -1019,8 +1019,47 @@ public final class DevGuiCheck {
     /** A single board drives all four panel rotations. Capture the live ROM and a real C program. */
     private static int waitForPanel;
 
+    private static void checkWall(Minecraft mc) {
+        if (tick < 52 || (tick > 58 && tick < 76) || (tick > 78 && tick < 104)) return;
+        var at = base.north();
+        boolean hole = tick >= 76 && tick <= 78;
+        if (!(mc.level.getBlockEntity(at) instanceof io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock.Panel panel)
+                || (hole ? panel.frame().connected() : !panel.frame().color())) {
+            if (++waitForPanel > 320) throw new IllegalStateException("Missing video wall transition " + tick);
+            tick--;
+            return;
+        }
+        var centre = at.west(3).above(2);
+        switch (tick) {
+            case 54, 104 -> {
+                if (panel.columns() != 6 || panel.rows() != 4 || panel.frame().abgr(0, 0) != 0xff00ff00
+                        || panel.frame().abgr(639, 359) != 0xffffffff
+                        || io.github.muxue1230.mi.machines.control.plc.MatrixTileBlock.receiver(
+                            mc.level, at.west(5).above(3), Direction.NORTH) != panel)
+                    throw new IllegalStateException("Video wall corners");
+                shot(tick == 54 ? "wall_active" : "wall_repaired");
+            }
+            case 58 -> server((level, player) -> level.setBlock(centre, Blocks.AIR.defaultBlockState(), 3));
+            case 76 -> shot("wall_gap");
+            case 78 -> server((level, player) -> level.setBlock(centre, MiControl.MATRIX_TILE.get().defaultBlockState(), 3));
+            case 110 -> {
+                var hit = new net.minecraft.world.phys.BlockHitResult(centre.getCenter(), Direction.NORTH, centre, false);
+                mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            }
+            case 119 -> {
+                if (!(mc.screen instanceof MatrixScreen)) throw new IllegalStateException("Passive tile did not open receiver");
+                shot("wall_zoom");
+            }
+            case 124 -> {
+                System.out.println("[mi-wall] PASS chunks=2 size=6x4 gbr=on,gap,restored extension=zoom");
+                mc.stop();
+            }
+        }
+    }
+
     private static void matrixScene(Minecraft mc) {
         boolean gbr = "1".equals(System.getenv("MI_GUICHECK_GBR"));
+        boolean wall = gbr && "1".equals(System.getenv("MI_GUICHECK_WALL"));
         boolean bios = !gbr && "1".equals(System.getenv("MI_GUICHECK_BIOS"));
         if (tick == 20) {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
@@ -1039,7 +1078,19 @@ public final class DevGuiCheck {
                     if (Math.abs(x) + Math.abs(z) <= 1) level.setBlock(base.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
                 }
                 level.setBlock(base, (bios ? MiControl.FACTORY_CONTROLLER.get() : MiControl.PLC.get()).defaultBlockState(), 3);
-                for (Direction face : Direction.Plane.HORIZONTAL) {
+                if (wall) {
+                    // The origin sits on a chunk boundary. View the far corner in the adjacent chunk.
+                    for (int x = -1; x <= 6; x++) for (int y = -1; y <= 4; y++) {
+                        var at = base.west(x).above(y);
+                        if (!at.equals(base)) level.setBlock(at, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+                        var front = x == -1 || x == 6 || y == -1 || y == 4 ? Blocks.SMOOTH_STONE
+                                : x == 0 && y == 0 ? MiControl.MATRIX_WALL.get() : MiControl.MATRIX_TILE.get();
+                        level.setBlock(at.north(), front.defaultBlockState(), 3);
+                    }
+                    for (int i = 1; i <= 4; i++)
+                        level.setBlock(base.west(i).north(4).below(), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+                    player.teleportTo(level, base.getX() - 2, base.getY(), base.getZ() - 3.8, 0f, -5f);
+                } else for (Direction face : Direction.Plane.HORIZONTAL) {
                     level.setBlock(base.relative(face), MiControl.DOT_MATRIX.get().defaultBlockState()
                             .setValue(HorizontalDirectionalBlock.FACING, face), 3);
                 }
@@ -1096,6 +1147,13 @@ public final class DevGuiCheck {
                         """)) throw new IllegalStateException(plc.buildError());
                 plc.setRunning(true);
             });
+        }
+        if (tick >= 32 && wall) {
+            if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();
+            mc.player.setYRot(0);
+            mc.player.setXRot(-5f);
+            checkWall(mc);
+            return;
         }
         if (tick >= 32 && mc.screen == null) {
             if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();
