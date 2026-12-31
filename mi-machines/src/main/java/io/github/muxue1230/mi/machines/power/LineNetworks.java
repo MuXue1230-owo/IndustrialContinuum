@@ -266,7 +266,7 @@ public final class LineNetworks {
         }
 
         public @Nullable PhaseSource reference() {
-            return reference;
+            return !dead && liveSample() ? reference : null;
         }
 
         /**
@@ -451,6 +451,8 @@ public final class LineNetworks {
                 lastPower = 0;
                 return;
             }
+            var governors = tier != null && currentType == io.github.muxue1230.mi.api.energy.CurrentType.AC
+                    ? IslandGovernors.sample(level, periodTicks, producers) : null;
             if (producers.isEmpty() || consumers.isEmpty() && !equipped) {
                 if (type.isShaft()) showSpinning(producers.stream().mapToDouble(EnergyEndpoint::rpm).max().orElse(0));
                 lastPower = 0;
@@ -486,12 +488,12 @@ public final class LineNetworks {
                 }
             }
             if (service != null) {
-                var result = service.transfer(producers, consumers, charging, where, rpm, currentType);
+                var result = service.transfer(producers, consumers, charging, where, rpm, currentType, governors);
                 lastPower = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(result.delivered(), 20, periodTicks);
                 measuredLoss = result.lostWatts();
                 lastLoss = Math.round(measuredLoss);
             } else {
-                legacyTransfer(periodTicks, producers, consumers, charging, tier, supply, rpm);
+                legacyTransfer(periodTicks, producers, consumers, charging, tier, supply, rpm, governors);
                 measuredLoss = lastLoss;
             }
             // 断路器：按约 1 秒的平均功率判定（躲开端口缓冲刚接上时的冲击），超过整定值就跳闸
@@ -509,7 +511,9 @@ public final class LineNetworks {
         }
 
         private void legacyTransfer(long periodTicks, List<EnergyEndpoint> producers, List<EnergyEndpoint> consumers,
-                                    java.util.Set<EnergyEndpoint> charging, @Nullable VoltageTier tier, long supply, double rpm) {
+                                    java.util.Set<EnergyEndpoint> charging, @Nullable VoltageTier tier, long supply, double rpm,
+                                    @Nullable IslandGovernors governors) {
+            if (governors != null) supply = governors.capacity();
             // I²R 线损：按本周期平均功率计算，从可送出的能量里扣
             long loss = 0;
             // 热管：每格散失一定比例的热（最多一半）
@@ -560,6 +564,7 @@ public final class LineNetworks {
             }
             long toTake = legacyCost(delivered, supply, loss);
             if (ticket != null) toTake = ticket.settle(toTake);
+            if (governors != null) toTake -= governors.settle(toTake);
             for (EnergyEndpoint e : producers) {
                 if (toTake <= 0) break;
                 if (EnergyEndpoints.external(e)) continue;

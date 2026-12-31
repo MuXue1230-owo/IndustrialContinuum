@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)AC grid frequency tracks generator RPM analytically rather than simulating sub-cycle AC waveforms.$(li)Factory Controllers do not include a black-box auto-scheduler: splitting orders, reserving stock and handling faults belong to player programs (enable the built-in $(#155A63)mi_examples$() data pack for complete reference programs)."
+      "text": "$(li)AC frequency follows grid-forming source speed or parallel governor curves. Sub-cycle waveforms are outside the simulation.$(li)Factory Controllers do not include a black-box auto-scheduler: splitting orders, reserving stock and handling faults belong to player programs (enable the built-in $(#155A63)mi_examples$() data pack for complete reference programs)."
     },
     {
       "type": "patchouli:text",

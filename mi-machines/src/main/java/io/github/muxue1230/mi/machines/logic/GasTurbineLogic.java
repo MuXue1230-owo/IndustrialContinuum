@@ -116,6 +116,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
     @Override public double phase(long now) { return sync.phase(now); }
     @Override public double voltage(long now) { return sync.voltage(); }
     @Override public long ratedPower() { return ratedPowerW; }
+    @Override public Governor governor() { return sync; }
     @Override public void lockTo(io.github.muxue1230.mi.machines.power.PhaseSource ref, long now) { sync.lockTo(ref, now); }
 
     @Override
@@ -455,11 +456,13 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
 
     @Override
     public void writeConfig(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putDouble("droop", sync.droopPercent());
         tag.putDouble("manual_fuel", manualFuel);
     }
 
     @Override
     public void readConfig(CompoundTag tag, HolderLookup.Provider registries) {
+        if (tag.contains("droop")) sync.write("DROOP", tag.getDouble("droop"));
         if (tag.contains("manual_fuel")) writeControl("FUEL", tag.getDouble("manual_fuel"));
     }
 }

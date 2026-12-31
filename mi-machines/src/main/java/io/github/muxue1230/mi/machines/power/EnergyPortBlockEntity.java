@@ -130,6 +130,11 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
         return n;
     }
 
+    void resumeOutput(ServerLevel level) {
+        if (level.getGameTime() - lastSupply >= LineNetworks.SOLVE_INTERVAL && isFormed())
+            LineNetworks.get(level).pump(worldPosition, medium());
+    }
+
     // ---------------- 线路网络端 ----------------
 
     @Override

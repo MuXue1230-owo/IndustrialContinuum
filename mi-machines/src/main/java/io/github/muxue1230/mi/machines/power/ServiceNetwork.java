@@ -135,6 +135,18 @@ final class ServiceNetwork {
     record Result(long delivered, double lostWatts) {}
     private record Estimate(double loss, double sum, long capacity) {}
 
+    private Estimate estimate(IslandGovernors governors, int[] sources, long[] offers, long supply,
+                              int[] sinks, long[] amounts, long delivered, boolean ac) {
+        if (governors == null || delivered <= 0) return estimate(sources, offers, supply, sinks, amounts, delivered, ac);
+        var mix = governors.point(delivered);
+        var initial = estimate(sources, mix.shares(), mix.delivered(), sinks, amounts, delivered, ac);
+        // Include line losses in the generation mix when a source hits its limit.
+        long bill = budget.quote(supply, delivered, initial.loss);
+        if (bill == delivered) return initial;
+        mix = governors.point(bill);
+        return estimate(sources, mix.shares(), mix.delivered(), sinks, amounts, delivered, ac);
+    }
+
     private Estimate estimate(int[] sources, long[] offers, long supply, int[] sinks, long[] amounts,
                               long delivered, boolean ac) {
         flow.reset();
@@ -186,7 +198,8 @@ final class ServiceNetwork {
     }
 
     Result transfer(List<EnergyEndpoint> generators, List<EnergyEndpoint> consumers,
-                    Set<EnergyEndpoint> charging, Map<EnergyEndpoint, BlockPos> where, double rpm, CurrentType current) {
+                    Set<EnergyEndpoint> charging, Map<EnergyEndpoint, BlockPos> where, double rpm, CurrentType current,
+                    IslandGovernors governors) {
         int[] sources = new int[generators.size()], sinks = new int[consumers.size()];
         long[] offers = new long[sources.length], amounts = new long[sinks.length];
         long supply = 0;
@@ -196,7 +209,7 @@ final class ServiceNetwork {
             external |= EnergyEndpoints.external(e);
             sources[i] = contact(e, where.get(e));
             if (sources[i] < 0) return new Result(0, 0);
-            offers[i] = Math.max(0, e.available());
+            offers[i] = governors == null ? Math.max(0, e.available()) : governors.capacity(i);
             supply = FixedMath.add(supply, offers[i]);
         }
         if (supply <= 0) return new Result(0, 0);
@@ -223,7 +236,7 @@ final class ServiceNetwork {
         for (int iteration = 0; iteration < 5; iteration++) {
             var plan = ElectricGridSolver.solve(ceiling, requests);
             for (var a : plan.allocations()) amounts[a.id()] = a.granted();
-            var estimate = estimate(sources, offers, supply, sinks, amounts, plan.delivered(), ac);
+            var estimate = estimate(governors, sources, offers, supply, sinks, amounts, plan.delivered(), ac);
             long next = Math.min(estimate.capacity, budget.affordable(supply, plan.delivered(), estimate.loss, electrical));
             if (next >= plan.delivered()) break;
             ceiling = next;
@@ -260,10 +273,12 @@ final class ServiceNetwork {
             if (ticket != null) ticket.settle(0);
             return new Result(0, 0);
         }
-        var actual = estimate(sources, offers, supply, sinks, amounts, delivered, ac);
+        var actual = estimate(governors, sources, offers, supply, sinks, amounts, delivered, ac);
         long charge = budget.quote(ticket == null ? supply : Math.min(supply, ticket.capacity()), delivered, actual.loss);
         long nativeCharge = ticket == null ? charge : ticket.settle(charge);
-        long paid = charge - nativeCharge + debit(generators, offers, ticket == null ? supply : ticket.nativeSupply(), nativeCharge);
+        long paid = governors == null
+                ? charge - nativeCharge + debit(generators, offers, ticket == null ? supply : ticket.nativeSupply(), nativeCharge)
+                : governors.settle(charge);
         var payment = budget.settle(Math.max(delivered, paid), delivered, actual.loss);
         for (int i = 0; i < positions.length; i++) {
             var part = parts[i];

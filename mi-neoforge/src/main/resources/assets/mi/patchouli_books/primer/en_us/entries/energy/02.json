@@ -19,6 +19,32 @@
     {
       "type": "patchouli:text",
       "text": "$(li)$(l)Manual/PLC Sync & PMU$(): PLCs adjust turbine $(#155A63)SETPOINT_RPM$() (±5%%) and $(#155A63)EXCITATION$() (90–110%%), or grid-forming inverter $(#155A63)FREQUENCY$() (±1 Hz) and $(#155A63)PHASE_OFFSET$(), reading synchroscope points before writing $(#155A63)CLOSE$(). $(l)Phasor Measurement Units (PMUs)$() measure absolute phase against the world time reference so distant grids can be synchronized remotely."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Black start and load sharing$()$(li)Connect the DC output of a charged battery bank to a $(l)grid-forming inverter station$() at the same voltage tier. Give its AC outlet a separate bus with large loads disconnected. Close the DC feeder and check frequency with a PMU. A grid-following inverter needs an existing AC reference."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Start pumps, fuel supply and controls. Check the synchroscope before closing the turbine breaker. Bring loads online in stages. For the island test, verify fuel supply and adequate generation before isolating the starting inverter and other feeds."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Label two equally rated turbines $(#155A63)gwest$() and $(#155A63)geast$(), wire their data ports and keep their speed setpoints equal. Step this ST program once. Compare $(#155A63)GRID_LOAD$() (W) and check that both report the same $(#155A63)FREQUENCY$() (Hz)."
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "st",
+      "source": "gwest.DROOP := 2;\ngeast.DROOP := 4;",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Droop measures the frequency decrease from no load to rated power as a percentage of nominal frequency. At 50 Hz, 2%% gives a 1 Hz drop at full load. Below both limits, the west unit supplies about two thirds of the load and the east unit supplies one third. Other turbines pick up any shortfall and frequency recovers as load falls. Extra output ports share the same turbine rating."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(#155A63)DROOP$() defaults to 0. Positive settings are limited to 0.5%%–10%%. Enable it on every turbine directly supplying the same AC bus. Other types of generation, reverse power or a disabled governor select the original allocation. Use a breaker and synchronizing relay for live connections."
     }
   ]
 }

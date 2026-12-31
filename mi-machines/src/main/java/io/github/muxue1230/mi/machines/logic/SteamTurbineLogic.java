@@ -110,6 +110,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
     @Override public double phase(long now) { return sync.phase(now); }
     @Override public double voltage(long now) { return sync.voltage(); }
     @Override public long ratedPower() { return ratedPowerW; }
+    @Override public Governor governor() { return sync; }
     @Override public void lockTo(io.github.muxue1230.mi.machines.power.PhaseSource ref, long now) { sync.lockTo(ref, now); }
 
     @Override
@@ -627,12 +628,14 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
 
     @Override
     public void writeConfig(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putDouble("droop", sync.droopPercent());
         tag.putInt("manual", manual);
         tag.putDouble("trip_rpm", tripRpm);
     }
 
     @Override
     public void readConfig(CompoundTag tag, HolderLookup.Provider registries) {
+        if (tag.contains("droop")) sync.write("DROOP", tag.getDouble("droop"));
         if (tag.contains("manual")) setValveOpening(tag.getInt("manual"));
         if (tag.contains("trip_rpm")) tripRpm = Math.clamp(tag.getDouble("trip_rpm"), ratedRpm * 1.02, TRIP_RPM);
     }

@@ -325,6 +325,21 @@ Connected AC networks share one synchronized frequency and phase (`miGridFrequen
 
 ![Synchroscope screen](img/acdc_synchroscope.png)
 
+**Black start and load sharing**
+
+1. Connect the DC output of a charged battery bank to a **grid-forming inverter station** at the same voltage tier. Give its AC outlet a separate bus with large loads disconnected. Close the DC feeder and check frequency with a PMU. A grid-following inverter needs an existing AC reference.
+2. Start pumps, fuel supply and controls. Check the synchroscope before closing the turbine breaker. Bring loads online in stages. For the island test, verify fuel supply and adequate generation before isolating the starting inverter and other feeds.
+3. Label two equally rated turbines `gwest` and `geast`, wire their data ports and keep their speed setpoints equal. Step this ST program once. Compare `GRID_LOAD` (W) and check that both report the same `FREQUENCY` (Hz).
+
+```st
+gwest.DROOP := 2;
+geast.DROOP := 4;
+```
+
+Droop measures the frequency decrease from no load to rated power as a percentage of nominal frequency. At 50 Hz, 2% gives a 1 Hz drop at full load. Below both limits, the west unit supplies about two thirds of the load and the east unit supplies one third. Other turbines pick up any shortfall and frequency recovers as load falls. Extra output ports share the same turbine rating.
+
+`DROOP` defaults to 0. Positive settings are limited to 0.5%–10%. Enable it on every turbine directly supplying the same AC bus. Other types of generation, reverse power or a disabled governor select the original allocation. Use a breaker and synchronizing relay for live connections.
+
 ## 5 Fluids
 
 MI fluids track **temperature, pressure and purity**. Networks solve every 5 ticks from pressure differential (`source pressure + head` vs receiver back-pressure; flow scales by √(ΔP / 1 bar) up to 4× rated).
@@ -482,7 +497,7 @@ Industrial Continuum automatically loads isolated compatibility adapters for Cre
 ## 9 Known Limitations
 
 - Use dedicated handling equipment for loose bulk and powders. Finished goods use conveyors, sorters, robotic arms and logistics funnels (external pipe mods such as Pipez, LaserIO, Integrated Tunnels, XNet, Modular Routers and SFM interoperate cleanly).
-- AC grid frequency tracks generator RPM analytically rather than simulating sub-cycle AC waveforms.
+- AC frequency follows grid-forming source speed or parallel governor curves. Sub-cycle waveforms are outside the simulation.
 - Factory Controllers do not include a black-box auto-scheduler: splitting orders, reserving stock and handling faults belong to player programs (enable the built-in `mi_examples` data pack for complete reference programs).
 - Offline cluster simulation (`mi-plc-cli.jar cluster`) transfers scalar signals only and does not simulate world logistics, physical NIC framing or hardware receipts; test physical hardware and HID input on an in-world test bench.
 - Extended minerals (ilmenite, rutile, zircon) and advanced metallurgy live in **MI: Physics (MI-P)**; dedicated bulk warehousing belongs to **MI: Storage**. Industrial Continuum Core runs completely standalone.

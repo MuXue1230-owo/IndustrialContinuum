@@ -1,4 +1,6 @@
 {
+  "mi.datapoint.droop": "Governor droop (%)",
+  "mi.datapoint.grid_load": "Governor load (W)",
   "mi.thermal.process": "Primary",
   "mi.thermal.service": "Secondary",
   "mi.thermal.control": "Controls",

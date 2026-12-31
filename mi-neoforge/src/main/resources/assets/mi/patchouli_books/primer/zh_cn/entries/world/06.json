@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)成品可用传送带、分拣器、机械臂与物流漏斗。散料和粉料另有专用设备（可与 Pipez、LaserIO、Integrated Tunnels、XNet、Modular Routers、SFM 等外部物流模组原生互通）。$(li)交流电网频率按构网发电机转速与额定频率解析计算，不模拟逐周波瞬态波形。"
+      "text": "$(li)成品可用传送带、分拣器、机械臂与物流漏斗。散料和粉料另有专用设备（可与 Pipez、LaserIO、Integrated Tunnels、XNet、Modular Routers、SFM 等外部物流模组原生互通）。$(li)交流频率根据构网源转速或并机下垂曲线计算，模型不包含逐周波瞬态波形。"
     },
     {
       "type": "patchouli:text",

@@ -8,6 +8,15 @@ public interface PhaseSource {
     /** 频率 Hz。 */
     double frequency(long gameTime);
 
+    /** Optional speed governor for synchronous islands. An external grid may impose its own frequency. */
+    interface Governor {
+        double droopPercent();
+        double noLoadRatio();
+        void dispatched(long tick, double hz, long watts);
+    }
+
+    default @org.jetbrains.annotations.Nullable Governor governor() { return null; }
+
     /** 相位角，度，[0, 360)。 */
     double phase(long gameTime);
 

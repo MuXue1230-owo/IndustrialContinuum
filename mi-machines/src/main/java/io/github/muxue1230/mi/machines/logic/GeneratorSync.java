@@ -22,7 +22,7 @@ import java.util.Locale;
  *   <li>发电机损毁后不发电，手持 8 个铜线圈右键控制器更换绕组。</li>
  * </ul>
  */
-public final class GeneratorSync {
+public final class GeneratorSync implements PhaseSource.Governor {
     public static final int LOCKOUT_TICKS = 600;
     public static final int COILS_TO_REPAIR = 8;
 
@@ -31,6 +31,9 @@ public final class GeneratorSync {
     private final WearState generator = new WearState("generator", 1000);
     private double setpointRpm;
     private double excitation = 100;
+    private double droop;
+    private long governedAt = Long.MIN_VALUE / 2;
+    private long electricalLoad;
     private double rpm;
     private double reversePowerW;
     private int lockout;
@@ -47,7 +50,10 @@ public final class GeneratorSync {
         this.rpm = rpm;
         long now = level.getGameTime();
         // 最近 1 秒内被参考电源锁定的，频率跟系统走；否则按自己的转速
-        if (now - lockedAt > 20) phase.setFrequency(GridSync.ratedFrequency(level) * rpm / ratedRpm, now);
+        if (now - governedAt > 20 || droop == 0) {
+            electricalLoad = 0;
+            if (now - lockedAt > 20) phase.setFrequency(GridSync.ratedFrequency(level) * rpm / ratedRpm, now);
+        }
         protection = false;
         for (EnergyPortBlockEntity p : electric) if (GridSync.hasGeneratorProtection(level, p.getBlockPos())) protection = true;
         if (lockout > 0) lockout = Math.max(0, lockout - step);
@@ -149,10 +155,20 @@ public final class GeneratorSync {
         }
     }
 
+    @Override public double droopPercent() { return droop; }
+    @Override public double noLoadRatio() { return setpointRpm / ratedRpm; }
+    @Override public void dispatched(long tick, double hz, long watts) {
+        phase.setFrequency(hz, tick);
+        governedAt = tick;
+        electricalLoad = watts;
+    }
+
     public boolean write(String field, double value) {
+        if (!Double.isFinite(value)) return false;
         switch (field) {
             case "SETPOINT_RPM" -> setpointRpm = Math.clamp(value, ratedRpm * 0.95, ratedRpm * 1.05);
             case "EXCITATION" -> excitation = Math.clamp(value, 90, 110);
+            case "DROOP" -> droop = value <= 0 ? 0 : Math.clamp(value, .5, 10);
             default -> {
                 return false;
             }
@@ -177,6 +193,8 @@ public final class GeneratorSync {
         sink.put("frequency", Double.parseDouble(String.format(Locale.ROOT, "%.2f", phase.frequency())));
         sink.put("setpoint_rpm", Math.round(setpointRpm));
         sink.put("excitation", Math.round(excitation));
+        sink.put("droop", droop);
+        if (droop > 0) sink.put("grid_load", electricalLoad);
         if (lockout > 0) sink.put("protection_lockout", lockout / 20);
         if (reversePowerW > 0) sink.put("reverse_power_kw", Math.round(reversePowerW / 100) / 10.0);
         generator.writeDataPoints(sink);
@@ -190,6 +208,7 @@ public final class GeneratorSync {
         t.put("generator", g);
         t.putDouble("setpoint", setpointRpm);
         t.putDouble("excitation", excitation);
+        t.putDouble("droop", droop);
         t.putInt("lockout", lockout);
         tag.put("sync", t);
     }
@@ -199,7 +218,12 @@ public final class GeneratorSync {
         CompoundTag t = tag.getCompound("sync");
         phase.load(t);
         generator.load(t.getCompound("generator"));
-        setpointRpm = t.contains("setpoint") ? t.getDouble("setpoint") : ratedRpm;
+        setpointRpm = ratedRpm;
+        if (t.contains("setpoint")) write("SETPOINT_RPM", t.getDouble("setpoint"));
+        droop = 0;
+        write("DROOP", t.getDouble("droop"));
+        governedAt = Long.MIN_VALUE / 2;
+        electricalLoad = 0;
         excitation = t.contains("excitation") ? t.getDouble("excitation") : 100;
         lockout = t.getInt("lockout");
     }

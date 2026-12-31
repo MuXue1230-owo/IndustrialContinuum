@@ -1,4 +1,6 @@
 {
+  "mi.datapoint.droop": "调速下垂（%）",
+  "mi.datapoint.grid_load": "调速分担功率（W）",
   "mi.thermal.process": "主回路",
   "mi.thermal.service": "副回路",
   "mi.thermal.control": "控制",
