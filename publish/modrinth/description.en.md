@@ -4,7 +4,7 @@
 
 Install the same version on the client and server. No other mods are required.
 
-[Player manual](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/manual.en.md) · [中文玩家手册](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/manual.md) · [Facility reference](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/manual-reference.en.md) · [PLC guide](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/plc.md)
+[Player manual](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/manual.en.md) · [中文玩家手册](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/manual.md) · [Facility reference](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/manual-reference.en.md) · [PLC guide](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/plc.md)
 
 ## Getting Started
 
@@ -38,4 +38,4 @@ At the reverse engineering lab, tackle **10 independent R&D projects**—from en
 
 **Patchouli** adds **seven bilingual in-game books** (first book gifted on join, all seven recipes unlocked automatically): *Industrial Foundations*, *Senior Engineer’s Guide* (55 3D multiblock projections), *PLC Fundamentals*, *PLC Advanced Control*, *Mastering MI-C*, *Mastering MI-CISC* (204 opcodes), and *Mastering MI-RISC* (53 opcodes). Use JEI or EMI for recipes and structure previews, Jade for live machine readings, and Create for shaft power.
 
-[Compatibility](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/compat.md) · [MI-P guide](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/mi-p.md) · [PLC examples](https://github.com/MuXue1230-owo/IndustrialContinuum/tree/v0.8.2/mi-plc/examples) · [Gallery](https://modrinth.com/mod/industrial-continuum/gallery) · [Source](https://github.com/MuXue1230-owo/IndustrialContinuum) · [Report an issue](https://github.com/MuXue1230-owo/IndustrialContinuum/issues)
+[Compatibility](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/compat.md) · [MI-P guide](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/mi-p.md) · [PLC examples](https://github.com/MuXue1230-owo/IndustrialContinuum/tree/v0.8.3/mi-plc/examples) · [Gallery](https://modrinth.com/mod/industrial-continuum/gallery) · [Source](https://github.com/MuXue1230-owo/IndustrialContinuum) · [Report an issue](https://github.com/MuXue1230-owo/IndustrialContinuum/issues)

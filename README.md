@@ -2,13 +2,15 @@
 
 Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · Mojmap + Parchment 2024.11.17 · ModDevGradle 2.0.149 · Gradle 9.2.1（Wrapper）
 
-当前版本 **0.8.2**（[更新记录](CHANGELOG.md)，原名 Modern Industry；保留 `mod_id = mi` 兼容既有存档与附属）。从手摇破碎台和砖砌熔炉起步，建造多方块钢厂、交直流并网电站与石化电子产线，完成 10 项逆向工程实验室研发，用可编程控制器、16 MHz / 256 MiB 硬件平台、GBR888 彩显与自制 BIOS 协调全厂生产。
+当前版本 **0.8.3**（[更新记录](CHANGELOG.md)，原名 Modern Industry；保留 `mod_id = mi` 兼容既有存档与附属）。从手摇破碎台和砖砌熔炉起步，建造多方块钢厂、交直流并网电站与石化电子产线，完成 10 项逆向工程实验室研发，用可编程控制器、16 MHz / 256 MiB 硬件平台、GBR888 彩显与自制 BIOS 协调全厂生产。
+
+**从 0.8.2 升级**　停服并备份世界，在客户端和服务端替换旧 JAR。原有 PLC 程序无需重新编译。检查紧贴旧管线的附属设备，确认恢复供电后哪些端口会自动收电或转运物料。线缆、管道和机械设备的碰撞与选取范围已按外形调整。
 
 **从 0.8.1 升级**　停服、备份世界，在两端替换旧 JAR。旧 PLC 程序可直接运行。使用[仓储事件输入](docs/plc.md#让货架通知产线)时，请同时更新离线编译器。破裂的储罐重载后仍需维修和重新成型。
 
 **从 0.8.0 升级**　停服并备份世界，在客户端和服务端替换原 JAR。新版已内置设备外观更新，试用过 `InCon-0.8.0-Workshop.zip` 的玩家可以停用它。存档、配方与 PLC 程序格式保持不变。
 
-**从 0.7.0 升级**　停服并完整备份世界，在副本上同步替换客户端和服务端 JAR（文件名已由 `modern-industry-neoforge-*.jar` 更名为 `industrial-continuum-neoforge-0.8.2.jar`，请务必移除旧 JAR 避免重复加载）。世界数据版本仍为 `1`，`mod_id` 保持 `mi`；旧存档未标记零件的电缆、热管与动力设备沿用标称参数，已有 Patchouli 手册保持兼容。
+**从 0.7.0 升级**　停服并完整备份世界，在副本上同步替换客户端和服务端 JAR（文件名已由 `modern-industry-neoforge-*.jar` 更名为 `industrial-continuum-neoforge-0.8.3.jar`，请务必移除旧 JAR 避免重复加载）。世界数据版本仍为 `1`，`mod_id` 保持 `mi`；旧存档未标记零件的电缆、热管与动力设备沿用标称参数，已有 Patchouli 手册保持兼容。
 
 **从 0.6.0 升级**　停服并完整备份世界，在副本上同步更新客户端和服务端。旧物品按 8 级处理，无取样的在制批次按旧流程完成。若安装了配套 MI-P，请给[分级产品](docs/mi-p.md)预留多个出料格。
 
@@ -20,16 +22,16 @@ Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · Mojmap + Parchment 2024.11.1
 
 ## 下载与验证
 
-从 [GitHub Releases](https://github.com/MuXue1230-owo/IndustrialContinuum/releases) 下载。客户端和服务端的 `mods` 目录只放 `industrial-continuum-neoforge-0.8.2.jar`。`mi-plc-cli.jar` 是单独运行的[编译和存档迁移工具](mi-plc/README.md#升级旧世界)，请放在游戏目录外。
+从 [GitHub Releases](https://github.com/MuXue1230-owo/IndustrialContinuum/releases) 下载。客户端和服务端的 `mods` 目录只放 `industrial-continuum-neoforge-0.8.3.jar`。`mi-plc-cli.jar` 是单独运行的[编译和存档迁移工具](mi-plc/README.md#升级旧世界)，请放在游戏目录外。
 
 从 0.5.0 起，GitHub Actions 为两个 JAR 和 `SHA256SUMS` 出具[构建来源证明](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)。清单记录版本标签、源码提交、构建链接和文件摘要。使用已登录的 [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify)，在下载目录打开 PowerShell。以下命令同时核对仓库、发布工作流、主分支和标签指向的提交。
 
 ```powershell
 $repo = 'MuXue1230-owo/IndustrialContinuum'
-$tag = 'v0.8.2'
+$tag = 'v0.8.3'
 $sha = gh api "repos/$repo/git/ref/tags/$tag" --jq '.object.sha'
 if ($LASTEXITCODE -ne 0 -or $sha -notmatch '^[0-9a-f]{64}$') { throw 'Cannot resolve release tag' }
-$file = 'industrial-continuum-neoforge-0.8.2.jar'
+$file = 'industrial-continuum-neoforge-0.8.3.jar'
 gh attestation verify $file --repo $repo --signer-workflow "$repo/.github/workflows/release.yml" `
     --source-ref refs/heads/main --source-digest $sha --signer-digest $sha --deny-self-hosted-runners
 if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }
@@ -39,10 +41,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }
 
 ## 构建与运行
 
-需要 JDK 21。电脑上同时装了 JDK 26 时，先把 `JAVA_HOME` 指向 21（Gradle 9.2 不能在 26 上运行）：
+需要 JDK 21。若电脑上安装了多个 JDK，请将下方示例中的目录换成实际安装的 JDK 21 路径。Gradle 9.2 无法在 JDK 26 上运行。
 
 ```powershell
-$env:JAVA_HOME = "D:\Program Files\Java\jdk-21.0.10"
+$env:JAVA_HOME = "$env:ProgramFiles\Java\jdk-21"
 .\gradlew :mi-neoforge:build                 # 编译打包，产物在 mi-neoforge/build/libs
 .\gradlew unitTest --continue                 # 一次构建运行全部模块单测
 .\gradlew :mi-neoforge:runClient             # 开发客户端
@@ -355,6 +357,8 @@ SCAN 4
 
 在已有的 Minecraft 1.21.1、NeoForge 和 Java 21 项目中加入下列依赖。公开 Maven 仓库可匿名下载。运行时请安装提供对应 API 的 Industrial Continuum（`mod_id = mi`），避免把接口类打进自己的模组。
 
+Core 0.8.3 内置 **mi-api 0.10.0**，支持[分面端口、储能、传动轴反馈和设备查询](mi-api/README.md#方块实体接入)。仅实现旧版 `EnergyPort` 的设备可直接接入电网。[低压测试负载](mi-api/examples/icebox/README.md)给出了完整的接线和 PLC 读写步骤。
+
 使用[仓储事件、带状态的拆罐、容器安全和结构查询](mi-api/README.md#仓储与容器接入)需要 **mi-api 0.9.0 和 Core 0.8.2**。面向 Core 0.8.1 时，仍使用 `mi-api:0.8.0`，旧版附属可以继续在新版 Core 上运行。
 
 ```groovy
@@ -365,7 +369,7 @@ repositories {
     }
 }
 dependencies {
-    compileOnly 'io.github.muxue1230.mi:mi-api:0.9.0'
+    compileOnly 'io.github.muxue1230.mi:mi-api:0.10.0'
 }
 ```
 

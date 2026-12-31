@@ -4,14 +4,14 @@
 
 | 目标 | 编译依赖 | 运行时 |
 | --- | --- | --- |
-| 使用分面端口和轴端反馈 | 从本分支构建 `mi-api 0.10.0` | 对应的 Core 0.8.3-dev 开发构建。公开的 0.8.2 不含这些接口。 |
-| [把普通方块实体接到电网、物流和数据线](#方块实体接入) | 沿用 `io.github.muxue1230.mi:mi-api:0.9.0` | 使用包含 [#2](https://github.com/MuXue1230-owo/IndustrialContinuum/issues/2) 修复的 Core。已发布的 0.8.2 缺少电网适配。 |
+| 使用分面端口、储能、轴端反馈和 `MiApi.ports()` | `io.github.muxue1230.mi:mi-api:0.10.0` | 安装 [Core 0.8.3](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/tag/v0.8.3)。游戏中无需另装 API JAR。 |
+| [把普通方块实体接到电网、物流和数据线](#方块实体接入) | 沿用 `io.github.muxue1230.mi:mi-api:0.9.0` | 使用 Core 0.8.3。[旧电网缺少公开端口适配](https://github.com/MuXue1230-owo/IndustrialContinuum/issues/2)，只升级编译依赖无法给方块供电。 |
 | 使用[仓储与容器新接口](#仓储与容器接入) | `io.github.muxue1230.mi:mi-api:0.9.0` | 安装 [Core 0.8.2](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/tag/v0.8.2) 的 `industrial-continuum-neoforge-0.8.2.jar`。 |
 | 兼容已发布的 Core 0.8.1 | `io.github.muxue1230.mi:mi-api:0.8.0` | Core 0.8.1 内置 API 0.8.1。原有调用方可继续使用，下方蓝冰示例保留旧依赖。 |
 
 ## 动手做一个衍生模组
 
-按[低压负载与蓝冰示例](examples/icebox/README.md)生成独立 JAR。示例只依赖公开的 0.8.0 接口。在本分支的 Core 上，用低压线给独立方块充入 1000 J，再用 PLC 读取储量、切换输入。还可以烧录两行 ST，在下一次扫描取得箱子里的蓝冰数量。Gradle 配置和模组入口可直接复用。
+按[低压负载与蓝冰示例](examples/icebox/README.md)生成独立 JAR。示例只依赖公开的 0.8.0 接口。在 Core 0.8.3 上，用低压线给独立方块充入 1000 J，再用 PLC 读取储量、切换输入。还可以烧录两行 ST，在下一次扫描取得箱子里的蓝冰数量。Gradle 配置和模组入口可直接复用。
 
 ## 接入现有 NeoForge 项目
 
@@ -27,7 +27,7 @@ repositories {
     }
 }
 dependencies {
-    compileOnly 'io.github.muxue1230.mi:mi-api:0.9.0'
+    compileOnly 'io.github.muxue1230.mi:mi-api:0.10.0'
     // 仅开发运行时需要。用 -Pmi_core_jar=/path/to/industrial-continuum-neoforge-....jar 指定本体。
     if (providers.gradleProperty('mi_core_jar').isPresent()) {
         runtimeOnly files(rootProject.file(providers.gradleProperty('mi_core_jar').get()))
@@ -35,13 +35,13 @@ dependencies {
 }
 ```
 
-在 `META-INF/neoforge.mods.toml` 中声明本体依赖。将 `your_mod` 换成自己的 mod ID。以下范围针对直接调用 0.9.0 新方法的附属，填写自己测过的本体版本。
+在 `META-INF/neoforge.mods.toml` 中声明本体依赖。将 `your_mod` 换成自己的 mod ID。以下范围针对直接调用 0.10.0 新方法的附属，填写自己测过的本体版本。
 
 ```toml
 [[dependencies.your_mod]]
 modId = "mi"
 type = "required"
-versionRange = "[0.8.2,0.9.0)"
+versionRange = "[0.8.3,0.9.0)"
 ordering = "AFTER"
 side = "BOTH"
 ```
@@ -86,7 +86,7 @@ public long extract(long joules, boolean simulate) { return 0; }
 
 **按批次收发**　假设设备每次只接收 16 J 的整数倍，在上例的 `insert` 中将 `n` 向下取整为 `n / 16 * 16`。无论是否模拟，传入 15 J 都返回 0，传入 31 J 最多返回 16。电网会按分到该端的数额再次模拟，附属电源按实际可交付量结算。模拟不预留能量，接收和提取时始终检查实际返回值。
 
-**分面、储能和传动轴（0.10.0 开发版）**　如果上面的设备只允许从背后接电，再实现 `EnergyPort.Sided`。方向从设备朝外看。返回 `null` 会关闭该面。多个面共用一份库存时返回同一对象，电网只分配一次。
+**分面、储能和传动轴（0.10.0）**　如果上面的设备只允许从背后接电，再实现 `EnergyPort.Sided`。方向从设备朝外看。返回 `null` 会关闭该面。多个面共用一份库存时返回同一对象，电网只分配一次。
 
 ```java
 @Override public EnergyPort energyPort(Direction side) {
@@ -100,7 +100,7 @@ public long extract(long joules, boolean simulate) { return 0; }
 
 流体使用 [FluidEndpoint](src/main/java/io/github/muxue1230/mi/api/port/FluidEndpoint.java)，每面有不同用途时实现 `FluidEndpoint.Sided`。用 `TemperedFluid` 传递温度、压力、纯度，管内仍有压降和热损。如果端口需要限速，给各物品口、流体口分别提供 `PortRateLimit.Limited` 和稳定的 `TokenBucket`。共享桶会共享额度。查询库存和模拟传输不消耗额度，实际传输只扣一次。
 
-**从附属查询设备（0.10.0 开发版）**　在服务器主线程用 [MiApi.ports()](src/main/java/io/github/muxue1230/mi/api/port/PortApi.java) 读取设备端口。例如机械臂在电源东面，电源接触的是机械臂西面。先检查介质、电压、交直流，下面的 `offered` 是电源已经备好的焦耳数，结算时只扣 `accepted`。
+**从附属查询设备（0.10.0）**　在服务器主线程用 [MiApi.ports()](src/main/java/io/github/muxue1230/mi/api/port/PortApi.java) 读取设备端口。例如机械臂在电源东面，电源接触的是机械臂西面。先检查介质、电压、交直流，下面的 `offered` 是电源已经备好的焦耳数，结算时只扣 `accepted`。
 
 ```java
 var ports = MiApi.ports();

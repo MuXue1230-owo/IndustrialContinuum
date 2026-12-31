@@ -1,32 +1,32 @@
-## Industrial Continuum (InCon) 0.8.2
+## Industrial Continuum (InCon) 0.8.3
 
 **Minecraft Java 1.21.1 · NeoForge 21.1.268+ · Java 21**
 
-客户端和服务端都安装 `industrial-continuum-neoforge-0.8.2.jar`。无需其他前置模组。Patchouli 提供游戏内手册，JEI 或 EMI 可查配方。独立编译器 `mi-plc-cli.jar` 请放在游戏目录外。
+客户端和服务端都安装 `industrial-continuum-neoforge-0.8.3.jar`。无需其他前置模组。Patchouli 提供游戏内手册，JEI 或 EMI 可查配方。独立编译器 `mi-plc-cli.jar` 请放在游戏目录外。
 
-Install `industrial-continuum-neoforge-0.8.2.jar` on both client and server. No other mods are required. Patchouli adds in-game manuals. JEI and EMI show recipes. Keep the optional `mi-plc-cli.jar` outside the game directory.
+Install `industrial-continuum-neoforge-0.8.3.jar` on both client and server. No other mods are required. Patchouli adds in-game manuals. JEI and EMI show recipes. Keep the optional `mi-plc-cli.jar` outside the game directory.
 
-[中文玩家手册](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/manual.md) · [English player manual](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/manual.en.md) · [兼容说明 / Compatibility](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/compat.md)
+[中文玩家手册](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/manual.md) · [English player manual](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/manual.en.md) · [兼容说明 / Compatibility](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/docs/compat.md)
 
-### 0.8.2 主要变化 / What’s new in 0.8.2
+### 0.8.3 主要变化 / What’s new in 0.8.3
 
-- **让货架通知产线。** 安装支持仓储事件的附属后，给货架设标签 `rack`，接上数据线，让 PLC 或基础控制器先扫描一次。此后 `rack.mi_event` 的 1 表示入库，2 表示出库，`rack.mi_event_value` 给出这笔转移的件数。[接线与试运行](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/docs/plc.md#让货架通知产线)
+- **更容易点到管线后面的设备。** 电缆、流体管和传动轴的碰撞与选取范围跟随实际连接。拆掉支路后，空出来的位置就能穿过或点选。传送带、钢框架、控制面板、机床等也按外形留出空隙。
 
-  **React to stock transfers.** With a compatible storage add-on, label the rack `rack`, connect a data cable and let your PLC or Basic Controller scan once. Read `rack.mi_event` for deposits (1) and withdrawals (2), and `rack.mi_event_value` for the quantity transferred.
+  **Reach through gaps in your factory.** Cables, pipes and shafts follow their connections. Remove a branch and you can aim through the space it leaves. Conveyors, steel frames, control panels and machine tools now leave room around their housings.
 
-- **拆罐后保留流体状态。** 拆除流体储罐后，留在原位的液体源会保留温度、压力和纯度。用桶收取时，这三项读数会随桶带走。建议先排空储罐，气体、余量和放不下的液体仍会损失。
+- **低压电缆可以给附属设备供电。** 修复了 [#2](https://github.com/MuXue1230-owo/IndustrialContinuum/issues/2)。支持低压直流的附属设备可用 `mi:lv_cable` 接到直流电源。电网会核对电压、交直流和实际收发量。设备要求整批输入时，供电不足一批不会预扣电量。
 
-  **Recover liquid with its properties intact.** Liquid sources left by a dismantled Fluid Tank keep their temperature, pressure and purity. Buckets pick up all three properties. Drain the tank first to avoid losing gas, partial buckets or liquid that has no space to spill.
+  **Power compatible add-on machines.** Connect an LV DC appliance to a DC source with `mi:lv_cable`. The grid checks voltage, current type and the amount each device can transfer. A load that needs a whole batch can reject a smaller allocation without draining its source.
 
-- **破裂的储罐需要维修。** 重新读档或加载区块会保留破裂状态。先切断超压进料，修复结构，再用扳手让储罐重新成型。安全阀累计泄放量会保留。
+- **把附属设备接进产线。** 传送带、漏斗和机械臂可连接开放物品端口的设备，管道可识别附属流体端口。用改过名的命名牌给支持标签的设备命名，接上数据线，PLC 和基础控制器即可读取它提供的数值。拆除设备后，控制器不再读取旧值。
 
-  **Ruptured tanks stay locked after a reload.** Isolate the high-pressure inlet, repair the structure and use a wrench to form the tank again. The relief valve keeps its cumulative vent count.
+  **Connect add-ons to your production line.** Belts, funnels and robotic arms can use compatible item ports. Pipes can use add-on fluid ports. Use a renamed name tag on a device that supports labels, then connect a data cable to read its values from a PLC or Basic Controller. Removed devices no longer supply stale readings.
 
-### 从 0.8.1 升级 / Upgrading from 0.8.1
+### 从 0.8.2 升级 / Upgrading from 0.8.2
 
-停服、备份世界，在两端替换旧 JAR。模组 ID 仍为 `mi`，存档数据版本仍为 `1`。原有 PLC 程序无需重新编译。要在游戏外编译新的事件字段，请使用本版的 [PLC 工具](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/download/v0.8.2/mi-plc-cli.jar)。
+停服并完整备份世界，在客户端和服务端替换旧 JAR。模组 ID 仍为 `mi`，世界数据版本仍为 `1`，原有 PLC 程序无需重新编译。区块加载后会重新识别接线。恢复供电前，请检查原来贴着电缆、管道或传送带的附属设备，它们现在可能开始收电或转运物料。
 
-Stop the server, back up the world and replace the previous JAR on both sides. The mod ID remains `mi` and the save data version remains `1`. Existing PLC programs do not need recompiling. Use the 0.8.2 CLI to compile the new event fields offline.
+Stop the server, back up the world and replace the previous JAR on both sides. The mod ID remains `mi` and the save data version remains `1`. Existing PLC programs need no recompilation. Connections refresh when chunks load. Check adjacent add-on machines before restoring power, as they may now receive energy or transfer materials.
 
 ### 首次游玩 / Getting started
 
@@ -34,14 +34,16 @@ Stop the server, back up the world and replace the previous JAR on both sides. T
 2. 按手册搭建 3×3×3 砖砌熔炉，用扳手右击控制器成型。 / Build a 3×3×3 Brick Furnace and right-click its controller with a wrench.
 3. 放入煤或木炭与碎铁矿，升至 1,100 °C 后等待出铁。PLC、BIOS 和研发可以后学。 / Add coal or charcoal and the crushed ore. Let the furnace reach 1,100 °C and collect the ingot when smelting finishes. PLCs, firmware and research can wait.
 
-### 使用限制 / Event limits
+### 碰撞说明 / Moving parts
 
-每台设备只保留最近 32 条事件，重连后不会重放离线记录。`mi_event_lost` 大于 0 时请重新核对库存。
+旋转部件使用固定的碰撞范围，叶片转动时不会逐帧改变可通行的空间。大型水轮只在中心方块判定碰撞。
 
-Each source retains the latest 32 events. Reconnecting does not replay offline transfers. If `mi_event_lost` is positive, check the actual inventory.
+Rotating parts use a stable collision shape. Clearance stays constant as blades turn. Large water wheels have collision only at the hub block.
 
 ### 附属开发 / Add-on development
 
-Core 内置 [mi-api 0.9.0](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.2/mi-api/README.md#仓储与容器接入)，新增可注销的监听、带状态的流体移交、容器安全策略和结构成员查询。旧版 0.8.0 接口仍可用，游戏中无需安装 API JAR。
+Core 内置 [mi-api 0.10.0](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/mi-api/README.md#方块实体接入)。已有 `EnergyPort` 实现可以直接接入。新接口支持分面、储能、转速与扭矩反馈，以及通过 `MiApi.ports()` 查询设备。游戏中无需另装 API JAR。
 
-Core bundles mi-api 0.9.0. Add-ons can unsubscribe from events, pass full fluid state on dismantle, share pressure and repair logic, and find a multiblock controller from any member. The 0.8.0 interfaces remain available. Keep the API JAR out of the mods folder.
+Core includes mi-api 0.10.0. Existing `EnergyPort` implementations work without recompilation. New interfaces cover per-face connections, storage, shaft speed and torque feedback, and device lookup through `MiApi.ports()`. Keep the API JAR out of the mods folder.
+
+[独立附属示例 / Standalone example](https://github.com/MuXue1230-owo/IndustrialContinuum/tree/v0.8.3/mi-api/examples/icebox) · [API 更新记录 / API changes](https://github.com/MuXue1230-owo/IndustrialContinuum/blob/v0.8.3/CHANGELOG-api.md)

@@ -2,7 +2,7 @@
 
 这个 NeoForge 示例只在编译期依赖公开的 `mi-api:0.8.0`。运行时由 Industrial Continuum（`mod_id = mi`）提供接口实现。[低压测试负载](src/main/java/example/icebox/TestLoad.java)演示设备接电、读数和启停。[蓝冰示例](src/main/java/example/icebox/Icebox.java)演示仓储条件与 PLC 指令。两者都可以独立使用，无需安装 Storage。
 
-**版本选择**　要用电缆给附属供电，请用本分支构建的 Core 0.8.3-dev。已发布的 Core 0.8.2 可运行蓝冰指令，但还不能给这种纯 API 负载供电。
+**版本选择**　要用电缆给附属供电，请安装 [Core 0.8.3](https://github.com/MuXue1230-owo/IndustrialContinuum/releases/tag/v0.8.3)。已发布的 Core 0.8.2 可运行蓝冰指令，但还不能给这种纯 API 负载供电。
 
 ## 先从零跑起来
 
@@ -18,7 +18,7 @@
 复制整个 `icebox` 目录也能在其他工程中使用。独立构建可用 Gradle 9.2.1。要用示例工程启动开发客户端，传入本体游戏 JAR 的绝对路径，再运行 `runClient`。路径包含空格时为整个参数加引号。
 
 ```sh
-./gradlew -p mi-api/examples/icebox runClient "-Pmi_core_jar=/absolute/path/to/industrial-continuum-neoforge-0.8.3-dev.jar"
+./gradlew -p mi-api/examples/icebox runClient "-Pmi_core_jar=/absolute/path/to/industrial-continuum-neoforge-0.8.3.jar"
 ```
 
 ## 先验证供电和控制
