@@ -40,6 +40,8 @@ public final class BlueprintRenderer {
         if (handlerSet) return;
         handlerSet = true;
         MiPlatform.get().setClientHandler(BlueprintPayload.TYPE, BlueprintClient::accept);
+        MiPlatform.get().setClientHandler(io.github.muxue1230.mi.multiblock.blueprint.BlueprintEditor.Sheet.TYPE,
+                BlueprintScreen::receive);
     }
 
     @SubscribeEvent

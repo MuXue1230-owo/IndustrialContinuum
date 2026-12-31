@@ -123,20 +123,21 @@ public class AutoBuilderBlock extends Block implements EntityBlock {
                 status = "no_controller";
                 return;
             }
-            Transform t = new Transform(ctrl.facing(), false);
-            List<BlueprintPlan.Planned> plan = BlueprintPlan.plan(level, ctrl, def);
+            var design = new io.github.muxue1230.mi.multiblock.blueprint.BlueprintDesign(ctrl, def);
+            Transform t = design.transform(ctrl);
+            List<BlueprintPlan.Planned> plan = BlueprintPlan.plan(level, ctrl, design);
             boolean missing = false;
             for (BlueprintPlan.Planned c : plan) {
-                if (c.ok() || c.suggestion() == null || !level.getBlockState(c.pos()).canBeReplaced()) continue;
+                if (c.ok() || c.suggestion() == null || !level.isLoaded(c.pos())
+                        || !level.isInWorldBounds(c.pos()) || !level.getBlockState(c.pos()).isAir()) continue;
                 missing = true;
                 electric.resetTick();
                 if (electric.stored() < PER_BLOCK) {
                     status = "no_power";
                     return;
                 }
-                BlockState place = take(level, c, t);
+                BlockState place = placeOne(level, c, t);
                 if (place == null) continue; // 这种方块没有，先放别的
-                level.setBlock(c.pos(), place, 3);
                 level.playSound(null, c.pos(), place.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.6f, 1f);
                 electric.extract(PER_BLOCK, false);
                 placed++;
@@ -148,8 +149,9 @@ public class AutoBuilderBlock extends Block implements EntityBlock {
         }
 
         /** 从贴着的容器里取一个能放进这格的方块。 */
-        private @Nullable BlockState take(ServerLevel level, BlueprintPlan.Planned cell, Transform t) {
+        private @Nullable BlockState placeOne(ServerLevel level, BlueprintPlan.Planned cell, Transform t) {
             for (Direction d : Direction.values()) {
+                if (!level.isLoaded(worldPosition.relative(d))) continue;
                 Container c = HopperBlockEntity.getContainerAt(level, worldPosition.relative(d));
                 if (c == null) continue;
                 for (int i = 0; i < c.getContainerSize(); i++) {
@@ -157,7 +159,18 @@ public class AutoBuilderBlock extends Block implements EntityBlock {
                     if (!(s.getItem() instanceof BlockItem bi)) continue;
                     BlockState state = BlueprintPlan.placeable(cell.matcher(), bi.getBlock(), t);
                     if (state == null) continue;
-                    c.removeItem(i, 1);
+                    ItemStack spent = c.removeItem(i, 1);
+                    if (spent.isEmpty()) continue;
+                    if (!spent.is(bi) || !level.getBlockState(cell.pos()).isAir() || !level.setBlock(cell.pos(), state, 3)) {
+                        // A protected or concurrently changed cell must not eat material or consume energy.
+                        ItemStack rest = c.getItem(i);
+                        if (rest.isEmpty()) c.setItem(i, spent);
+                        else if (ItemStack.isSameItemSameComponents(rest, spent) && rest.getCount() < rest.getMaxStackSize()) rest.grow(1);
+                        else net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + 0.5,
+                                worldPosition.getY() + 1, worldPosition.getZ() + 0.5, spent);
+                        c.setChanged();
+                        return null;
+                    }
                     c.setChanged();
                     return state;
                 }

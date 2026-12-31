@@ -192,6 +192,12 @@ public final class StructureMatcher {
      * 汇总端口与模块并检查约束。成型时调用一次；之后只有端口格或模块槽格发生变化时才重新调用。
      */
     public static Summary summarize(Level level, StructureDefinition def, Long2ObjectOpenHashMap<BlockMatcher> members, Transform t) {
+        return summarize(level::getBlockState, def, members);
+    }
+
+    /** Apply the same port limits and slot requirements to construction previews as to real machines. */
+    public static Summary summarize(java.util.function.Function<BlockPos, BlockState> lookup, StructureDefinition def,
+                                    Long2ObjectOpenHashMap<BlockMatcher> members) {
         List<PortInfo> ports = new ArrayList<>();
         List<MatchResult.ModuleEntry> modules = new ArrayList<>();
         List<MatchError> errors = new ArrayList<>();
@@ -203,7 +209,7 @@ public final class StructureMatcher {
             BlockMatcher m = e.getValue();
             if (m instanceof BlockMatcher.Port port) {
                 BlockPos pos = BlockPos.of(e.getLongKey());
-                BlockState state = level.getBlockState(pos);
+                BlockState state = lookup.apply(pos);
                 if (port.isPort(state)) {
                     PortBlock pb = (PortBlock) state.getBlock();
                     PortType type = pb.portType(state);
@@ -215,7 +221,7 @@ public final class StructureMatcher {
                 }
             } else if (m instanceof BlockMatcher.Slot slot) {
                 BlockPos pos = BlockPos.of(e.getLongKey());
-                BlockState state = level.getBlockState(pos);
+                BlockState state = lookup.apply(pos);
                 if (slot.isModule(state)) {
                     ModuleBlock mb = (ModuleBlock) state.getBlock();
                     CapabilitySet mc = mb.capabilities(state);

@@ -38,6 +38,8 @@ public class BlueprintItem extends Item {
 
     private static final Map<UUID, Projection> ACTIVE = new ConcurrentHashMap<>();
     static final int REFRESH = 10;
+    // -1 is a real layer below a controller, e.g. the floor of a brick furnace.
+    private static final int ALL = Integer.MIN_VALUE;
 
     public BlueprintItem(Properties properties) {
         super(properties);
@@ -49,8 +51,9 @@ public class BlueprintItem extends Item {
         if (!(level.getBlockState(ctx.getClickedPos()).getBlock() instanceof ControllerBlock)) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (ctx.getPlayer() instanceof ServerPlayer sp) {
-            ACTIVE.put(sp.getUUID(), new Projection(level.dimension(), ctx.getClickedPos().immutable(), -1));
-            send(sp, true);
+            if (sp.isSecondaryUseActive()) {
+                io.github.muxue1230.mi.multiblock.blueprint.BlueprintEditor.open(sp, ctx.getClickedPos());
+            } else project(sp, ctx.getClickedPos());
         }
         return InteractionResult.CONSUME;
     }
@@ -70,10 +73,10 @@ public class BlueprintItem extends Item {
         }
         // 逐层：全部 → 最底层 → … → 最顶层 → 全部
         int[] range = layerRange(sp, p);
-        int next = p.layer() < 0 ? range[0] : p.layer() + 1;
-        if (next > range[1]) next = -1;
+        int next = p.layer() == ALL ? range[0] : p.layer() + 1;
+        if (next > range[1]) next = ALL;
         ACTIVE.put(sp.getUUID(), new Projection(p.dimension(), p.controller(), next));
-        sp.displayClientMessage(next < 0 ? Component.translatable("mi.blueprint.all_layers")
+        sp.displayClientMessage(next == ALL ? Component.translatable("mi.blueprint.all_layers")
                 : Component.translatable("mi.blueprint.layer", next - range[0] + 1, range[1] - range[0] + 1), true);
         send(sp, false);
         return InteractionResultHolder.consume(stack);
@@ -103,6 +106,13 @@ public class BlueprintItem extends Item {
         return def == null ? List.of() : BlueprintPlan.plan(level, be, def);
     }
 
+    public static void project(ServerPlayer sp, BlockPos pos) {
+        ACTIVE.put(sp.getUUID(), new Projection(sp.level().dimension(), pos.immutable(), ALL));
+        send(sp, true);
+    }
+
+    public static void clearProjects() { ACTIVE.clear(); }
+
     /** 把投影发给玩家；控制器没了就关闭投影。 */
     static void send(ServerPlayer sp, boolean announce) {
         Projection p = ACTIVE.get(sp.getUUID());
@@ -120,7 +130,8 @@ public class BlueprintItem extends Item {
                 done++;
                 continue;
             }
-            if (p.layer() >= 0 && c.layer() != p.layer()) continue;
+            if (p.layer() != ALL && c.layer() != p.layer()) continue;
+            if (!sp.serverLevel().isLoaded(c.pos())) continue;
             boolean wrong = !sp.serverLevel().getBlockState(c.pos()).isAir();
             int id = c.suggestion() == null ? 0 : Block.getId(c.suggestion());
             if (ghosts.size() < 4096) ghosts.add(new BlueprintPayload.Ghost(c.pos(), id, wrong, c.matcher().describe()));

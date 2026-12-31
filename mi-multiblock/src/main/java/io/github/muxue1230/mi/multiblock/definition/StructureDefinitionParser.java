@@ -108,7 +108,8 @@ public final class StructureDefinitionParser {
         }
 
         JsonObject symmetry = GsonHelper.getAsJsonObject(json, "symmetry", new JsonObject());
-        boolean mirror = GsonHelper.getAsBoolean(symmetry, "mirror", false);
+        // Core layouts support all eight horizontal transforms. Keep the opt-in contract for add-ons.
+        boolean mirror = GsonHelper.getAsBoolean(symmetry, "mirror", id.getNamespace().equals("mi"));
         boolean rotate = GsonHelper.getAsBoolean(symmetry, "rotate", true);
 
         CompoundTag parameters = new CompoundTag();

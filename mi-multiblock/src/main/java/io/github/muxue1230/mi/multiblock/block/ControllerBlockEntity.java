@@ -56,6 +56,14 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
     private @Nullable ResourceLocation definitionId;
     private StructureState state = StructureState.UNFORMED;
     private boolean mirror;
+    private CompoundTag construction = new CompoundTag();
+
+    public boolean isMirrored() { return mirror; }
+    public CompoundTag construction() { return construction.copy(); }
+    public void construction(CompoundTag design) {
+        construction = design.copy();
+        setChanged();
+    }
     private int[] segmentCounts = new int[0];
     private int instanceId;
     private int definitionHash;
@@ -496,6 +504,7 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         if (definitionId != null) tag.putString("structure", definitionId.toString());
         tag.putBoolean("mirror", mirror);
         tag.putIntArray("segments", segmentCounts);
+        if (!construction.isEmpty()) tag.put("construction", construction.copy());
         tag.putInt("instance_id", instanceId);
         if (!label.isEmpty()) tag.putString("label", label);
         tag.putInt("definition_hash", definitionHash);
@@ -577,6 +586,7 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         mirror = tag.getBoolean("mirror");
         label = tag.getString("label");
         segmentCounts = tag.getIntArray("segments");
+        construction = tag.getCompound("construction").copy();
         instanceId = tag.getInt("instance_id");
         definitionHash = tag.getInt("definition_hash");
         machine.load(tag.getCompound("machine"));

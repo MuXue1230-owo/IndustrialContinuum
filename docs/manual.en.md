@@ -70,7 +70,11 @@ Browsing never charges the machine or changes the recipe. **Lock recipe** restri
 
 ### Blueprints & Builders
 
-**Engineering blueprint**: craft from 8 paper around 1 lapis lazuli. Right-click an unformed controller to project the full structure: missing cells show cyan ghost frames, wrong cells red frames, and the action bar names the expected vs actual block under your crosshair. Right-click air to cycle layer views; sneak-right-click air to clear. Modular plants project at minimum length.
+**Engineering blueprint**: craft from 8 paper around 1 lapis lazuli. Right-click an unformed controller to project the full structure: missing cells show cyan ghost frames, wrong cells red frames, and the action bar names the expected vs actual block under your crosshair. Right-click air to cycle layer views; sneak-right-click air to clear. New modular plants start at minimum length.
+
+**Plan a larger plant.** Sneak-right-click the controller with the Engineering Blueprint. For an electrolysis plant, use **+** to select four cells and **Mirror** to flip the layout. North is up. Scroll over the plan to change floors. Left- or right-click cyan cells to cycle through ports or modules. Fit at least one power port. The list on the right counts missing parts. Red lines show port limits, missing roles and required modules. Scroll over the list to read more. Click the group number to change segment families.
+
+**Apply plan** saves your choices to the controller and starts the projection. The auto-builder will leave a designated port cell empty until you supply the correct part. It will not remove old walls. Stop your equipment and clear obstructions before extending the line. **Cancel** discards the draft. **Use defaults** clears the saved plan.
 
 **Auto builder**: place against an unformed controller, attach a chest of building blocks and supply LV power. It places one block every 5 ticks bottom-up (1 kJ per block), automatically forming the plant on completion. It only fills air, never breaks wrong blocks, and skips cells lacking materials.
 

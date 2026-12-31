@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 服务端 → 客户端：建造投影的内容。{@code total < 0} 表示关闭投影。
- * {@code layer < 0} 表示显示全部层，否则只含这一层（相对控制器的 y）。
+ * {@code layer == Integer.MIN_VALUE} 表示显示全部层，否则只含这一层（相对控制器的 y）。
  */
 public record BlueprintPayload(BlockPos controller, int layer, int total, int done, List<Ghost> ghosts) implements CustomPacketPayload {
     public static final Type<BlueprintPayload> TYPE = new Type<>(MiConstants.id("blueprint"));

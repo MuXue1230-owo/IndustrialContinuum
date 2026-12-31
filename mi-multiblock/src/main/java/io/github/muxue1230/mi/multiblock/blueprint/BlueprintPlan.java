@@ -46,19 +46,27 @@ public final class BlueprintPlan {
         return defs.isEmpty() ? Optional.empty() : Optional.of(defs.getFirst());
     }
 
-    /** 展开施工图，按层（自下而上）排序。模块化结构用最少段数。 */
+    /** 投影和建造机共享同一套施工参数，设计不会改写已成型设施的结构。 */
     public static List<Planned> plan(Level level, ControllerBlockEntity be, StructureDefinition def) {
-        Transform t = new Transform(be.facing(), false);
-        int[] segments = be.segmentCounts().length == def.defaultSegmentCounts().length && be.segmentCounts().length > 0
-                ? be.segmentCounts() : def.defaultSegmentCounts();
+        return plan(level, be, new BlueprintDesign(be, def));
+    }
+
+    public static List<Planned> plan(Level level, ControllerBlockEntity be, BlueprintDesign design) {
+        Transform t = design.transform(be);
         List<Planned> out = new ArrayList<>();
         BlockPos origin = be.getBlockPos();
-        for (Cell c : def.layout(segments)) {
+        for (Cell c : design.cells()) {
             if (c.matcher() instanceof BlockMatcher.Any) continue;
             BlockPos p = t.apply(origin, c.x(), c.y(), c.z());
-            BlockState now = level.getBlockState(p);
-            BlockState s = suggest(c.matcher(), t);
-            out.add(new Planned(p, c.matcher(), s == null || s.isAir() ? null : s, c.matcher().test(now, t), c.y()));
+            BlockState s = design.target(c, t);
+            BlockMatcher match = c.matcher();
+            if (design.custom() && BlueprintDesign.selectable(match)) {
+                if (design.chosen(c) != null) match = new BlockMatcher.BlockIs(s.getBlock());
+                else if (match instanceof BlockMatcher.Port port) match = port.orElse();
+                else if (match instanceof BlockMatcher.Slot slot) match = slot.orElse();
+            }
+            boolean ok = level.isLoaded(p) && match.test(level.getBlockState(p), t);
+            out.add(new Planned(p, match, s == null || s.isAir() ? null : s, ok, c.y()));
         }
         out.sort(Comparator.comparingInt(Planned::layer));
         return out;

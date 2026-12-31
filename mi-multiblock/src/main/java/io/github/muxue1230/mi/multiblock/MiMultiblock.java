@@ -32,6 +32,7 @@ public final class MiMultiblock {
 
     public static void init() {
         MiApi.Internal.install(StructureApiImpl.INSTANCE);
+        io.github.muxue1230.mi.multiblock.blueprint.BlueprintEditor.init();
         MiRegistries.addToCreativeTab(WRENCH);
         MiRegistries.addToCreativeTab(BLUEPRINT);
         MiPlatform.get().registerClientbound(io.github.muxue1230.mi.multiblock.blueprint.BlueprintPayload.TYPE,

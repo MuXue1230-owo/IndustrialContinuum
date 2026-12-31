@@ -141,9 +141,46 @@ public final class FrameworkGameTests {
         h.succeed();
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void blueprintResizeMirrorAndPortSurviveReload(GameTestHelper h) {
+        var pos = h.absolutePos(new BlockPos(4, 2, 1));
+        put(h, pos, MiBlocks.ELECTROLYSIS_PLANT_CONTROLLER.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, F));
+        var be = (ControllerBlockEntity) h.getLevel().getBlockEntity(pos);
+        var def = io.github.muxue1230.mi.multiblock.blueprint.BlueprintPlan.definitionFor(be).orElseThrow();
+        var draft = new io.github.muxue1230.mi.multiblock.blueprint.BlueprintDesign(be, def);
+        var tail = draft.cells().stream().filter(c -> c.z() == 3 && c.x() == 1 && c.y() == 0).findFirst().orElseThrow();
+        var fluidPort = io.github.muxue1230.mi.logistics.MiLogistics.FLUID_INPUT_PORT.get();
+        check(h, !draft.choose(tail, Blocks.DIRT) && draft.choose(tail, fluidPort), "invalid port accepted");
+        check(h, draft.mirror() && draft.resize(0, 1) && !draft.resize(0, 7), "cannot mirror/resize safely");
+        check(h, be.construction().isEmpty() && be.segmentCounts().length == 0, "draft changed live footprint");
+        var preview = io.github.muxue1230.mi.multiblock.blueprint.BlueprintEditor.preview(be, def, draft);
+        check(h, preview.getIntArray("counts")[0] == 2 && preview.getBoolean("mirror"), "wrong sheet");
+        be.construction(draft.save());
+        var saved = be.saveWithoutMetadata(h.getLevel().registryAccess());
+        be.construction(new CompoundTag());
+        be.loadWithComponents(saved, h.getLevel().registryAccess());
+        var plan = io.github.muxue1230.mi.multiblock.blueprint.BlueprintPlan.plan(h.getLevel(), be, def);
+        var selected = plan.stream().filter(c -> c.suggestion() != null && c.suggestion().is(fluidPort)).toList();
+        var expected = new io.github.muxue1230.mi.multiblock.Transform(F, true).apply(pos, 1, 0, 4);
+        check(h, selected.size() == 1 && selected.getFirst().pos().equals(expected), "tail selection lost on expansion");
+        check(h, plan.stream().filter(c -> !c.pos().equals(expected))
+                .noneMatch(c -> c.matcher().test(fluidPort.defaultBlockState(), draft.transform(be))), "port can leak into free casing");
+        h.succeed();
+    }
+
     /** 自动建造机：从箱子里取砖，补齐砖砌熔炉并自动成型。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 400)
     public static void autoBuilderCompletesStructure(GameTestHelper h) {
+        buildBrickFurnace(h, false);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void builderReservesTheSelectedPortCell(GameTestHelper h) {
+        buildBrickFurnace(h, true);
+    }
+
+    private static void buildBrickFurnace(GameTestHelper h, boolean selectPort) {
         BlockPos ctrl = new BlockPos(4, 2, 2);
         put(h, h.absolutePos(ctrl), MiBlocks.BRICK_FURNACE_CONTROLLER.get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, F));
@@ -156,9 +193,20 @@ public final class FrameworkGameTests {
         put(h, h.absolutePos(builder.east()), ProcessGameTests.line(MiPower.LV_CABLE.get(), net.minecraft.core.Direction.Axis.X));
         put(h, h.absolutePos(builder.east(2)), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
         var ctrlBe = (ControllerBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(ctrl));
+        var port = io.github.muxue1230.mi.logistics.MiLogistics.ITEM_INPUT_PORT.get();
+        if (selectPort) {
+            var def = io.github.muxue1230.mi.multiblock.blueprint.BlueprintPlan.definitionFor(ctrlBe).orElseThrow();
+            var draft = new io.github.muxue1230.mi.multiblock.blueprint.BlueprintDesign(ctrlBe, def);
+            check(h, draft.choose(draft.cells().stream().filter(c -> c.z() == 2 && c.y() == 0 && c.x() == 0)
+                    .findFirst().orElseThrow(), port), "rear port rejected");
+            ctrlBe.construction(draft.save());
+            chest.setItem(2, new ItemStack(port, 3));
+        }
         h.succeedWhen(() -> {
             check(h, ctrlBe.state() == io.github.muxue1230.mi.api.multiblock.StructureState.FORMED, "自动建造后应自动成型");
-            check(h, chest.getItem(1).getCount() == 6, "应用掉 24 块砖，剩 " + chest.getItem(1).getCount());
+            check(h, chest.getItem(1).getCount() == (selectPort ? 7 : 6), "wrong brick debit");
+            if (selectPort) check(h, chest.getItem(2).getCount() == 2 &&
+                    h.getLevel().getBlockState(h.absolutePos(ctrl.south(2))).is(port), "port went to the wrong cell");
             check(h, chest.getItem(0).getCount() == 16, "泥土不该被拿走");
             var b = (io.github.muxue1230.mi.machines.power.AutoBuilderBlock.BuilderBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(builder));
             check(h, b.placed() == 24, "应放 24 块，实际 " + b.placed());
