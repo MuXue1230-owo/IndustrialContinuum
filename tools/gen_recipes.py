@@ -209,6 +209,18 @@ shaped("pneumatic_duct", ["III", "P P", "III"], {"I": "minecraft:iron_ingot", "P
 shaped("weigh_feeder", ["CCC", "WBW", "IMI"], {"C": "conveyor", "W": "minecraft:heavy_weighted_pressure_plate",
        "B": "minecraft:comparator", "I": "minecraft:iron_ingot", "M": "electric_motor"})
 shaped("bulk_silo", ["P P", "PCP", "FHF"], {"P": "steel_plate", "C": "minecraft:chest", "H": "minecraft:hopper", "F": "steel_frame"})
+shaped("freight_crate", ["SFS", "BCB", "SFS"], {"S": "steel_plate", "F": "steel_frame", "B": "minecraft:iron_bars", "C": "minecraft:chest"})
+shaped("molten_ladle", ["P P", "BRB", "PRP"], {"P": "steel_plate", "B": "minecraft:bucket", "R": "refractory_bricks"})
+shaped("loading_dock", ["BHB", "FCF", "SMS"], {"B": "minecraft:iron_bars", "H": "minecraft:hopper", "F": "steel_frame",
+       "C": "minecraft:comparator", "M": "electric_motor", "S": "steel_plate"})
+shaped("ladle_stand", ["R R", "VDV", "PHP"], {"R": "refractory_bricks", "V": "valve", "D": "loading_dock",
+       "P": "steel_plate", "H": "heat_pipe"})
+shaped("crane_rail", ["SSS", "FFF", "SSS"], {"S": "steel_plate", "F": "steel_frame"}, count=6)
+shaped("gantry_leg", ["FFF", "SFS", "FFF"], {"S": "steel_plate", "F": "steel_frame"}, count=6)
+shaped("bridge_crane", ["RRR", "GMG", "CHC"], {"R": "crane_rail", "G": "steel_gear", "M": "electric_motor",
+       "C": "minecraft:chain", "H": "minecraft:hopper"})
+shaped("gantry_crane", ["LML", "BCB", "LRL"], {"L": "gantry_leg", "M": "electric_motor", "B": "bridge_crane",
+       "C": "control_board", "R": "crane_rail"})
 shaped("sorter", ["C", "Q"], {"C": "conveyor", "Q": "minecraft:comparator"})
 # 传送带三档：普通 2.5 格/秒、快速 5 格/秒、极速 10 格/秒
 shaped("fast_conveyor", ["CCC", "SMS"], {"C": "conveyor", "S": "mi:steel_plate", "M": "electric_motor"}, count=3)

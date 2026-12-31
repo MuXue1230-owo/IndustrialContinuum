@@ -88,7 +88,7 @@ public final class DevGuiCheck {
             autoCreateWorld(mc);
             return;
         }
-        if (mc.getOverlay() != null && ("instrument".equals(System.getenv("MI_GUICHECK_SCENE"))
+        if (mc.getOverlay() != null && ("handling".equals(System.getenv("MI_GUICHECK_SCENE")) || "instrument".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "plc_editor".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "audio".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "plc_room".equals(System.getenv("MI_GUICHECK_SCENE"))
@@ -107,6 +107,10 @@ public final class DevGuiCheck {
         }
         if ("audio".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             DevGuiCheckAudio.tick(mc, tick);
+            return;
+        }
+        if ("handling".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            DevGuiCheckHandling.tick(mc, tick);
             return;
         }
         if ("instrument".equals(System.getenv("MI_GUICHECK_SCENE"))) {
@@ -1701,7 +1705,7 @@ public final class DevGuiCheck {
         if (System.getenv("MI_GUICHECK_CREATE") == null || mc.getOverlay() != null) return;
         // In a fresh test directory this screen precedes Quick Play. Use its normal Continue action
         // so the next launch can reopen the same test world without waiting for a click.
-        if (("instrument".equals(System.getenv("MI_GUICHECK_SCENE")) || "plc_editor".equals(System.getenv("MI_GUICHECK_SCENE")) || "plc_room".equals(System.getenv("MI_GUICHECK_SCENE"))
+        if (("handling".equals(System.getenv("MI_GUICHECK_SCENE")) || "instrument".equals(System.getenv("MI_GUICHECK_SCENE")) || "plc_editor".equals(System.getenv("MI_GUICHECK_SCENE")) || "plc_room".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "audio".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "matrix_input".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "matrix".equals(System.getenv("MI_GUICHECK_SCENE")) || "lab".equals(System.getenv("MI_GUICHECK_SCENE")))

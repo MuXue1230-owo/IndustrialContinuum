@@ -206,15 +206,18 @@ public final class BulkHandlingBlock extends HandlingBlock {
             return true;
         }
         @Override public void writeGui(GuiWriter out) {
+            out.meta("side_tabs", new CompoundTag());
             out.tab(tr("route"));
             out.line(tr("status." + (enabled ? status : 0)));
             out.line(tr("tip." + kind.ordinal(), kind.maxLength));
             if (kind == Kind.AIR) out.value(tr("air"), air + " mB");
             if (kind != Kind.SCALE) out.value(tr("length"), length + " m");
-            out.progress(duration > 0 ? (double) progress / duration : 0);
+            transitBar(out, readControl("PROGRESS"));
             if (kind == Kind.SCALE) {
-                out.value(tr("mass"), weight + " / " + target + " g");
-                out.value(tr("unit"), grams(items.getFirst()) + " g");
+                out.value(tr("mass"), weight + " g");
+                if (target == 0) out.line(tr("continuous"));
+                else out.value(tr("limit"), target + " g");
+                if (unit != 0 || !isEmpty()) out.value(tr("unit"), grams(items.getFirst()) + " g");
                 out.button(1, tr("tare"));
                 out.tab(tr("dose"));
                 out.line(tr("goal"));

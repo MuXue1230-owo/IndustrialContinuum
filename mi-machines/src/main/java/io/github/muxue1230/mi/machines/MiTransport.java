@@ -3,6 +3,8 @@ package io.github.muxue1230.mi.machines;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.transport.ConveyorBlock;
+import io.github.muxue1230.mi.machines.transport.FreightDockBlock;
+import io.github.muxue1230.mi.machines.transport.CraneBlock;
 import io.github.muxue1230.mi.machines.transport.BulkHandlingBlock;
 import io.github.muxue1230.mi.machines.transport.BulkRunBlock;
 import io.github.muxue1230.mi.machines.transport.BulkSiloBlock;
@@ -97,6 +99,26 @@ public final class MiTransport {
     private static RegistryRef<BulkHandlingBlock> drive(String name, BulkHandlingBlock.Kind kind) {
         return MiControl.register(name, () -> new BulkHandlingBlock(MiControl.props().noOcclusion(), kind));
     }
+
+    public static final RegistryRef<FreightDockBlock> DOCK = MiControl.register("loading_dock",
+            () -> new FreightDockBlock(MiControl.props().noOcclusion(), false));
+    public static final RegistryRef<FreightDockBlock> LADLE_STAND = MiControl.register("ladle_stand",
+            () -> new FreightDockBlock(MiControl.props().noOcclusion(), true));
+    public static final RegistryRef<CraneBlock> BRIDGE = MiControl.register("bridge_crane",
+            () -> new CraneBlock(MiControl.props().noOcclusion(), false));
+    public static final RegistryRef<CraneBlock> GANTRY = MiControl.register("gantry_crane",
+            () -> new CraneBlock(MiControl.props().noOcclusion(), true));
+    public static final RegistryRef<CraneBlock.Rail> CRANE_RAIL = MiControl.register("crane_rail",
+            () -> new CraneBlock.Rail(MiControl.props().noOcclusion()));
+    public static final RegistryRef<ProfiledBlock> GANTRY_LEG = MiControl.register("gantry_leg",
+            () -> new ProfiledBlock(MiControl.props().noOcclusion(), BlockProfile.fixed(
+                Block.box(2,0,2,14,2,14), Block.box(2,14,2,14,16,14), Block.box(4,2,4,12,14,12))));
+    public static final RegistryRef<BlockEntityType<FreightDockBlock.Dock>> DOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("freight_dock", () -> MiPlatform.get().createBlockEntityType(
+                    FreightDockBlock.Dock::new, DOCK.get(), LADLE_STAND.get()));
+    public static final RegistryRef<BlockEntityType<CraneBlock.Hoist>> CRANE_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("crane_hoist", () -> MiPlatform.get().createBlockEntityType(
+                    CraneBlock.Hoist::new, BRIDGE.get(), GANTRY.get()));
 
     private MiTransport() {}
 

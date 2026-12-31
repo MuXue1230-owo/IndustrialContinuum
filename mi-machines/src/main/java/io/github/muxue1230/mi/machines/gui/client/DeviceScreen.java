@@ -232,7 +232,7 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
     /** Keep the code preview and diagram on every page. Side controls never fall under the screen. */
     private ListTag widgets() {
         var rows = menu.data().getList("widgets", Tag.TAG_COMPOUND);
-        if (inMain()) return mainWidgets(rows);
+        if (inMain() || menu.data().contains("side_tabs")) return mainWidgets(rows);
         if (!menu.data().contains("plc_meta")) return rows;
         int total = 0;
         for (var t : rows) total += rowHeight((CompoundTag) t);

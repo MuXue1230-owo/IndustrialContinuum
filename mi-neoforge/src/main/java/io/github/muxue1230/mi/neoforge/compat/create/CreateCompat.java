@@ -88,6 +88,7 @@ public final class CreateCompat {
                 MiTransport.CONVEYOR_BLOCK_ENTITY.get(),
                 MiTransport.FUNNEL_BLOCK_ENTITY.get(),
                 MiTransport.BULK_ENTITY.get(), MiTransport.SILO_ENTITY.get(),
+                MiTransport.DOCK_ENTITY.get(), MiTransport.CRANE_ENTITY.get(),
                 MiTransport.ARM_BLOCK_ENTITY.get(),
                 POWER_COUPLER_BLOCK_ENTITY.get());
     }

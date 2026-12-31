@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "SFS",
+    "FFF"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "F": {
+      "item": "mi:steel_frame"
+    }
+  },
+  "result": {
+    "id": "mi:gantry_leg",
+    "count": 6
+  }
+}

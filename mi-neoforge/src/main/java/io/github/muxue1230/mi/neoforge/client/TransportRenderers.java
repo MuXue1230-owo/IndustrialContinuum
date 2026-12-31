@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.machines.transport.ConveyorBlock;
+import io.github.muxue1230.mi.machines.transport.CraneBlock;
 import io.github.muxue1230.mi.machines.transport.RoboticArmBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,7 +24,57 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 public final class TransportRenderers {
     public static final ModelResourceLocation ARM_HEAD = ModelResourceLocation.standalone(MiConstants.id("block/robotic_arm_head"));
 
+    public static final ModelResourceLocation TROLLEY = ModelResourceLocation.standalone(MiConstants.id("block/crane_trolley"));
     private TransportRenderers() {}
+
+    public static final class Crane implements BlockEntityRenderer<CraneBlock.Hoist> {
+        @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(CraneBlock.Hoist be) {
+            var d = be.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+            return new net.minecraft.world.phys.AABB(be.getBlockPos()).expandTowards(d.getStepX() * 48, -8, d.getStepZ() * 48);
+        }
+        @Override public int getViewDistance() { return 112; }
+
+        @Override public void render(CraneBlock.Hoist be, float partial, PoseStack pose, MultiBufferSource buffers,
+                                     int light, int overlay) {
+            var view = be.pose(partial);
+            var mc = Minecraft.getInstance();
+            var d = view.dir();
+            var at = be.getBlockPos().relative(d, Math.round(view.offset()));
+            if (be.getLevel() != null && be.getLevel().isLoaded(at))
+                light = net.minecraft.client.renderer.LevelRenderer.getLightColor(be.getLevel(), at.below());
+            pose.pushPose();
+            pose.translate(0.5 + d.getStepX() * view.offset(), 0, 0.5 + d.getStepZ() * view.offset());
+            pose.mulPose(Axis.YP.rotationDegrees(yaw(d)));
+            pose.pushPose();
+            pose.translate(-0.5, 0, -0.5);
+            mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()),
+                    be.getBlockState(), mc.getModelManager().getModel(TROLLEY), 1, 1, 1, light, OverlayTexture.NO_OVERLAY,
+                    ModelData.EMPTY, RenderType.cutout());
+            pose.popPose();
+            for (int side : new int[]{-1, 1}) {
+                pose.pushPose();
+                pose.translate(side * .175 - .016, .10 - view.drop(), -.016);
+                pose.scale(.032f, view.drop(), .032f);
+                mc.getBlockRenderer().renderSingleBlock(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE
+                        .defaultBlockState(), pose, buffers, light, overlay);
+                pose.popPose();
+            }
+            pose.translate(0, .10 - view.drop(), 0);
+            pose.pushPose();
+            pose.translate(-.25, -.03, -.065);
+            pose.scale(.5f, .09f, .13f);
+            mc.getBlockRenderer().renderSingleBlock(net.minecraft.world.level.block.Blocks.YELLOW_TERRACOTTA
+                    .defaultBlockState(), pose, buffers, light, overlay);
+            pose.popPose();
+            if (!view.load().isEmpty()) {
+                pose.translate(0, -.32, 0);
+                pose.scale(.76f, .76f, .76f);
+                mc.getItemRenderer().renderStatic(view.load(), ItemDisplayContext.NONE, light, overlay, pose, buffers,
+                        be.getLevel(), (int) be.getBlockPos().asLong());
+            }
+            pose.popPose();
+        }
+    }
 
     /** 方块朝向对应的绕 Y 轴角度（模型朝北制作，逆时针为正）。 */
     static float yaw(Direction facing) {

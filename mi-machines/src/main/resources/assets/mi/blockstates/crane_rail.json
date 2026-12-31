@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/crane_rail"
+    },
+    "facing=east": {
+      "model": "mi:block/crane_rail",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/crane_rail",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/crane_rail",
+      "y": 270
+    }
+  }
+}

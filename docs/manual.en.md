@@ -362,6 +362,16 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 
 **Troubleshooting.** All four drives expose writable `RUN` and report `COUNT`, `LENGTH`, `MOVED`, `ENERGY` and `STATUS`. Codes are 0 off, 1 waiting for feed, 2 invalid route, 3 outlet blocked, 4 no power, 5 no air, 6 dose complete, 7 next item too heavy, 8 wrong material, 9 moving. The drive retains undelivered cargo. For code 2, check missing sections, arrows and chunk loading.
 
+### Build an overhead line that returns empty crates
+
+1. Place two freight terminals four blocks apart. Leave the first loading and switch the second to unload. Put a bridge crane two blocks above the loader, facing the receiver. Lay four straight runway beams ending directly above the receiver. Leave one block of clearance under the runway and a clear shaft at each end.
+2. Connect all three machines to LV AC. Put a freight crate or vanilla shulker box in the top slot and goods in the 27 slots below. Set the target to 13 and feed 13 named iron ingots. The loader packs the crate, the hoist transfers it and the receiver unpacks it. The empty carrier travels back. Empty the receiving buffer before the next delivery. Dispatch partial batches manually if needed. Containers cannot be nested.
+3. A bridge spans 1–16 blocks and serves docks 2–5 blocks below. Gantries span up to 48 and reach down 8 blocks. At both ends, install a column of gantry legs on either side, beginning level with the runway and extending at least two blocks to a solid foundation. After a power loss the brake engages when stored energy runs out. A broken or resized span holds the load. Restore the original runway, clearance and supply. Breaking the hoist drops its cargo.
+
+**Moving molten metal.** Use ladle stations at both ends. Put one refractory ladle in the loader, connect a molten-metal pipe and set a target in mB, up to 12,960. Connect an outlet pipe at the receiver. Ladles cool with time, even in inventory. Below the solidus, connect a heat pipe and enable heat tracing to restore flow. Metals and purity grades stay separate. Inspection never resets the cooling clock.
+
+**Controls.** Write `UNLOAD`, `TARGET`, `SEAL` at the stations. Read `READY`, `CARRIER`, `STOCK`. Ladle stations also accept `HEAT` and report `TEMP` (°C) and `FROZEN`. Write `RUN` at the hoist and read `SPAN`, `LOAD`, `RETURN`, `PROGRESS` and `MOVED`. The latter counts delivered carriers, including empty returns.
+
 ## 7 Control
 
 **Storage events**　With a compatible storage add-on, name the rack `rack` and connect its controller to your data cable. Run `IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15` on a Basic Controller. After its first scan, deposit five items in a single transfer. The controller should output a redstone signal of 15.

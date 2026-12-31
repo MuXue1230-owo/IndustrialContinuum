@@ -347,6 +347,7 @@ SIMPLE_BLOCKS = [
     "precise_vibration_sensor", "industrial_led_lamp", "thermoelectric_generator",
     "phasor_measurement_unit", "microwave_relay", "feeder_panel",
     "inclined_conveyor", "declined_conveyor", "bucket_elevator", "bucket_elevator_segment", "screw_conveyor",
+    "bridge_crane", "gantry_crane", "gantry_leg", "crane_rail", "loading_dock", "ladle_stand",
     "screw_flight", "pneumatic_conveyor", "pneumatic_duct", "weigh_feeder", "bulk_silo",
 ]
 # 独立维护战利品表的方块也必须保留在镐子采掘标签中。

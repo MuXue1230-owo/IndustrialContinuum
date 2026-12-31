@@ -44,6 +44,8 @@ final class MiCapabilities {
                 (be, side) -> new VentFluidHandler(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.CONVEYOR_BLOCK_ENTITY.get(),
                 ConveyorItemHandler::new);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.DOCK_ENTITY.get(),
+                (be, side) -> new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(be, side == null ? net.minecraft.core.Direction.UP : side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.BULK_ENTITY.get(),
                 (be, side) -> new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(be, side == null ? net.minecraft.core.Direction.UP : side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.SILO_ENTITY.get(),

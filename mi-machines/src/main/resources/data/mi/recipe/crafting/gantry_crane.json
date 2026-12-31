@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LML",
+    "BCB",
+    "LRL"
+  ],
+  "key": {
+    "L": {
+      "item": "mi:gantry_leg"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    },
+    "B": {
+      "item": "mi:bridge_crane"
+    },
+    "C": {
+      "item": "mi:control_board"
+    },
+    "R": {
+      "item": "mi:crane_rail"
+    }
+  },
+  "result": {
+    "id": "mi:gantry_crane",
+    "count": 1
+  }
+}

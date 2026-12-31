@@ -118,3 +118,36 @@ def apply(w):
         el((0,14,0),(16,16,16),'enamel', over={'up':'drive'}),
         el((4,6,0),(12,13,1),'arrow', uv_full=True),
         *[el((x,0,z),(x+2,14,z+2),'base') for x in (0,14) for z in (0,14)]])
+    block('loading_dock', [
+        el((0,0,0),(16,3,16),'base'), el((1,3,1),(15,6,15),'skin'), el((0,6,0),(16,8,16),'drive'),
+        el((1,8,1),(3,11,15),'warn'), el((13,8,1),(15,11,15),'warn'),
+        el((5,3,0),(11,6,1),'glass', uv_full=True)])
+    block('ladle_stand', [
+        el((0,0,0),(16,3,16),'base'), el((2,3,2),(14,9,14),'refractory'),
+        el((5,3,0),(11,7,2),'base', over={'north':'glass'}, uv_full=True),
+        el((0,3,2),(2,13,14),'warn'), el((14,3,2),(16,13,14),'warn'),
+        el((2,9,2),(14,11,14),'dark')], extra={'refractory':'mi:block/refractory_bricks'})
+    for name, paint in [('bridge_crane','warn'), ('gantry_crane','enamel')]:
+        block(name, [el((0,11,0),(16,16,16),paint,over={'up':'arrow'}),
+                     el((1,5,1),(15,11,15),'drive',uv_full=True),
+                     el((4,3,4),(12,5,12),'base'), el((0,6,2),(1,10,14),'base'),
+                     el((15,6,2),(16,10,14),'base')])
+    block('crane_rail', [el((2,12,0),(14,16,16),'warn'), el((4,7,0),(12,12,16),'skin'),
+                         el((1,5,0),(15,7,16),'base')])
+    block('gantry_leg', [el((2,0,2),(14,2,14),'base'), el((2,14,2),(14,16,14),'base'),
+                         el((4,2,4),(12,14,12),'enamel')], None)
+    w.part('crane_trolley', palette, [el((2,0,2),(14,3,14),'warn', cull=False),
+            el((4,-1,4),(12,0,12),'base', cull=False),
+            *[el((x,2,3),(x+2,5,13),'drive',cull=False) for x in (1,13)]])
+    w.part('freight_crate', palette, [
+        el((1,2,1),(15,13,15),'enamel'), el((0,0,0),(16,2,16),'base'), el((0,13,0),(16,15,16),'skin'),
+        *[el((x,2,z),(x+2,13,z+2),'pale') for x in (0,14) for z in (0,14)],
+        el((4,5,0),(12,11,1),'glass',uv_full=True)])
+    w.part('molten_ladle', {**palette, 'brick':'mi:block/refractory_bricks'}, [
+        el((4,0,4),(12,2,12),'base'), el((3,2,3),(13,4,13),'brick'),
+        el((2,4,2),(14,12,14),'skin',over={'up':'dark'}),
+        el((1,11,1),(15,13,3),'brick'), el((1,11,13),(15,13,15),'brick'),
+        el((1,11,3),(3,13,13),'brick'), el((13,11,3),(15,13,13),'brick'),
+        el((0,6,6),(2,10,10),'warn'), el((14,6,6),(16,10,10),'warn')])
+    for id in ('freight_crate', 'molten_ladle'):
+        w.json('models/item/' + id + '.json', {'parent': 'mi:block/' + id})

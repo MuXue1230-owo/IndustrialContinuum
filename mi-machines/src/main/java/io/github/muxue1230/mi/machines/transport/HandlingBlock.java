@@ -201,6 +201,11 @@ public abstract class HandlingBlock extends ProfiledBlock implements EntityBlock
             return true;
         }
 
+        protected void transitBar(GuiWriter out, double fraction) {
+            var value = Component.literal(Math.round(100 * fraction) + "%");
+            out.bar(tr("progress"), fraction, 0xFF278674, value);
+        }
+
         protected void controls(GuiWriter out) {
             out.button(0, tr(enabled ? "stop" : "start"));
             out.value(tr("energy"), energy + " J");

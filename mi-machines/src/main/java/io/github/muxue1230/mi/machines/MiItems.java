@@ -113,6 +113,10 @@ public final class MiItems {
             () -> new io.github.muxue1230.mi.machines.control.ProgramCardItem(new Item.Properties().stacksTo(16)));
     public static final RegistryRef<Item> FACTORY_BLUEPRINT = register("factory_blueprint",
             () -> new io.github.muxue1230.mi.machines.blueprint.FactoryBlueprintItem(new Item.Properties()));
+    public static final RegistryRef<Item> FREIGHT_CRATE = register("freight_crate",
+            () -> new io.github.muxue1230.mi.machines.transport.FreightItem(false));
+    public static final RegistryRef<Item> MOLTEN_LADLE = register("molten_ladle",
+            () -> new io.github.muxue1230.mi.machines.transport.FreightItem(true));
     public static final RegistryRef<Item> CONFIG_COPIER = register("config_copier",
             () -> new io.github.muxue1230.mi.machines.control.ConfigCopierItem(new Item.Properties()));
     public static final RegistryRef<Item> PROSPECTOR = register("prospector",

@@ -1,0 +1,32 @@
+{
+  "name": "Build an overhead line that returns empty crates",
+  "icon": "mi:conveyor",
+  "category": "mi:logistics",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Place two freight terminals four blocks apart. Leave the first loading and switch the second to unload. Put a bridge crane two blocks above the loader, facing the receiver. Lay four straight runway beams ending directly above the receiver. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Leave one block of clearance under the runway and a clear shaft at each end.$(li)Connect all three machines to LV AC. Put a freight crate or vanilla shulker box in the top slot and goods in the 27 slots below. Set the target to 13 and feed 13 named iron ingots. The loader packs the crate, the hoist transfers it and the receiver unpacks it. The empty carrier travels back. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Empty the receiving buffer before the next delivery. Dispatch partial batches manually if needed. Containers cannot be nested.$(li)A bridge spans 1–16 blocks and serves docks 2–5 blocks below. Gantries span up to 48 and reach down 8 blocks. At both ends, install a column of gantry legs on either side, beginning level with the runway and extending at least two blocks to a solid foundation. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "After a power loss the brake engages when stored energy runs out. A broken or resized span holds the load. Restore the original runway, clearance and supply. Breaking the hoist drops its cargo.$(br2)$(l)Moving molten metal.$() Use ladle stations at both ends. Put one refractory ladle in the loader, connect a molten-metal pipe and set a target in mB, up to 12,960. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Connect an outlet pipe at the receiver. Ladles cool with time, even in inventory. Below the solidus, connect a heat pipe and enable heat tracing to restore flow. Metals and purity grades stay separate. Inspection never resets the cooling clock.$(br2)$(l)Controls.$() Write $(#155A63)UNLOAD$(), $(#155A63)TARGET$(), $(#155A63)SEAL$() at the stations. Read $(#155A63)READY$(), $(#155A63)CARRIER$(), $(#155A63)STOCK$(). Ladle stations also accept $(#155A63)HEAT$() and report $(#155A63)TEMP$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "(°C) and $(#155A63)FROZEN$(). Write $(#155A63)RUN$() at the hoist and read $(#155A63)SPAN$(), $(#155A63)LOAD$(), $(#155A63)RETURN$(), $(#155A63)PROGRESS$() and $(#155A63)MOVED$(). The latter counts delivered carriers, including empty returns."
+    }
+  ]
+}

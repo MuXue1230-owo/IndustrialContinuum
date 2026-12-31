@@ -8,6 +8,11 @@ import io.github.muxue1230.mi.api.fluid.FluidProperties;
 public final class FluidThermal {
     private FluidThermal() {}
 
+    /** Effective J/K at the existing pipe simulation scale. Keep the same budget across vessel transfers. */
+    public static double heatCapacity(long amountMb, FluidProperties props) {
+        return Math.max(1e-6, amountMb * (double) props.density() / 1_000_000.0 * props.specificHeat());
+    }
+
     /** 按量加权的混合温度（0.1 K）。 */
     public static int mixTemperature(long amountA, int tempA, long amountB, int tempB) {
         long total = amountA + amountB;
@@ -25,8 +30,7 @@ public final class FluidThermal {
     public static int coolTowardsAmbient(int temperature, int ambient, long amountMb, FluidProperties props,
                                          double lossCoefficient, double heaterPower, int ticks) {
         if (amountMb <= 0) return ambient;
-        double massKg = amountMb * props.density() / 1_000_000.0; // 1 mB = 1 L
-        double heatCapacity = Math.max(1e-6, massKg * props.specificHeat()); // J/K
+        double heatCapacity = heatCapacity(amountMb, props);
         double t = temperature / 10.0, env = ambient / 10.0;
         double seconds = ticks / 20.0;
         // dT/dt = (-k(T - Tenv) + P) / C，解析解

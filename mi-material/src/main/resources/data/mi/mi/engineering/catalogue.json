@@ -23,6 +23,10 @@
       "shaft",
       "steel_ball",
       "steel_fluid_pipe",
+      "crane_rail",
+      "gantry_leg",
+      "freight_crate",
+      "molten_ladle",
       "steel_frame"
     ]
   },
@@ -1156,6 +1160,10 @@
       "auto_builder",
       "factory_builder",
       "hand_assembly_bench",
+      "bridge_crane",
+      "gantry_crane",
+      "loading_dock",
+      "ladle_stand",
       "robotic_arm",
       "soldering_unit"
     ]

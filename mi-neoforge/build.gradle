@@ -32,7 +32,7 @@ neoForge {
             client()
             systemProperty 'mi.guiCheck', 'true'
             programArguments.addAll '--quickPlaySingleplayer', 'mi_guicheck'
-            if (System.getenv('MI_GUICHECK_SCENE') == 'instrument') {
+            if (System.getenv('MI_GUICHECK_SCENE') in ['instrument', 'handling']) {
                 gameDirectory = layout.buildDirectory.dir('instrument-client')
             }
             if (System.getenv('MI_GUICHECK_SCENE') == 'audio') {
@@ -511,11 +511,11 @@ neoForge.ideSyncTask generateModMetadata
 // An early client exit is not a completed GUI test. Only the dedicated test
 // worlds opt in so these checks cannot touch a player's game directory.
 def guiScene = System.getenv('MI_GUICHECK_SCENE')
-if (guiScene == 'audio' || guiScene == 'matrix_input' || (guiScene == 'plc_editor' && System.getenv('MI_GUICHECK_STATION_ROM') != null)) {
+if (guiScene == 'handling' || guiScene == 'audio' || guiScene == 'matrix_input' || (guiScene == 'plc_editor' && System.getenv('MI_GUICHECK_STATION_ROM') != null)) {
     def station = guiScene == 'plc_editor'
-    def directory = station ? 'editor' : guiScene.replace('_', '-')
+    def directory = station ? 'editor' : guiScene == 'handling' ? 'instrument' : guiScene.replace('_', '-')
     def log = layout.buildDirectory.file(directory + '-client/logs/latest.log')
-    def marker = station ? '[mi-station] PASS' : "[mi-${directory}] PASS"
+    def marker = station ? '[mi-station] PASS' : guiScene == 'handling' ? '[mi-handling] PASS' : "[mi-${directory}] PASS"
     tasks.named('runGuiCheck') {
         timeout = java.time.Duration.ofMinutes(5)
         long started = 0

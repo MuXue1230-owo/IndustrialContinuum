@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "VDV",
+    "PHP"
+  ],
+  "key": {
+    "R": {
+      "item": "mi:refractory_bricks"
+    },
+    "V": {
+      "item": "mi:valve"
+    },
+    "D": {
+      "item": "mi:loading_dock"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "H": {
+      "item": "mi:heat_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:ladle_stand",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/gantry_crane"
+    },
+    "facing=east": {
+      "model": "mi:block/gantry_crane",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/gantry_crane",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/gantry_crane",
+      "y": 270
+    }
+  }
+}
