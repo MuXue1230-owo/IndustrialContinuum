@@ -89,7 +89,8 @@ public final class ProcessInspection {
                 table.amount(Component.literal(cap.id().getPath()), env.capabilities().getOrZero(cap), need, ""));
         for (var use : r.energy()) if (use.power() > 0) {
             long have = env.availablePower(use.medium());
-            table.row(Component.translatable("mi.check.power", use.medium().id().getPath()),
+            table.row(Component.translatable("mi.check.power", Component.translatableWithFallback(
+                    "mi.energy_medium." + use.medium().id().getPath(), use.medium().id().getPath())),
                     Units.formatPower(have) + " / " + Units.formatPower(use.power()), have >= use.power());
         }
         table.outputs(r, ports, n);

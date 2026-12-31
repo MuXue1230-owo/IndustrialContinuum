@@ -14,7 +14,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The panel checks its operating conditions and space for guaranteed recipe outputs. Random drops and material quality can change actual space requirements. Equipment without generic process recipes opens directly on the port list."
+      "text": "The panel checks its operating conditions and space for guaranteed recipe outputs. Random drops and material quality can change actual space requirements. Equipment without generic process recipes opens directly on the port list.$(br2)$(l)Follow a blockage.$() Sneak-use a multimeter on a pipe with no flow. Check for a source and compare the inlet pressure with the receiving pressure. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If a valve is closed, use $(l)Locate$() to highlight it. Probe that valve directly. A 100%% setting with 0%% effective opening calls for a redstone check. On a cable the meter can locate an adjacent open breaker. With a phase reference it also shows AC frequency and phase angle.$(br2)$(l)Capture a pulse.$() Sneak-use the portable oscilloscope on a redstone lamp fed through a repeater. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Send a pulse, press $(l)Hold$() and switch A and B between input and output. Each channel scales independently. Compare the readouts for magnitude. Select a 40, 120 or 240 tick window. Redstone is sampled every tick. Lines are read every five ticks from the most recent network solution. Closing the scope clears the traces."
     }
   ]
 }

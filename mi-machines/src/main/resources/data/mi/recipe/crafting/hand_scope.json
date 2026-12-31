@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "CMC",
+    " D "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "C": {
+      "item": "mi:integrated_circuit"
+    },
+    "M": {
+      "item": "mi:multimeter"
+    },
+    "D": {
+      "item": "mi:data_cable"
+    }
+  },
+  "result": {
+    "id": "mi:hand_scope",
+    "count": 1
+  }
+}

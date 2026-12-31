@@ -68,5 +68,6 @@ public final class MiClientGui {
     public static void registerScreens(ScreenSink sink) {
         sink.register(MiMenus.FACILITY.get(), FacilityScreen::new);
         sink.register(MiMenus.DEVICE.get(), DeviceScreen::new);
+        sink.register(MiMenus.INSTRUMENT.get(), InstrumentScreen::new);
     }
 }

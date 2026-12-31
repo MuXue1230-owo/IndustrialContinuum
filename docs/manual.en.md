@@ -58,6 +58,10 @@ Press **D** or click **?** beside the status line. On a converter, use the arrow
 
 Browsing never charges the machine or changes the recipe. **Lock recipe** restricts the next charge to your selection. **Auto** restores automatic matching. PLC writes affect the same setting. Once a batch starts, its inputs are already paid for. The panel checks its operating conditions and space for guaranteed recipe outputs. Random drops and material quality can change actual space requirements. Equipment without generic process recipes opens directly on the port list.
 
+**Follow a blockage.** Sneak-use a multimeter on a pipe with no flow. Check for a source and compare the inlet pressure with the receiving pressure. If a valve is closed, use **Locate** to highlight it. Probe that valve directly. A 100% setting with 0% effective opening calls for a redstone check. On a cable the meter can locate an adjacent open breaker. With a phase reference it also shows AC frequency and phase angle.
+
+**Capture a pulse.** Sneak-use the portable oscilloscope on a redstone lamp fed through a repeater. Send a pulse, press **Hold** and switch A and B between input and output. Each channel scales independently. Compare the readouts for magnitude. Select a 40, 120 or 240 tick window. Redstone is sampled every tick. Lines are read every five ticks from the most recent network solution. Closing the scope clears the traces.
+
 ### Service & Spares
 
 **Wear parts**: jaw plates, blast furnace refractory linings, EAF carbon electrodes, machining tools, drawing dies, rolling stand rolls, turbine blades and generator windings, mining rig cutter picks and catalyst beds wear with use (accelerated by overheating or reverse power) and stop the plant when exhausted.

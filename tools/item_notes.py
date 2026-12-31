@@ -262,6 +262,10 @@ NOTES = {
     # ---- 手持工具 ----
     "prospector": ("Right-click to find the nearest ore\ndeposit and oil reservoir.",
                    "右键找最近的矿床和地下油藏"),
+    "multimeter": ("Sneak-use a pipe or cable. Select\nLocate to mark the indicated device.",
+                 "潜行右键管道或线路。选择定位，\n标出仪表指向的设备。"),
+    "hand_scope": ("Choose two live channels. Hold freezes\nthe traces until you resume.",
+                 "切换两路信号。按下保持，\n冻结波形，恢复后重新采样。"),
     "network_monitor": ("Right-click a data cable to list the\nnetwork. Sneak on a controller for data.",
                         "右键数据线缆列出整个网络；\n潜行右键控制器看它的数据点"),
 }

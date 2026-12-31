@@ -174,6 +174,9 @@ public final class FluidNetworks {
     }
 
     /** 一个连通的管道网络。 */
+    public record Inspection(String state, @Nullable BlockPos location, int sections, long rate, long flow,
+                             long drive, long delivery, long consumerPressure, int temperature, double heat) {}
+
     public final class Net {
         final LongOpenHashSet pipes = new LongOpenHashSet();
         /** 与管道相邻的非管道位置：设备可能在这里，每次求解现查方块实体。 */
@@ -193,6 +196,63 @@ public final class FluidNetworks {
         double corrodeCarry;
         double lastHeaterWatts;
         long totalCondensed;
+        private int lastArrival;
+        private boolean pressureLimited;
+
+        /** Only called with a local probe attached. Never drain, quote, wake a pump or load a chunk. */
+        public Inspection inspect(BlockPos origin) {
+            boolean recent = lastSolve >= 0 && level.getGameTime() - lastSolve <= 20;
+            long flow = recent ? lastFlow : 0;
+            BlockPos closed = null, full = null, high = null, feed = null, disconnected = null;
+            long pressure = 0;
+            for (long key : boundary) {
+                BlockPos at = BlockPos.of(key);
+                if (!level.isLoaded(at)) continue;
+                var be = level.getBlockEntity(at);
+                if (be instanceof ValveBlock.ValveBlockEntity valve && valve.effectiveOpening(level) == 0) {
+                    closed = nearest(origin, at, closed);
+                }
+                if (be instanceof PortBlockEntity port && !port.isFormed()) {
+                    disconnected = nearest(origin, at, disconnected);
+                    continue;
+                }
+                if (!(be instanceof FluidEndpoint || be instanceof FluidEndpoint.Sided)) continue;
+                for (var side : Direction.values()) {
+                    if (!pipes.contains(at.relative(side).asLong())) continue;
+                    var endpoint = PortViews.fluid(be, side);
+                    if (endpoint == null) continue;
+                    if (!endpoint.offer().isEmpty()) feed = nearest(origin, at, feed);
+                    else if (!(be instanceof PortBlockEntity port) || port.isInput()) {
+                        long back = endpoint.backPressure();
+                        if (back > pressure) {
+                            pressure = back;
+                            high = at;
+                        }
+                        if (be instanceof io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity input
+                                && input.tank().amount() >= input.tank().capacity()) full = nearest(origin, at, full);
+                    }
+                }
+            }
+            String state = "flow";
+            BlockPos pin = feed;
+            if (recent && frozen) state = "frozen";
+            else if (flow == 0) {
+                if (closed != null) { state = "closed"; pin = closed; }
+                else if (disconnected != null) { state = "unformed"; pin = disconnected; }
+                else if (feed == null) { state = "dry"; pin = null; }
+                else if (full != null) { state = "full"; pin = full; }
+                else if (recent && pressureLimited && high != null && pressure >= lastDrivePressure) {
+                    state = "pressure";
+                    pin = high;
+                } else { state = "rejected"; pin = high; }
+            }
+            return new Inspection(state, pin, size(), rate, flow, recent ? lastDrivePressure : 0,
+                    flow == 0 ? 0 : lastDeliveredPressure, pressure, recent ? lastArrival : 0, recent ? lastHeaterWatts : 0);
+        }
+
+        private static BlockPos nearest(BlockPos origin, BlockPos at, @Nullable BlockPos previous) {
+            return previous == null || origin.distSqr(at) < origin.distSqr(previous) ? at : previous;
+        }
 
         /** 累计冷凝的蒸汽 mB（测试与调试）。 */
         public long totalCondensed() {
@@ -239,6 +299,10 @@ public final class FluidNetworks {
             long now = level.getGameTime();
             long period = lastSolve < 0 ? SOLVE_INTERVAL : Math.max(1, Math.min(now - lastSolve, 20));
             lastSolve = now;
+            lastArrival = 0;
+            lastDrivePressure = lastDeliveredPressure = 0;
+            lastHeaterWatts = 0;
+            frozen = pressureLimited = false;
 
             List<FluidEndpoint> endpoints = new ArrayList<>();
             List<BlockPos> externals = new ArrayList<>();
@@ -310,6 +374,7 @@ public final class FluidNetworks {
                 cap[i] = i < endpoints.size() && sources.contains(endpoints.get(i)) ? 0 : (long) (nominal * flowFactor(drive - back));
                 maxCap = Math.max(maxCap, cap[i]);
             }
+            pressureLimited = maxCap == 0;
             long budget = Math.min(available, maxCap);
             FluidProperties props = FluidPropertiesManager.INSTANCE.get(fluid);
             double heater = heaterWatts((int) period);
@@ -321,6 +386,7 @@ public final class FluidNetworks {
                 arrive = FluidThermal.coolTowardsAmbient(temperature, Temperature.AMBIENT,
                         pipes.size() * VOLUME_PER_BLOCK, props, lossK, heater, residence);
                 arrive = Math.min(arrive, Math.max(temperature, Temperature.AMBIENT));
+                lastArrival = arrive;
                 if (FluidThermal.phase(arrive, props) == FluidThermal.Phase.FROZEN) {
                     frozen = true;
                     lastFlow = 0;
@@ -328,6 +394,7 @@ public final class FluidNetworks {
                 }
             }
             frozen = false;
+            lastArrival = arrive;
             TemperedFluid sample = mixed.withTemperature(arrive);
             // 蒸汽沿途散热：散掉的热按汽化潜热折成冷凝水（凝结在管里，从流量里扣除，能接收水的设备收走，否则排掉）
             if (props.gaseous()) {

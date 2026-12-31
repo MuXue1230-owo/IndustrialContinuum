@@ -177,6 +177,9 @@ public final class LineNetworks {
                 if (!level.isLoaded(n)) continue;
                 BlockState ns = level.getBlockState(n);
                 if (ns.getBlock() instanceof LineBlock other) {
+                    if (other instanceof BreakerBlock && type.sameLine(other) && ns.getValue(BreakerBlock.OPEN)) {
+                        net.open.add(n.asLong());
+                    }
                     if (!type.sameLine(other) || !other.connects(ns, d.getOpposite()) || net.lines.contains(n.asLong())) continue;
                     if (isolated(n)) {
                         net.isolated.add(n.asLong());
@@ -203,6 +206,7 @@ public final class LineNetworks {
         final LineBlock type;
         final LongOpenHashSet lines = new LongOpenHashSet();
         private final LongOpenHashSet isolated = new LongOpenHashSet();
+        private final LongOpenHashSet open = new LongOpenHashSet();
         private ServiceNetwork service;
 
         /** Only the affected branch opens. Restore it after hysteretic cooling or a refit. */
@@ -303,6 +307,20 @@ public final class LineNetworks {
                 }
             }
             return found;
+        }
+
+        public boolean liveSample() { return lastSolve >= 0 && level.getGameTime() - lastSolve <= 20; }
+
+        public @Nullable BlockPos openContact(BlockPos origin) {
+            BlockPos best = null;
+            for (long p : open) {
+                var at = BlockPos.of(p);
+                if (!level.isLoaded(at)) continue;
+                var state = level.getBlockState(at);
+                if (state.getBlock() instanceof BreakerBlock && state.getValue(BreakerBlock.OPEN)
+                        && (best == null || at.distSqr(origin) < best.distSqr(origin))) best = at;
+            }
+            return best;
         }
 
         public double lastRpm() {

@@ -88,7 +88,8 @@ public final class DevGuiCheck {
             autoCreateWorld(mc);
             return;
         }
-        if (mc.getOverlay() != null && ("plc_editor".equals(System.getenv("MI_GUICHECK_SCENE"))
+        if (mc.getOverlay() != null && ("instrument".equals(System.getenv("MI_GUICHECK_SCENE"))
+                || "plc_editor".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "audio".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "plc_room".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "manual".equals(System.getenv("MI_GUICHECK_SCENE"))
@@ -106,6 +107,10 @@ public final class DevGuiCheck {
         }
         if ("audio".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             DevGuiCheckAudio.tick(mc, tick);
+            return;
+        }
+        if ("instrument".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            instrumentScene(mc);
             return;
         }
         if ("builder".equals(System.getenv("MI_GUICHECK_SCENE"))) {
@@ -279,6 +284,60 @@ public final class DevGuiCheck {
             case 131 -> shot("transport_4");
             case 160 -> mc.stop();
             default -> {}
+        }
+    }
+
+    private static void testLead(ServerPlayer sp, BlockPos at, net.minecraft.world.item.Item item) {
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        sp.setItemInHand(hand, new ItemStack(item));
+        sp.setShiftKeyDown(true);
+        try {
+            sp.gameMode.useItemOn(sp, sp.serverLevel(), sp.getItemInHand(hand), hand,
+                    new net.minecraft.world.phys.BlockHitResult(at.getCenter(), Direction.NORTH, at, false));
+        } finally {
+            sp.setShiftKeyDown(false);
+        }
+    }
+
+    private static void instrumentScene(Minecraft mc) {
+        mc.getToasts().clear();
+        switch (tick) {
+            case 35 -> server((level, sp) -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                base = new BlockPos(24, 245, 24);
+                sp.teleportTo(level, base.getX() + .5, base.getY() + .5, base.getZ() - 3, 0, 20);
+                buildPlant(level, base);
+                level.setBlock(base.west(4), MiLogistics.STEEL_FLUID_PIPE.get().defaultBlockState(), 3);
+                level.setBlock(base.west(4).south(), MiLogistics.VALVE.get().defaultBlockState(), 3);
+                level.setBlock(base.west(4).south().above(), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+                level.setBlock(base.east(4), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+                level.setBlock(base.east(4).south(), Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(base.west(4).north(2),
+                        io.github.muxue1230.mi.machines.MiBlocks.BLAST_FURNACE_CONTROLLER.get().defaultBlockState(), 3);
+            });
+            case 75 -> server((level, sp) -> testLead(sp, base.west(4), MiItems.MULTIMETER.get()));
+            case 115 -> { shot("meter"); mc.player.closeContainer(); }
+            case 130 -> server((level, sp) -> testLead(sp, base.east(4), MiItems.HAND_SCOPE.get()));
+            case 150, 182, 221 -> server((level, sp) -> level.setBlock(base.east(4).south(), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3));
+            case 165, 192, 243 -> server((level, sp) -> level.setBlock(base.east(4).south(), Blocks.AIR.defaultBlockState(), 3));
+            case 253 -> { shot("scope"); mc.player.closeContainer(); }
+            case 265 -> server((level, sp) -> {
+                if (level.getBlockEntity(base) instanceof ControllerBlockEntity be) {
+                    be.tryForm(null, true);
+                    ControllerBlockEntity.menuOpener.accept(sp, be);
+                }
+            });
+            case 295 -> {
+                if (mc.screen instanceof io.github.muxue1230.mi.machines.gui.client.FacilityScreen s)
+                    s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_D, 0, 0);
+            }
+            case 330 -> { shot("inspection"); mc.player.closeContainer(); }
+            case 350 -> server((level, sp) -> testLead(sp, base.west(4).north(2),
+                    io.github.muxue1230.mi.multiblock.MiMultiblock.BLUEPRINT.get()));
+            case 395 -> shot("blueprint_plan");
+            case 405 -> mc.stop();
         }
     }
 
@@ -1642,7 +1701,7 @@ public final class DevGuiCheck {
         if (System.getenv("MI_GUICHECK_CREATE") == null || mc.getOverlay() != null) return;
         // In a fresh test directory this screen precedes Quick Play. Use its normal Continue action
         // so the next launch can reopen the same test world without waiting for a click.
-        if (("plc_editor".equals(System.getenv("MI_GUICHECK_SCENE")) || "plc_room".equals(System.getenv("MI_GUICHECK_SCENE"))
+        if (("instrument".equals(System.getenv("MI_GUICHECK_SCENE")) || "plc_editor".equals(System.getenv("MI_GUICHECK_SCENE")) || "plc_room".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "audio".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "matrix_input".equals(System.getenv("MI_GUICHECK_SCENE"))
                 || "matrix".equals(System.getenv("MI_GUICHECK_SCENE")) || "lab".equals(System.getenv("MI_GUICHECK_SCENE")))

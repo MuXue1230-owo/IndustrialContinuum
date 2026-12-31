@@ -228,6 +228,10 @@ shaped("pump_casing", ["P P", "P P", "PPP"], {"P": "mi:steel_plate"}, count=2)
 
 
 # ---------- 石化 ----------
+shaped("multimeter", ["IGI", "IRI", "W W"], {"I": "minecraft:iron_ingot", "G": "minecraft:glass_pane",
+       "R": "minecraft:redstone", "W": "mi:copper_wire"})
+shaped("hand_scope", ["GGG", "CMC", " D "], {"G": "minecraft:glass_pane", "C": "mi:integrated_circuit",
+       "M": "multimeter", "D": "data_cable"})
 shaped("network_monitor", ["IGI", "ICI", "IDI"], {"I": "minecraft:iron_ingot", "G": "minecraft:glass_pane", "C": "mi:control_board", "D": "data_cable"})
 shapeless("program_card", ["minecraft:paper", "minecraft:redstone", "minecraft:gold_nugget"], count=2)
 shaped("prospector", [" G ", "ICI", " R "], {"G": "minecraft:glass_pane", "I": "minecraft:iron_ingot", "C": "minecraft:compass", "R": "minecraft:redstone"})

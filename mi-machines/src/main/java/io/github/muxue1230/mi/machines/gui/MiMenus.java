@@ -21,6 +21,9 @@ public final class MiMenus {
     public static final RegistryRef<MenuType<DeviceMenu>> DEVICE = MENUS.register("device",
             () -> MiPlatform.get().createMenuType(DeviceMenu::client));
 
+    public static final RegistryRef<MenuType<InstrumentMenu>> INSTRUMENT = MENUS.register("instrument",
+            () -> MiPlatform.get().createMenuType((id, inv, buf) -> new InstrumentMenu(id, inv, buf.readBlockPos(), buf.readBoolean())));
+
     private MiMenus() {}
 
     public static void init() {

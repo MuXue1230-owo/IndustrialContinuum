@@ -40,6 +40,52 @@ import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.power;
 public final class GuiGameTests {
     private GuiGameTests() {}
 
+    @GameTest(template = MvpGameTests.TEMPLATE, timeoutTicks = 80)
+    public static void meterTracesIsolatedBranchesAndClosedValve(GameTestHelper h) {
+        var level = h.getLevel();
+        var at = h.absolutePos(new BlockPos(3, 2, 2));
+        var valve = at.north();
+        level.setBlock(at, io.github.muxue1230.mi.logistics.MiLogistics.STEEL_FLUID_PIPE.get().defaultBlockState(), 3);
+        level.setBlock(valve, io.github.muxue1230.mi.logistics.MiLogistics.VALVE.get().defaultBlockState(), 3);
+        var v = (io.github.muxue1230.mi.logistics.pipe.ValveBlock.ValveBlockEntity) level.getBlockEntity(valve);
+        v.setOpening(0);
+        var data = io.github.muxue1230.mi.machines.gui.InstrumentMenu.read(level, at);
+        check(h, data.getString("state").equals("closed") && data.getLong("pin") == valve.asLong(), "Valve location " + data);
+        check(h, v.buffer().isEmpty() && v.opening() == 0, "A probe changed the valve");
+        v.setOpening(100);
+        level.setBlock(valve.above(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        check(h, io.github.muxue1230.mi.machines.gui.InstrumentMenu.read(level, valve).getString("state").equals("interlock"),
+                "Redstone closure mistaken for a manual closure");
+        var wire = at.east(3);
+        level.setBlock(wire, MiPower.LV_CABLE.get().defaultBlockState(), 3);
+        level.setBlock(wire.north(), io.github.muxue1230.mi.machines.MiControl.LV_BREAKER.get().defaultBlockState()
+                .setValue(io.github.muxue1230.mi.machines.power.BreakerBlock.OPEN, true), 3);
+        data = io.github.muxue1230.mi.machines.gui.InstrumentMenu.read(level, wire);
+        check(h, data.getString("state").equals("open_branch") && data.getLong("pin") == wire.north().asLong(),
+                "Probe must locate an open breaker " + data);
+        h.succeed();
+    }
+
+    @GameTest(template = MvpGameTests.TEMPLATE, timeoutTicks = 80)
+    public static void scopeRequiresHeldInstrumentAndReach(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(4, 2, 3));
+        level.setBlock(pos, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(
+                java.util.UUID.fromString("f3562259-bd0c-4319-b77f-7918804a41a6"), "TestScope"));
+        player.setPos(pos.getCenter());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(MiItems.HAND_SCOPE.get()));
+        var menu = new io.github.muxue1230.mi.machines.gui.InstrumentMenu(5, player.getInventory(), pos, true);
+        var sample = io.github.muxue1230.mi.machines.gui.InstrumentMenu.read(level, pos);
+        check(h, menu.stillValid(player) && sample.getDouble("v1") == 15, "Missing signal " + sample);
+        player.setPos(pos.east(12).getCenter());
+        check(h, !menu.stillValid(player), "Reading outside range");
+        player.setPos(pos.getCenter());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(h, !menu.stillValid(player), "Reading after dropping probe");
+        h.succeed();
+    }
+
     @GameTest(template = MvpGameTests.TEMPLATE, timeoutTicks = 100)
     public static void inspectSteelWithoutConsumingOrSelecting(GameTestHelper h) {
         var ctrl = new BlockPos(4, 1, 1);
