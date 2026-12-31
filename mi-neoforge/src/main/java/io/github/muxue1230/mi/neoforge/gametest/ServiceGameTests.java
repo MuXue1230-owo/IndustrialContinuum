@@ -50,6 +50,13 @@ import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.*;
 public final class ServiceGameTests {
     private ServiceGameTests() {}
 
+    /** Run the same external source and metered loads through the calibrated wire solver. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void externalPacketsWithWireLoss(GameTestHelper h) {
+        check(h, ServiceProfile.enabled(), "Required MI-P service model is inactive");
+        AddonPortGameTests.belowMinimumSupplyDoesNotDrainAnExternalGenerator(h);
+    }
+
     private static ItemStack stock(String id, int grade) {
         var stack = new ItemStack(BuiltInRegistries.ITEM.get(MiConstants.id(id)));
         stack.set(MiDataComponents.WORKMANSHIP.get(), grade);

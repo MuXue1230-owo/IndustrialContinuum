@@ -7,9 +7,9 @@
 
 开发分支使用 Core 0.8.3-dev。当前公开的 Maven 0.9.0 仍可用于普通方块实体接入。使用新增的实验接口需要同时更新编译依赖和运行时。世界数据版本保持为 1。
 
-- [#2](https://github.com/MuXue1230-owo/IndustrialContinuum/issues/2) 的电网适配在 Core 实现，现有 `EnergyPort` 无需重新编译。按实际取出的焦耳分配电力，保留电压、交直流和介质检查。
+- [#2](https://github.com/MuXue1230-owo/IndustrialContinuum/issues/2) 的电网适配在 Core 实现，现有 `EnergyPort` 无需重新编译。按本次分配量模拟收发，支持整批接收和提取，保留电压、交直流和介质检查。[独立示例](mi-api/examples/icebox/README.md)只依赖已发布的 API 0.8.0。
 - 新增可选的 `EnergyPort.Sided`、`EnergyPort.Storage` 和 `EnergyPort.Rotary`，支持分面、明确储能角色以及转速和负载反馈。接线示例见[方块实体接入](mi-api/README.md#方块实体接入)。
-- Core 物流可识别普通 `ItemEndpoint` 和 `FluidEndpoint`。PLC、基础控制器、传感器及网络监视器可读取公开数据点。
+- Core 物流可识别普通 `ItemEndpoint` 和 `FluidEndpoint`。PLC、基础控制器、传感器及网络监视器可读取公开数据点。附属设备实现 `DataLabeled` 后可用命名牌改名，卸载区块或拆掉设备后不再提供旧读数。
 - `MiApi.ports()` 允许附属查询设备的能源、物品和流体端口。新增 `ItemEndpoint.Sided`，传送带、漏斗和机械臂支持分面接入。物品和流体端口的 `PortRateLimit.Limited` 按实际通过量扣费，大额令牌桶补充时避免整数溢出。
 
 ## 0.9.0（随 Core 0.8.2 提供）

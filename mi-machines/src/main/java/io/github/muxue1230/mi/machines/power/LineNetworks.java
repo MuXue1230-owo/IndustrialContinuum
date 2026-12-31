@@ -505,9 +505,17 @@ public final class LineNetworks {
             if (tier != null) deliverable = Math.min(deliverable, io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(tier.lineCapacity(), periodTicks, 20)); // 回路容量
             ElectricGridSolver.Result r = ElectricGridSolver.solve(deliverable, req);
             ExternalSupply ticket = null;
+            long[] approved = null;
             if (producers.stream().anyMatch(EnergyEndpoints::external)) {
                 long[] offers = producers.stream().mapToLong(e -> Math.max(0, e.available())).toArray();
-                long quote = legacyCost(r.delivered(), supply, loss);
+                approved = new long[consumers.size()];
+                long planned = 0;
+                for (var a : r.allocations()) {
+                    long accepted = EnergyEndpoints.quoteInput(consumers.get(a.id()), a.granted());
+                    approved[a.id()] = accepted;
+                    planned = io.github.muxue1230.mi.api.unit.FixedMath.add(planned, accepted);
+                }
+                long quote = legacyCost(planned, supply, loss);
                 ticket = new ExternalSupply(producers, offers, supply, quote);
                 if (ticket.capacity() < quote) {
                     long possible = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(
@@ -519,8 +527,9 @@ public final class LineNetworks {
             for (ElectricGridSolver.Allocation a : r.allocations()) {
                 // A full shaft port still rotates. Without the RPM update an idle, full buffer
                 // goes stale, and the first recipe can never start to draw from it.
-                if (a.granted() > 0 || (type.isShaft() && supply > 0)) {
-                    delivered += consumers.get(a.id()).accept(a.granted(), rpm);
+                long grant = approved == null ? a.granted() : Math.min(approved[a.id()], a.granted());
+                if (grant > 0 || (type.isShaft() && supply > 0)) {
+                    delivered += consumers.get(a.id()).accept(grant, rpm);
                 }
             }
             long toTake = legacyCost(delivered, supply, loss);

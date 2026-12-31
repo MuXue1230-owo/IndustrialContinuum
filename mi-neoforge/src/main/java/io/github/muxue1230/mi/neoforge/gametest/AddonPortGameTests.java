@@ -122,6 +122,74 @@ public final class AddonPortGameTests {
         }
     }
 
+    /** Reports total storage but will only commit whole packets. */
+    private static final class BatchPort extends Port {
+        private final long size;
+        BatchPort(BlockPos pos) { this(pos, 16); }
+        BatchPort(BlockPos pos, long size) {
+            super(pos, Blocks.ENCHANTING_TABLE.defaultBlockState());
+            this.size = size;
+        }
+        @Override public long insert(long amount, boolean simulate) {
+            long allowed = super.insert(amount, true) / size * size;
+            return simulate ? allowed : amount == allowed ? super.insert(allowed, false) : 0;
+        }
+        @Override public long extract(long amount, boolean simulate) {
+            long allowed = super.extract(amount, true) / size * size;
+            return simulate ? allowed : amount == allowed ? super.extract(allowed, false) : 0;
+        }
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void exactPublicQuotesRespectTheRequestedAmount(GameTestHelper h) {
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var device = install(h, new BatchPort(at));
+        device.energy = 128;
+        device.output = 128;
+        var view = MiApi.ports().energy(h.getLevel(), at, EnergyMedium.ELECTRIC, Direction.UP);
+        check(h, view != null && view.insert(15, true) == 0 && view.extract(15, true) == 0
+                && view.insert(31, true) == 16 && view.extract(31, true) == 16 && device.energy == 128,
+                "Quote must use the requested amount, not the maximum capacity");
+        check(h, view.insert(31, false) == 16 && device.energy == 144 && view.extract(31, false) == 16
+                && device.energy == 128 && device.deposits == 1 && device.withdrawals == 1, "Whole packet not committed");
+        var source = install(h, new BatchPort(at.east(), 10));
+        source.capacity = 0;
+        source.energy = 80;
+        source.output = 30;
+        var feed = EnergyEndpoints.find(h.getLevel(), at.east(), EnergyMedium.ELECTRIC);
+        check(h, EnergyEndpoints.feedAdjacent(h.getLevel(), at.east(), feed) == 0 && source.energy == 80
+                && device.energy == 128, "Incompatible packet sizes drained the generator");
+        source.output = 80;
+        check(h, EnergyEndpoints.feedAdjacent(h.getLevel(), at.east(), feed) == 80 && source.energy == 0
+                && device.energy == 208, "Common packet did not transfer");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void belowMinimumSupplyDoesNotDrainAnExternalGenerator(GameTestHelper h) {
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var source = port(h, at);
+        var direct = install(h, new BatchPort(at.west()));
+        var wired = install(h, new BatchPort(at.east(2)));
+        put(h, at.east(), MiPower.LV_CABLE.get().defaultBlockState());
+        source.energy = 300;
+        source.capacity = 0;
+        source.output = 15;
+        h.runAfterDelay(16, () -> {
+            check(h, source.energy == 300 && direct.energy == 0 && wired.energy == 0 && source.withdrawals == 0,
+                    "Prepaid for a refused packet: " + source.energy);
+            source.output = 32;
+            h.runAfterDelay(16, () -> {
+                check(h, direct.energy > 0 && wired.energy > 0 && direct.energy + wired.energy <= 300 - source.energy,
+                        "Whole packets did not reach both contacts");
+                io.github.muxue1230.mi.core.MiCore.LOGGER.info(
+                        "LV packet check: 15 J refused without debit, 32 J enabled direct={} J wired={} J source={} J",
+                        direct.energy, wired.energy, source.energy);
+                h.succeed();
+            });
+        });
+    }
+
     private static Port port(GameTestHelper h, BlockPos pos) {
         return install(h, new Port(pos, Blocks.ENCHANTING_TABLE.defaultBlockState()));
     }

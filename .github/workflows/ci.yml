@@ -171,6 +171,7 @@ jobs:
           echo "Compat tests executed: $RAN (min ${{ matrix.min_runs }})"
           test "$RAN" -ge "${{ matrix.min_runs }}"
           if [ "${{ matrix.combo }}" = addons ]; then
+            grep -F 'LV packet check: 15 J refused without debit' gametest.log
             grep -F '[MI-COMPAT-RUN] IceboxGameTests.publishedStorageHook' gametest.log
             grep -F '[MI-COMPAT-RUN] IceboxGameTests.publishedCommandRunsOnProgramRom' gametest.log
             grep -F '[MI-COMPAT-RUN] Icebox LV + PLC: 0 J stopped, 1000 J enabled, reload OK' gametest.log
@@ -199,6 +200,7 @@ jobs:
           ./gradlew :mi-neoforge:runGameTestServer "-Pmi_test_physics_jar=$JAR" --no-daemon --console=plain 2>&1 | tee physics.log
           grep -F "mi_physics:production/v2" physics.log
           grep -F "mi_physics:service/v1" physics.log
+          grep -F 'LV packet check: 15 J refused without debit' physics.log
           grep -F "SERVICE CHECK calibrated" physics.log
           grep -F "SERVICE CHECK 50 A / 20 kW" physics.log
           grep -F "SERVICE CHECK parallel conductors" physics.log

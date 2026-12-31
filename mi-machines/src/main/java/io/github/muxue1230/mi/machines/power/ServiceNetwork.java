@@ -213,13 +213,17 @@ final class ServiceNetwork {
         ExternalSupply ticket = null;
         if (external) {
             long planned = 0;
-            for (long amount : amounts) planned += amount;
+            for (int i = 0; i < amounts.length; i++) {
+                amounts[i] = EnergyEndpoints.quoteInput(consumers.get(i), amounts[i]);
+                planned = FixedMath.add(planned, amounts[i]);
+            }
             var estimate = estimate(sources, offers, supply, sinks, amounts, planned, ac);
             long quote = budget.quote(supply, planned, estimate.loss);
             ticket = new ExternalSupply(generators, offers, supply, quote);
             if (ticket.capacity() < quote) {
                 long available = budget.affordable(ticket.capacity(), planned, estimate.loss, electrical);
-                for (var a : ElectricGridSolver.solve(available, requests).allocations()) amounts[a.id()] = a.granted();
+                for (var a : ElectricGridSolver.solve(available, requests).allocations())
+                    amounts[a.id()] = Math.min(amounts[a.id()], a.granted());
             }
         }
         long delivered = 0;

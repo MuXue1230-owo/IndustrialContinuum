@@ -61,14 +61,14 @@ public enum CorePorts implements PortApi {
             return valid() && (endpoint.isProducer() || endpoint.isStorage()) ? Math.max(0, endpoint.available()) : 0;
         }
         @Override public long insert(long joules, boolean simulate) {
-            if (joules <= 0) return 0;
-            long n = Math.min(joules, acceptable());
+            if (joules <= 0 || !valid() || endpoint.isProducer()) return 0;
+            long n = EnergyEndpoints.quoteInput(endpoint, joules);
             if (simulate || n <= 0) return n;
             return Math.clamp(endpoint.accept(n, this instanceof Shaft shaft ? shaft.incomingRpm : 0), 0, n);
         }
         @Override public long extract(long joules, boolean simulate) {
-            if (joules <= 0) return 0;
-            long n = Math.min(joules, available());
+            if (joules <= 0 || !valid() || !(endpoint.isProducer() || endpoint.isStorage())) return 0;
+            long n = EnergyEndpoints.quoteOutput(endpoint, joules);
             return simulate || n <= 0 ? n : Math.clamp(endpoint.extract(n), 0, n);
         }
     }

@@ -57,6 +57,19 @@ public final class EnergyEndpoints {
         return a == b || a instanceof PublicPort x && b instanceof PublicPort y && x.owner == y.owner && x.port == y.port;
     }
 
+    /** A port may take whole packets only. A quote for 1,000 J says nothing about a 15 J allocation. */
+    static long quoteInput(EnergyEndpoint endpoint, long joules) {
+        if (joules <= 0) return 0;
+        if (endpoint instanceof PublicPort view) return view.quoteInput(joules);
+        return Math.clamp(endpoint.demand(), 0, joules);
+    }
+
+    static long quoteOutput(EnergyEndpoint endpoint, long joules) {
+        if (joules <= 0) return 0;
+        if (endpoint instanceof PublicPort view) return view.quoteOutput(joules);
+        return Math.clamp(endpoint.available(), 0, joules);
+    }
+
     /** A fresh view for this solve. Never retain a block entity across chunk unloads. */
     private record PublicPort(BlockEntity owner, EnergyPort port) implements EnergyEndpoint {
         @Override public EnergyMedium medium() { return port.medium(); }
@@ -68,25 +81,26 @@ public final class EnergyEndpoints {
         @Override public boolean isStorage() {
             return port instanceof EnergyPort.Storage || port.available() > 0 && port.acceptable() > 0;
         }
-        @Override public long demand() {
-            if (owner.isRemoved()) return 0;
-            long room = port.acceptable();
+        @Override public long demand() { return quoteInput(Long.MAX_VALUE); }
+        @Override public long available() { return quoteOutput(Long.MAX_VALUE); }
+        private long quoteInput(long joules) {
+            if (joules <= 0 || owner.isRemoved()) return 0;
+            long room = Math.min(joules, port.acceptable());
             return room <= 0 ? 0 : Math.clamp(port.insert(room, true), 0, room);
         }
-        @Override public long available() {
-            if (owner.isRemoved()) return 0;
-            long offered = port.available();
+        private long quoteOutput(long joules) {
+            if (joules <= 0 || owner.isRemoved()) return 0;
+            long offered = Math.min(joules, port.available());
             return offered <= 0 ? 0 : Math.clamp(port.extract(offered, true), 0, offered);
         }
         @Override public long extract(long joules) {
-            return joules <= 0 || owner.isRemoved() ? 0 : Math.clamp(port.extract(joules, false), 0, joules);
+            long fits = quoteOutput(joules);
+            return fits == 0 || owner.isRemoved() ? 0 : Math.clamp(port.extract(fits, false), 0, fits);
         }
         @Override public long accept(long joules, double rpm) {
             if (owner.isRemoved()) return 0;
             if (port instanceof EnergyPort.Rotary shaft) shaft.onRotation(rpm);
-            long request = Math.min(joules, port.acceptable());
-            if (request <= 0) return 0;
-            long fits = Math.clamp(port.insert(request, true), 0, request);
+            long fits = quoteInput(joules);
             return fits == 0 || owner.isRemoved() ? 0 : Math.clamp(port.insert(fits, false), 0, fits);
         }
         @Override public double rpm() { return port instanceof EnergyPort.Rotary r ? finite(r.rpm()) : 0; }
@@ -134,8 +148,15 @@ public final class EnergyEndpoints {
                 rpm = LineNetworks.loadedRpm(rpm, source.ratedPower(), e.loadTorque(), source.maxTorque());
                 if (rpm <= 0) continue;
             }
-            long request = Math.min(have, e.demand());
+            long request = quoteInput(e, have);
             if (source instanceof PublicPort) {
+                if (e instanceof PublicPort && request > 0) {
+                    // A source might round down to a different packet size. Do not withdraw
+                    // an amount already known to be unacceptable on a direct connection.
+                    long offered = quoteOutput(source, request);
+                    if (offered != request && quoteInput(e, offered) != offered) continue;
+                    request = offered;
+                }
                 // Simulation is advisory. Never credit a neighbour for more than was actually taken.
                 long taken = source.extract(request);
                 long used = e.accept(taken, rpm);
