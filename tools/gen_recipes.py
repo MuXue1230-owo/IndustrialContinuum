@@ -62,6 +62,8 @@ for port, medium in (("item", "minecraft:chest"), ("fluid", "minecraft:bucket"),
     out_name = f"{port}_output_port"
     shapeless(in_name, ["machine_casing", medium, "minecraft:hopper"])
     shapeless(out_name, ["machine_casing", medium, "minecraft:dropper"])
+    if port in ("item", "fluid"):
+        shapeless(f"{port}_byproduct_port", [out_name, "minecraft:comparator"])
 
 # ---------- T1：铁 + 铜 ----------
 shaped("copper_coil", ["CCC", "CIC", "CCC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot"}, count=2)

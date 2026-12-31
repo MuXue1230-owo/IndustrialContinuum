@@ -1,4 +1,6 @@
 {
+  "block.mi.item_byproduct_port": "Solid Byproduct Port",
+  "block.mi.fluid_byproduct_port": "Fluid Byproduct Port",
   "mi.plan.title": "Engineering blueprint",
   "mi.plan.missing": "Parts still needed",
   "mi.plan.stale": "This plan changed or expired. Open the blueprint again.",

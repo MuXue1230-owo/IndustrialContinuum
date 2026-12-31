@@ -118,9 +118,37 @@ public final class T3GameTests {
                 "应得 6 块合成橡胶，状态 " + reason(be)));
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 650)
+    public static void fieldCokerSeparatesCokeFromFuel(GameTestHelper h) {
+        var ctrl = new BlockPos(4, 2, 1);
+        var be = build(h, "chemical_reactor", ctrl, F, new int[0]);
+        var crude = fluidIn(h, ctrl, -1, 0, 0);
+        var water = fluidIn(h, ctrl, 1, 0, 0);
+        var fuel = fluidOut(h, ctrl, -1, 1, 1);
+        var coke = place(h, at(h, ctrl, F, 1, 1, 1), MiLogistics.ITEM_BYPRODUCT_PORT.get(), ItemPortBlockEntity.class);
+        power(h, ctrl, MiPower.MV_ENERGY_PORT.get(), 0, 0, 2, 0, 0, 3);
+        put(h, at(h, ctrl, F, 0, 0, 1), MiBlocks.AGITATOR.get().defaultBlockState());
+        put(h, at(h, ctrl, F, 0, 1, 1), MiBlocks.HEATING_JACKET.get().defaultBlockState());
+        form(h, be, "焦化釜");
+        crude.tank().fill(new TemperedFluid(MiFluids.CRUDE_OIL.get(), 1000, Temperature.AMBIENT), false);
+        water.tank().fill(new TemperedFluid(net.minecraft.world.level.material.Fluids.WATER, 100, Temperature.AMBIENT), false);
+        h.succeedWhen(() -> check(h, fuel.tank().amount() == 300 && fuel.tank().fluid() == MiFluids.FUEL_OIL.get()
+                && crude.tank().isEmpty() && water.tank().isEmpty() && coke.count(s -> s.is(MiItems.COKE_DUST.get())) == 1,
+                "Fuel and coke must be separated " + reason(be)));
+    }
+
     /** 抽油机多接一个流体出料口：原油之外收到约 40% 的伴生天然气。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void oilPumpCollectsAssociatedGas(GameTestHelper h) {
+        pumpGas(h, false);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void dedicatedGasOutletNeverFillsWithCrude(GameTestHelper h) {
+        pumpGas(h, true);
+    }
+
+    private static void pumpGas(GameTestHelper h, boolean separate) {
         BlockPos ctrl = new BlockPos(4, 2, 2);
         var level = h.getLevel();
         var chunk = new net.minecraft.world.level.ChunkPos(h.absolutePos(ctrl));
@@ -128,10 +156,14 @@ public final class T3GameTests {
         io.github.muxue1230.mi.machines.world.OilReservoirs.setExtracted(level, chunk, 0);
         ControllerBlockEntity be = build(h, "oil_pump", ctrl, F, new int[0]);
         FluidPortBlockEntity a = fluidOut(h, ctrl, -1, 0, 0);
-        FluidPortBlockEntity b = fluidOut(h, ctrl, 0, 0, 2);
+        FluidPortBlockEntity b = separate
+                ? place(h, at(h, ctrl, F, 0, 0, 2), MiLogistics.FLUID_BYPRODUCT_PORT.get(), FluidPortBlockEntity.class)
+                : fluidOut(h, ctrl, 0, 0, 2);
         power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 1, 0, 0, 1, 0, -1);
         form(h, be, "抽油机");
         h.runAfterDelay(120, () -> {
+            if (separate) check(h, a.tank().fluid() == MiFluids.CRUDE_OIL.get()
+                    && b.tank().fluid() == MiFluids.NATURAL_GAS.get(), "Wrong gas outlet");
             long crude = 0, gas = 0;
             for (FluidPortBlockEntity p : new FluidPortBlockEntity[]{a, b}) {
                 if (p.tank().isEmpty()) continue;

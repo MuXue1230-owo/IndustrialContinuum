@@ -238,6 +238,7 @@ CONTROLLERS["grid_forming_inverter_controller"] = (40, 200, 160)
 CONTROLLERS["dcdc_converter_controller"] = (230, 200, 70)
 CONTROLLERS["hvdc_converter_station_controller"] = (60, 120, 230)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
+         "item_byproduct_port": (169, 195, 50), "fluid_byproduct_port": (171, 88, 204),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
          "creative_motor": (200, 60, 220), "creative_generator": (240, 80, 200),

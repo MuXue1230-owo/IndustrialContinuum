@@ -1243,6 +1243,8 @@ def apply(assets, controllers, ores):
 
     ports = {
         "item_input_port": (ITEM_C, False, port_item, "hatch"), "item_output_port": (ITEM_C, True, port_item, "hatch"),
+        "item_byproduct_port": ((169, 195, 50), True, port_item, "hatch"),
+        "fluid_byproduct_port": ((171, 88, 204), True, port_fluid, "flange"),
         "fluid_input_port": (FLUID_C, False, port_fluid, "flange"), "fluid_output_port": (FLUID_C, True, port_fluid, "flange"),
         "lv_energy_port": (LV_C, False, port_energy, "term"), "lv_energy_output_port": (LV_C, True, port_energy, "term"),
         "mv_energy_port": (MV_C, False, port_energy, "term"), "mv_energy_output_port": (MV_C, True, port_energy, "term"),

@@ -74,8 +74,8 @@ public final class OilPumpLogic implements StructureLogic {
         long gas = (long) gasCarry;
         if (gas > 0) {
             TemperedFluid g = new TemperedFluid(MiFluids.NATURAL_GAS.get(), gas, Temperature.AMBIENT);
-            if (PortSet.fluidsFit(ports.fluidOut, List.of(g))) {
-                PortSet.insertFluid(ports.fluidOut, g);
+            if (PortSet.fluidsFit(ports.fluidTargets(true), List.of(g))) {
+                PortSet.insertFluid(ports.fluidTargets(true), g);
                 gasProduced += gas;
             }
             gasCarry -= gas;
@@ -95,11 +95,13 @@ public final class OilPumpLogic implements StructureLogic {
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putLong("pumped", pumped);
         tag.putLong("gas_produced", gasProduced);
+        tag.putDouble("gas_carry", gasCarry);
     }
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         pumped = tag.getLong("pumped");
         gasProduced = tag.getLong("gas_produced");
+        gasCarry = tag.getDouble("gas_carry");
     }
 }

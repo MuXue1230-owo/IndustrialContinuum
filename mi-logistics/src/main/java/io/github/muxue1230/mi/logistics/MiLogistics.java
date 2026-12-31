@@ -33,12 +33,15 @@ public final class MiLogistics {
     public static final RegistryRef<PortBlock> FLUID_INPUT_PORT = port("fluid_input_port", PortType.FLUID, PortRole.INPUT, FluidPortBlockEntity::new);
     public static final RegistryRef<PortBlock> FLUID_OUTPUT_PORT = port("fluid_output_port", PortType.FLUID, PortRole.OUTPUT, FluidPortBlockEntity::new);
 
+    public static final RegistryRef<PortBlock> ITEM_BYPRODUCT_PORT = port("item_byproduct_port", PortType.ITEM, PortRole.BYPRODUCT, ItemPortBlockEntity::new);
+    public static final RegistryRef<PortBlock> FLUID_BYPRODUCT_PORT = port("fluid_byproduct_port", PortType.FLUID, PortRole.BYPRODUCT, FluidPortBlockEntity::new);
+
     public static final RegistryRef<BlockEntityType<ItemPortBlockEntity>> ITEM_PORT_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("item_port", () -> MiPlatform.get().createBlockEntityType(
-                    ItemPortBlockEntity::new, ITEM_INPUT_PORT.get(), ITEM_OUTPUT_PORT.get()));
+                    ItemPortBlockEntity::new, ITEM_INPUT_PORT.get(), ITEM_OUTPUT_PORT.get(), ITEM_BYPRODUCT_PORT.get()));
     public static final RegistryRef<BlockEntityType<FluidPortBlockEntity>> FLUID_PORT_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("fluid_port", () -> MiPlatform.get().createBlockEntityType(
-                    FluidPortBlockEntity::new, FLUID_INPUT_PORT.get(), FLUID_OUTPUT_PORT.get()));
+                    FluidPortBlockEntity::new, FLUID_INPUT_PORT.get(), FLUID_OUTPUT_PORT.get(), FLUID_BYPRODUCT_PORT.get()));
 
     /**
      * 流体管道：铜管（≤ 250 °C、16 bar，500 mB/s）、钢管（≤ 600 °C、64 bar，1000 mB/s）、

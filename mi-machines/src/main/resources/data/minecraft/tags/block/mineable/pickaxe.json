@@ -97,6 +97,8 @@
     "mi:steam_hammer_controller",
     "mi:item_input_port",
     "mi:item_output_port",
+    "mi:item_byproduct_port",
+    "mi:fluid_byproduct_port",
     "mi:fluid_input_port",
     "mi:fluid_output_port",
     "mi:lv_energy_port",

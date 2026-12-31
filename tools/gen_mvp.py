@@ -543,6 +543,14 @@ recipe("chemical_reactor", "cutting_fluid", [], [("mi:heavy_oil", 100), ("minecr
 # 石化装置的聚合段（乙烯 + 催化剂，在厂内完成）
 recipe("polymerization", "polyethylene", [("mi:polymerization_catalyst", 1)], [("mi:ethylene", 1000)],
        [("mi:polyethylene", 8), ("mi:polymerization_catalyst", 1, 0.9, True)], duration=400, conditions={})
+# 小规模油田自用。水洗脱盐后热裂化，省去分馏塔但放弃轻油、重油和化工原料。
+recipe("chemical_reactor", "field_coking", [], [("mi:crude_oil", 1000), ("minecraft:water", 100)],
+       [("mi:coke_dust", 1, 1, True)], [("mi:fuel_oil", 300, 120)],
+       duration=300, energy=("electric", 24000), conditions={"capabilities": {**HEAT, "mi:stirring": 1}})
+recipe("chemical_reactor", "electrode_paste", [("mi:coke_dust", 4)], [("minecraft:water", 100)],
+       [("mi:carbon_electrode", 1)], duration=400, energy=("electric", 12000),
+       conditions={"capabilities": {**HEAT, "mi:stirring": 1}})
+
 # 塑料热解：聚乙烯在无氧加热下裂成石脑油和燃料气（废塑料回收）
 recipe("chemical_reactor", "plastic_pyrolysis", [("mi:polyethylene", 4)], [], [],
        [("mi:naphtha", 400, 200), ("mi:fuel_gas", 300, 200, True)], duration=300, energy=("electric", 12000),

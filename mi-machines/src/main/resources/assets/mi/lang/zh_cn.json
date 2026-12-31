@@ -1,4 +1,6 @@
 {
+  "block.mi.item_byproduct_port": "物品副产物出口",
+  "block.mi.fluid_byproduct_port": "流体副产物出口",
   "mi.plan.title": "工程蓝图",
   "mi.plan.missing": "尚需建材",
   "mi.plan.stale": "施工方案已更改或过期，请重新打开蓝图。",

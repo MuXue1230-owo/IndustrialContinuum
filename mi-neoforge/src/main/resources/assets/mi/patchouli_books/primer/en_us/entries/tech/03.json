@@ -10,7 +10,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "dropping to 10%% flow after 90%% depletion without ever running dry.$(li)$(l)Basic Petrochemical Plant$() (modular, 3×3×3 head + distillation trays):$(li2)At ≥ 350 °C, 1,000 mB crude oil splits every 10 s into 300 naphtha, 250 diesel, 200 fuel oil, 150 heavy oil and 100 refinery gas (fewer than 5 trays yields only light mix + heavy oil). Two oil pumps feed one tower."
+      "text": "dropping to 10%% flow after 90%% depletion without ever running dry.$(li)$(l)Separate the outlets.$() Craft an item or fluid output with a comparator to make its byproduct port. Pipe crude from the ordinary outlet and run a second line from the fluid byproduct port to the reduction furnace. An existing plant with no dedicated port continues to share the ordinary outlets."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Field coking.$() Fit a chemical reactor with a heating jacket and an agitator. Feed 1,000 mB of crude and 100 mB of water through separate inlets. After 15 s at 24 kW the main outlet delivers 300 mB of fuel oil for the turbine and the item byproduct port delivers one coke dust. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A second reactor with the same modules turns four dust and 100 mB of water into one carbon electrode in 20 s at 12 kW. This compact line suits a remote mine. Use the tower for a wider range of fractions.$(li)$(l)Basic Petrochemical Plant$() (modular, 3×3×3 head + distillation trays):"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li2)At ≥ 350 °C, 1,000 mB crude oil splits every 10 s into 300 naphtha, 250 diesel, 200 fuel oil, 150 heavy oil and 100 refinery gas (fewer than 5 trays yields only light mix + heavy oil). Two oil pumps feed one tower."
     },
     {
       "type": "patchouli:text",
