@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.control.ControlPoint;
 import io.github.muxue1230.mi.core.gui.GuiDevice;
 import io.github.muxue1230.mi.core.gui.GuiWriter;
@@ -20,7 +22,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -37,9 +38,14 @@ import java.util.Locale;
  * 各装一台 PMU，PLC 把两台的 PHASE 相减就是两边的相角差，可以远程判断能否合闸、给构网型逆变站移相。
  * PLC 可读 PHASE（0.1°，−1800–1800，主读数）、FREQ（Hz）、VOLT（%）、MEASURING。
  */
-public class PmuBlock extends Block implements EntityBlock {
+public class PmuBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(0, 0, 0, 16, 3, 16), box(1, 3, 1, 15, 13, 15), box(0, 13, 0, 16, 14, 16),
+            box(1, 14, 6, 5, 15, 10), box(2, 15, 7, 4, 16, 9), box(6, 14, 6, 10, 15, 10),
+            box(7, 15, 7, 9, 16, 9), box(11, 14, 6, 15, 15, 10), box(12, 15, 7, 14, 16, 9));
+
     public PmuBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
     }
 
     @Override

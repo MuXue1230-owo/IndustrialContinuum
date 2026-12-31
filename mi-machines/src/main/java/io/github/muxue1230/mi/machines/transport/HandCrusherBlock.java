@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.transport;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.machines.logic.ProductionLot;
 import io.github.muxue1230.mi.machines.logic.ProductionQuality;
@@ -35,12 +37,17 @@ import org.jetbrains.annotations.Nullable;
  * 摇够配方的次数（duration 字段）破碎一个，产物从顶上弹出。比颚式破碎机产出少，摇柄也消耗饥饿值。
  * 配方：process = mi:hand_crusher。
  */
-public class HandCrusherBlock extends Block implements EntityBlock {
+public class HandCrusherBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(1, 0, 1, 15, 10, 15), box(3, 10, 3, 13, 14, 13), box(15, 4.5, 6.5, 15.6, 7.5, 9.5),
+            // Only the crank hub occupies this block.
+            box(15.4, 5, 7, 16, 7, 9));
+
     public static final ResourceLocation PROCESS = MiConstants.id("hand_crusher");
     public static final int CAPACITY = 16;
 
     public HandCrusherBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
     }
 
     @Override

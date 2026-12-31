@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.api.unit.Temperature;
@@ -35,7 +37,13 @@ import org.jetbrains.annotations.Nullable;
  * 海水泵会长海生物附着：抽水时附着慢慢变厚，满 {@link #FOULING_MAX} 刻（约三个游戏日连续运转）时流量降到一半。
  * 拿刷子右键清理（算检修）。手持海晶取水格栅右键装一块格栅，之后不再附着（自动的解法），拆泵时格栅掉出来。
  */
-public class WaterPumpBlock extends Block implements EntityBlock {
+public class WaterPumpBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(1, 0, 1, 15, 2, 15), box(3, 2, 2, 13, 11, 11), box(6, 4, 0, 10, 8, 2),
+            box(6, 11, 4.5, 10, 16, 8.5), box(5, 4, 13.5, 11, 10, 16),
+            box(6.5, 2, 13.5, 9.5, 4, 15.5), box(7, 6, 10.5, 9, 8, 14),
+            box(5.5, 4.5, 11.6, 10.5, 9.5, 12.8));
+
     public static final long RATED_POWER = 4_000;
     public static final long JOULES_PER_MB = 4;
     public static final long MB_PER_TICK = RATED_POWER / 20 / JOULES_PER_MB;
@@ -50,7 +58,7 @@ public class WaterPumpBlock extends Block implements EntityBlock {
     }
 
     public WaterPumpBlock(Properties properties, boolean seawater) {
-        super(properties);
+        super(properties, BODY);
         this.seawater = seawater;
         registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
     }

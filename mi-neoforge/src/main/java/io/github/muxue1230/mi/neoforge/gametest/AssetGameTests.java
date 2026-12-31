@@ -144,7 +144,7 @@ public final class AssetGameTests {
         return AssetGameTests.class.getClassLoader().getResource("assets/mi/" + dir + "/" + rl.getPath() + ext);
     }
 
-    private static JsonObject json(String path) {
+    static JsonObject json(String path) {
         try (InputStream in = AssetGameTests.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) return null;
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();

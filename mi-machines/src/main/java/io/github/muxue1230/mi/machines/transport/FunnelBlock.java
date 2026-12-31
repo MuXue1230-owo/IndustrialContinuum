@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.transport;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.machines.MiTransport;
 import io.github.muxue1230.mi.machines.control.DataLabels;
 import io.github.muxue1230.mi.platform.MiPlatform;
@@ -17,7 +19,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -29,9 +30,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
@@ -44,27 +43,15 @@ import java.util.function.Predicate;
  * </ul>
  * 传送带朝着漏斗走时只进不出。手持物品右键设过滤，潜行空手右键清除；红石信号让它停止往外送。
  */
-public class FunnelBlock extends Block implements EntityBlock {
+public class FunnelBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.facing(
+            box(1, 1, 0, 15, 15, 3), box(3, 3, 3, 13, 13, 7), box(2, 2, 7, 14, 14, 9));
+
     public static final int PERIOD = 8;
     public static final int MAX_MOVE = 16;
-    private static final VoxelShape[] SHAPES = new VoxelShape[6];
-
-    static {
-        for (Direction d : Direction.values()) {
-            // FACING 指向背后的容器：贴着那一面的 3 像素底板 + 6 像素喇叭口
-            SHAPES[d.ordinal()] = switch (d) {
-                case NORTH -> box(1, 1, 0, 15, 15, 9);
-                case SOUTH -> box(1, 1, 7, 15, 15, 16);
-                case WEST -> box(0, 1, 1, 9, 15, 15);
-                case EAST -> box(7, 1, 1, 16, 15, 15);
-                case DOWN -> box(1, 0, 1, 15, 9, 15);
-                case UP -> box(1, 7, 1, 15, 16, 15);
-            };
-        }
-    }
 
     public FunnelBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.FACING, Direction.NORTH));
     }
 
@@ -77,11 +64,6 @@ public class FunnelBlock extends Block implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(BlockStateProperties.FACING, ctx.getClickedFace().getOpposite());
-    }
-
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPES[state.getValue(BlockStateProperties.FACING).ordinal()];
     }
 
     @Override

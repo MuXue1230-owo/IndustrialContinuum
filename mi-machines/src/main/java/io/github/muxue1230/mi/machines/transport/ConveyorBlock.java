@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.transport;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.machines.MiTransport;
 import io.github.muxue1230.mi.machines.control.DataLabels;
 import io.github.muxue1230.mi.platform.MiPlatform;
@@ -18,7 +20,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -30,8 +31,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -42,10 +41,15 @@ import java.util.List;
  * 分拣器（{@link #sorter}）多一格过滤：和过滤物品相同的走左手边，其余直行。
  * 三档速度：普通 8 tick 一格（2.5 格/秒）、快速 4 tick（5 格/秒）、极速 2 tick（10 格/秒），见 {@link #ticksPerBlock()}。
  */
-public class ConveyorBlock extends Block implements EntityBlock {
+public class ConveyorBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BELT = BlockProfile.facing(
+            box(2, 1, 0, 14, 4, 16), box(0, 0, 0, 2, 6, 16), box(14, 0, 0, 16, 6, 16));
+    private static final BlockProfile SORTER = BlockProfile.facing(
+            box(2, 1, 0, 14, 4, 16), box(0, 0, 0, 2, 6, 16), box(14, 0, 0, 16, 6, 16),
+            box(2, 6, 6, 14, 11, 10), box(2, 4, 7, 3, 6, 9), box(13, 4, 7, 14, 6, 9));
+
     public static final int TICKS_PER_BLOCK = 8;
     public static final int MAX_STACK = 16;
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
 
     private final boolean sorter;
     private final int ticksPerBlock;
@@ -56,7 +60,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
 
     /** @param ticksPerBlock 走一格要几 tick（普通 8、快速 4、极速 2） */
     public ConveyorBlock(Properties properties, boolean sorter, int ticksPerBlock) {
-        super(properties);
+        super(properties, sorter ? SORTER : BELT);
         this.sorter = sorter;
         this.ticksPerBlock = Math.max(1, ticksPerBlock);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
@@ -84,11 +88,6 @@ public class ConveyorBlock extends Block implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, ctx.getHorizontalDirection());
-    }
-
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return sorter ? super.getShape(state, level, pos, ctx) : SHAPE;
     }
 
     @Override

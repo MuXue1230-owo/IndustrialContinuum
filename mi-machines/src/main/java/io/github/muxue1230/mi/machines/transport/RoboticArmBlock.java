@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.transport;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.energy.EnergyBuffer;
@@ -41,13 +43,18 @@ import java.util.function.Predicate;
  * （往箱子里放要经过漏斗）。
  * 每 10 tick 动作一次，每次 500 J（约 1 kW）。手持物品右键设过滤，潜行空手右键清除；红石信号让它暂停。
  */
-public class RoboticArmBlock extends Block implements EntityBlock {
+public class RoboticArmBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.facing(
+            box(3, 0, 3, 13, 3, 13), box(5, 3, 5, 11, 6, 11),
+            // Parked tool position keeps the hitbox stable while picking up an item.
+            box(7, 6, 7, 9, 14, 9), box(7, 12, 1, 9, 14, 7), box(6, 10, 0, 10, 12, 2));
+
     public static final int PERIOD = 10;
     public static final long JOULES_PER_MOVE = 500;
     public static final int MAX_MOVE = 16;
 
     public RoboticArmBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
     }
 

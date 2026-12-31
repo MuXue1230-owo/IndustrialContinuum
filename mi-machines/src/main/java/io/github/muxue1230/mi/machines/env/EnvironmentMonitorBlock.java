@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.env;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.control.ControlPoint;
 import io.github.muxue1230.mi.machines.control.DataLabels;
 import io.github.muxue1230.mi.machines.control.DataNetwork;
@@ -14,7 +16,6 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,9 +26,14 @@ import org.jetbrains.annotations.Nullable;
  * 环境监测仪（主规格 8.9）：读所在区块的大气、水体、土壤污染。右键看读数；贴着数据线缆、用命名牌起名后，
  * PLC 和网络监视器可以读字段 AIR、WATER、SOIL（污染点）、LEVEL（三项里最重的等级 0–3）、WIND（风向 0 北 1 东 2 南 3 西）。
  */
-public class EnvironmentMonitorBlock extends Block implements EntityBlock {
+public class EnvironmentMonitorBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(0, 0, 0, 16, 3, 16), box(1, 3, 1, 15, 10, 15), box(0, 14, 0, 16, 16, 16),
+            box(1, 10, 1, 15, 11, 15), box(3, 11, 3, 13, 12, 13), box(1, 12, 1, 15, 13, 15),
+            box(3, 13, 3, 13, 14, 13));
+
     public EnvironmentMonitorBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
     }
 
     @Override

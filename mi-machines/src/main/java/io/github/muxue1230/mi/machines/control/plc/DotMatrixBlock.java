@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.control.plc;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -30,12 +32,20 @@ import java.util.function.Consumer;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 /** A passive panel. No inventory, retained state, program or software renderer lives here. */
-public final class DotMatrixBlock extends Block implements EntityBlock {
+public final class DotMatrixBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.facing(
+            box(2, 0, 3, 14, 1, 13), box(5, 1, 5, 11, 3, 11), box(0, 3, 1, 16, 15, 5),
+            box(1, 4, 5, 15, 14, 11), box(3, 5, 11, 13, 13, 14), box(6, 7, 14, 10, 11, 16),
+            box(0.5, 4.5, 0.5, 15.5, 13.5, 1), box(1, 5, 0.25, 15, 13, 0.5),
+            box(1, 3.5, 0.5, 2.5, 4.25, 1), box(3.25, 3.5, 0.5, 4, 4.25, 1),
+            box(4.5, 3.5, 0.5, 5.25, 4.25, 1), box(10, 3.5, 0.875, 11, 4, 1),
+            box(11.5, 3.5, 0.875, 12.5, 4, 1), box(13, 3.5, 0.875, 14, 4, 1));
+
     static final int PERIOD = 4;
     public static Consumer<Panel> open = panel -> {};
 
     public DotMatrixBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH));
     }
 

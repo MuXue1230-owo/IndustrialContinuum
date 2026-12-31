@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.logistics.pipe;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.port.FluidEndpoint;
 import io.github.muxue1230.mi.logistics.MiLogistics;
@@ -35,13 +37,17 @@ import java.util.Locale;
  * 额定流量 1000 mB/s × 开度；手持扳手右键切换开度 100% → 75% → 50% → 25% → 0%；有红石信号时关闭。
  * 开度以后由 PLC 写入。
  */
-public class ValveBlock extends Block implements EntityBlock {
+public class ValveBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.facing(
+            box(5, 5, 0, 11, 11, 16), box(4, 4, 4, 12, 12, 12), box(7, 12, 7, 9, 14, 9),
+            box(3, 14, 3, 13, 15, 13));
+
     public static final int[] OPENINGS = {100, 75, 50, 25, 0};
     public static final long RATED_MB_PER_SECOND = 1000;
     public static final long BUFFER = 250;
 
     public ValveBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.FACING, Direction.NORTH));
     }
 

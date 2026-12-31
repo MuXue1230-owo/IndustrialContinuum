@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.control;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.MiApi;
 import io.github.muxue1230.mi.api.control.DataLabeled;
 import io.github.muxue1230.mi.api.machine.DataPointProvider;
@@ -44,7 +46,10 @@ import java.util.Map;
  * 传感器（主规格 5.4：MVP 的 5 种 + 流量、转速、物品计数、结构状态）：贴在设施控制器、端口、储罐、容器、电缆上，读正对着的那一格。
  * 读数是一个数字，供基础控制器的规则表使用；右键查看当前读数。
  */
-public class SensorBlock extends Block implements EntityBlock {
+public class SensorBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.facing(
+            box(2, 2, 0, 14, 14, 2), box(4, 4, 2, 12, 12, 8), box(7, 12, 4, 9, 15, 6));
+
     public enum Kind {
         /** 温度 °C：设施的炉温 / 槽温，或流体口里流体的温度。量程到 600 °C，再高读数停在 600（规格 4.4：高温要换高量程传感器）。 */
         TEMPERATURE("temperature"),
@@ -88,7 +93,7 @@ public class SensorBlock extends Block implements EntityBlock {
     private final Kind kind;
 
     public SensorBlock(Properties properties, Kind kind) {
-        super(properties);
+        super(properties, BODY);
         this.kind = kind;
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.FACING, Direction.NORTH));
     }

@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.core.gui.GuiDevices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -12,7 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -21,8 +22,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public abstract class ServiceBlock extends Block {
-    protected ServiceBlock(Properties properties) { super(properties); }
+public abstract class ServiceBlock extends ProfiledBlock {
+    protected ServiceBlock(Properties properties) { this(properties, BlockProfile.FULL); }
+
+    protected ServiceBlock(Properties properties, BlockProfile profile) { super(properties, profile); }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {

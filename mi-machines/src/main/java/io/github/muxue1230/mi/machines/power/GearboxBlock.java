@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.machines.MiPower;
@@ -35,6 +36,12 @@ import java.util.Locale;
  * 按变速比改变转速，功率守恒、效率 97%。手持扳手右键切换变速比 ×2 → ×4 → ×1/2 → ×1/4。
  */
 public class GearboxBlock extends ServiceBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.facing(
+            box(2, 2, 2, 14, 14, 14), box(1, 0, 1, 15, 2, 15), box(5, 5, 1.2, 11, 11, 2),
+            box(5, 5, 14, 11, 11, 14.8), box(6, 6, 14.6, 10, 10, 16),
+            box(4.8, 4.8, 15, 11.2, 11.2, 15.8), box(6, 6, 0, 10, 10, 1.4),
+            box(4.8, 4.8, 0.2, 11.2, 11.2, 1));
+
     public static final double[] RATIOS = {2, 4, 0.5, 0.25};
     public static final double EFFICIENCY = 0.97;
     public static final long CAPACITY = 20_000;
@@ -42,7 +49,7 @@ public class GearboxBlock extends ServiceBlock implements EntityBlock {
     public static final double MAX_OUTPUT_TORQUE = 2_000;
 
     public GearboxBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.FACING, Direction.NORTH));
     }
 

@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
@@ -37,14 +39,26 @@ import org.jetbrains.annotations.Nullable;
  * 从正面送进高压气体管道或流体进料口。只收气体，液体进不来。
  * 能耗按等温压缩：每 mB 约 100 J × ln(出口压力 / 进口压力)，额定 100 kW。
  */
-public class GasCompressorBlock extends Block implements EntityBlock {
+public class GasCompressorBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.facing(
+            box(1, 0, 2, 15, 2, 14), box(3, 2, 4, 13, 8.5, 12), box(5, 3, 12, 11, 8, 12.6),
+            box(4.5, 11, 4.5, 11.5, 15, 11.5), box(5, 15, 5, 11, 16, 11),
+            box(7, 12, 0, 9, 14, 4.5), box(7, 12, 11.5, 9, 14, 16),
+            box(6.5, 11.6, 0, 9.5, 14.4, 0.6), box(5, 8.5, 5, 6, 11, 6),
+            box(10, 8.5, 5, 11, 11, 6), box(5, 8.5, 10, 6, 11, 11), box(10, 8.5, 10, 11, 11, 11),
+            // Crankshaft, guides and the two counterweights.
+            box(1.5, 4.7, 7.2, 14.6, 6.3, 8.8), box(6.5, 8.5, 6.5, 9.5, 9.5, 9.5),
+            box(7.5, 9.5, 7.5, 8.5, 11, 8.5),
+            BlockProfile.disk(Direction.Axis.X, 1.4, 2.8, 5.5, 8, 3),
+            BlockProfile.disk(Direction.Axis.X, 13.2, 14.6, 5.5, 8, 3));
+
     public static final long RATED_POWER = 100_000;
     public static final long BUFFER_MB = 4_000;
     public static final int DEFAULT_BAR = 150;
     public static final int MAX_BAR = 250;
 
     public GasCompressorBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
                 .setValue(BlockStateProperties.POWERED, false));
     }

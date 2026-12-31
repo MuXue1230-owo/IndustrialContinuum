@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
@@ -103,7 +105,11 @@ public final class MiControl {
                     io.github.muxue1230.mi.machines.port.MaintenancePortBlockEntity::new, MAINTENANCE_PORT.get()));
 
     /** 过压保护器：贴在能源口旁，接错电压等级时端口拒收而不是损毁。 */
-    public static final RegistryRef<Block> OVERVOLTAGE_PROTECTOR = register("overvoltage_protector", () -> new Block(props()));
+    public static final RegistryRef<Block> OVERVOLTAGE_PROTECTOR = register("overvoltage_protector",
+            () -> new ProfiledBlock(props(), BlockProfile.fixed(
+                    Block.box(3, 0, 3, 13, 3, 13), Block.box(6, 3, 6, 10, 15, 10),
+                    Block.box(4.5, 5, 4.5, 11.5, 6, 11.5), Block.box(4.5, 8, 4.5, 11.5, 9, 11.5),
+                    Block.box(4.5, 11, 4.5, 11.5, 12, 11.5), Block.box(5, 15, 5, 11, 16, 11))));
 
     public static final RegistryRef<FactoryBuilderBlock> FACTORY_BUILDER = register("factory_builder",
             () -> new FactoryBuilderBlock(props()));

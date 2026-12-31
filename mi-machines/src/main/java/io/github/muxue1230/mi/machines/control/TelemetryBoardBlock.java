@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.control;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.control.DataLabeled;
 import io.github.muxue1230.mi.core.gui.GuiDevice;
 import io.github.muxue1230.mi.core.gui.GuiWriter;
@@ -40,12 +42,15 @@ import java.util.Locale;
  * 配置每行一个信号：{@code 设备.字段 [> 上限] [< 下限]}，例如 {@code 高炉1.temperature > 1500}；
  * 另可写 {@code SAMPLE 5s} 设采样间隔（默认 1 秒；单位 t / ms / s / min）。有报警时看板输出 15 级红石。
  */
-public class TelemetryBoardBlock extends Block implements EntityBlock {
+public class TelemetryBoardBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.facing(
+            box(1, 1, 11, 15, 15, 14), box(3, 3, 14, 13, 13, 16));
+
     public static final int MAX_SIGNALS = 6;
     public static final int HISTORY = 60;
 
     public TelemetryBoardBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
     }
 

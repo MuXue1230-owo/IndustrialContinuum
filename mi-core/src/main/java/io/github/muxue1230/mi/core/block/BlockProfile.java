@@ -1,6 +1,7 @@
 package io.github.muxue1230.mi.core.block;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
@@ -18,20 +19,38 @@ public interface BlockProfile {
     VoxelShape shape(BlockState state);
 
     static VoxelShape union(VoxelShape first, VoxelShape... pieces) {
+        if (pieces.length == 0) return first;
         VoxelShape result = first;
         for (var part : pieces) result = Shapes.joinUnoptimized(result, part, BooleanOp.OR);
         return result.optimize();
     }
 
-    static BlockProfile fixed(VoxelShape body) {
+    static BlockProfile fixed(VoxelShape first, VoxelShape... pieces) {
+        var body = union(first, pieces);
         return state -> body;
     }
 
     /** FACING and HORIZONTAL_FACING models are authored pointing north. */
-    static BlockProfile facing(VoxelShape north) {
-        var shapes = directions(north);
+    static BlockProfile facing(VoxelShape north, VoxelShape... pieces) {
+        var shapes = directions(union(north, pieces));
         return state -> shapes[state.getValue(state.hasProperty(BlockStateProperties.FACING)
                 ? BlockStateProperties.FACING : BlockStateProperties.HORIZONTAL_FACING).ordinal()];
+    }
+
+    /** Stepped rotational envelope. The two centre coordinates follow the remaining axes in XYZ order. */
+    static VoxelShape disk(Direction.Axis axis, double start, double end, double u, double v, double radius) {
+        var result = Shapes.empty();
+        for (int i = 0; i < 4; i++) {
+            double a = radius * Math.cos(i * Math.PI / 8);
+            double b = radius * Math.cos((3 - i) * Math.PI / 8);
+            var strip = switch (axis) {
+                case X -> Block.box(start, u - a, v - b, end, u + a, v + b);
+                case Y -> Block.box(u - a, start, v - b, u + a, end, v + b);
+                case Z -> Block.box(u - a, v - b, start, u + a, v + b, end);
+            };
+            result = Shapes.joinUnoptimized(result, strip, BooleanOp.OR);
+        }
+        return result.optimize();
     }
 
     /** Exact axis mapping for vertical models rotated with blockstate x=90 and then y=90. */

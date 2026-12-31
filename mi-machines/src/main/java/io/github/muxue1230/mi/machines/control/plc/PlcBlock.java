@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.control.plc;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.plc.PlcExpansionCard;
 import io.github.muxue1230.mi.api.plc.PlcExpansionItem;
 import io.github.muxue1230.mi.plc.runtime.RetainChip;
@@ -85,7 +87,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /** PLC and central controller. Only a validated binary can enter a hardware scan. */
-public class PlcBlock extends Block implements EntityBlock {
+public class PlcBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(1, 0, 1, 15, 15, 15), box(0, 15, 0, 16, 16, 16));
+
     /** 工厂中控（T6）：指令上限 1024、调用预算 4 倍，带订单簿。 */
     private final boolean central;
 
@@ -94,7 +99,7 @@ public class PlcBlock extends Block implements EntityBlock {
     }
 
     public PlcBlock(Properties properties, boolean central) {
-        super(properties);
+        super(properties, BODY);
         this.central = central;
     }
 

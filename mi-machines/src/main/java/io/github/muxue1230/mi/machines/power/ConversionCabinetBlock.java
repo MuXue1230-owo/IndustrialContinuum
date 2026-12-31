@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.energy.CurrentType;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
@@ -39,7 +41,15 @@ import java.util.Locale;
  * </ul>
  * MV 及以上用多方块变换站（{@link io.github.muxue1230.mi.machines.logic.PowerConversionLogic}）。
  */
-public class ConversionCabinetBlock extends Block implements EntityBlock {
+public class ConversionCabinetBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile GENERATOR = BlockProfile.facing(
+            box(1, 0, 2, 15, 2, 14), box(4, 2, 4, 12, 3, 12), box(3, 3, 2, 13, 13, 12),
+            box(4, 2.2, 1.5, 12, 13.8, 12.5), box(5, 13, 4, 11, 15.5, 9),
+            box(6.5, 6.5, 12, 9.5, 9.5, 13), box(7, 3, 12, 9, 4, 14.5),
+            box(7, 12, 12, 9, 13, 14.5), box(3, 7, 12, 4, 9, 14.5), box(12, 7, 12, 13, 9, 14.5),
+            box(7, 7, 12.6, 9, 9, 16), box(5.6, 5.6, 15.2, 10.4, 10.4, 16),
+            BlockProfile.disk(Direction.Axis.Z, 13.3, 14.1, 8, 8, 3.6));
+
     public enum Kind {
         RECTIFIER(EnergyMedium.ELECTRIC, CurrentType.AC, CurrentType.DC, VoltageTier.LV.lineCapacity(), 0.96),
         INVERTER(EnergyMedium.ELECTRIC, CurrentType.DC, CurrentType.AC, VoltageTier.LV.lineCapacity(), 0.96),
@@ -62,7 +72,7 @@ public class ConversionCabinetBlock extends Block implements EntityBlock {
     private final Kind kind;
 
     public ConversionCabinetBlock(Properties properties, Kind kind) {
-        super(properties);
+        super(properties, kind == Kind.DC_GENERATOR ? GENERATOR : BlockProfile.FULL);
         this.kind = kind;
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
     }

@@ -43,7 +43,7 @@ public final class BlockShapeGameTests {
         return shape.toAabbs().stream().anyMatch(box -> box.contains(x / 16, y / 16, z / 16));
     }
 
-    private static VoxelShape shape(GameTestHelper h, BlockState state) {
+    static VoxelShape shape(GameTestHelper h, BlockState state) {
         var outline = state.getShape(h.getLevel(), BlockPos.ZERO);
         var collision = state.getCollisionShape(h.getLevel(), BlockPos.ZERO);
         if (outline != collision && Shapes.joinIsNotEmpty(outline, collision, BooleanOp.NOT_SAME))
@@ -98,6 +98,41 @@ public final class BlockShapeGameTests {
         check(h, contains(shaft, 8, 5.5, 8) && !contains(shaft, 1, 5.5, 8) && contains(shaft, 1, 8, 8), "Shaft collar");
         var fibre = shape(h, MiControl.OPTICAL_TRUNK.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         check(h, contains(fibre, 5.5, 8, 1) && !contains(fibre, 5.5, 8, 5), "Trunk coupling");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void mountedToolsBeltsAndFramesLeaveRealClearances(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(3, 3, 3));
+        var p = Vec3.atCenterOf(pos);
+        var ray = new ClipContext(p.add(0, 0, -.8), p.add(0, 0, .8),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty());
+        var frame = BuiltInRegistries.BLOCK.get(MiConstants.id("steel_frame")).defaultBlockState();
+        put(h, pos, frame);
+        check(h, level.noCollision(AABB.ofSize(p, .6, .6, .6)) && level.clip(ray).getType() == HitResult.Type.MISS,
+                "Solid wall in the middle of a hollow frame");
+        check(h, !level.noCollision(AABB.ofSize(p.add(.45, 0, .45), .04, .04, .04)), "Missing corner post");
+        var board = MiControl.TELEMETRY_BOARD.get().defaultBlockState();
+        for (var dir : Direction.Plane.HORIZONTAL) {
+            var state = board.setValue(BlockStateProperties.HORIZONTAL_FACING, dir);
+            var s = shape(h, state);
+            check(h, !contains(s, 8, 8, 8) && contains(s, 8 - dir.getStepX() * 7, 8, 8 - dir.getStepZ() * 7),
+                    "Panel does not sit against wall " + dir);
+            check(h, state.rotate(Rotation.CLOCKWISE_90).getValue(BlockStateProperties.HORIZONTAL_FACING) == dir.getClockWise(),
+                    "Structure rotation left a panel behind");
+        }
+        var bench = shape(h, BuiltInRegistries.BLOCK.get(MiConstants.id("hand_assembly_bench")).defaultBlockState());
+        check(h, contains(bench, 2, 8, 2) && !contains(bench, 8, 8, 8) && contains(bench, 8, 13, 8), "Bench legs, gap or top");
+        for (String id : java.util.List.of("conveyor", "fast_conveyor", "express_conveyor", "sorter")) {
+            var belt = BuiltInRegistries.BLOCK.get(MiConstants.id(id)).defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+            var s = shape(h, belt);
+            var turned = shape(h, belt.rotate(Rotation.CLOCKWISE_90));
+            check(h, contains(s, 8, 3, 8) && !contains(s, 8, 5, 8) && contains(s, 1, 5, 8)
+                    && !contains(turned, 1, 5, 8) && contains(turned, 8, 5, 1), "Belt or guide rails " + id);
+            check(h, contains(s, 8, 9, 8) == id.equals("sorter") && !contains(s, 8, 12, 8), "Sorting gate " + id);
+        }
         h.succeed();
     }
 

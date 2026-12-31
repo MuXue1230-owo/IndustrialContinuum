@@ -1,10 +1,11 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -16,12 +17,18 @@ import org.jetbrains.annotations.Nullable;
  * 创造模式能源：向相邻的同介质能源口无限供能（电动机 120 rpm / LV 电）。只用于创造模式、调试和测试；
  * 生存模式的能源来自锅炉 → 汽轮机 → 发电机等真实发电设施。
  */
-public class CreativeSourceBlock extends Block implements EntityBlock {
+public class CreativeSourceBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(0, 0, 0, 16, 2, 16), box(0, 14, 0, 16, 16, 16), box(0, 2, 0, 2, 14, 2),
+            box(14, 2, 0, 16, 14, 2), box(0, 2, 14, 2, 14, 16), box(14, 2, 14, 16, 14, 16),
+            // Both creative sources have a suspended rotating core.
+            box(3, 3, 3, 13, 13, 13));
+
     private final EnergyMedium medium;
     private final double rpm;
 
     public CreativeSourceBlock(Properties properties, EnergyMedium medium, double rpm) {
-        super(properties);
+        super(properties, BODY);
         this.medium = medium;
         this.rpm = rpm;
     }

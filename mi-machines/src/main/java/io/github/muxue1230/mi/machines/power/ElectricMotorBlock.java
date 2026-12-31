@@ -1,9 +1,11 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.energy.EnergyBuffer;
 import io.github.muxue1230.mi.machines.MiPower;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -28,12 +30,21 @@ import java.util.Locale;
  * 轴功送给相邻的机械轴口或传动轴网络。
  */
 public class ElectricMotorBlock extends ServiceBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(1, 0, 2, 15, 2, 14), box(3, 3, 4, 13, 13, 12), box(3, 4, 3, 13, 12, 13),
+            box(4, 2, 5, 12, 3, 11), box(6, 13, 6, 10, 15, 10), box(13, 3, 7, 15, 4, 9),
+            box(13, 12, 7, 15, 13, 9), box(13, 7, 3, 15, 9, 4), box(13, 7, 12, 15, 9, 13),
+            box(15, 6.5, 6.5, 15.5, 9.5, 9.5),
+            // Shaft, coupling and cooling fan.
+            box(0, 7, 7, 15.2, 9, 9), box(0.2, 6, 6, 2, 10, 10),
+            BlockProfile.disk(Direction.Axis.X, 13.4, 14.2, 8, 8, 3.8));
+
     public static final long RATED_POWER = 10_000;
     public static final double RPM = 120;
     public static final double EFFICIENCY = 0.9;
 
     public ElectricMotorBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
     }
 

@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.control;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.control.DataLabeled;
 import io.github.muxue1230.mi.api.machine.MachineStatus;
 import io.github.muxue1230.mi.api.machine.ReasonCode;
@@ -26,7 +28,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -44,11 +45,14 @@ import java.util.Map;
  * 用书与笔（或成书）右键写入程序；空手右键查看规则数、错误和找不到的名字。
  * 每 plc.scanPeriodTicks 刻扫描一次，按一体化 RISC I 的实际指令周期计费。
  */
-public class BasicControllerBlock extends Block implements EntityBlock {
+public class BasicControllerBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(1, 0, 1, 15, 15, 15), box(0, 15, 0, 16, 16, 16));
+
     public static final ReasonCode STOPPED_BY_PLC = ReasonCode.of("stopped_by_plc");
 
     public BasicControllerBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
     }
 
     @Override

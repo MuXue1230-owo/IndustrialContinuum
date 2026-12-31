@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.env;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.control.ControlPoint;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.port.FluidEndpoint;
@@ -42,7 +44,11 @@ import org.jetbrains.annotations.Nullable;
  * </ul>
  * 每 tick 最多排 4000 mB；管道接到它上面、或设施的流体出料口直接贴着它都能排。
  */
-public class VentBlock extends Block implements EntityBlock {
+public class VentBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile CHIMNEY = BlockProfile.fixed(
+            box(0, 0, 0, 16, 12, 16), box(0, 12, 0, 16, 16, 3), box(0, 12, 13, 16, 16, 16),
+            box(0, 12, 3, 3, 16, 13), box(13, 12, 3, 16, 16, 13));
+
     public static final long MAX_MB_PER_TICK = 4_000;
 
     public enum Kind { CHIMNEY, OUTFALL }
@@ -50,7 +56,7 @@ public class VentBlock extends Block implements EntityBlock {
     private final Kind kind;
 
     public VentBlock(Properties properties, Kind kind) {
-        super(properties);
+        super(properties, kind == Kind.CHIMNEY ? CHIMNEY : BlockProfile.FULL);
         this.kind = kind;
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.POWERED, false));
     }

@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.transport;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.machines.MiTransport;
 import io.github.muxue1230.mi.machines.logic.AssemblyPipeline;
 import io.github.muxue1230.mi.machines.logic.AssemblyRecipes;
@@ -24,7 +26,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -39,12 +40,16 @@ import java.util.function.Predicate;
  * 手工装配台（设施规格 4.3 的起步设备）：不用电，一个工位，每道工序 20 s。
  * 9 格零件库存 + 1 格成品：手持物品右键放入，空手右键取出成品；漏斗、机械臂、传送带也能进出料。
  */
-public class AssemblyBenchBlock extends Block implements EntityBlock {
+public class AssemblyBenchBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(1, 0, 1, 3, 12, 3), box(1, 0, 13, 3, 12, 15), box(13, 0, 1, 15, 12, 3),
+            box(13, 0, 13, 15, 12, 15), box(0, 12, 0, 16, 15, 16), box(2, 4, 2, 14, 5, 14));
+
     public static final int STEP_TICKS = 400;
     public static final int INPUTS = 9;
 
     public AssemblyBenchBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
     }
 
     @Override

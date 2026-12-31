@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.api.unit.Temperature;
@@ -25,13 +27,20 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 鼓风机（设施规格 2.3，单方块）：吃 LV 电，额定 8 kW，向相邻的流体进料口送压缩空气 200 mB/s（1 mB = 40 J）。
  */
-public class AirBlowerBlock extends Block implements EntityBlock {
+public class AirBlowerBlock extends ProfiledBlock implements EntityBlock {
+    private static final BlockProfile BODY = BlockProfile.fixed(
+            box(1, 0, 1, 15, 2, 15), box(2, 2, 4, 14, 12, 14), box(2, 2, 2, 14, 3, 4),
+            box(2, 11, 2, 14, 12, 4), box(2, 3, 2, 3, 11, 4), box(13, 3, 2, 14, 11, 4),
+            box(5, 12, 5, 11, 15, 11),
+            BlockProfile.disk(Direction.Axis.Z, 2.6, 3.6, 8, 7, 3.6),
+            box(6.8, 5.8, 2.3, 9.2, 8.2, 3.9));
+
     public static final long RATED_POWER = 8_000;
     public static final long JOULES_PER_MB = 40;
     public static final long MB_PER_TICK = RATED_POWER / 20 / JOULES_PER_MB;
 
     public AirBlowerBlock(Properties properties) {
-        super(properties);
+        super(properties, BODY);
         registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
     }
 

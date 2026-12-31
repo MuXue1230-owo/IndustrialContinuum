@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.control;
 
+import io.github.muxue1230.mi.core.block.BlockProfile;
+import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -21,7 +23,18 @@ import org.jetbrains.annotations.Nullable;
  * 现实的微波中继要视距：中间任何一格不透光的方块（{@code canOcclude}）都会挡住，对端或中途所在区块没加载也连不上。
  * 不做量子纠缠通信（现实中纠缠不能传信息）。
  */
-public class MicrowaveRelayBlock extends Block {
+public class MicrowaveRelayBlock extends ProfiledBlock {
+    private static final BlockProfile RELAY = BlockProfile.facing(
+            box(1, 1, 14, 15, 15, 16), box(3, 3, 12, 13, 13, 14), box(2, 2, 9, 14, 14, 12),
+            box(2, 2, 6, 14, 14, 9), box(4, 14, 4, 12, 16, 8), box(4, 0, 4, 12, 2, 8),
+            box(0, 4, 4, 2, 12, 8), box(14, 4, 4, 16, 12, 8), box(2, 2, 4, 4, 4, 6),
+            box(2, 12, 4, 4, 14, 6), box(12, 2, 4, 14, 4, 6), box(12, 12, 4, 14, 14, 6),
+            box(7, 7, 2, 9, 9, 6), box(6, 6, 0, 10, 10, 2));
+    private static final BlockProfile BRIDGE = BlockProfile.facing(
+            box(1, 1, 14, 15, 15, 16), box(3, 3, 12, 13, 13, 14), box(2, 2, 9, 14, 14, 12),
+            box(0, 0, 6, 16, 16, 9), box(1, 1, 4, 15, 15, 6), box(0, 0, 3, 3, 3, 4),
+            box(0, 13, 3, 3, 16, 4), box(13, 0, 3, 16, 3, 4), box(13, 13, 3, 16, 16, 4));
+
     public static final int RANGE = 256;
     private final int rate;
 
@@ -30,7 +43,7 @@ public class MicrowaveRelayBlock extends Block {
     }
 
     public MicrowaveRelayBlock(Properties properties, int rate) {
-        super(properties);
+        super(properties, rate == DataNetwork.RADIO ? BRIDGE : RELAY);
         this.rate = rate;
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.FACING, Direction.NORTH));
     }
