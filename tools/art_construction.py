@@ -185,3 +185,36 @@ def apply(w):
             w.block(name, used(parts), parts, states={'variants': variants})
         else:
             w.part(name, used(parts), parts)
+
+    # The inventory has a baked arrow. In-world lettering is drawn with the local light map.
+    arrow = new()
+    fill(arrow, (1, 6, 11, 9), (255, 255, 255))
+    for k in range(6):
+        fill(arrow, (9+k, 2+k, 9+k, 13-k), (255, 255, 255))
+    tex('arrow', arrow)
+    variants = {}
+    for wall, suffix in [('false', ''), ('true', '_wall')]:
+        for facing, model in rot4('mi:block/route_plate' + suffix).items():
+            variants[f'{facing},wall={wall}'] = model
+
+    def panel(low, key):
+        face = plain_steel((54, 65, 72), 77)
+        bevel(face, (0, low, 15, low+8))
+        fill(face, (1, low+1, 14, low+7), (30, 38, 44))
+        for x in (0, 15):
+            plot(face, [(x, low+2), (x, low+6)], STEEL_LT)
+        palette[key] = tex(key, face)
+        return face
+
+    front = panel(1, 'route')
+    panel(3, 'route_wall')
+    sign = [el((0, 6, 7), (16, 15, 9), 'plate', over={'north': 'route'}),
+            el((7, 1, 7), (9, 6, 9), 'web'), el((4, 0, 5), (12, 1, 11), 'shoe')]
+    mount = [el((0, 4, 13), (16, 13, 15), 'plate', over={'north': 'route_wall'}),
+             el((2, 6, 15), (14, 11, 16), 'shoe')]
+    w.block('route_plate', used(sign), sign, states={'variants': variants}, item='mi:block/route_plate_inventory')
+    w.part('route_plate_wall', used(mount), mount)
+    fill(front, (3, 5, 10, 5), SAFETY)
+    for k in range(3):
+        fill(front, (9+k, 3+k, 9+k, 7-k), SAFETY)
+    w.part('route_plate_inventory', dict(used(sign), route=tex('route_item', front)), sign)

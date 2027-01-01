@@ -1,6 +1,9 @@
 package io.github.muxue1230.mi.core.block;
 
+import io.github.muxue1230.mi.api.MiConstants;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
@@ -17,6 +20,13 @@ public interface BlockProfile {
     BlockProfile FULL = state -> Shapes.block();
 
     VoxelShape shape(BlockState state);
+
+    TagKey<Block> PASSIVE_PANELS = TagKey.create(Registries.BLOCK, MiConstants.id("passive_panels"));
+
+    /** Stored text or decoration should not sprout a phantom fluid or electrical connection. */
+    static boolean visualPort(BlockState neighbor) {
+        return neighbor.hasBlockEntity() && !neighbor.is(PASSIVE_PANELS);
+    }
 
     static VoxelShape union(VoxelShape first, VoxelShape... pieces) {
         if (pieces.length == 0) return first;

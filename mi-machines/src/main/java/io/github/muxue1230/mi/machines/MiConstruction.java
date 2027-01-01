@@ -2,7 +2,10 @@ package io.github.muxue1230.mi.machines;
 
 import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.core.block.ProfiledBlock;
+import io.github.muxue1230.mi.core.registry.MiRegistries;
+import io.github.muxue1230.mi.platform.MiPlatform;
 import io.github.muxue1230.mi.platform.RegistryRef;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +29,7 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
 
-/** Walkways, supports and guard rails share a 16-pixel top datum. No block entities or ticking. */
+/** Walkways, supports and guard rails share a 16-pixel top datum. Only the optional route plate stores text. None tick. */
 public final class MiConstruction {
     private MiConstruction() {}
 
@@ -67,6 +70,11 @@ public final class MiConstruction {
                     box(3, 0, 14, 13, 16, 16), box(3, 14, 0, 13, 16, 14),
                     box(5, 11, 2, 11, 14, 14), box(6, 8, 5, 10, 11, 14),
                     box(6, 5, 8, 10, 8, 14), box(6, 2, 11, 10, 5, 14))));
+
+    public static final RegistryRef<RoutePlateBlock> ROUTE_PLATE = register("route_plate", () -> new RoutePlateBlock(steel()));
+    public static final RegistryRef<BlockEntityType<RoutePlateBlock.Plate>> PLATE_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("route_plate", () -> MiPlatform.get().createBlockEntityType(
+                    RoutePlateBlock.Plate::new, ROUTE_PLATE.get()));
 
     static void init() {}
 

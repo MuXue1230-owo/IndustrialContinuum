@@ -52,6 +52,9 @@ public final class AssetGameTests {
         }
         List<String> problems = new ArrayList<>();
         Set<String> checkedModels = new HashSet<>();
+        // The arrow is sampled by the plate renderer and is absent from static model texture tables.
+        if (resource("mi:block/works_arrow", "textures", ".png") == null)
+            problems.add("缺少管线标牌箭头贴图 works_arrow.png");
         for (Block block : BuiltInRegistries.BLOCK) {
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
             if (!id.getNamespace().equals(MiConstants.MOD_ID)) continue;

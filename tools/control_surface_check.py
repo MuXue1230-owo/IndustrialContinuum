@@ -93,6 +93,8 @@ USE_ITEM_REGISTRY = {
         ("networked", "MaintenanceTarget", ["requestMaintenance", "X0", "MODE"]),
 
     # 非配置交互（命名牌、装料、书/程序卡、早期手动设施、通用转发）
+    "mi-machines/src/main/java/io/github/muxue1230/mi/machines/RoutePlateBlock.java":
+        ("non_config", "仅装饰铭牌的命名、染色、转向，不是设施控制点"),
     "mi-machines/src/main/java/io/github/muxue1230/mi/machines/transport/HandCrusherBlock.java":
         ("non_config", "T0 手动破碎台"),
     "mi-machines/src/main/java/io/github/muxue1230/mi/machines/transport/AssemblyBenchBlock.java":

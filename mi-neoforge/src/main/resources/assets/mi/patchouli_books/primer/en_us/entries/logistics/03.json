@@ -23,6 +23,14 @@
     {
       "type": "patchouli:text",
       "text": "Label the cabinet $(#155A63)panel$() and connect its data cable to the PLC through a Data Junction Box. Pulse $(#155A63)panel.open := 1$() to isolate the lamp. Even with redstone still high, it goes dark once its buffer runs out. When safe, pulse $(#155A63)panel.close := 1$() and check $(#155A63)panel.closed$() and $(#155A63)panel.tripped$(). The box branches a data cable. Use a network switch to link PLCs to each other."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Mark the branch.$() Place a Route Plate on a floor or the side of a block. Name the plate on an anvil before placing it, or use a named name tag. Right-click with an empty hand to cycle right, down, left, up and text only. Sneak and right-click with an empty hand to read the full inscription without turning the arrow. Dye changes the arrow color. Paper clears the lettering. Short labels such as $(#155A63)Steam S1$() are easier to read."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The arrow shows the intended direction and stays put if flow reverses. A Config Copier transfers text, ink and direction while retaining the destination mount. Check actual flow with a meter."
     }
   ]
 }

@@ -1,0 +1,111 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "web": "mi:block/works_web",
+    "plate": "mi:block/works_plate",
+    "shoe": "mi:block/works_shoe",
+    "route": "mi:block/works_route_item",
+    "particle": "mi:block/works_web"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        6,
+        7
+      ],
+      "to": [
+        16,
+        15,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#route"
+        },
+        "south": {
+          "texture": "#plate"
+        },
+        "east": {
+          "texture": "#plate",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#plate",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        1,
+        7
+      ],
+      "to": [
+        9,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#web"
+        },
+        "south": {
+          "texture": "#web"
+        },
+        "east": {
+          "texture": "#web"
+        },
+        "west": {
+          "texture": "#web"
+        },
+        "up": {
+          "texture": "#web"
+        },
+        "down": {
+          "texture": "#web"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        5
+      ],
+      "to": [
+        12,
+        1,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shoe"
+        },
+        "south": {
+          "texture": "#shoe"
+        },
+        "east": {
+          "texture": "#shoe"
+        },
+        "west": {
+          "texture": "#shoe"
+        },
+        "up": {
+          "texture": "#shoe"
+        },
+        "down": {
+          "texture": "#shoe",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

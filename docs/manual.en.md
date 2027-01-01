@@ -451,6 +451,10 @@ Fluid pipes sit on saddles above posts, girders and brackets. Swap the support f
 
 Label the cabinet `panel` and connect its data cable to the PLC through a Data Junction Box. Pulse `panel.open := 1` to isolate the lamp. Even with redstone still high, it goes dark once its buffer runs out. When safe, pulse `panel.close := 1` and check `panel.closed` and `panel.tripped`. The box branches a data cable. Use a network switch to link PLCs to each other.
 
+**Mark the branch.** Place a Route Plate on a floor or the side of a block. Name the plate on an anvil before placing it, or use a named name tag. Right-click with an empty hand to cycle right, down, left, up and text only. Sneak and right-click with an empty hand to read the full inscription without turning the arrow. Dye changes the arrow color. Paper clears the lettering. Short labels such as `Steam S1` are easier to read.
+
+The arrow shows the intended direction and stays put if flow reverses. A Config Copier transfers text, ink and direction while retaining the destination mount. Check actual flow with a meter.
+
 ## 7 Control
 
 **Storage events**　With a compatible storage add-on, name the rack `rack` and connect its controller to your data cable. Run `IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15` on a Basic Controller. After its first scan, deposit five items in a single transfer. The controller should output a redstone signal of 15.

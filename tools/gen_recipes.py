@@ -189,6 +189,7 @@ shaped("wall_bracket", ["RP", " R"], {"P": "#c:plates/steel", "R": "#c:rods/stee
 shaped("lv_cable_tray", ["CCC", "RPR"], {"C": "lv_cable", "P": "#c:plates/steel", "R": "#c:rods/steel"}, count=3)
 shaped("lv_switch_cabinet", [" P ", "RBR", " P "],
        {"P": "#c:plates/steel", "B": "lv_breaker", "R": "#c:rods/steel"})
+shaped("route_plate", ["IP", "R "], {"I": "minecraft:ink_sac", "P": "#c:plates/steel", "R": "#c:rods/steel"}, count=4)
 shapeless("data_junction_box", ["data_cable", "#c:plates/steel", "minecraft:blue_dye"])
 shapeless("stack_light", ["industrial_led_lamp", "minecraft:red_dye", "minecraft:yellow_dye", "minecraft:green_dye"])
 shaped("industrial_led_lamp", ["AWA", "LLL", "GGG"], {"A": "#c:plates/aluminum", "W": "mi:copper_wire", "L": "white_led",

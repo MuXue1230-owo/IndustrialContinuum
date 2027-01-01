@@ -103,7 +103,7 @@ public class LineBlock extends ServiceBlock {
 
     private boolean visuallyConnects(BlockState neighbor) {
         if (neighbor.getBlock() instanceof LineBlock other) return sameLine(other);
-        return neighbor.hasBlockEntity();
+        return BlockProfile.visualPort(neighbor);
     }
 
     private BlockState connected(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {

@@ -1,18 +1,27 @@
 package io.github.muxue1230.mi.neoforge.gametest;
 
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.core.config.MiConfigurable;
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.logistics.pipe.PipeBlock;
 import io.github.muxue1230.mi.machines.MiConstruction;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.RoutePlateBlock;
 import io.github.muxue1230.mi.machines.power.BreakerBlock;
 import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
 import io.github.muxue1230.mi.machines.power.PlantFittings;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +36,56 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 @PrefixGameTestTemplate(false)
 public final class ConstructionGameTests {
     private ConstructionGameTests() {}
+
+    @GameTest(template = TEMPLATE)
+    public static void routePlateIsPaintNotANetworkEndpoint(GameTestHelper h) {
+        var at = new BlockPos(3, 2, 4);
+        h.setBlock(at.west(), MiLogistics.STEEL_FLUID_PIPE.get());
+        h.setBlock(at.east(), MiPower.LV_CABLE.get());
+        h.setBlock(at, MiConstruction.ROUTE_PLATE.get());
+        var plate = (RoutePlateBlock.Plate) h.getBlockEntity(at);
+        check(h, !h.getBlockState(at.west()).getValue(PipeBlock.SIDES.get(Direction.EAST))
+                && !h.getBlockState(at.east()).getValue(PipeBlock.SIDES.get(Direction.WEST)), "Phantom branch");
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var tag = new ItemStack(Items.NAME_TAG);
+        tag.set(DataComponents.CUSTOM_NAME, Component.literal("蒸汽 S-01"));
+        player.setItemInHand(InteractionHand.MAIN_HAND, tag);
+        h.useBlock(at, player);
+        var dye = new ItemStack(Items.LIGHT_BLUE_DYE, 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, dye);
+        h.useBlock(at, player);
+        h.useBlock(at, player);
+        check(h, "蒸汽 S-01".equals(plate.caption()) && plate.ink() == DyeColor.LIGHT_BLUE && dye.getCount() == 1,
+                "Name tag or dye failed");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        for (int turn = 1; turn <= 6; turn++) {
+            h.useBlock(at, player);
+            check(h, plate.arrow() == turn % 5, "Wrong direction at turn " + turn);
+        }
+        player.setShiftKeyDown(true);
+        h.useBlock(at, player);
+        player.setShiftKeyDown(false);
+        check(h, plate.arrow() == 1, "Reading the plate changed the arrow");
+        var regs = h.getLevel().registryAccess();
+        var config = MiConfigurable.exportSafe(plate, regs);
+        var copyPos = at.south(2);
+        h.setBlock(copyPos, MiConstruction.ROUTE_PLATE.get().defaultBlockState().setValue(RoutePlateBlock.WALL, true));
+        var copy = (RoutePlateBlock.Plate) h.getBlockEntity(copyPos);
+        copy.loadWithComponents(config, regs);
+        check(h, config.equals(MiConfigurable.exportSafe(copy, regs)) && copy.getBlockState().getValue(RoutePlateBlock.WALL),
+                "Plate lost its paint or changed its support");
+        var extra = config.copy();
+        extra.putString("caption", "\n§" + "A".repeat(48));
+        extra.putInt("arrow", -22);
+        extra.putInt("energy", 10_000);
+        copy.readConfig(extra, regs);
+        check(h, copy.caption().equals("A".repeat(24)) && copy.arrow() == 0
+                && !MiConfigurable.exportSafe(copy, regs).contains("energy"), "Malformed plate config escaped");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PAPER));
+        h.useBlock(at, player);
+        check(h, plate.caption().isEmpty() && plate.arrow() == 1, "Erasing caption reset arrow");
+        h.succeed();
+    }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 280)
     public static void plcDrivesTowerLampAndIsolatesItsPowerThroughJunction(GameTestHelper h) {
@@ -79,7 +138,7 @@ public final class ConstructionGameTests {
     @GameTest(template = TEMPLATE)
     public static void pipeRestsOnSteelWithoutSpawningAnOutlet(GameTestHelper h) {
         BlockPos pos = new BlockPos(3, 3, 3);
-        var down = PipeBlock.SIDES.get(net.minecraft.core.Direction.DOWN);
+        var down = PipeBlock.SIDES.get(Direction.DOWN);
         h.setBlock(pos, MiLogistics.STEEL_FLUID_PIPE.get().defaultBlockState().setValue(PipeBlock.CORROSION, 2));
         for (var rack : new net.minecraft.world.level.block.Block[]{MiConstruction.RACK_POST.get(),
                 MiConstruction.GIRDER.get(), MiConstruction.BRACKET.get()}) {

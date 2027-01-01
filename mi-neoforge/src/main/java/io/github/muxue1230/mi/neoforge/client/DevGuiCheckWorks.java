@@ -5,6 +5,7 @@ import io.github.muxue1230.mi.machines.MiConstruction;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.RoutePlateBlock;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock;
 import io.github.muxue1230.mi.machines.power.BreakerBlock;
 import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
@@ -12,8 +13,14 @@ import io.github.muxue1230.mi.machines.power.PlantFittings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -49,6 +56,12 @@ final class DevGuiCheckWorks {
                     level.setDayTime(6000);
                     clearBranch(level);
                     build(level);
+                    plate(level, sp, 1, 4, 6, "蒸汽 S1", Items.YELLOW_DYE, 0, true);
+                    plate(level, sp, 0, 4, 6, "LV-2", Items.RED_DYE, 1, true);
+                    plate(level, sp, -1, 4, 6, "Return", Items.LIGHT_BLUE_DYE, 2, true);
+                    plate(level, sp, 2, 0, 0, "检修", Items.LIME_DYE, 3, false);
+                    plate(level, sp, 3, 0, 0, "二号冷却水循环回水管", Items.BLUE_DYE, 2, false);
+                    plate(level, sp, 4, 0, 0, "Compressor hall", Items.WHITE_DYE, 4, false);
                     sp.teleportTo(level, BASE.getX()+6.9, BASE.getY()+4.4, BASE.getZ()-5.9, 33, 16);
                 });
             }
@@ -90,11 +103,46 @@ final class DevGuiCheckWorks {
             case 385 -> {
                 lamps(mc, true);
                 shot("works_restored");
+                server((level, sp) -> {
+                    level.setDayTime(6000);
+                    sp.teleportTo(level, BASE.getX()+.5, BASE.getY()+3.3, BASE.getZ()+4.1, 0, 6);
+                });
+            }
+            case 420 -> {
+                for (int i = 0; i < 3; i++) {
+                    var plate = (RoutePlateBlock.Plate) mc.level.getBlockEntity(BASE.offset(1-i, 4, 6));
+                    if (plate == null || plate.arrow() != i || plate.caption().isEmpty()
+                            || plate.ink() != switch (i) {
+                                case 0 -> DyeColor.YELLOW;
+                                case 1 -> DyeColor.RED;
+                                default -> DyeColor.LIGHT_BLUE;
+                            }) throw new IllegalStateException("Lost route plate " + i);
+                }
+                shot("works_labels");
+                server((level, sp) -> sp.teleportTo(level, BASE.getX()+3.5, BASE.getY()+.1, BASE.getZ()-2.0, 0, 20));
+            }
+            case 460 -> {
+                shot("works_names");
                 mc.options.hideGui = hidden;
                 com.mojang.logging.LogUtils.getLogger().info("[mi-works] PASS gate, platform, stack lights and PLC isolation");
                 mc.stop();
             }
         }
+    }
+
+    private static void plate(ServerLevel level, ServerPlayer sp, int x, int y, int z, String label, Item dye,
+                              int turns, boolean wall) {
+        var pos = BASE.offset(x, y, z);
+        level.removeBlock(pos, false);
+        var state = MiConstruction.ROUTE_PLATE.get().defaultBlockState().setValue(HORIZONTAL_FACING, Direction.NORTH)
+                .setValue(RoutePlateBlock.WALL, wall);
+        level.setBlock(pos, state, 3);
+        var item = new ItemStack(state.getBlock());
+        item.set(DataComponents.CUSTOM_NAME, Component.literal(label));
+        state.getBlock().setPlacedBy(level, pos, state, sp, item);
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+        state.useItemOn(new ItemStack(dye), level, sp, InteractionHand.MAIN_HAND, hit);
+        for (int i = 0; i < turns; i++) state.useWithoutItem(level, sp, hit);
     }
 
     private static void lamps(Minecraft mc, boolean powered) {

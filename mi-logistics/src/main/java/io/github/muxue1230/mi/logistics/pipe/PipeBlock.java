@@ -77,7 +77,7 @@ public class PipeBlock extends Block {
 
     /** 外观上连向管道、阀门和任何带方块实体的设备（端口、泵……）。 */
     public static boolean visuallyConnects(BlockState neighbor) {
-        return neighbor.getBlock() instanceof PipeBlock || neighbor.getBlock() instanceof ValveBlock || neighbor.hasBlockEntity();
+        return neighbor.getBlock() instanceof PipeBlock || neighbor.getBlock() instanceof ValveBlock || BlockProfile.visualPort(neighbor);
     }
 
     public static BlockState connected(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {

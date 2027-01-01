@@ -3772,5 +3772,6 @@
   "block.mi.lv_cable_tray": "LV Cable Tray",
   "block.mi.lv_switch_cabinet": "LV Switch Cabinet",
   "block.mi.data_junction_box": "Data Junction Box",
-  "block.mi.stack_light": "LV Stack Light"
+  "block.mi.stack_light": "LV Stack Light",
+  "block.mi.route_plate": "Route Plate"
 }

@@ -197,6 +197,8 @@ public final class MiNeoForgeClient {
         event.registerBlockEntityRenderer(io.github.muxue1230.mi.machines.MiTransport.CRANE_ENTITY.get(), ctx -> new TransportRenderers.Crane());
         event.registerBlockEntityRenderer(io.github.muxue1230.mi.machines.MiPower.SHAFT_BLOCK_ENTITY.get(), ctx -> new ShaftRenderer());
         event.registerBlockEntityRenderer(io.github.muxue1230.mi.machines.MiControl.DOT_MATRIX_BLOCK_ENTITY.get(), ctx -> new MatrixRenderer());
+        event.registerBlockEntityRenderer(io.github.muxue1230.mi.machines.MiConstruction.PLATE_ENTITY.get(),
+                ctx -> new RoutePlateRenderer(ctx.getFont()));
         KineticRenderers.register(event);
     }
 

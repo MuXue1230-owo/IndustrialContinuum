@@ -34,7 +34,8 @@
       "safety_gate",
       "pipe_rack_post",
       "steel_girder",
-      "wall_bracket"
+      "wall_bracket",
+      "route_plate"
     ]
   },
   "aluminum": {

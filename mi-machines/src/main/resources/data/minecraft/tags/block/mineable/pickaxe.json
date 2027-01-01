@@ -165,6 +165,7 @@
     "mi:lv_switch_cabinet",
     "mi:data_junction_box",
     "mi:stack_light",
+    "mi:route_plate",
     "mi:basic_controller",
     "mi:factory_builder",
     "mi:programmable_controller",
