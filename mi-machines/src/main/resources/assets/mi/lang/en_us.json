@@ -3768,5 +3768,9 @@
   "block.mi.safety_gate": "Safety Gate",
   "block.mi.pipe_rack_post": "Pipe Rack Post",
   "block.mi.steel_girder": "Steel Girder",
-  "block.mi.wall_bracket": "Wall Bracket"
+  "block.mi.wall_bracket": "Wall Bracket",
+  "block.mi.lv_cable_tray": "LV Cable Tray",
+  "block.mi.lv_switch_cabinet": "LV Switch Cabinet",
+  "block.mi.data_junction_box": "Data Junction Box",
+  "block.mi.stack_light": "LV Stack Light"
 }

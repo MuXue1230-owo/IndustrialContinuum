@@ -3768,5 +3768,9 @@
   "block.mi.safety_gate": "检修门",
   "block.mi.pipe_rack_post": "管廊立柱",
   "block.mi.steel_girder": "工字钢梁",
-  "block.mi.wall_bracket": "壁装托架"
+  "block.mi.wall_bracket": "壁装托架",
+  "block.mi.lv_cable_tray": "低压电缆桥架",
+  "block.mi.lv_switch_cabinet": "低压开关柜",
+  "block.mi.data_junction_box": "数据接线箱",
+  "block.mi.stack_light": "低压三色信号灯"
 }

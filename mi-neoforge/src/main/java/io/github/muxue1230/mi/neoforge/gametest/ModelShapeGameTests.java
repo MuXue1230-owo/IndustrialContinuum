@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.neoforge.gametest;
 
 import com.google.gson.JsonObject;
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.machines.power.BreakerBlock;
 import io.github.muxue1230.mi.machines.power.WaterWheelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -97,7 +98,8 @@ public final class ModelShapeGameTests {
         }
         int n = 0;
         var base = block.defaultBlockState();
-        var option = base.hasProperty(BlockStateProperties.OPEN) ? BlockStateProperties.OPEN
+        var option = block instanceof BreakerBlock ? BreakerBlock.OPEN
+                : base.hasProperty(BlockStateProperties.OPEN) ? BlockStateProperties.OPEN
                 : io.github.muxue1230.mi.logistics.pipe.PipeBlock.SADDLE;
         for (int enabledState = 0; enabledState <= (base.hasProperty(option) ? 1 : 0); enabledState++) {
             if (enabledState == 1) base = base.setValue(option, true);

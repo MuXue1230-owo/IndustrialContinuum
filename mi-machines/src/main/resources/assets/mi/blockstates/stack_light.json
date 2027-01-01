@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "mi:block/stack_light"
+    },
+    "lit=true,band=0": {
+      "model": "mi:block/stack_light_green"
+    },
+    "lit=true,band=1": {
+      "model": "mi:block/stack_light_amber"
+    },
+    "lit=true,band=2": {
+      "model": "mi:block/stack_light_red"
+    }
+  }
+}

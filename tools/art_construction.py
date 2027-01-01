@@ -1,7 +1,9 @@
 """16 px steelwork. Use local UVs so a two-pixel lip stays two texels tall."""
+from PIL import Image
+
 from mi_style import (
     STEEL, STEEL_LT, GRAPHITE, GRAPHITE_DK, SAFETY, bevel, bolt, brushed,
-    el, fill, hazard, new, plain_steel, plot, rot4, tint,
+    el, fill, hazard, multipart_arms, new, plain_steel, plot, rot4, tint,
 )
 
 
@@ -96,3 +98,90 @@ def apply(w):
         el((3, 0, 14), (13, 16, 16), 'web'), el((3, 14, 0), (13, 16, 14), 'plate'),
         el((5, 11, 2), (11, 14, 14), 'web'), el((6, 8, 5), (10, 11, 14), 'web'),
         el((6, 5, 8), (10, 8, 14), 'web'), el((6, 2, 11), (10, 5, 14), 'web')])
+
+    # Keep fittings interchangeable with their bare conduits, including vertical branches.
+    def fitting(name, housing, arm, alternative=None):
+        base = 'mi:block/' + name
+        parts = multipart_arms(base, base + '_arm')
+        if alternative is not None:
+            parts[0]['when'] = {'open': 'false'}
+            parts.append({'when': {'open': 'true'}, 'apply': {'model': base + '_open'}})
+            w.part(name + '_open', used(alternative), alternative)
+        w.block(name, used(housing), housing, states={'multipart': parts})
+        w.part(name + '_arm', used(arm), arm)
+
+    jacket = plain_steel((46, 54, 56), 57)
+    for coord in (5, 10):
+        fill(jacket, (coord, 0, coord, 15), (30, 38, 41))
+    for coord in (6, 9):
+        fill(jacket, (0, coord, 15, coord), (173, 100, 44))
+    palette['jacket'] = tex('jacket', jacket)
+    fitting('lv_cable_tray', [
+        el((6, 6, 6), (10, 10, 10), 'jacket'), el((3, 4, 3), (13, 6, 13), 'plate'),
+        el((4, 0, 4), (5, 4, 12), 'web'), el((11, 0, 4), (12, 4, 12), 'web')], [
+        el((6, 6, 0), (10, 10, 6), 'jacket'), el((3, 4, 0), (13, 6, 3), 'plate'),
+        el((3, 6, 0), (4, 8, 3), 'yellow'), el((12, 6, 0), (13, 8, 3), 'yellow')])
+
+    blue = channel((50, 101, 135), 58)
+    fill(blue, (4, 4, 11, 5), (26, 52, 69))
+    plot(blue, [(5, 4), (6, 4), (8, 4)], (135, 207, 196))
+    for x in (4, 11):
+        bolt(blue, x, 10)
+    palette['blue'] = tex('port', blue)
+    fitting('data_junction_box', [el((3, 3, 3), (13, 13, 13), 'blue')],
+            [el((6, 6, 0), (10, 10, 3), 'shoe')])
+
+    door = plain_steel((148, 165, 164), 59)
+    bevel(door, (2, 1, 13, 14))
+    fill(door, (3, 4, 6, 10), GRAPHITE_DK)
+    fill(door, (4, 5, 5, 9), (42, 52, 58))
+    fill(door, (8, 3, 11, 4), (220, 221, 204))
+    plot(door, [(9, 4), (10, 4)], GRAPHITE)
+    for y in (9, 11):
+        fill(door, (8, y, 11, y), (61, 71, 77))
+        fill(door, (8, y+1, 11, y+1), (175, 185, 179))
+    hazard(door, (3, 13, 12, 13))
+    # North faces use 16-x for u, placing all handles on the right of their doors.
+    door = door.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    palette['door'] = tex('door', door)
+
+    def enclosure(y, handle):
+        return [
+            el((2, 1, 2), (14, 15, 14), 'door', over={'up': 'plate', 'down': 'web'}),
+            el((2, 0, 3), (4, 1, 13), 'shoe'), el((12, 0, 3), (14, 1, 13), 'shoe'),
+            el((4, y, 1), (6, y+2, 2), handle), el((10, y, 14), (12, y+2, 15), handle),
+            el((1, y, 10), (2, y+2, 12), handle), el((14, y, 4), (15, y+2, 6), handle)]
+
+    palette['red'] = tex('red', plain_steel((166, 50, 36), 61))
+    fitting('lv_switch_cabinet', enclosure(10, 'red'),
+            [el((6, 6, 0), (10, 10, 2), 'shoe')], enclosure(6, 'yellow'))
+
+    # All three lenses are physical. Only the selected lens receives light from the LV lamp.
+    housings = [el((3, 0, 3), (13, 2, 13), 'shoe'), el((6, 2, 6), (10, 4, 10), 'plate')]
+    for y in (7, 11, 15):
+        housings.append(el((5, y, 5), (11, y+1, 11), 'web'))
+    variants = {'lit=false': {'model': 'mi:block/stack_light'}}
+    for i, color in enumerate(('green', 'amber', 'red')):
+        variants[f'lit=true,band={i}'] = {'model': 'mi:block/stack_light_' + color}
+    for active in range(-1, 3):
+        glass = new()
+        beacons = [((30, 70, 56), (90, 244, 134)), ((98, 73, 40), (255, 187, 37)),
+                   ((99, 41, 41), (255, 80, 54))]
+        lenses = []
+        for i, colors in enumerate(beacons):
+            y = 4 + i * 4
+            bright = i == active
+            color = colors[int(bright)]
+            brushed(glass, (0, 13-y, 15, 15-y), color, 70+i, var=4)
+            fill(glass, (5, 15-y, 10, 15-y), tint(color, -20))
+            fill(glass, (6, 13-y, 6, 14-y), tint(color, 26))
+            if bright:
+                fill(glass, (7, 14-y, 9, 14-y), tint(color, 58))
+            lenses.append(el((5, y, 5), (11, y+3, 11), 'lens', over={'up': 'plate', 'down': 'plate'}))
+        name = 'stack_light' + ('', '_green', '_amber', '_red')[active+1]
+        palette['lens'] = tex(name, glass)
+        parts = housings + lenses
+        if active < 0:
+            w.block(name, used(parts), parts, states={'variants': variants})
+        else:
+            w.part(name, used(parts), parts)

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "RPR"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:lv_cable"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "R": {
+      "tag": "c:rods/steel"
+    }
+  },
+  "result": {
+    "id": "mi:lv_cable_tray",
+    "count": 3
+  }
+}

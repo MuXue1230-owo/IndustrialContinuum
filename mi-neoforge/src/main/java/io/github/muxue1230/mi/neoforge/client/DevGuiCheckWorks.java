@@ -2,6 +2,13 @@ package io.github.muxue1230.mi.neoforge.client;
 
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.machines.MiConstruction;
+import io.github.muxue1230.mi.machines.MiControl;
+import io.github.muxue1230.mi.machines.MiItems;
+import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.control.plc.PlcBlock;
+import io.github.muxue1230.mi.machines.power.BreakerBlock;
+import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
+import io.github.muxue1230.mi.machines.power.PlantFittings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,6 +30,8 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 final class DevGuiCheckWorks {
     private static final BlockPos BASE = new BlockPos(112, 224, 96);
     private static final BlockPos GATE = BASE.offset(0, 3, 3);
+    private static final BlockPos FEED = BASE.offset(-7, 0, 1);
+    private static final BlockPos STOP = BASE.offset(-7, 0, 4);
     private static boolean hidden;
 
     private DevGuiCheckWorks() {}
@@ -38,6 +47,7 @@ final class DevGuiCheckWorks {
                     sp.onUpdateAbilities();
                     sp.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     level.setDayTime(6000);
+                    clearBranch(level);
                     build(level);
                     sp.teleportTo(level, BASE.getX()+6.9, BASE.getY()+4.4, BASE.getZ()-5.9, 33, 16);
                 });
@@ -61,11 +71,83 @@ final class DevGuiCheckWorks {
             case 190 -> {
                 check(mc, true);
                 shot("works_deck");
+                server((level, sp) -> {
+                    instrument(level);
+                    level.setDayTime(18000);
+                    sp.teleportTo(level, BASE.getX()-3.1, BASE.getY()+.6, BASE.getZ()-3.8, 22, 13);
+                });
+            }
+            case 265 -> {
+                lamps(mc, true);
+                shot("works_live");
+                server((level, sp) -> level.setBlock(STOP, Blocks.REDSTONE_BLOCK.defaultBlockState(), 3));
+            }
+            case 335 -> {
+                lamps(mc, false);
+                shot("works_dark");
+                server((level, sp) -> level.removeBlock(STOP, false));
+            }
+            case 385 -> {
+                lamps(mc, true);
+                shot("works_restored");
                 mc.options.hideGui = hidden;
-                com.mojang.logging.LogUtils.getLogger().info("[mi-works] PASS gate and service platform");
+                com.mojang.logging.LogUtils.getLogger().info("[mi-works] PASS gate, platform, stack lights and PLC isolation");
                 mc.stop();
             }
         }
+    }
+
+    private static void lamps(Minecraft mc, boolean powered) {
+        if (mc.level.getBlockState(FEED).getValue(BreakerBlock.OPEN) == powered)
+            throw new IllegalStateException("Cabinet did not follow the PLC");
+        for (int band = 0; band < 3; band++) {
+            var pos = BASE.offset(-2 - 2*band, 1, 1);
+            var state = mc.level.getBlockState(pos);
+            if (!state.is(MiPower.STACK_LIGHT.get()) || state.getValue(PlantFittings.StackLight.BAND) != band
+                    || state.getLightEmission(mc.level, pos) != (powered ? 15 : 0))
+                throw new IllegalStateException("Lamp " + band + " expected power=" + powered + ": " + state);
+        }
+    }
+
+    private static void clearBranch(ServerLevel level) {
+        // Only the small instrument bay in this disposable world, in case a previous run was interrupted.
+        for (var pos : BlockPos.betweenClosed(BASE.offset(-8, 0, 1), BASE.offset(-2, 1, 3))) {
+            if (level.getBlockEntity(pos) instanceof PlcBlock.PlcBlockEntity plc) plc.clearContent();
+            level.removeBlock(pos, false);
+        }
+        level.removeBlock(STOP, false);
+    }
+
+    private static void program(ServerLevel level, int x, int y, int z, String source) {
+        put(level, x, y, z, MiControl.PLC.get());
+        var host = (PlcBlock.PlcBlockEntity) level.getBlockEntity(BASE.offset(x, y, z));
+        host.setItem(host.mainRomSlot(), new ItemStack(MiItems.ROM_1.get()));
+        host.setItem(host.ramSlot1(), new ItemStack(MiItems.RAM_1.get()));
+        host.setItem(host.cpuSlot(), new ItemStack(MiItems.CPU_1.get()));
+        host.accept(20_000, 0);
+        if (!host.writeProgramToRom("SCAN 2\n" + source)) throw new IllegalStateException(host.buildError());
+    }
+
+    private static void instrument(ServerLevel level) {
+        put(level, -8, 0, 1, MiPower.LV_SUPERCAPACITOR.get());
+        var bank = (EnergyStorageBlock.StorageBlockEntity) level.getBlockEntity(FEED.west());
+        bank.setStored(450_000);
+        for (int x = -7; x <= -2; x++) {
+            var pos = BASE.offset(x, 0, 1);
+            var block = x == -7 || x % 2 == 0 ? MiControl.LV_CABINET.get() : MiPower.LV_CABLE_TRAY.get();
+            level.setBlock(pos, Block.updateFromNeighbourShapes(block.defaultBlockState(), level, pos), 3);
+            if (x % 2 == 0) put(level, x, 1, 1, MiPower.STACK_LIGHT.get());
+        }
+        ((BreakerBlock.BreakerBlockEntity) level.getBlockEntity(FEED)).setLabel("panel");
+        var data = FEED.south();
+        level.setBlock(data, Block.updateFromNeighbourShapes(MiControl.DATA_JUNCTION.get().defaultBlockState(), level, data), 3);
+        for (int x : new int[] {-4, -6}) put(level, x, 0, 2, Blocks.POLISHED_ANDESITE);
+        program(level, -4, 1, 2, "SIGNAL 4");
+        program(level, -6, 1, 2, "SIGNAL 15");
+        program(level, -7, 0, 3, """
+                [redstone > 0] -> (panel.open := 1)
+                [redstone = 0] -> (panel.close := 1)
+                """);
     }
 
     private static void check(Minecraft mc, boolean open) {

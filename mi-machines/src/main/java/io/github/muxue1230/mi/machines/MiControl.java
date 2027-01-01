@@ -15,6 +15,7 @@ import io.github.muxue1230.mi.machines.control.MicrowaveRelayBlock;
 import io.github.muxue1230.mi.machines.control.plc.DotMatrixBlock;
 import io.github.muxue1230.mi.machines.control.plc.MatrixTileBlock;
 import io.github.muxue1230.mi.machines.power.BreakerBlock;
+import io.github.muxue1230.mi.machines.power.PlantFittings;
 import io.github.muxue1230.mi.platform.MiPlatform;
 import io.github.muxue1230.mi.platform.RegistryRef;
 import net.minecraft.world.item.BlockItem;
@@ -63,6 +64,10 @@ public final class MiControl {
         return register(name, () -> new NetworkLinkBlock(props().noOcclusion(), part, rate));
     }
 
+    public static final RegistryRef<DataCableBlock> DATA_JUNCTION = register("data_junction_box",
+            () -> new PlantFittings.Junction(props().noOcclusion()));
+    public static final RegistryRef<BreakerBlock> LV_CABINET = register("lv_switch_cabinet",
+            () -> new PlantFittings.Cabinet(props().noOcclusion()));
     public static final RegistryRef<BreakerBlock> LV_BREAKER = register("lv_breaker",
             () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), VoltageTier.LV));
@@ -154,7 +159,7 @@ public final class MiControl {
                     VIBRATION_SENSOR.get(), PRECISE_VIBRATION_SENSOR.get()));
     public static final RegistryRef<BlockEntityType<BreakerBlock.BreakerBlockEntity>> BREAKER_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("breaker", () -> MiPlatform.get().createBlockEntityType(
-                    BreakerBlock.BreakerBlockEntity::new, LV_BREAKER.get(), MV_BREAKER.get(), HV_BREAKER.get(),
+                    BreakerBlock.BreakerBlockEntity::new, LV_BREAKER.get(), LV_CABINET.get(), MV_BREAKER.get(), HV_BREAKER.get(),
                     EHV_BREAKER.get(), UHV_BREAKER.get(), LV_DC_BREAKER.get(), MV_DC_BREAKER.get(),
                     HV_DC_BREAKER.get(), EHV_DC_BREAKER.get(), UHV_DC_BREAKER.get()));
 

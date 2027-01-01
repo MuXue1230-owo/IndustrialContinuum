@@ -186,6 +186,11 @@ shaped("pipe_rack_post", ["P", "R", "P"], {"P": "#c:plates/steel", "R": "#c:rods
 shaped("steel_girder", ["PRP"], {"P": "#c:plates/steel", "R": "#c:rods/steel"}, count=3)
 shaped("wall_bracket", ["RP", " R"], {"P": "#c:plates/steel", "R": "#c:rods/steel"}, count=4)
 # 工业 LED 灯：铝板散热器 + 白光 LED + 玻璃罩
+shaped("lv_cable_tray", ["CCC", "RPR"], {"C": "lv_cable", "P": "#c:plates/steel", "R": "#c:rods/steel"}, count=3)
+shaped("lv_switch_cabinet", [" P ", "RBR", " P "],
+       {"P": "#c:plates/steel", "B": "lv_breaker", "R": "#c:rods/steel"})
+shapeless("data_junction_box", ["data_cable", "#c:plates/steel", "minecraft:blue_dye"])
+shapeless("stack_light", ["industrial_led_lamp", "minecraft:red_dye", "minecraft:yellow_dye", "minecraft:green_dye"])
 shaped("industrial_led_lamp", ["AWA", "LLL", "GGG"], {"A": "#c:plates/aluminum", "W": "mi:copper_wire", "L": "white_led",
                                                      "G": "minecraft:glass_pane"}, count=4)
 # 温差发电模块：烈焰热电腿夹在铝板散热片之间，铜线引出

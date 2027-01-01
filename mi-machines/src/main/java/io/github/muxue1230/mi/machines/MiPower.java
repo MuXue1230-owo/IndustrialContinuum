@@ -7,6 +7,7 @@ import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.power.ChunkLoaderBlock;
+import io.github.muxue1230.mi.machines.power.PlantFittings;
 import io.github.muxue1230.mi.machines.power.ThermalStationBlock;
 import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
 import io.github.muxue1230.mi.machines.power.HeaterBlock;
@@ -83,6 +84,8 @@ public final class MiPower {
     /** LV 铜电缆：每格 0.8 mΩ。 */
     public static final RegistryRef<LineBlock> LV_CABLE = register("lv_cable", () -> new ServiceLineBlock(lineProps(),
             EnergyMedium.ELECTRIC, VoltageTier.LV, 0.0008), Rarity.COMMON);
+    public static final RegistryRef<LineBlock> LV_CABLE_TRAY = register("lv_cable_tray",
+            () -> new PlantFittings.Tray(lineProps()), Rarity.COMMON);
     /** MV 铜电缆：每格 0.5 mΩ。 */
     public static final RegistryRef<LineBlock> MV_CABLE = register("mv_cable", () -> new ServiceLineBlock(lineProps(),
             EnergyMedium.ELECTRIC, VoltageTier.MV, 0.0005), Rarity.COMMON);
@@ -147,6 +150,8 @@ public final class MiPower {
     /** 工业 LED 灯：LV 100 W，有电时亮度 15。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.power.LedLampBlock> LED_LAMP = register("industrial_led_lamp",
             () -> new io.github.muxue1230.mi.machines.power.LedLampBlock(props().strength(2f, 6f).sound(SoundType.GLASS)), Rarity.COMMON);
+    public static final RegistryRef<PlantFittings.StackLight> STACK_LIGHT = register("stack_light",
+            () -> new PlantFittings.StackLight(props().sound(SoundType.GLASS).noOcclusion()), Rarity.COMMON);
     /** 温差发电模块：贴在高温设施外壁或热流体口上，把废热按 6% 转成直流 LV。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.power.ThermoelectricBlock> THERMOELECTRIC = register("thermoelectric_generator",
             () -> new io.github.muxue1230.mi.machines.power.ThermoelectricBlock(props()), Rarity.UNCOMMON);
@@ -209,7 +214,7 @@ public final class MiPower {
                     MV_ENERGY_PORT.get(), MV_ENERGY_OUTPUT_PORT.get(), HV_ENERGY_PORT.get(), HV_ENERGY_OUTPUT_PORT.get(), EHV_ENERGY_PORT.get(), EHV_ENERGY_OUTPUT_PORT.get(), UHV_ENERGY_PORT.get(), UHV_ENERGY_OUTPUT_PORT.get(), HEAT_PORT.get(), SHAFT_PORT.get(), SHAFT_OUTPUT_PORT.get()));
     public static final RegistryRef<BlockEntityType<ServiceLineBlock.Section>> LINE_SECTION =
             MiRegistries.BLOCK_ENTITIES.register("line_section", () -> MiPlatform.get().createBlockEntityType(
-                    ServiceLineBlock.Section::new, LV_CABLE.get(), MV_CABLE.get(), HV_CABLE.get(),
+                    ServiceLineBlock.Section::new, LV_CABLE.get(), LV_CABLE_TRAY.get(), MV_CABLE.get(), HV_CABLE.get(),
                     EHV_CABLE.get(), UHV_CABLE.get(), HEAT_PIPE.get()));
     public static final RegistryRef<BlockEntityType<ShaftBlock.ShaftBlockEntity>> SHAFT_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("shaft", () -> MiPlatform.get().createBlockEntityType(ShaftBlock.ShaftBlockEntity::new, SHAFT.get()));
@@ -239,7 +244,7 @@ public final class MiPower {
                     ChunkLoaderBlock.LoaderBlockEntity::new, CHUNK_LOADER.get()));
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.LedLampBlock.LampBlockEntity>> LED_LAMP_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("industrial_led_lamp", () -> MiPlatform.get().createBlockEntityType(
-                    io.github.muxue1230.mi.machines.power.LedLampBlock.LampBlockEntity::new, LED_LAMP.get()));
+                    io.github.muxue1230.mi.machines.power.LedLampBlock.LampBlockEntity::new, LED_LAMP.get(), STACK_LIGHT.get()));
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.ThermoelectricBlock.ModuleBlockEntity>> THERMOELECTRIC_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("thermoelectric_generator", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.power.ThermoelectricBlock.ModuleBlockEntity::new, THERMOELECTRIC.get()));

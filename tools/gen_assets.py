@@ -371,6 +371,7 @@ def ore_tier(n):
 # 独立设备的掉落及采掘标签。模型由对应的美术模块负责，避免重建时写入临时色块和错误朝向。
 SIMPLE_BLOCKS = [
     "steel_walkway", "steel_steps", "safety_railing", "safety_gate", "pipe_rack_post", "steel_girder", "wall_bracket",
+    "lv_cable_tray", "lv_switch_cabinet", "data_junction_box", "stack_light",
     "basic_controller", "factory_builder", "programmable_controller", "data_cable",
     "temperature_sensor", "pressure_sensor", "level_sensor", "inventory_sensor", "power_sensor",
     "flow_sensor", "rpm_sensor", "counter_sensor", "structure_sensor",

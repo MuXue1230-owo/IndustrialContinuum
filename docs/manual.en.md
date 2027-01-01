@@ -445,6 +445,12 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 2. Stand on the deck facing outward to place Safety Railings. Leave a gap at the landing for a Safety Gate. Right-click with an empty hand to swing it, or pulse redstone to open and close it. Keep the swing side clear.
 3. Raise Pipe Rack Posts beside the deck. Face the side of the span to place Steel Girders level with the post caps. Use Wall Brackets at the wall. Run actual pipes and cables above the supports and check continuity with a meter.
 
+Fluid pipes sit on saddles above posts, girders and brackets. Swap the support for another pipe to get a downward connection.
+
+**Wire a service branch.** Connect an LV storage bank to an LV Switch Cabinet. Feed an LV Stack Light through LV Cable Trays, which connect to regular LV cables. The lamp draws 100 W. With power and no signal the lower green lens lights up. Put a separately powered PLC beside the lamp. Try `SIGNAL 4` for the middle amber lens and `SIGNAL 15` for the top red one. The ranges are 0, 1–7 and 8–15.
+
+Label the cabinet `panel` and connect its data cable to the PLC through a Data Junction Box. Pulse `panel.open := 1` to isolate the lamp. Even with redstone still high, it goes dark once its buffer runs out. When safe, pulse `panel.close := 1` and check `panel.closed` and `panel.tripped`. The box branches a data cable. Use a network switch to link PLCs to each other.
+
 ## 7 Control
 
 **Storage events**　With a compatible storage add-on, name the rack `rack` and connect its controller to your data cable. Run `IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15` on a Basic Controller. After its first scan, deposit five items in a single transfer. The controller should output a redstone signal of 15.

@@ -14,7 +14,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Raise Pipe Rack Posts beside the deck. Face the side of the span to place Steel Girders level with the post caps. Use Wall Brackets at the wall. Run actual pipes and cables above the supports and check continuity with a meter."
+      "text": "$(li)Raise Pipe Rack Posts beside the deck. Face the side of the span to place Steel Girders level with the post caps. Use Wall Brackets at the wall. Run actual pipes and cables above the supports and check continuity with a meter.$(br2)Fluid pipes sit on saddles above posts, girders and brackets. Swap the support for another pipe to get a downward connection."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Wire a service branch.$() Connect an LV storage bank to an LV Switch Cabinet. Feed an LV Stack Light through LV Cable Trays, which connect to regular LV cables. The lamp draws 100 W. With power and no signal the lower green lens lights up. Put a separately powered PLC beside the lamp. Try $(#155A63)SIGNAL 4$() for the middle amber lens and $(#155A63)SIGNAL 15$() for the top red one. The ranges are 0, 1–7 and 8–15."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Label the cabinet $(#155A63)panel$() and connect its data cable to the PLC through a Data Junction Box. Pulse $(#155A63)panel.open := 1$() to isolate the lamp. Even with redstone still high, it goes dark once its buffer runs out. When safe, pulse $(#155A63)panel.close := 1$() and check $(#155A63)panel.closed$() and $(#155A63)panel.tripped$(). The box branches a data cable. Use a network switch to link PLCs to each other."
     }
   ]
 }

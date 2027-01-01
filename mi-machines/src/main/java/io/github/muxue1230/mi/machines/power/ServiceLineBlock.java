@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /** Normal electric cables and heat pipes. Superconductors and breakers keep their special rules. */
-public final class ServiceLineBlock extends LineBlock implements EntityBlock {
+public class ServiceLineBlock extends LineBlock implements EntityBlock {
     public ServiceLineBlock(Properties properties, EnergyMedium medium, @Nullable VoltageTier tier, double ohms) {
         super(properties, medium, tier, ohms);
     }

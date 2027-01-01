@@ -4,6 +4,11 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.logistics.pipe.PipeBlock;
 import io.github.muxue1230.mi.machines.MiConstruction;
+import io.github.muxue1230.mi.machines.MiControl;
+import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.power.BreakerBlock;
+import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
+import io.github.muxue1230.mi.machines.power.PlantFittings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -22,6 +27,54 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 @PrefixGameTestTemplate(false)
 public final class ConstructionGameTests {
     private ConstructionGameTests() {}
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 280)
+    public static void plcDrivesTowerLampAndIsolatesItsPowerThroughJunction(GameTestHelper h) {
+        var isolator = new BlockPos(3, 2, 4);
+        var lamp = new BlockPos(5, 2, 4);
+        h.setBlock(1, 2, 4, MiPower.LV_SUPERCAPACITOR.get());
+        var source = (EnergyStorageBlock.StorageBlockEntity) h.getBlockEntity(new BlockPos(1, 2, 4));
+        source.setStored(450_000);
+        h.setBlock(2, 2, 4, MiPower.LV_CABLE.get());
+        h.setBlock(isolator, MiControl.LV_CABINET.get());
+        var cabinet = (BreakerBlock.BreakerBlockEntity) h.getBlockEntity(isolator);
+        cabinet.setLabel("panel");
+        h.setBlock(4, 2, 4, MiPower.LV_CABLE_TRAY.get());
+        h.setBlock(lamp, MiPower.STACK_LIGHT.get());
+        h.setBlock(3, 2, 3, MiControl.DATA_CABLE.get());
+        h.setBlock(4, 2, 3, MiControl.DATA_JUNCTION.get());
+        var host = PlcGameTests.plc(h, new BlockPos(5, 2, 3), """
+                SCAN 2
+                counter := counter + 1
+                [counter < 20] -> (SIGNAL 0)
+                [counter >= 20 AND counter < 40] -> (SIGNAL 4)
+                [counter >= 40] -> (SIGNAL 15)
+                [counter = 60] -> (panel.open := 1)
+                [counter = 100] -> (panel.close := 1)
+                """);
+        h.runAfterDelay(25, () -> {
+            lens(h, lamp, 0, true);
+            check(h, source.stored() < 450_000, "Lamp drew no current through tray");
+        });
+        h.runAfterDelay(60, () -> lens(h, lamp, 1, true));
+        h.runAfterDelay(100, () -> lens(h, lamp, 2, true));
+        h.runAfterDelay(175, () -> {
+            check(h, cabinet.readControl("OPEN") == 1 && !cabinet.tripped(), "Remote open via data box failed");
+            lens(h, lamp, 2, false);
+        });
+        h.runAfterDelay(240, () -> {
+            check(h, host.fault() == null && cabinet.readControl("CLOSED") == 1, "Could not restore branch");
+            lens(h, lamp, 2, true);
+            h.succeed();
+        });
+    }
+
+    private static void lens(GameTestHelper h, BlockPos lamp, int band, boolean lit) {
+        var state = h.getBlockState(lamp);
+        check(h, state.getValue(PlantFittings.StackLight.BAND) == band
+                && state.getLightEmission(h.getLevel(), h.absolutePos(lamp)) == (lit ? 15 : 0),
+                "Expected lens " + band + " lit=" + lit + ", got " + state);
+    }
 
     @GameTest(template = TEMPLATE)
     public static void pipeRestsOnSteelWithoutSpawningAnOutlet(GameTestHelper h) {

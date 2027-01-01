@@ -820,9 +820,11 @@
     "items": [
       "arc_contact",
       "data_cable",
+      "data_junction_box",
       "ehv_cable",
       "hv_cable",
       "lv_cable",
+      "lv_cable_tray",
       "mv_cable",
       "uhv_cable"
     ]
@@ -1071,6 +1073,7 @@
       "link_input_port",
       "link_output_port",
       "lv_breaker",
+      "lv_switch_cabinet",
       "lv_dc_breaker",
       "lv_energy_output_port",
       "lv_energy_port",
@@ -1127,6 +1130,7 @@
       "grid_tie_converter",
       "heating_jacket",
       "industrial_led_lamp",
+      "stack_light",
       "inverter_cabinet",
       "motor_assembly",
       "power_coupler",
