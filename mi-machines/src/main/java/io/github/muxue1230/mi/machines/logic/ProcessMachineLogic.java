@@ -242,7 +242,6 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         ProcessRecipe startable = null;
         int startBatches = 0;
         ReasonCode blockReason = null;
-        boolean wantHeat = current != null;
         boolean pilotOnly = false;
         if (current == null && quota != 0 && (train == null || !train.hold)) {
             var candidates = recipes(rm);
@@ -265,7 +264,6 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
                         continue;
                     }
                 }
-                wantHeat = true;
                 ProcessEvaluator.Check check = ProcessEvaluator.check(r, env(ctx, ports, r, n, Math.min(dt, tickInterval)));
                 if (!check.ok()) {
                     if (blockReason == null) blockReason = check.reason();
@@ -282,7 +280,6 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         if (current == null && startable == null && quota != 0 && alloyFurnace != null && pinnedRecipe == 0 && !pilotOnly) {
             charge = alloyFurnace.plan(ports, process);
             if (charge != null) {
-                wantHeat = true;
                 ProcessEvaluator.Check check = ProcessEvaluator.check(charge.recipe(), env(ctx, ports, charge.recipe(), 1, Math.min(dt, tickInterval)));
                 if (check.ok()) {
                     startable = charge.recipe();
@@ -314,11 +311,19 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         if (current != null) lastDuration = current.duration();
         // 先投料再烧燃料：同一种物品既是原料又是燃料时（高炉的焦炭），优先保证配方用量
         double scale = thermal != null && thermal.scaleWithSegments() ? k : 1;
-        if (thermal != null) heat(ports, seconds, scale, wantHeat);
+        // Temperature control is independent of recipe admission, including a zero batch quota.
+        double beforeHeating = kelvin;
+        if (thermal != null) {
+            double buffered = heatBuffer;
+            heat(ports, seconds, scale);
+            if (kelvin != beforeHeating || heatBuffer != buffered) ctx.markDirty();
+        }
 
         if (current == null) {
-            ctx.setActive(false);
-            if (blockReason != null) ctx.blocked(blockReason == ReasonCode.TEMPERATURE_LOW && thermal != null ? PREHEATING : blockReason);
+            boolean warming = thermal != null && kelvin > beforeHeating + 0.001;
+            ctx.setActive(warming);
+            if (warming && (blockReason == null || blockReason == ReasonCode.TEMPERATURE_LOW)) ctx.blocked(PREHEATING);
+            else if (blockReason != null) ctx.blocked(blockReason);
             else if (thermal != null && kelvin > ThermalModel.AMBIENT_K + 1) ctx.blocked(ReasonCode.MISSING_INPUT);
             else ctx.idle();
             ports.autoPush();
@@ -423,7 +428,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
                 return true;
             }
             case "SP" -> {
-                if (thermal == null) return false;
+                if (thermal == null || !Double.isFinite(value)) return false;
                 double targetC = Temperature.toCelsius(Temperature.ofKelvin(thermal.target()));
                 double maxC = thermal.overheat() < Double.MAX_VALUE
                         ? Math.max(targetC, Temperature.toCelsius(Temperature.ofKelvin(thermal.overheat())) + 200)
@@ -432,7 +437,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
                 return true;
             }
             case "HEAT" -> {
-                if (thermal == null) return false;
+                if (thermal == null || !Double.isFinite(value)) return false;
                 manualHeat = value < 0 ? -1 : Math.clamp(value, 0.0, 100.0);
                 return true;
             }
@@ -481,7 +486,12 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     public void tickWhenStopped(StructureContext ctx, int dt) {
         if (thermal != null) {
             double scale = thermal.scaleWithSegments() ? maxBatches(ctx) : 1;
-            kelvin = thermal.cool(kelvin, dt / 20.0 * lossFactor, scale);
+            ctx.setActive(false);
+            double cooled = thermal.cool(kelvin, dt / 20.0 * lossFactor, scale);
+            if (cooled != kelvin) {
+                kelvin = cooled;
+                ctx.markDirty();
+            }
             overheat = WearState.acceleration(Math.round(kelvin * 10), Math.round(thermal.overheat() * 10));
         }
         if (!wear.isEmpty()) {
@@ -764,7 +774,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     // ---------------- 热 ----------------
 
-    private void heat(PortSet ports, double seconds, double scale, boolean wantHeat) {
+    private void heat(PortSet ports, double seconds, double scale) {
         ThermalModel t = thermal;
         if (t == null) return;
         kelvin = t.cool(kelvin, seconds * lossFactor, scale);
@@ -773,7 +783,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             double want;
             if (manualHeat >= 0) {
                 want = t.maxHeating() * scale * (manualHeat / 100.0) * seconds;
-            } else if (wantHeat && kelvin < setpointK) {
+            } else if (kelvin < setpointK) {
                 double need = (setpointK - kelvin) * capacity;
                 double budget = t.maxHeating() * scale * seconds;
                 want = Math.min(need, budget);

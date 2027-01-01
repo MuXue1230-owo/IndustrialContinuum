@@ -10,11 +10,25 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Actuator ($(#155A63).heat$() / $(#155A63).open$() / $(#155A63).fuel$()):$() write $(#155A63)0–100$() (%%) for manual PLC takeover; write $(l)$(#155A63)-1$()$() to return control to the built-in controller.$(li)$(l)$(#155A63).auto$():$() read-only ($(#155A63)1$() auto, $(#155A63)0$() manual). Server config $(#155A63)controllers.defaultMode = NEW_OFF$() starts newly formed facilities in manual mode at 0%%."
+      "text": "$(li)$(l)Actuator ($(#155A63).heat$() / $(#155A63).open$() / $(#155A63).fuel$()):$() write $(#155A63)0–100$() (%%) for manual PLC takeover; write $(l)$(#155A63)-1$()$() to return control to the built-in controller.$(li)$(l)$(#155A63).auto$():$() read-only ($(#155A63)1$() auto, $(#155A63)0$() manual). Server config $(#155A63)controllers.defaultMode = NEW_OFF$() starts newly formed facilities in manual mode at 0%%.$(br2)$(l)Practice · warm an empty furnace.$() Label a Brick Furnace $(#155A63)kiln$(), "
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Safety limit tuning (always active, clamped to safe max):$() $(#155A63).relief$() (bar) on tanks/valved plants and $(#155A63).overspeed$() (rpm, ≤ 3,300) on turbines."
+      "text": "run a data cable to the PLC and put only coal in the input. Add a lever beside the PLC. These low temperatures are for testing."
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "ladder",
+      "source": "SCAN 2\nkiln.quota := 0\nkiln.sp := 95\n[redstone = 0] -> (kiln.run := 1)\n[redstone = 0] -> (kiln.heat := -1)\n[redstone > 0] -> (kiln.heat := 50)\n[redstone > 0] [kiln.temperature > 115] -> (kiln.run := 0)",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "With the lever off the furnace holds 95 °C. Switch it on for 50%% manual power. That can drive temperature past the setpoint. The program stops the furnace above 115 °C. Switching the lever off starts it again in automatic mode.$(br2)$(#155A63).quota := 0$() blocks new batches. Holding heat still costs energy. To cut heater power alone, write $(#155A63).heat := 0$(). When done, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "remove the test rungs and restore $(#155A63).quota := -1$(), $(#155A63).heat := -1$() and the brick furnace target $(#155A63).sp := 1150$().$(br2)$(l)Safety limit tuning (always active, clamped to safe max):$() $(#155A63).relief$() (bar) on tanks/valved plants and $(#155A63).overspeed$() (rpm, ≤ 3,300) on turbines."
     }
   ]
 }

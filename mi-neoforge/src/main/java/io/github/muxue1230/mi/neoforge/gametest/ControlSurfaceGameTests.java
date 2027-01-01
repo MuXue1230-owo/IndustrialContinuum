@@ -92,6 +92,58 @@ public final class ControlSurfaceGameTests {
         });
     }
 
+    /** First ignite with fuel only. A real program holds admission, switches to manual and stops the furnace. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 760)
+    public static void plcPreheatsEmptyBrickFurnaceAndKeepsTheBatchOnHold(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 3);
+        var be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        var in = itemIn(h, ctrl, -1, 0, 0);
+        var out = itemOut(h, ctrl, 1, 0, 0);
+        form(h, be, "空炉预热");
+        var logic = (ProcessMachineLogic) be.logic();
+        be.setLabel("kiln");
+        in.setItem(0, new ItemStack(Items.COAL, 4));
+        h.runAfterDelay(100, () -> {
+            double c = Temperature.toCelsius(logic.temperature());
+            check(h, c > 40 && c < 65 && in.getItem(0).getCount() == 3
+                    && be.machine().reason().equals(ProcessMachineLogic.PREHEATING), "只放煤冷启动 " + c);
+            check(h, logic.batchesDone() == 0 && out.isEmpty(), "空炉不能生成产物");
+            put(h, at(h, ctrl, F, 0, 0, -1), MiControl.DATA_CABLE.get().defaultBlockState());
+            plc(h, new BlockPos(4, 2, 1), """
+                    SCAN 2
+                    kiln.quota := 0
+                    kiln.sp := 95
+                    [redstone = 0] -> (kiln.run := 1)
+                    [redstone = 0] -> (kiln.heat := -1)
+                    [redstone > 0] -> (kiln.heat := 50)
+                    [redstone > 0] [kiln.temperature > 115] -> (kiln.run := 0)
+                    """);
+        });
+        var power = h.absolutePos(new BlockPos(4, 2, 0));
+        h.runAfterDelay(310, () -> {
+            double c = Temperature.toCelsius(logic.temperature());
+            check(h, Math.abs(c - 95) < 1 && logic.quota() == 0, "零配额时独立恒温 " + c);
+            put(h, power, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        });
+        h.runAfterDelay(510, () -> {
+            double c = Temperature.toCelsius(logic.temperature());
+            check(h, c > 112 && c < 120 && be.machine().status() == io.github.muxue1230.mi.api.machine.MachineStatus.OFF,
+                    "手动 50% 可超过设定值，PLC 应停炉 " + c);
+            check(h, PlcBlock.PlcBlockEntity.dataPoint(be, "heat") == 50, "PLC 没有接管功率");
+        });
+        h.runAfterDelay(670, () -> {
+            double c = Temperature.toCelsius(logic.temperature());
+            check(h, c < 115 && c > 109 && in.getItem(0).getCount() == 3, "停机自然散热、不再取煤 " + c);
+            put(h, power, Blocks.AIR.defaultBlockState());
+        });
+        h.runAfterDelay(710, () -> {
+            check(h, PlcBlock.PlcBlockEntity.dataPoint(be, "auto") == 1
+                    && be.machine().status() != io.github.muxue1230.mi.api.machine.MachineStatus.OFF
+                    && logic.batchesDone() == 0 && out.isEmpty(), "复机回到自动、空炉无产物");
+            h.succeed();
+        });
+    }
+
     /** 服务端配置 controllers.defaultMode = NEW_OFF 时，新建成的砖砌熔炉默认交给外部（.auto=0），不自动加热。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 120)
     public static void defaultModeNewOffPreventsAutoHeating(GameTestHelper h) {

@@ -298,6 +298,22 @@ Every facility with a built-in loop (furnace thermostats, petrochem tower/coil, 
 - **Actuator (`.heat` / `.open` / `.fuel`):** write `0–100` (%) for manual PLC takeover; write **`-1`** to return control to the built-in controller.
 - **`.auto`:** read-only (`1` auto, `0` manual). Server config `controllers.defaultMode = NEW_OFF` starts newly formed facilities in manual mode at 0%.
 
+**Practice · warm an empty furnace.** Label a Brick Furnace `kiln`, run a data cable to the PLC and put only coal in the input. Add a lever beside the PLC. These low temperatures are for testing.
+
+```ladder
+SCAN 2
+kiln.quota := 0
+kiln.sp := 95
+[redstone = 0] -> (kiln.run := 1)
+[redstone = 0] -> (kiln.heat := -1)
+[redstone > 0] -> (kiln.heat := 50)
+[redstone > 0] [kiln.temperature > 115] -> (kiln.run := 0)
+```
+
+With the lever off the furnace holds 95 °C. Switch it on for 50% manual power. That can drive temperature past the setpoint. The program stops the furnace above 115 °C. Switching the lever off starts it again in automatic mode.
+
+`.quota := 0` blocks new batches. Holding heat still costs energy. To cut heater power alone, write `.heat := 0`. When done, remove the test rungs and restore `.quota := -1`, `.heat := -1` and the brick furnace target `.sp := 1150`.
+
 **Safety limit tuning (always active, clamped to safe max):** `.relief` (bar) on tanks/valved plants and `.overspeed` (rpm, ≤ 3,300) on turbines.
 
 ### actuators mi:conveyor Actuators & Facility Fields
