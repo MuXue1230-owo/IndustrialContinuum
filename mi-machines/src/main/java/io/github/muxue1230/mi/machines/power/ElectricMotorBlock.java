@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.machines.effect.RunIndicator;
 import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
@@ -45,12 +46,13 @@ public class ElectricMotorBlock extends ServiceBlock implements EntityBlock {
 
     public ElectricMotorBlock(Properties properties) {
         super(properties, BODY);
-        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
+        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false)
+                .setValue(RunIndicator.LOAD, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED);
+        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, RunIndicator.LOAD);
     }
 
 
@@ -117,7 +119,7 @@ public class ElectricMotorBlock extends ServiceBlock implements EntityBlock {
         final EnergyBuffer shaft = new EnergyBuffer(EnergyMedium.MECHANICAL, null, RATED_POWER, RATED_POWER, RATED_POWER);
         boolean running;
         private long lastStart = -1, lastInput = -1;
-        final io.github.muxue1230.mi.machines.effect.RunIndicator indicator = new io.github.muxue1230.mi.machines.effect.RunIndicator();
+        final RunIndicator indicator = new RunIndicator();
         private final EnergyEndpoint electricEnd = new EnergyEndpoint() {
             @Override public EnergyMedium medium() { return EnergyMedium.ELECTRIC; }
             @Override public VoltageTier tier() { return VoltageTier.LV; }
@@ -188,12 +190,13 @@ public class ElectricMotorBlock extends ServiceBlock implements EntityBlock {
             long room = shaft.capacity() - shaft.stored();
             double efficiency = service.efficiency(EFFICIENCY, now());
             boolean fitted = service.rating() != null;
-            long want = Math.min(inputPower() / 20, fitted ? (long) (room / efficiency) : Math.round(room / EFFICIENCY));
+            long ratedInput = inputPower();
+            long want = Math.min(ratedInput / 20, fitted ? (long) (room / efficiency) : Math.round(room / EFFICIENCY));
             long got = electric.extract(want, false);
             if (got > 0) shaft.insert(fitted ? service.convert(now(), got, efficiency) : Math.round(got * EFFICIENCY), false);
             else if (fitted) service.work(now(), .05, 0, 0, 0);
             running = !service.unavailable(now()) && (got > 0 || shaft.stored() > 0);
-            if (got > 0) indicator.mark(level);
+            if (got > 0) indicator.mark(level, 20.0 * got / Math.max(1, ratedInput));
             indicator.update(level, worldPosition);
             if (shaftEnd.available() > 0) {
                 EnergyEndpoints.feedAdjacent(level, worldPosition, shaftEnd);

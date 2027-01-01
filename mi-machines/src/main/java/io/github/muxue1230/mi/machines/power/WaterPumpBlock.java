@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.machines.effect.RunIndicator;
 import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
@@ -60,19 +61,20 @@ public class WaterPumpBlock extends ProfiledBlock implements EntityBlock {
     public WaterPumpBlock(Properties properties, boolean seawater) {
         super(properties, BODY);
         this.seawater = seawater;
-        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
+        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false)
+                .setValue(RunIndicator.LOAD, 0));
     }
 
     @Override
     public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
         if (!state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED) || !io.github.muxue1230.mi.core.config.MiClientConfig.smallParticles(random)) return;
-        for (int i = 0; i < 3; i++) level.addParticle(net.minecraft.core.particles.ParticleTypes.SPLASH, pos.getX() + random.nextDouble(),
+        for (int i = 0; i < Math.ceil(3 * RunIndicator.fraction(state)); i++) level.addParticle(net.minecraft.core.particles.ParticleTypes.SPLASH, pos.getX() + random.nextDouble(),
                 pos.getY() + 1.0, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
     }
 
     @Override
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED);
+        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, RunIndicator.LOAD);
     }
 
 
@@ -146,12 +148,12 @@ public class WaterPumpBlock extends ProfiledBlock implements EntityBlock {
             return spin;
         }
 
-        /** 客户端动画：运行中（powered）就转，转速和轴网显示一致。 */
+        /** Pump animation follows delivered work, including PLC throttling and seawater fouling. */
         @Override
         public float animRpm() {
             BlockState s = getBlockState();
             return s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
-                    && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED) ? 120f : 0f;
+                    && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED) ? 120f * RunIndicator.fraction(s) : 0f;
         }
 
         /** 信息网络：标签、启停、泵速（0–100 %）。 */
@@ -359,7 +361,7 @@ public class WaterPumpBlock extends ProfiledBlock implements EntityBlock {
             return false;
         }
 
-        final io.github.muxue1230.mi.machines.effect.RunIndicator indicator = new io.github.muxue1230.mi.machines.effect.RunIndicator();
+        final RunIndicator indicator = new RunIndicator();
 
         void tick(ServerLevel level) {
             electric.resetTick();
@@ -375,7 +377,7 @@ public class WaterPumpBlock extends ProfiledBlock implements EntityBlock {
                 if (seawater()) rate = Math.round(rate * flowFactor());
                 long mb = Math.min(Math.min(rate, BUFFER - water), electric.stored() / JOULES_PER_MB);
                 if (mb > 0) {
-                    indicator.mark(level);
+                    indicator.mark(level, (double) mb / MB_PER_TICK);
                     if (seawater()) foul(1);
                     electric.extract(mb * JOULES_PER_MB, false);
                     water += mb;

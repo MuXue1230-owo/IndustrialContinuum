@@ -1,5 +1,6 @@
 package io.github.muxue1230.mi.machines.power;
 
+import io.github.muxue1230.mi.machines.effect.RunIndicator;
 import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.core.block.ProfiledBlock;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
@@ -41,19 +42,21 @@ public class AirBlowerBlock extends ProfiledBlock implements EntityBlock {
 
     public AirBlowerBlock(Properties properties) {
         super(properties, BODY);
-        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
+        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false)
+                .setValue(RunIndicator.LOAD, 0));
     }
 
     @Override
     public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
         if (!state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED) || !io.github.muxue1230.mi.core.config.MiClientConfig.smallParticles(random)) return;
+        if (random.nextFloat() >= RunIndicator.fraction(state)) return;
         level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, pos.getX() + random.nextDouble(), pos.getY() + 1.0,
                 pos.getZ() + random.nextDouble(), 0, 0.03, 0);
     }
 
     @Override
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED);
+        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, RunIndicator.LOAD);
     }
 
 
@@ -85,12 +88,12 @@ public class AirBlowerBlock extends ProfiledBlock implements EntityBlock {
             return spin;
         }
 
-        /** 客户端动画：运行中（powered）就转，转速和轴网显示一致。 */
+        /** Speed of the animation reflects actual air delivered rather than available power. */
         @Override
         public float animRpm() {
             BlockState s = getBlockState();
             return s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
-                    && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED) ? 300f : 0f;
+                    && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED) ? 300f * RunIndicator.fraction(s) : 0f;
         }
 
         @Override
@@ -127,7 +130,7 @@ public class AirBlowerBlock extends ProfiledBlock implements EntityBlock {
             if (level instanceof ServerLevel sl) sl.destroyBlock(worldPosition, false);
         }
 
-        final io.github.muxue1230.mi.machines.effect.RunIndicator indicator = new io.github.muxue1230.mi.machines.effect.RunIndicator();
+        final RunIndicator indicator = new RunIndicator();
 
         void tick(ServerLevel level) {
             electric.resetTick();
@@ -146,7 +149,7 @@ public class AirBlowerBlock extends ProfiledBlock implements EntityBlock {
                 }
             }
             if (sent > 0) {
-                indicator.mark(level);
+                indicator.mark(level, (double) sent / MB_PER_TICK);
                 electric.extract(sent * JOULES_PER_MB, false);
                 setChanged();
             }

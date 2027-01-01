@@ -1,6 +1,7 @@
 package io.github.muxue1230.mi.neoforge.client;
 
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.machines.effect.RunIndicator;
 import io.github.muxue1230.mi.multiblock.block.MiBlockStateProperties;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -115,6 +116,15 @@ public final class MachineAudio {
                     sounds.play(bed);
                 }
                 bed.released = false;
+                // Keep the existing OpenAL source and phase. A fixed-speed motor changes
+                // loudness under load, while pumps and fans also change speed.
+                float load = RunIndicator.fraction(state);
+                bed.targetGain = track.volume * (.5f + .5f * load);
+                bed.targetPitch = pitch * switch (track) {
+                    case PUMP -> .72f + .28f * load;
+                    case BLOWER -> .84f + .16f * load;
+                    default -> 1f;
+                };
             } else if (bed != null) {
                 bed.release();
             }
@@ -129,14 +139,14 @@ public final class MachineAudio {
 
     /** delay=0 and non-streaming sounds let OpenAL wrap the same PCM buffer without a tick gap. */
     private static final class Voice extends AbstractTickableSoundInstance {
-        private final float gain;
+        private float gain, targetGain, targetPitch;
         private float envelope;
         private boolean released;
 
         Voice(SoundEvent sound, BlockPos p, float speed, float gain, boolean loop) {
             super(sound, SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
-            this.gain = gain;
-            pitch = speed;
+            this.gain = targetGain = gain;
+            pitch = targetPitch = speed;
             looping = loop;
             delay = 0;
             x = p.getX() + .5;
@@ -151,6 +161,8 @@ public final class MachineAudio {
         @Override public boolean canStartSilent() { return true; }
 
         @Override public void tick() {
+            gain += (targetGain - gain) * .18f;
+            pitch += (targetPitch - pitch) * .14f;
             envelope = Math.clamp(envelope + (released ? -.2f : .16f), 0f, 1f);
             volume = gain * envelope * envelope * (3 - 2 * envelope);
             if (released && envelope == 0) stop();

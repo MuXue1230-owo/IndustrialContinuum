@@ -4,7 +4,9 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.core.registry.MiSounds;
 import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.effect.RunIndicator;
 import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
+import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
 import io.github.muxue1230.mi.multiblock.block.MiBlockStateProperties;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -26,7 +28,10 @@ final class DevGuiCheckAudio {
     private static BlockPos motor(int n) { return FIRST.offset(n / 4, 0, n % 4); }
     private static final BlockPos LAST = motor(COUNT - 1);
     private static final BlockPos FAR = FIRST.east(32);
-    private static int starts, loops, stops;
+    private static final BlockPos PUMP = new BlockPos(-3, 90, 1);
+    private static int starts, loops, stops, pumpStarts, pumpLoops, pumpStops;
+    private static SoundInstance lastDrive, pumpVoice;
+    private static float nominalDrive, nominalPump, nominalPitch;
     private static final java.util.Map<BlockPos, SoundInstance> drives = new java.util.HashMap<>();
 
     private DevGuiCheckAudio() {}
@@ -36,6 +41,12 @@ final class DevGuiCheckAudio {
         if (t == 0) {
             checkResources(mc);
             manager.addListener((sound, event, range) -> {
+                if (sound.getLocation().equals(MiSounds.PUMP_SOUNDS.start().id())) pumpStarts++;
+                else if (sound.getLocation().equals(MiSounds.PUMP_SOUNDS.stop().id())) pumpStops++;
+                else if (sound.getLocation().equals(MiSounds.PUMP.id())) {
+                    pumpVoice = sound;
+                    pumpLoops++;
+                }
                 if (sound.getLocation().equals(MiSounds.MOTOR_RUN_SOUNDS.start().id())) starts++;
                 else if (sound.getLocation().equals(MiSounds.MOTOR_RUN.id())) {
                     drives.put(BlockPos.containing(sound.getX(), sound.getY(), sound.getZ()), sound);
@@ -61,7 +72,7 @@ final class DevGuiCheckAudio {
         }
         if (t >= 50 && t < 425) DevGuiCheck.server((level, sp) -> {
             if (t < 105) for (int i = 0; i < COUNT - 1; i++) drive(level, motor(i));
-            if (t < 265) drive(level, LAST);
+            if (t < 265) drive(level, LAST, t >= 115 && t < 185 ? 125 : 500);
             drive(level, FAR);
             if (t == 340) sp.teleportTo(32.5, 90, .5);
             if (t == 396) sp.teleportTo(.5, 90, .5);
@@ -82,10 +93,55 @@ final class DevGuiCheckAudio {
             if (t == 383) require(powered(mc, FAR) && drives.containsKey(FAR) && manager.isActive(drives.get(FAR)),
                     "walk into active station");
         }
+        if (t == 95) {
+            lastDrive = drives.get(LAST);
+            nominalDrive = lastDrive.getVolume();
+        }
+        if (t == 165 || t == 245) {
+            boolean light = t == 165;
+            int band = mc.level.getBlockState(LAST).getValue(RunIndicator.LOAD);
+            require(lastDrive == drives.get(LAST) && manager.isActive(lastDrive) && band == (light ? 2 : 8),
+                    "drive phase lost or wrong delivered work band " + band);
+            float volume = lastDrive.getVolume();
+            require(light ? volume < .75f * nominalDrive : volume > .94f * nominalDrive, "drive gain " + volume);
+        }
         if (t == 328) require(!powered(mc, LAST) && stops == COUNT && !manager.isActive(drives.get(LAST)), "actual stop");
         if (t == 460) {
             require(starts == COUNT && loops == COUNT + 1 && stops == COUNT
                     && drives.values().stream().noneMatch(manager::isActive), "departure");
+            DevGuiCheck.server((level, sp) -> {
+                level.removeBlock(PUMP, false);
+                level.setBlockAndUpdate(PUMP, MiPower.WATER_PUMP.get().defaultBlockState());
+                var source = PUMP.below();
+                for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL)
+                    level.setBlockAndUpdate(source.relative(d), Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(source.below(), Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(source, Blocks.WATER.defaultBlockState());
+            });
+        }
+        if (t > 460 && t <= 605) DevGuiCheck.server((level, sp) -> {
+            var pump = (WaterPumpBlock.PumpBlockEntity) level.getBlockEntity(PUMP);
+            if (t == 528) pump.writeControl("SPEED", 25);
+            if (t == 605) pump.writeControl("RUN", 0);
+            pump.take(1000);
+            pump.accept(200, 0);
+        });
+        if (t == 515) {
+            require(pumpVoice != null && manager.isActive(pumpVoice), "missing pump voice");
+            nominalPump = pumpVoice.getVolume();
+            nominalPitch = pumpVoice.getPitch();
+        }
+        if (t == 590) {
+            var pump = (WaterPumpBlock.PumpBlockEntity) mc.level.getBlockEntity(PUMP);
+            require(pump.animRpm() == 30 && pumpLoops == 1 && manager.isActive(pumpVoice), "pump phase or speed");
+            require(pumpVoice.getVolume() < nominalPump * .75f && pumpVoice.getPitch() < nominalPitch * .85f,
+                    "pump did not follow delivered flow");
+            com.mojang.logging.LogUtils.getLogger().info("[mi-audio] pump 100% -> 25%, rpm={}, gain={} -> {}, pitch={} -> {}",
+                    pump.animRpm(), nominalPump, pumpVoice.getVolume(), nominalPitch, pumpVoice.getPitch());
+        }
+        if (t == 668) {
+            require(pumpStarts == 1 && pumpLoops == 1 && pumpStops == 1 && !manager.isActive(pumpVoice),
+                    "pump transitions " + pumpStarts + "/" + pumpLoops + "/" + pumpStops);
             com.mojang.logging.LogUtils.getLogger().info("[mi-audio] PASS " + counts());
             mc.stop();
         }
@@ -137,9 +193,13 @@ final class DevGuiCheckAudio {
     }
 
     private static void drive(ServerLevel level, BlockPos pos) {
+        drive(level, pos, 500);
+    }
+
+    private static void drive(ServerLevel level, BlockPos pos, int input) {
         if (level.getBlockEntity(pos) instanceof ElectricMotorBlock.MotorBlockEntity motor) {
             motor.endpoint(EnergyMedium.MECHANICAL).extract(500);
-            motor.endpoint(EnergyMedium.ELECTRIC).accept(500, 0);
+            motor.endpoint(EnergyMedium.ELECTRIC).accept(input, 0);
         }
     }
 

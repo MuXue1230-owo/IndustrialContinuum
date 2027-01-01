@@ -3,9 +3,14 @@ package io.github.muxue1230.mi.neoforge.gametest;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
+import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.control.BasicControllerBlock;
+import io.github.muxue1230.mi.machines.effect.RunIndicator;
 import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
+import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
 import io.github.muxue1230.mi.machines.power.ChunkLoaderBlock;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
 import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
@@ -13,6 +18,7 @@ import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
 import io.github.muxue1230.mi.machines.power.HeaterBlock;
 import io.github.muxue1230.mi.machines.power.LineNetworks;
 import io.github.muxue1230.mi.machines.power.ServiceProfile;
+import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -112,6 +118,65 @@ public final class EnergyStorageGameTests {
                 check(h, cap.stored() < before, "超级电容应在放电：之前 " + before + "，现在 " + cap.stored());
                 h.succeed();
             });
+        });
+    }
+
+    // Stop the formed receiver so its inlet retains exactly what the adjacent drive sent.
+    private static FluidPortBlockEntity receiver(GameTestHelper h, BlockPos drive) {
+        var ctrl = drive.east(2);
+        var tank = build(h, "fluid_tank", ctrl, F, new int[]{1});
+        var in = MvpGameTests.fluidIn(h, ctrl, 1, 0, 0);
+        MvpGameTests.fluidOut(h, ctrl, -1, 0, 0);
+        form(h, tank, "Drive receiver");
+        tank.machine().turnOff(BasicControllerBlock.STOPPED_BY_PLC, h.getLevel().getGameTime());
+        return in;
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 145)
+    public static void deliveredFlowDrivesPumpAndBlowerIndicators(GameTestHelper h) {
+        BlockPos pumpPos = new BlockPos(4, 2, 3);
+        BlockPos fanPos = new BlockPos(4, 2, 6);
+        h.setBlock(4, 2, 4, MiPower.LV_SUPERCAPACITOR.get());
+        ((EnergyStorageBlock.StorageBlockEntity) h.getBlockEntity(new BlockPos(4, 2, 4))).setStored(450_000);
+        h.setBlock(4, 2, 5, MiPower.LV_CABLE.get());
+        h.setBlock(4, 3, 4, MiPower.LV_CABLE.get());
+        h.setBlock(pumpPos.above(), MiPower.LV_CABLE.get());
+        h.setBlock(pumpPos, MiPower.WATER_PUMP.get());
+        h.setBlock(fanPos, MiPower.AIR_BLOWER.get());
+        for (var d : Direction.Plane.HORIZONTAL) h.setBlock(pumpPos.below().relative(d), Blocks.GLASS);
+        h.setBlock(pumpPos.below(), Blocks.WATER);
+        var out = receiver(h, pumpPos);
+        var pump = (WaterPumpBlock.PumpBlockEntity) h.getBlockEntity(pumpPos);
+        var fan = (AirBlowerBlock.BlowerBlockEntity) h.getBlockEntity(fanPos);
+        pump.setLabel("intake");
+        h.setBlock(pumpPos.west(), MiControl.DATA_CABLE.get());
+        PlcGameTests.plc(h, pumpPos.west(2), """
+                SCAN 2
+                [redstone = 0] -> (intake.speed := 25)
+                [redstone > 0] -> (intake.speed := 100)
+                """);
+        long[] low = new long[1];
+        h.runAfterDelay(40, () -> {
+            low[0] = out.tank().amount();
+            check(h, low[0] > 0 && low[0] < 1000 && h.getBlockState(pumpPos).getValue(RunIndicator.LOAD) == 2
+                    && pump.animRpm() == 30, "Quarter pump " + low[0] + " mB " + h.getBlockState(pumpPos));
+            check(h, fan.animRpm() == 0, "Fan running without an air outlet");
+            h.setBlock(pumpPos.west(3), Blocks.REDSTONE_BLOCK);
+            receiver(h, fanPos);
+        });
+        h.runAfterDelay(80, () -> {
+            check(h, out.tank().amount() - low[0] >= 1600 && pump.animRpm() == 120,
+                    "No flow response to the PLC " + h.getBlockState(pumpPos));
+            check(h, fan.animRpm() == 300, "Fan did not reach rated delivery " + h.getBlockState(fanPos));
+            h.setBlock(pumpPos.below(), Blocks.GLASS);
+            var air = ((FluidPortBlockEntity) h.getBlockEntity(fanPos.east())).tank();
+            check(h, air.amount() >= 300, "Fan indicated full speed but delivered " + air.amount() + " mB");
+            air.fill(air.content().withAmount(air.capacity()), false);
+        });
+        h.runAfterDelay(120, () -> {
+            check(h, h.getBlockState(pumpPos).getValue(RunIndicator.LOAD) == 0
+                    && pump.animRpm() == 0 && fan.animRpm() == 0, "No flow should spin down both machines");
+            h.succeed();
         });
     }
 
