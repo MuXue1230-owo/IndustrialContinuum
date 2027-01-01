@@ -2,7 +2,6 @@ package io.github.muxue1230.mi.neoforge.client;
 
 import io.github.muxue1230.mi.api.machine.MachineStatus;
 import io.github.muxue1230.mi.api.unit.Temperature;
-import io.github.muxue1230.mi.core.gui.GuiDevices;
 import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
@@ -16,11 +15,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -47,13 +48,16 @@ final class DevGuiCheckKiln {
         player.setGameMode(GameType.CREATIVE);
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
-        player.teleportTo(level, PLC.getX() - 3.8, PLC.getY() + 1.1, PLC.getZ() - 1.9, -51, 23);
+        approach(level, player);
         level.setDayTime(6000);
         DevGuiCheckThermal.platform(level, FURNACE, 6, Blocks.DEEPSLATE_BRICKS);
         // Rebuilding this isolated rig drops the previous CPU, ROM, RAM and coal.
         level.getEntitiesOfClass(ItemEntity.class, new AABB(PLC).inflate(8, 3, 7)).forEach(ItemEntity::discard);
         var furnace = DevGuiCheckThermal.furnace(level, FURNACE);
-        furnace.setLabel("kiln");
+        var tag = new ItemStack(Items.NAME_TAG);
+        tag.set(DataComponents.CUSTOM_NAME, Component.literal("kiln"));
+        use(level, player, FURNACE, tag);
+        if (!"kiln".equals(furnace.label())) throw new IllegalStateException("Name tag was ignored");
         level.setBlock(FURNACE.north(), MiControl.DATA_CABLE.get().defaultBlockState(), 3);
         level.setBlock(PLC.below(), MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
         level.setBlock(PLC, MiControl.PLC.get().defaultBlockState(), 3);
@@ -64,13 +68,21 @@ final class DevGuiCheckKiln {
         plc.setItem(plc.ramSlot1(), new ItemStack(MiItems.RAM_1.get()));
         plc.setItem(plc.cpuSlot(), new ItemStack((risc ? MiItems.CPU_1 : MiItems.HIGH_SPEED_PROCESSOR).get()));
         plc.setRunning(false);
-        GuiDevices.open(player, plc);
+        use(level, player, PLC, ItemStack.EMPTY);
+    }
+
+    private static void approach(ServerLevel level, ServerPlayer player) {
+        player.teleportTo(level, PLC.getX() - 2.5, PLC.getY() + .3, PLC.getZ() - 1.1, -50, 23);
+    }
+
+    private static void use(ServerLevel level, ServerPlayer player, BlockPos at, ItemStack held) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        player.gameMode.useItemOn(player, level, held, InteractionHand.MAIN_HAND,
+                new BlockHitResult(at.getCenter(), Direction.NORTH, at, false));
     }
 
     private static void flip(ServerLevel level, ServerPlayer player, boolean on) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
-                new BlockHitResult(SWITCH.getCenter(), Direction.NORTH, SWITCH, false));
+        use(level, player, SWITCH, ItemStack.EMPTY);
         if (level.getBlockState(SWITCH).getValue(BlockStateProperties.POWERED) != on)
             throw new IllegalStateException("Lever did not switch");
     }
@@ -114,18 +126,36 @@ final class DevGuiCheckKiln {
                         || be.machine().status() != MachineStatus.OFF)
                     throw new IllegalStateException("Imported ROM did not stop the furnace on " + id + ": "
                             + plc.buildError() + " " + plc.fault() + " " + plc.missing());
-                FacilityStorage.of(level, FURNACE).itemIn().setItem(0, new ItemStack(Items.COAL, 4));
+                player.getInventory().setItem(9, new ItemStack(Items.COAL, 4));
+                use(level, player, FURNACE, ItemStack.EMPTY);
             });
-            case 220 -> server((level, player) -> {
+            case 201 -> {
+                var menu = (FacilityMenu) mc.player.containerMenu;
+                if (!"kiln".equals(mc.screen.getTitle().getString()) || !"off".equals(menu.data().getString("status"))
+                        || !menu.getSlot(FacilityMenu.PLAYER).getItem().is(Items.COAL))
+                    throw new IllegalStateException("Named furnace is not ready on " + id);
+                mc.gameMode.handleInventoryMouseClick(menu.containerId, FacilityMenu.PLAYER, 0, ClickType.QUICK_MOVE, mc.player);
+            }
+            case 213 -> {
+                var menu = (FacilityMenu) mc.player.containerMenu;
+                if (menu.getSlot(FacilityMenu.PLAYER).hasItem() || menu.getSlot(FacilityMenu.IN).getItem().getCount() != 4)
+                    throw new IllegalStateException("Inventory transfer failed on " + id);
+                shot("kiln_" + id + "_off");
+                mc.player.closeContainer();
+            }
+            case 230 -> server((level, player) -> {
                 if (FacilityStorage.of(level, FURNACE).itemIn().getItem(0).getCount() != 4)
                     throw new IllegalStateException("Disabled furnace consumed coal");
                 flip(level, player, true);
+                player.teleportTo(level, PLC.getX() - 3.8, PLC.getY() + 1.1, PLC.getZ() - 1.9, -51, 23);
             });
             case 252 -> mc.options.hideGui = true;
             case 265 -> shot("kiln_" + id + "_rig");
             case 280 -> mc.options.hideGui = false;
-            case 300 -> server((level, player) ->
-                    ControllerBlockEntity.menuOpener.accept(player, (ControllerBlockEntity) level.getBlockEntity(FURNACE)));
+            case 300 -> server((level, player) -> {
+                approach(level, player);
+                use(level, player, FURNACE, ItemStack.EMPTY);
+            });
             case 340 -> {
                 var menu = (FacilityMenu) mc.player.containerMenu;
                 if (!ProcessMachineLogic.PREHEATING.translationKey().equals(menu.data().getString("reason"))
