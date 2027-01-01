@@ -374,10 +374,13 @@ public final class StructureWorld {
     private void tickStructures() {
         if (live.isEmpty()) return;
         if (tickListDirty) {
+            // Keep the next machine in line even when a player forms another structure every tick.
+            StructureInstance next = tickList.isEmpty() ? null : tickList.get(tickCursor);
             tickList.clear();
             tickList.addAll(live.values());
             tickListDirty = false;
-            tickCursor = 0;
+            int cursor = next == null ? 0 : tickList.indexOf(next);
+            tickCursor = cursor >= 0 ? cursor : tickCursor % tickList.size();
         }
         long now = level.getGameTime();
         long budget = MiServerConfig.schedulerBudgetMicros * 1_000L;
@@ -395,11 +398,10 @@ public final class StructureWorld {
                 continue;
             }
             int interval = normalizeInterval(inst.controller().tickInterval());
-            if ((now + inst.id()) % interval != 0) continue;
-            if (inst.idle() && now - inst.lastTick() < IDLE_POLL) continue;
-            int dt = (int) Math.min(MAX_DT, now - inst.lastTick());
-            if (dt <= 0) continue;
-            inst.setLastTick(now);
+            long due = dueTime(now, inst.id(), interval, inst.lastTick(), inst.visit(now), inst.idle());
+            if (due <= inst.lastTick()) continue;
+            int dt = (int) Math.min(MAX_DT, due - inst.lastTick());
+            inst.setLastTick(due);
             long t0 = System.nanoTime();
             try {
                 inst.controller().tickLogic(inst, dt);
@@ -409,12 +411,23 @@ public final class StructureWorld {
                 inst.controller().machine().fault(ReasonCode.of("logic_error"), now);
             }
             inst.recordTick(System.nanoTime() - t0);
-            // 超预算：剩余结构顺延到下一 tick，它们的 dt 会自然累加，保证产量不丢
+            // A deferred machine can still service its missed phase on the next visit.
             if (System.nanoTime() - start > budget) {
                 tickCursor = (idx + 1) % n;
                 return;
             }
         }
+    }
+
+    /**
+     * Service the latest phase missed during a budget cut. Advancing the logical clock only to
+     * that phase keeps the next interval whole. Never replay an idle visit or time spent unloaded.
+     * Each visit still executes at most once and powered recipes keep their energy debit cap.
+     */
+    static long dueTime(long now, int id, int interval, long last, long visited, boolean idle) {
+        long due = now - Math.floorMod(now + id, interval);
+        if (due <= visited || due <= last || idle && due - last < IDLE_POLL) return last;
+        return due;
     }
 
     static int normalizeInterval(int requested) {
