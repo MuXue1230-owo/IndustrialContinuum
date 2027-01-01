@@ -1,8 +1,13 @@
 package io.github.muxue1230.mi.logistics.pipe;
 
+import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.core.block.BlockProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,8 +26,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 耐火内衬管耐腐蚀。
  */
 public class PipeBlock extends Block {
-    private static final BlockProfile SHAPE = BlockProfile.connections(box(5, 5, 5, 11, 11, 11),
-            BlockProfile.union(box(5, 5, 0, 11, 11, 5), box(4, 4, 0, 12, 12, 1)));
+    private static final TagKey<Block> SUPPORTS = TagKey.create(Registries.BLOCK, MiConstants.id("pipe_supports"));
+    public static final BooleanProperty SADDLE = BooleanProperty.create("saddle");
+    private static final VoxelShape ARM = BlockProfile.union(box(5, 5, 0, 11, 11, 5), box(4, 4, 0, 12, 12, 1));
+    private static final VoxelShape HUB = box(5, 5, 5, 11, 11, 11);
+    private static final BlockProfile SHAPE = BlockProfile.connections(HUB, ARM);
+    private static final BlockProfile ON_RACK = BlockProfile.connections(BlockProfile.union(HUB,
+            box(3, 0, 3, 13, 1, 13), box(5, 1, 5, 11, 3, 11), box(4, 3, 4, 12, 5, 12)), ARM);
     /** 六个方向的外观连接（纯外观：网络连通按方块类型判断，不读这些属性）。 */
     public static final java.util.Map<net.minecraft.core.Direction, net.minecraft.world.level.block.state.properties.BooleanProperty> SIDES =
             net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
@@ -56,13 +66,13 @@ public class PipeBlock extends Block {
         this.lossPerBlock = lossPerBlock;
         BlockState s = stateDefinition.any();
         for (var p : SIDES.values()) s = s.setValue(p, false);
-        registerDefaultState(s.setValue(CORROSION, 0));
+        registerDefaultState(s.setValue(CORROSION, 0).setValue(SADDLE, false));
     }
 
     @Override
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SIDES.values().toArray(new net.minecraft.world.level.block.state.properties.Property<?>[0]));
-        builder.add(CORROSION);
+        builder.add(CORROSION, SADDLE);
     }
 
     /** 外观上连向管道、阀门和任何带方块实体的设备（端口、泵……）。 */
@@ -71,7 +81,7 @@ public class PipeBlock extends Block {
     }
 
     public static BlockState connected(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
-        for (var e : SIDES.entrySet()) state = state.setValue(e.getValue(), visuallyConnects(level.getBlockState(pos.relative(e.getKey()))));
+        for (var dir : SIDES.keySet()) state = withNeighbor(state, dir, level.getBlockState(pos.relative(dir)));
         return state;
     }
 
@@ -83,7 +93,13 @@ public class PipeBlock extends Block {
     @Override
     protected BlockState updateShape(BlockState state, net.minecraft.core.Direction dir, BlockState neighbor,
                                      net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        return state.setValue(SIDES.get(dir), visuallyConnects(neighbor));
+        return withNeighbor(state, dir, neighbor);
+    }
+
+    private static BlockState withNeighbor(BlockState state, Direction dir, BlockState neighbor) {
+        boolean arm = visuallyConnects(neighbor);
+        if (dir == Direction.DOWN) state = state.setValue(SADDLE, !arm && neighbor.is(SUPPORTS));
+        return state.setValue(SIDES.get(dir), arm);
     }
 
     public int maxTemperature() {
@@ -108,7 +124,7 @@ public class PipeBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPE.shape(state);
+        return (state.getValue(SADDLE) ? ON_RACK : SHAPE).shape(state);
     }
 
     @Override

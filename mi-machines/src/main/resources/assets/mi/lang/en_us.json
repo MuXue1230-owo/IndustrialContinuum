@@ -3761,5 +3761,12 @@
   "advancements.mi.t6.spi_video_card.title": "Another Framebuffer",
   "advancements.mi.t6.spi_video_card.description": "Get a video card. Reserve a different RAM region for each output.",
   "advancements.mi.t6.spi_hid_card.title": "Input for Your BIOS",
-  "advancements.mi.t6.spi_hid_card.description": "Get a keyboard and mouse card. Your firmware reads the events. Ctrl+Alt+Z releases input."
+  "advancements.mi.t6.spi_hid_card.description": "Get a keyboard and mouse card. Your firmware reads the events. Ctrl+Alt+Z releases input.",
+  "block.mi.steel_walkway": "Steel Grating",
+  "block.mi.steel_steps": "Steel Steps",
+  "block.mi.safety_railing": "Safety Railing",
+  "block.mi.safety_gate": "Safety Gate",
+  "block.mi.pipe_rack_post": "Pipe Rack Post",
+  "block.mi.steel_girder": "Steel Girder",
+  "block.mi.wall_bracket": "Wall Bracket"
 }

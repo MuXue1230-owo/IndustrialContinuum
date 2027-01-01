@@ -57,6 +57,14 @@
         "model": "mi:block/heat_traced_fluid_pipe_arm",
         "x": 90
       }
+    },
+    {
+      "when": {
+        "saddle": "true"
+      },
+      "apply": {
+        "model": "mi:block/pipe_saddle"
+      }
     }
   ]
 }

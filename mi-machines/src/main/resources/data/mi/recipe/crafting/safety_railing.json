@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RYR",
+    "R R",
+    "PPP"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:rods/steel"
+    },
+    "Y": {
+      "item": "minecraft:yellow_dye"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "result": {
+    "id": "mi:safety_railing",
+    "count": 6
+  }
+}

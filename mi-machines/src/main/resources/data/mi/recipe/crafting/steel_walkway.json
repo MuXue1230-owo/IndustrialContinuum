@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RBR",
+    "RBR"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:rods/steel"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "result": {
+    "id": "mi:steel_walkway",
+    "count": 4
+  }
+}

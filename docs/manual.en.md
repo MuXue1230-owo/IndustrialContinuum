@@ -439,6 +439,12 @@ MI fluids track **temperature, pressure and purity**. Networks solve every 5 tic
 
 **Controls.** Write `UNLOAD`, `TARGET`, `SEAL` at the stations. Read `READY`, `CARRIER`, `STOCK`. Ladle stations also accept `HEAT` and report `TEMP` (°C) and `FROZEN`. Write `RUN` at the hoist and read `SPAN`, `LOAD`, `RETURN`, `PROGRESS` and `MOVED`. The latter counts delivered carriers, including empty returns.
 
+### Leave room for maintenance
+
+1. Build a two-block-wide deck of Steel Grating beside the line. Face the yellow edges of Steel Steps toward arriving players. Move one block forward for every block of rise. Walk the route and check for two clear blocks overhead.
+2. Stand on the deck facing outward to place Safety Railings. Leave a gap at the landing for a Safety Gate. Right-click with an empty hand to swing it, or pulse redstone to open and close it. Keep the swing side clear.
+3. Raise Pipe Rack Posts beside the deck. Face the side of the span to place Steel Girders level with the post caps. Use Wall Brackets at the wall. Run actual pipes and cables above the supports and check continuity with a meter.
+
 ## 7 Control
 
 **Storage events**　With a compatible storage add-on, name the rack `rack` and connect its controller to your data cable. Run `IF rack.mi_event = 1 AND rack.mi_event_value = 5 THEN SIGNAL 15` on a Basic Controller. After its first scan, deposit five items in a single transfer. The controller should output a redstone signal of 15.

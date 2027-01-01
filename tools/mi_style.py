@@ -1327,6 +1327,9 @@ def apply(assets, controllers, ores):
 
     # 管道：六向连接（multipart），物品模型是一段直管
     flange = w.tex("pipe_flange", plain_steel(STEEL_DK, 22))
+    w.part("pipe_saddle", {"foot": flange, "pad": "mi:block/works_plate"}, [
+        el((3, 0, 3), (13, 1, 13), "foot"), el((5, 1, 5), (11, 3, 11), "pad"),
+        el((4, 3, 4), (12, 5, 12), "foot")])
     for name, (base_c, band) in {"copper_fluid_pipe": (COPPER, (240, 180, 120)), "steel_fluid_pipe": (STEEL, FLUID_C),
                                  "lined_fluid_pipe": ((120, 84, 64), (232, 128, 44)),
                                  "insulated_steel_fluid_pipe": ((196, 200, 204), (120, 126, 134)),
@@ -1337,9 +1340,10 @@ def apply(assets, controllers, ores):
         tm = {"pipe": w.tex(name, t_pipe(base_c, band)), "flange": flange}
         w.part(name, tm, pipe_core())
         w.part(name + "_arm", tm, pipe_arm())
+        saddle = {"when": {"saddle": "true"}, "apply": {"model": "mi:block/pipe_saddle"}}
         w.part(name + "_inventory", tm, [el((5, 5, 0), (11, 11, 16), "pipe", uv_full=True),
                                          el((4, 4, 0), (12, 12, 1), "flange"), el((4, 4, 15), (12, 12, 16), "flange")])
-        w.json(f"blockstates/{name}.json", {"multipart": multipart_arms(f"mi:block/{name}", f"mi:block/{name}_arm")})
+        w.json(f"blockstates/{name}.json", {"multipart": multipart_arms(f"mi:block/{name}", f"mi:block/{name}_arm") + [saddle]})
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}_inventory"})
 
     # 电缆：LV 细（4 像素）黄带，MV 粗（6 像素）红带；传动轴按轴向旋转

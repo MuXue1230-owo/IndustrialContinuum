@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/safety_railing"
+    },
+    "facing=east": {
+      "model": "mi:block/safety_railing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/safety_railing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/safety_railing",
+      "y": 270
+    }
+  }
+}

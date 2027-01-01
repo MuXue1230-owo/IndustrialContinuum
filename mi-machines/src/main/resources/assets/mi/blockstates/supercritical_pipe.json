@@ -57,6 +57,14 @@
         "model": "mi:block/supercritical_pipe_arm",
         "x": 90
       }
+    },
+    {
+      "when": {
+        "saddle": "true"
+      },
+      "apply": {
+        "model": "mi:block/pipe_saddle"
+      }
     }
   ]
 }

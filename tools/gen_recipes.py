@@ -177,6 +177,14 @@ for n, k in [("temperature_sensor", "minecraft:copper_ingot"), ("pressure_sensor
 for n, k in [("high_temperature_sensor", "mi:thermoelectric_leg"), ("ultra_high_temperature_sensor", "mi:pt_rh_thermocouple"),
              ("pyrometer_sensor", "minecraft:spyglass"), ("vibration_sensor", "minecraft:sculk_sensor")]:
     shaped(n, [" K ", "CQC"], {"K": k, "C": "machine_casing", "Q": "minecraft:comparator"})
+# 检修通道和管廊。护栏和门共用一套黄色涂装。
+shaped("steel_walkway", ["RBR", "RBR"], {"R": "#c:rods/steel", "B": "minecraft:iron_bars"}, count=4)
+shaped("steel_steps", [" W", "WR"], {"W": "steel_walkway", "R": "#c:rods/steel"}, count=2)
+shaped("safety_railing", ["RYR", "R R", "PPP"], {"R": "#c:rods/steel", "Y": "minecraft:yellow_dye", "P": "#c:plates/steel"}, count=6)
+shapeless("safety_gate", ["safety_railing", "minecraft:lever", "minecraft:iron_nugget"])
+shaped("pipe_rack_post", ["P", "R", "P"], {"P": "#c:plates/steel", "R": "#c:rods/steel"}, count=3)
+shaped("steel_girder", ["PRP"], {"P": "#c:plates/steel", "R": "#c:rods/steel"}, count=3)
+shaped("wall_bracket", ["RP", " R"], {"P": "#c:plates/steel", "R": "#c:rods/steel"}, count=4)
 # 工业 LED 灯：铝板散热器 + 白光 LED + 玻璃罩
 shaped("industrial_led_lamp", ["AWA", "LLL", "GGG"], {"A": "#c:plates/aluminum", "W": "mi:copper_wire", "L": "white_led",
                                                      "G": "minecraft:glass_pane"}, count=4)

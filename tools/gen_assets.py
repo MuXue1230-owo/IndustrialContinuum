@@ -370,6 +370,7 @@ def ore_tier(n):
 
 # 独立设备的掉落及采掘标签。模型由对应的美术模块负责，避免重建时写入临时色块和错误朝向。
 SIMPLE_BLOCKS = [
+    "steel_walkway", "steel_steps", "safety_railing", "safety_gate", "pipe_rack_post", "steel_girder", "wall_bracket",
     "basic_controller", "factory_builder", "programmable_controller", "data_cable",
     "temperature_sensor", "pressure_sensor", "level_sensor", "inventory_sensor", "power_sensor",
     "flow_sensor", "rpm_sensor", "counter_sensor", "structure_sensor",
@@ -696,6 +697,8 @@ def main():
                            for b in drops + list(ORES) + EXTRA_PICKAXE_BLOCKS if b != "hand_assembly_bench"]})
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "axe.json"), {"values": ["mi:hand_assembly_bench"]})
     # 洁净室的墙：泛洪碰到这些方块就停（门开着算漏）
+    write_json(os.path.join(DATA, "mi", "tags", "block", "pipe_supports.json"),
+               {"values": ["mi:steel_girder", "mi:pipe_rack_post", "mi:wall_bracket"]})
     write_json(os.path.join(DATA, "mi", "tags", "block", "cleanroom_walls.json"), {"values": [
         "mi:clean_wall", "mi:clean_glass", "mi:hepa_filter", "mi:cleanroom_controller", "minecraft:iron_door", "minecraft:iron_trapdoor"]})
     write_json(os.path.join(ASSETS, "models", "item", "wrench.json"),
@@ -751,6 +754,8 @@ def main():
     art_facilities.apply(mi_style.Writer(ASSETS))  # 排烟、排污、洁净室与结构附件
     import art_handling  # noqa: E402
     art_handling.apply(mi_style.Writer(ASSETS))
+    import art_construction
+    art_construction.apply(mi_style.Writer(ASSETS))
     import art_instruments  # noqa: E402
     art_instruments.apply(mi_style.Writer(ASSETS))  # 环境采样、相量测量、定向天线和设备小面板
     import art_items  # noqa: E402

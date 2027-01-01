@@ -3761,5 +3761,12 @@
   "advancements.mi.t6.spi_video_card.title": "独立画面",
   "advancements.mi.t6.spi_video_card.description": "取得独立视频输出卡。为各路输出分配不同的内存区域。",
   "advancements.mi.t6.spi_hid_card.title": "键鼠交给固件",
-  "advancements.mi.t6.spi_hid_card.description": "取得键鼠卡，事件由自己的固件读取。用 Ctrl+Alt+Z 释放输入。"
+  "advancements.mi.t6.spi_hid_card.description": "取得键鼠卡，事件由自己的固件读取。用 Ctrl+Alt+Z 释放输入。",
+  "block.mi.steel_walkway": "钢格栅走道",
+  "block.mi.steel_steps": "钢制踏步",
+  "block.mi.safety_railing": "安全护栏",
+  "block.mi.safety_gate": "检修门",
+  "block.mi.pipe_rack_post": "管廊立柱",
+  "block.mi.steel_girder": "工字钢梁",
+  "block.mi.wall_bracket": "壁装托架"
 }

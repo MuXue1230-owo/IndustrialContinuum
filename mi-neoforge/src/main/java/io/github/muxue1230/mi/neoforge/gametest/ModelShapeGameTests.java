@@ -88,7 +88,7 @@ public final class ModelShapeGameTests {
     }
 
     private static int multipart(GameTestHelper h, Block block, JsonObject data) {
-        // Hub, individual arms and all arms together, with each lever position. The separate
+        // Hub, individual arms and all arms together, with each lever or saddle position. The separate
         // mask test also verifies all intermediate combinations without re-reading any assets.
         var parts = new HashMap<JsonObject, VoxelShape>();
         for (var el : data.getAsJsonArray("multipart")) {
@@ -97,8 +97,10 @@ public final class ModelShapeGameTests {
         }
         int n = 0;
         var base = block.defaultBlockState();
-        for (int open = 0; open <= (base.hasProperty(BlockStateProperties.OPEN) ? 1 : 0); open++) {
-            if (open == 1) base = base.setValue(BlockStateProperties.OPEN, true);
+        var option = base.hasProperty(BlockStateProperties.OPEN) ? BlockStateProperties.OPEN
+                : io.github.muxue1230.mi.logistics.pipe.PipeBlock.SADDLE;
+        for (int enabledState = 0; enabledState <= (base.hasProperty(option) ? 1 : 0); enabledState++) {
+            if (enabledState == 1) base = base.setValue(option, true);
             for (int mask : new int[]{0, 1, 2, 4, 8, 16, 32, 63}) {
                 var state = base;
                 for (var d : Direction.values())

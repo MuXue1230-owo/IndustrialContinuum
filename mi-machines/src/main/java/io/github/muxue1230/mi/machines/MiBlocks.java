@@ -339,7 +339,7 @@ public final class MiBlocks {
                 .strength(strength, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion(), rpm));
     }
 
-    private static <B extends Block> RegistryRef<B> register(String name, Supplier<B> factory) {
+    static <B extends Block> RegistryRef<B> register(String name, Supplier<B> factory) {
         RegistryRef<B> block = MiRegistries.BLOCKS.register(name, factory);
         RegistryRef<BlockItem> item = MiRegistries.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         MiRegistries.addToCreativeTab(item);

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/wall_bracket"
+    },
+    "facing=east": {
+      "model": "mi:block/wall_bracket",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/wall_bracket",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/wall_bracket",
+      "y": 270
+    }
+  }
+}

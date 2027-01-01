@@ -27,7 +27,14 @@
       "gantry_leg",
       "freight_crate",
       "molten_ladle",
-      "steel_frame"
+      "steel_frame",
+      "steel_walkway",
+      "steel_steps",
+      "safety_railing",
+      "safety_gate",
+      "pipe_rack_post",
+      "steel_girder",
+      "wall_bracket"
     ]
   },
   "aluminum": {

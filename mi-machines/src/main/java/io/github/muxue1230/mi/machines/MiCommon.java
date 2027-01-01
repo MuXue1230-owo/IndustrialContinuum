@@ -60,6 +60,7 @@ public final class MiCommon {
             MiLine.init();
             MiControl.init();
             MiTransport.init();
+            MiConstruction.init();
             MiWorldGen.init();
             io.github.muxue1230.mi.machines.env.MiEnvironment.init();
             io.github.muxue1230.mi.platform.MiPlatform.get().events().registerServerReloadListener(
