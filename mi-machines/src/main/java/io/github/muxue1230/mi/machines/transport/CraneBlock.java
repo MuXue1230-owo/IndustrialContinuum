@@ -51,6 +51,9 @@ public final class CraneBlock extends HandlingBlock {
         private Direction track;
         private long syncTime;
         private ItemStack visual = ItemStack.EMPTY;
+        private LadleView ladle = LadleView.ABSENT;
+
+        public LadleView ladle() { return ladle; }
 
         public Hoist(BlockPos pos, BlockState state) {
             super(MiTransport.CRANE_ENTITY.get(), pos, state, 1);
@@ -124,7 +127,10 @@ public final class CraneBlock extends HandlingBlock {
         }
 
         private void sync() {
-            if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            if (level instanceof ServerLevel sl) {
+                ladle = LadleView.of(getItem(0), sl.getGameTime());
+                sl.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            }
             setChanged();
         }
         private void pause(int code) {
@@ -136,6 +142,14 @@ public final class CraneBlock extends HandlingBlock {
             }
         }
         @Override protected void tick(ServerLevel sl) {
+            // In a power cut the load can solidify while suspended. Motion packets have stopped.
+            if (!moving && !isEmpty() && (sl.getGameTime() + worldPosition.asLong()) % 20 == 0) {
+                var next = LadleView.of(getItem(0), sl.getGameTime());
+                if (!next.equals(ladle)) {
+                    ladle = next;
+                    sl.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
             if (!enabled) { pause(0); return; }
             if (retry > 0) { retry--; return; }
             var ends = inspect(sl);
@@ -230,7 +244,10 @@ public final class CraneBlock extends HandlingBlock {
             motion(t);
             t.putBoolean("trolley", true);
             t.putBoolean("moving", moving);
-            if (!isEmpty()) t.putString("shell", BuiltInRegistries.ITEM.getKey(getItem(0).getItem()).toString());
+            if (!isEmpty()) {
+                t.putString("shell", BuiltInRegistries.ITEM.getKey(getItem(0).getItem()).toString());
+                if (FreightItem.ladle(getItem(0))) LadleView.of(getItem(0), level == null ? 0 : level.getGameTime()).write(t);
+            }
             return t;
         }
         @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
@@ -243,6 +260,7 @@ public final class CraneBlock extends HandlingBlock {
                 readMotion(t);
                 moving = t.getBoolean("moving");
                 syncTime = level == null ? 0 : level.getGameTime();
+                ladle = LadleView.read(t);
                 var id = ResourceLocation.tryParse(t.getString("shell"));
                 visual = id == null ? ItemStack.EMPTY : BuiltInRegistries.ITEM.get(id).getDefaultInstance();
                 return;

@@ -521,7 +521,9 @@ if (worksCheck || milestoneCheck || steelCheck || guiScene == 'handling' || guiS
     def station = guiScene == 'plc_editor'
     def directory = station ? 'editor' : guiScene == 'handling' ? 'instrument' : guiScene.replace('_', '-')
     def log = layout.buildDirectory.file(directory + '-client/logs/latest.log')
-    def marker = worksCheck ? '[mi-works] PASS' : milestoneCheck ? '[mi-milestones] PASS' : station ? '[mi-station] PASS' : steelCheck ? '[mi-steel] PASS' : guiScene == 'handling' ? '[mi-handling] PASS' : "[mi-${directory}] PASS"
+    def checkName = worksCheck ? 'works' : milestoneCheck ? 'milestones' : station ? 'station' : steelCheck ? 'steel' : directory
+    if (guiScene == 'handling') checkName = System.getenv('MI_GUICHECK_LADLE') == '1' ? 'ladle' : 'handling'
+    def marker = "[mi-${checkName}] PASS"
     tasks.named('runGuiCheck') {
         timeout = java.time.Duration.ofMinutes(5)
         long started = 0

@@ -123,10 +123,11 @@ def apply(w):
         el((1,8,1),(3,11,15),'warn'), el((13,8,1),(15,11,15),'warn'),
         el((5,3,0),(11,6,1),'glass', uv_full=True)])
     block('ladle_stand', [
-        el((0,0,0),(16,3,16),'base'), el((2,3,2),(14,9,14),'refractory'),
+        el((0,0,0),(16,3,16),'base'), el((2,3,2),(14,5,14),'refractory',over={'up':'dark'}),
         el((5,3,0),(11,7,2),'base', over={'north':'glass'}, uv_full=True),
         el((0,3,2),(2,13,14),'warn'), el((14,3,2),(16,13,14),'warn'),
-        el((2,9,2),(14,11,14),'dark')], extra={'refractory':'mi:block/refractory_bricks'})
+        *[el((x,8,6),(x+2,9.5,10),'base') for x in (2,12)]],
+        extra={'refractory':'mi:block/refractory_bricks'})
     for name, paint in [('bridge_crane','warn'), ('gantry_crane','enamel')]:
         block(name, [el((0,11,0),(16,16,16),paint,over={'up':'arrow'}),
                      el((1,5,1),(15,11,15),'drive',uv_full=True),
@@ -145,7 +146,9 @@ def apply(w):
         el((4,5,0),(12,11,1),'glass',uv_full=True)])
     w.part('molten_ladle', {**palette, 'brick':'mi:block/refractory_bricks'}, [
         el((4,0,4),(12,2,12),'base'), el((3,2,3),(13,4,13),'brick'),
-        el((2,4,2),(14,12,14),'skin',over={'up':'dark'}),
+        # Leave a real well for the measured fill level in the dock and on the crane.
+        *[el((2,4,z),(14,11,z+1),'skin', over={'north':'brick'} if z==13 else {'south':'brick'}) for z in (2,13)],
+        *[el((x,4,3),(x+1,11,13),'skin', over={'west':'brick'} if x==13 else {'east':'brick'}) for x in (2,13)],
         el((1,11,1),(15,13,3),'brick'), el((1,11,13),(15,13,15),'brick'),
         el((1,11,3),(3,13,13),'brick'), el((13,11,3),(15,13,13),'brick'),
         el((0,6,6),(2,10,10),'warn'), el((14,6,6),(16,10,10),'warn')])

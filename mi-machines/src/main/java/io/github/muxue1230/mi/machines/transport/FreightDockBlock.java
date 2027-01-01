@@ -15,10 +15,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -30,8 +32,8 @@ import java.util.stream.IntStream;
 public final class FreightDockBlock extends HandlingBlock {
     private final boolean hot;
     public FreightDockBlock(Properties props, boolean hot) {
-        super(props, hot ? BlockProfile.facing(box(0,0,0,16,3,16), box(2,3,2,14,9,14), box(5,3,0,11,7,2),
-                box(0,3,2,2,13,14), box(14,3,2,16,13,14), box(2,9,2,14,11,14))
+        super(props, hot ? BlockProfile.facing(box(0,0,0,16,3,16), box(2,3,2,14,5,14), box(5,3,0,11,7,2),
+                box(0,3,2,2,13,14), box(14,3,2,16,13,14), box(2,8,6,4,9.5,10), box(12,8,6,14,9.5,10))
                 : BlockProfile.facing(box(0,0,0,16,3,16), box(1,3,1,15,6,15), box(0,6,0,16,8,16),
                     box(1,8,1,3,11,15), box(13,8,1,15,11,15), box(5,3,0,11,6,1)));
         this.hot = hot;
@@ -47,6 +49,7 @@ public final class FreightDockBlock extends HandlingBlock {
         private boolean unload, heating, seal;
         private int target;
         private long heat;
+        private LadleView ladle = LadleView.ABSENT;
 
         public Dock(BlockPos pos, BlockState state) {
             super(MiTransport.DOCK_ENTITY.get(), pos, state, ((FreightDockBlock) state.getBlock()).hot ? 1 : 1 + SLOTS);
@@ -94,17 +97,43 @@ public final class FreightDockBlock extends HandlingBlock {
         ItemStack lift() {
             if (!ready()) return ItemStack.EMPTY;
             seal = false;
-            return removeItem(0, 1);
+            var cargo = removeItem(0, 1);
+            refreshLadle();
+            return cargo;
         }
         boolean lower(ItemStack s) {
             if (!canReceive(s)) return false;
             seal = false;
             setItem(0, s);
+            refreshLadle();
             return true;
         }
 
+        public LadleView ladle() { return ladle; }
+
+        private void refreshLadle() {
+            if (!hot || !(level instanceof ServerLevel sl)) return;
+            var next = LadleView.of(carrier(), now());
+            if (next.equals(ladle)) return;
+            ladle = next;
+            sl.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+
+        @Override public CompoundTag getUpdateTag(HolderLookup.Provider regs) {
+            var tag = new CompoundTag();
+            if (hot) LadleView.of(carrier(), now()).write(tag);
+            return tag;
+        }
+
+        @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+            return hot ? ClientboundBlockEntityDataPacket.create(this) : null;
+        }
+
         @Override protected void tick(ServerLevel sl) {
-            if (!enabled || (sl.getGameTime() + worldPosition.asLong()) % 5 != 0) return;
+            if ((sl.getGameTime() + worldPosition.asLong()) % 5 != 0) return;
+            // A disconnected or disabled stand still contains a cooling ladle.
+            refreshLadle();
+            if (!enabled) return;
             if (carrier().isEmpty()) { seal = false; status = 1; return; }
             if (!accepts(carrier())) { status = 8; return; }
             if (hot) {
@@ -310,10 +339,15 @@ public final class FreightDockBlock extends HandlingBlock {
             t.putLong("heat", heat);
         }
         @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) {
+            if (t.contains(LadleView.KEY) && (level == null || level.isClientSide)) {
+                ladle = LadleView.read(t);
+                return;
+            }
             super.loadAdditional(t, r);
             if (t.getBoolean(CONFIG_ONLY_KEY)) return;
             heat = Math.clamp(t.getLong("heat"), 0L, 100_000L);
             seal = t.getBoolean("seal");
+            if (hot) ladle = LadleView.of(carrier(), now());
         }
     }
 }

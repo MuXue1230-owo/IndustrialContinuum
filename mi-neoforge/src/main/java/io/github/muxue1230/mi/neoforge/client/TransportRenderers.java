@@ -61,16 +61,36 @@ public final class TransportRenderers {
             }
             pose.translate(0, .10 - view.drop(), 0);
             pose.pushPose();
-            pose.translate(-.25, -.03, -.065);
-            pose.scale(.5f, .09f, .13f);
+            boolean gripping = be.ladle().fill() >= 0;
+            float half = gripping ? .43f : .25f;
+            pose.translate(-half, -.03, -.065);
+            pose.scale(2 * half, .09f, .13f);
             mc.getBlockRenderer().renderSingleBlock(net.minecraft.world.level.block.Blocks.YELLOW_TERRACOTTA
                     .defaultBlockState(), pose, buffers, light, overlay);
             pose.popPose();
+            if (gripping) {
+                // A yoke grasps the ladle by its trunnions, outside the refractory rim.
+                for (int side = -1; side <= 1; side += 2) {
+                    pose.pushPose();
+                    pose.translate(side * .40 - .027, -.35, -.045);
+                    pose.scale(.054f, .32f, .09f);
+                    mc.getBlockRenderer().renderSingleBlock(net.minecraft.world.level.block.Blocks.GRAY_CONCRETE
+                            .defaultBlockState(), pose, buffers, light, overlay);
+                    pose.popPose();
+                    pose.pushPose();
+                    pose.translate(side * .37 - .065, -.37, -.063);
+                    pose.scale(.13f, .095f, .126f);
+                    mc.getBlockRenderer().renderSingleBlock(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE
+                            .defaultBlockState(), pose, buffers, light, overlay);
+                    pose.popPose();
+                }
+            }
             if (!view.load().isEmpty()) {
                 pose.translate(0, -.32, 0);
                 pose.scale(.76f, .76f, .76f);
                 mc.getItemRenderer().renderStatic(view.load(), ItemDisplayContext.NONE, light, overlay, pose, buffers,
                         be.getLevel(), (int) be.getBlockPos().asLong());
+                LadleRenderer.surface(be.ladle(), pose, buffers, light);
             }
             pose.popPose();
         }

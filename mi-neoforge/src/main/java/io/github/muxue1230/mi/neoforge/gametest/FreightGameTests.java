@@ -146,14 +146,25 @@ public final class FreightGameTests {
                 && a.receive(f, true) == 144 && a.readControl("STOCK") == 0, "No water or simulation changes");
         check(h, a.receive(f, false) == 144 && a.receive(f, false) == 0, "Meter one ingot into the ladle");
         var sl = h.getLevel();
-        check(h, !MiConfigurable.exportSafe(a, sl.registryAccess()).contains("Items"), "Never copy molten cargo");
+        var safe = MiConfigurable.exportSafe(a, sl.registryAccess());
+        check(h, !safe.contains("Items") && !safe.contains("ladleView"), "Never copy molten cargo");
+        var observer = new FreightDockBlock.Dock(a.getBlockPos(), a.getBlockState());
+        var packet = a.getUpdateTag(sl.registryAccess());
+        check(h, packet.getAllKeys().equals(java.util.Set.of("ladleView")), "Only the public ladle appearance may travel");
+        observer.loadWithComponents(packet, sl.registryAccess());
+        check(h, observer.isEmpty() && observer.ladle().fill() == 1 && observer.ladle().heat() > 0
+                && !observer.ladle().solid(), "A single ingot remains visible without transferring the cargo");
         h.runAfterDelay(86, () -> {
             check(h, b.readControl("STOCK") == 144 && b.readControl("FROZEN") == 1 && b.take(144).isEmpty(),
                     "Below the steel solidus, station cannot pour");
+            observer.loadWithComponents(b.getUpdateTag(sl.registryAccess()), sl.registryAccess());
+            check(h, observer.ladle().solid() && observer.ladle().heat() > 0, "A frozen crust can still glow");
             b.writeControl("HEAT", 1);
             check(h, b.endpoint(EnergyMedium.HEAT).accept(100_000, 0) > 0, "Heat pipe endpoint accepts measured joules");
         });
         h.runAfterDelay(106, () -> {
+            observer.loadWithComponents(b.getUpdateTag(sl.registryAccess()), sl.registryAccess());
+            check(h, !observer.ladle().solid(), "Reheating must remove the surface crust");
             var part = b.take(44);
             check(h, part.amount() == 44 && part.purity() == f.purity() && part.pressure() == f.pressure()
                     && part.temperature() > f.temperature(), "Reheated, still the same grade and pressure");
@@ -164,6 +175,10 @@ public final class FreightGameTests {
         h.runAfterDelay(188, () -> {
             check(h, head.readControl("MOVED") == 2 && b.isEmpty() && FreightItem.ladle(a.getItem(0))
                     && a.readControl("STOCK") == 0, "Empty ladle returns");
+            observer.loadWithComponents(b.getUpdateTag(sl.registryAccess()), sl.registryAccess());
+            check(h, observer.ladle().fill() == -1, "No phantom vessel at the unloading stand");
+            observer.loadWithComponents(a.getUpdateTag(sl.registryAccess()), sl.registryAccess());
+            check(h, observer.ladle().fill() == 0, "Bare lining visible on the returned carrier");
             h.succeed();
         });
     }
