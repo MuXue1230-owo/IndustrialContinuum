@@ -73,6 +73,14 @@ jobs:
               if (bad || ticks["idle.csv"] != total || ticks["factory.csv"] != total ||
                   jobs["idle.csv"] != 0 || jobs["factory.csv"] == 0 || delta > 5) exit 1
             }' idle.csv factory.csv
+      - name: Check chunk unload and cold boot against physical stock
+        if: env.TICKS == '1000000'
+        run: |
+          set -o pipefail
+          ./gradlew :mi-neoforge:runGameTestServer -Pmi_factory_ticks=24000 -Pmi_factory_recovery --no-daemon --console=plain 2>&1 \
+            | tee recovery.log | grep --line-buffered -vE 'GameTestServer\]: \[[_ +]+\]$'
+          grep -F '[mi-recovery] PASS' recovery.log
+          grep -F 'All 1 required tests passed' recovery.log
       - name: Write report
         if: always()
         run: |
@@ -89,6 +97,7 @@ jobs:
           name: factory-soak-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             gametest.log
+            recovery.log
             mi-neoforge/build/factory-test/
           if-no-files-found: error
           retention-days: 30

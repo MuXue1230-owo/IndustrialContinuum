@@ -135,8 +135,10 @@ neoForge {
                     (soak != null || plcTicks != null) ? 'mi_soak' : project.mod_id
             if (soak != null) {
                 if (!(soak in ['24000', '240000', '1000000'])) throw new GradleException('mi_factory_ticks must be 24000, 240000 or 1000000')
-                if (soak == '1000000' || project.hasProperty('mi_self_supply')) systemProperty 'mi.factorySelfSupply', 'true'
-                gameDirectory = layout.buildDirectory.dir('factory-server')
+                def recovery = project.hasProperty('mi_factory_recovery')
+                if (recovery) systemProperty 'mi.factoryRecovery', 'true'
+                if (recovery || soak == '1000000' || project.hasProperty('mi_self_supply')) systemProperty 'mi.factorySelfSupply', 'true'
+                gameDirectory = layout.buildDirectory.dir(recovery ? 'factory-recovery-server' : 'factory-server')
                 systemProperty 'mi.factoryTicks', soak
                 systemProperty 'mi.factorySamples', layout.buildDirectory.dir('factory-test').get().asFile.absolutePath
             }
@@ -491,7 +493,8 @@ if (project.hasProperty('mi_factory_ticks')) {
     // The deposit coordinates are seed-based. A previous run's forced chunks and machines would
     // contaminate the idle baseline. Only discard this task's disposable world and sample directory.
     def resetFactoryTest = tasks.register('resetFactoryTest', Delete) {
-        delete layout.buildDirectory.dir('factory-server/world'), layout.buildDirectory.dir('factory-test')
+        if (project.hasProperty('mi_factory_recovery')) delete layout.buildDirectory.dir('factory-recovery-server/world')
+        else delete layout.buildDirectory.dir('factory-server/world'), layout.buildDirectory.dir('factory-test')
     }
     tasks.named('runGameTestServer') { dependsOn resetFactoryTest }
 }

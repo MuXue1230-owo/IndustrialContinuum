@@ -31,6 +31,17 @@ public final class UnattendedFactoryGameTests {
     public static List<TestFunction> factory() {
         int ticks = Integer.getInteger("mi.factoryTicks", 0);
         if (ticks <= 0) return List.of();
+        if (Boolean.getBoolean("mi.factoryRecovery")) {
+            return List.of(new TestFunction("mi_soak", "factoryrecovery", "mi_soak:" + MvpGameTests.TEMPLATE,
+                    FactoryRecovery.TICKS + WARMUP + 100, 0, true, h -> {
+                        var plant = new FactoryLine(h.getLevel());
+                        plant.build();
+                        h.runAfterDelay(WARMUP, () -> {
+                            plant.commission(FactoryRecovery.TICKS);
+                            plant.startRecovery(h);
+                        });
+                    }));
+        }
         return List.of(new TestFunction("mi_soak", "productionline", "mi_soak:" + MvpGameTests.TEMPLATE,
                 2 * (ticks + WARMUP) + 400, 0, true, h -> new Run(h, ticks).start()));
     }

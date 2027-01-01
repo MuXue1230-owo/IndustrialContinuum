@@ -87,8 +87,9 @@ public final class MiDataCommands {
 
     static PlcCall schema(String name) {
         return switch (name) {
-            case "order_count", "energy_status" -> PlcCall.of(8, READ, Map.of(), Map.of());
-            case "order_read" -> PlcCall.of(8, READ, Map.of("INDEX", NUMBER), Map.of());
+            case "energy_status" -> PlcCall.of(8, READ, Map.of(), Map.of());
+            case "order_count" -> PlcCall.of(8, READ, Map.of(), Map.of("INCLUDE_DONE", NUMBER));
+            case "order_read" -> PlcCall.of(8, READ, Map.of("INDEX", NUMBER), Map.of("INCLUDE_DONE", NUMBER));
             case "order_deliver" -> PlcCall.of(8, TRANSACTION, Map.of("ID", NUMBER, "QTY", NUMBER), Map.of());
             case "item_id" -> PlcCall.of(8, READ, Map.of("ITEM", ITEM), Map.of());
             case "recipe_query" -> PlcCall.of(8, READ, Map.of("ITEM", ITEM), Map.of("RECIPE", NUMBER));
@@ -215,19 +216,25 @@ public final class MiDataCommands {
 
     // ---------------- 订单 ----------------
 
-    /** → COUNT：未完成订单数。 */
+    /** By default the priority queue is unchanged. A player can also read the underlying
+     * order book, in entry order, until its owner explicitly removes rows. */
+    private static List<OrderBook.Order> orderRows(PlcContext ctx, CompoundTag args) {
+        var book = factory(ctx).orders();
+        return args.getDouble("INCLUDE_DONE") != 0 ? book.all() : book.open();
+    }
+
     private static CompoundTag orderCount(PlcContext ctx, CompoundTag args) {
         CompoundTag o = out();
-        o.putDouble("count", factory(ctx).orders().open().size());
+        o.putDouble("count", orderRows(ctx, args).size());
         return o;
     }
 
-    /** INDEX（未完成订单里的序号，按优先级、期限排好）→ ID、ITEM、QTY、DELIVERED、REMAIN、PRIORITY、DEADLINE（剩余秒，-1 不限）。 */
+    /** INDEX（所选列表里从零起的序号）→ ID、ITEM、QTY、DELIVERED、REMAIN、PRIORITY、DEADLINE（剩余秒，-1 不限）。 */
     private static CompoundTag orderRead(PlcContext ctx, CompoundTag args) {
-        List<OrderBook.Order> open = factory(ctx).orders().open();
+        var rows = orderRows(ctx, args);
         int i = (int) args.getDouble("INDEX");
-        if (i < 0 || i >= open.size()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_order_index", i));
-        OrderBook.Order ord = open.get(i);
+        if (i < 0 || i >= rows.size()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_order_index", i));
+        OrderBook.Order ord = rows.get(i);
         CompoundTag o = out();
         o.putDouble("id", ord.id);
         o.putDouble("item", itemNumber(OrderBook.item(ord)));

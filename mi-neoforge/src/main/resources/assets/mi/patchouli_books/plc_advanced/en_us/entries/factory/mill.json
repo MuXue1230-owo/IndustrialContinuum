@@ -14,7 +14,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Factory Controller ($(#155A63)steel_orders$()): $(#155A63)furnace$() EAF, $(#155A63)stand$() rolling stand (3 electrodes, 1 flat roll) and $(#155A63)dock$().$(br2)Submit $(#155A63)mi:steel_plate 9 1 12$() (starts $(#155A63)LEAD$() = 220 s before due). $(l)Delivery only records count—plates stay in the barrel$(), so a second 9-plate order requires 18 plates total. Stop, empty the barrel and reset between campaigns."
+      "text": "$(li)Factory Controller ($(#155A63)steel_orders$()): $(#155A63)furnace$() EAF, $(#155A63)stand$() rolling stand (3 electrodes, 1 flat roll) and $(#155A63)dock$().$(br2)Submit $(#155A63)mi:steel_plate 9 1 12$() (starts $(#155A63)LEAD$() = 220 s before due). $(l)Delivery only records count—plates stay in the barrel$(), so a second 9-plate order requires 18 plates total. Keep all rows and stock until the batch ends. Then stop the controller, empty the barrel, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "clear completed orders and reset.$(br2)On cold boot the example holds the furnace off. It reads one row per scan and adds up $(#155A63)DELIVERED$() for steel plates. Pass $(#155A63)INCLUDE_DONE := 1$() to both $(#155A63)mi:order_count$() and $(#155A63)mi:order_read$() to read retained rows in entry order. Both default to open orders."
     }
   ]
 }

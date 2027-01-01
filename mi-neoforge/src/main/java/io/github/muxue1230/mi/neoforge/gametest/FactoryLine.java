@@ -754,6 +754,11 @@ final class FactoryLine {
         System.out.println("[MI-M8] commissioned " + events);
     }
 
+    void startRecovery(net.minecraft.gametest.framework.GameTestHelper helper) {
+        new FactoryRecovery(helper, controls, loader.getBlockPos(),
+                machines.get("drive").getBlockPos(), dock.getBlockPos()).start();
+    }
+
     private long fuelLeft() {
         return fuel.tank().amount() + reserve.tank().amount();
     }

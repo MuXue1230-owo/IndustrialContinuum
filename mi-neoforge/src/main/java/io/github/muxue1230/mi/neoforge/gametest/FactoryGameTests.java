@@ -241,6 +241,36 @@ public final class FactoryGameTests {
         }
     }
 
+    @GameTest(template = TEMPLATE)
+    public static void readRetainedReceiptsWithoutChangingTheOpenQueue(GameTestHelper h) {
+        var pos = new BlockPos(4, 2, 2);
+        h.setBlock(pos, MiControl.FACTORY_CONTROLLER.get());
+        var p = (PlcBlock.PlcBlockEntity) h.getBlockEntity(pos);
+        PlcGameTests.equipStandard(p);
+        p.addOrder("minecraft:gold_ingot 64 1");
+        p.addOrder("minecraft:iron_ingot 10 5 30");
+        p.setProgram("""
+                SCAN 2
+                n := CALL("mi:order_count")
+                top := CALL("mi:order_read", INDEX := 0)
+                book := CALL("mi:order_count", INCLUDE_DONE := 1)
+                entry := CALL("mi:order_read", INDEX := 0, INCLUDE_DONE := 1)
+                IF entry.OK AND entry.REMAIN > 0 THEN
+                    d := CALL("mi:order_deliver", ID := entry.ID, QTY := entry.REMAIN)
+                END_IF
+                """);
+        check(h, p.program().errors().isEmpty(), "Receipt program: " + p.program().errors());
+        // CALL suspends the program until its reply. The first read can still be in flight
+        // when the next scan has already observed the reduced open queue.
+        h.succeedWhen(() -> {
+            h.assertTrue(mem(p, "n.COUNT") == 1 && mem(p, "top.ID") == 2, "Wrong open queue");
+            h.assertTrue(mem(p, "book.COUNT") == 2 && mem(p, "entry.ID") == 1
+                    && mem(p, "entry.BUSY") == 0 && mem(p, "entry.OK") == 1
+                    && mem(p, "entry.DELIVERED") == 64 && mem(p, "entry.REMAIN") == 0,
+                    "Missing first receipt, delivered=" + mem(p, "entry.DELIVERED"));
+        });
+    }
+
     /** 工厂中控：订单簿、配方查询、库存查询、设备状态、下发工艺与数量、登记交付，全走 PLC 指令。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void factoryControllerReadsOrdersAndDispatches(GameTestHelper h) {

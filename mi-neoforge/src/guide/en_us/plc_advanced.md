@@ -65,7 +65,9 @@ Load the four official examples and bind real labels:
 - PLC 3 (`turbine_service`): `drive` gas turbine (16 superalloy blades + 8 copper coils; back chunk loader with storage for 4 min of dual service).
 - Factory Controller (`steel_orders`): `furnace` EAF, `stand` rolling stand (3 electrodes, 1 flat roll) and `dock`.
 
-Submit `mi:steel_plate 9 1 12` (starts `LEAD` = 220 s before due). **Delivery only records count—plates stay in the barrel**, so a second 9-plate order requires 18 plates total. Stop, empty the barrel and reset between campaigns.
+Submit `mi:steel_plate 9 1 12` (starts `LEAD` = 220 s before due). **Delivery only records count—plates stay in the barrel**, so a second 9-plate order requires 18 plates total. Keep all rows and stock until the batch ends. Then stop the controller, empty the barrel, clear completed orders and reset.
+
+On cold boot the example holds the furnace off. It reads one row per scan and adds up `DELIVERED` for steel plates. Pass `INCLUDE_DONE := 1` to both `mi:order_count` and `mi:order_read` to read retained rows in entry order. Both default to open orders.
 
 ### tasks mi:ram_2 Background TASKs & Scan Budgets
 

@@ -3,13 +3,14 @@
 #@author   Modern Industry
 #@license  CC0-1.0
 #@target   central
-#@requires mi >= 0.4
+#@requires mi >= 0.9
 #@bind furnace : mi:electric_arc_furnace "海绵铁炼钢"
 #@bind stand : mi:rolling_stand "平辊机架"
 #@bind dock : * "成品库的库存传感器"
 #@param LEAD := 220 "提前开炉秒数"
 
 SCAN 20
+VAR plateID : ID; END_VAR
 IF furnace.electrodes.remaining < 0.05 AND furnace.electrodes.spares >= 3 THEN
     furnace.electrodes.replace := 1;
 END_IF;
@@ -21,7 +22,25 @@ ELSIF stand.maint = 0 AND stand.roll.remaining >= 0.05 THEN
 END_IF;
 
 orders := CALL("mi:order_count");
-IF waiting THEN
+IF NOT recovered THEN
+    furnace.run := 0;
+    book := CALL("mi:order_count", INCLUDE_DONE := 1);
+    product := CALL("mi:item_id", ITEM := "mi:steel_plate");
+    IF book.OK AND product.OK THEN
+        plateID := product.ID;
+        IF cursor < book.COUNT THEN
+            line := CALL("mi:order_read", INDEX := cursor, INCLUDE_DONE := 1);
+            IF line.OK THEN
+                IF line.ITEM = plateID THEN
+                    committed := committed + line.DELIVERED;
+                END_IF;
+                cursor := cursor + 1;
+            END_IF;
+        ELSE
+            recovered := 1;
+        END_IF;
+    END_IF;
+ELSIF waiting THEN
     furnace.run := 0;
     IF delivery.OK AND delivery.FINISHED THEN
         committed := committed + shipment;
@@ -32,7 +51,9 @@ IF waiting THEN
 ELSIF orders.COUNT > 0 THEN
     head := CALL("mi:order_read", INDEX := 0);
     stock := CALL("mi:inventory_count", DEVICE := "dock", ITEM := "mi:steel_plate");
-    IF head.OK AND stock.OK AND stock.COUNT >= committed + head.REMAIN AND head.REMAIN > 0 THEN
+    IF NOT head.OK OR NOT stock.OK OR head.ITEM <> plateID THEN
+        furnace.run := 0;
+    ELSIF stock.COUNT >= committed + head.REMAIN AND head.REMAIN > 0 THEN
         furnace.run := 0;
         shipment := head.REMAIN;
         delivery := CALL("mi:order_deliver", ID := head.ID, QTY := shipment);
