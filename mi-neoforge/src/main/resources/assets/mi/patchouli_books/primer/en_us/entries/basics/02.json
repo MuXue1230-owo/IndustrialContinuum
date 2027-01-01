@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Fit 1–2 item ports on the front or use internal storage directly.$(li)Load coal or charcoal on the input side to preheat the empty furnace. Above $(l)1100 °C$(), add crushed iron. Each takes about 10 seconds to smelt. Turn the furnace off between runs to save fuel."
+      "text": "$(li)Fit 1–2 item ports on the front or use internal storage directly.$(li)Start the empty furnace with $(l)4 coal or charcoal$() in the input. At $(l)1100 °C$(), add crushed iron ore. Each takes about 10 seconds to smelt. If left empty, the furnace holds 1150 °C and keeps burning fuel. Switch it off between runs."
     },
     {
       "type": "patchouli:text",

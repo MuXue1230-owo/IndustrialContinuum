@@ -24,11 +24,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "With the lever off the furnace holds 95 °C. Switch it on for 50%% manual power. That can drive temperature past the setpoint. The program stops the furnace above 115 °C. Switching the lever off starts it again in automatic mode.$(br2)$(#155A63).quota := 0$() blocks new batches. Holding heat still costs energy. To cut heater power alone, write $(#155A63).heat := 0$(). When done, "
+      "text": "With the lever off, look for “Hold 95 °C · Quota 0”. Switch it on for 50%% manual power. The furnace heats past the setpoint and stops above 115 °C. Flip the lever off to restart in automatic mode.$(br2)$(#155A63).quota := 0$() blocks new batches. Holding heat still costs fuel. To cut heat alone, write $(#155A63).heat := 0$(). Remove the test rungs before restoring $(#155A63).quota := -1$(), $(#155A63).heat := -1$() and $(#155A63).sp := 1150$()."
     },
     {
       "type": "patchouli:text",
-      "text": "remove the test rungs and restore $(#155A63).quota := -1$(), $(#155A63).heat := -1$() and the brick furnace target $(#155A63).sp := 1150$().$(br2)$(l)Safety limit tuning (always active, clamped to safe max):$() $(#155A63).relief$() (bar) on tanks/valved plants and $(#155A63).overspeed$() (rpm, ≤ 3,300) on turbines."
+      "text": "$(l)Safety limit tuning (always active, clamped to safe max):$() $(#155A63).relief$() (bar) on tanks/valved plants and $(#155A63).overspeed$() (rpm, ≤ 3,300) on turbines."
     }
   ]
 }

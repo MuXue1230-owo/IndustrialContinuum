@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Key $(#155A63)label.field$() points across the network:$(li)$(l)Process facilities:$() read $(#155A63).temperature$(), $(#155A63).pressure$(), $(#155A63).status$() (0–5), $(#155A63).batches$(), $(#155A63).maint$() (0–3), $(#155A63).<part>.remaining$()/$(#155A63).spares$()/$(#155A63).swapping$(); write $(#155A63).run$(), $(#155A63).recipe$() (0 = auto), $(#155A63).quota$() (−1 = unlimited), $(#155A63).<part>.replace$() ($(#155A63)1$() = swap)."
+      "text": "Use $(#155A63)label.field$() for each device.$(li)$(l)Plants$() report $(#155A63).temperature$(), $(#155A63).pressure$(), $(#155A63).status$() (0–5), $(#155A63).batches$(), $(#155A63).maint$() (0–3), $(#155A63).<part>.remaining$()/$(#155A63).spares$()/$(#155A63).swapping$(). Write $(#155A63).run$(), $(#155A63).recipe$() (0 auto), $(#155A63).quota$() (0 blocks starts, −1 unlimited), $(#155A63).<part>.replace$() (1 swap)."
     },
     {
       "type": "patchouli:text",

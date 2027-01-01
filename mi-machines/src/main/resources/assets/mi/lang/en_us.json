@@ -3774,5 +3774,7 @@
   "block.mi.data_junction_box": "Data Junction Box",
   "block.mi.stack_light": "LV Stack Light",
   "block.mi.route_plate": "Route Plate",
-  "mi.gui.heat_auto": "Auto"
+  "mi.gui.heat_auto": "Auto",
+  "mi.gui.hold_ready": "Hold %s · Add feed",
+  "mi.gui.hold_paused": "Hold %s · Quota 0"
 }

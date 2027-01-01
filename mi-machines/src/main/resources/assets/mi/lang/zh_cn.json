@@ -3774,5 +3774,7 @@
   "block.mi.data_junction_box": "数据接线箱",
   "block.mi.stack_light": "低压三色信号灯",
   "block.mi.route_plate": "管线标牌",
-  "mi.gui.heat_auto": "自动"
+  "mi.gui.heat_auto": "自动",
+  "mi.gui.hold_ready": "保温 %s · 待投料",
+  "mi.gui.hold_paused": "保温 %s · 配额为 0"
 }

@@ -310,9 +310,9 @@ kiln.sp := 95
 [redstone > 0] [kiln.temperature > 115] -> (kiln.run := 0)
 ```
 
-With the lever off the furnace holds 95 °C. Switch it on for 50% manual power. That can drive temperature past the setpoint. The program stops the furnace above 115 °C. Switching the lever off starts it again in automatic mode.
+With the lever off, look for “Hold 95 °C · Quota 0”. Switch it on for 50% manual power. The furnace heats past the setpoint and stops above 115 °C. Flip the lever off to restart in automatic mode.
 
-`.quota := 0` blocks new batches. Holding heat still costs energy. To cut heater power alone, write `.heat := 0`. When done, remove the test rungs and restore `.quota := -1`, `.heat := -1` and the brick furnace target `.sp := 1150`.
+`.quota := 0` blocks new batches. Holding heat still costs fuel. To cut heat alone, write `.heat := 0`. Remove the test rungs before restoring `.quota := -1`, `.heat := -1` and `.sp := 1150`.
 
 **Safety limit tuning (always active, clamped to safe max):** `.relief` (bar) on tanks/valved plants and `.overspeed` (rpm, ≤ 3,300) on turbines.
 
@@ -328,9 +328,9 @@ When switching recipes stop the PLC, arrange the ingredients and set `COST` to t
 
 ### actuators mi:conveyor Actuator Fields
 
-Key `label.field` points across the network:
+Use `label.field` for each device.
 
-- **Process facilities:** read `.temperature`, `.pressure`, `.status` (0–5), `.batches`, `.maint` (0–3), `.<part>.remaining`/`.spares`/`.swapping`; write `.run`, `.recipe` (0 = auto), `.quota` (−1 = unlimited), `.<part>.replace` (`1` = swap).
+- **Plants** report `.temperature`, `.pressure`, `.status` (0–5), `.batches`, `.maint` (0–3), `.<part>.remaining`/`.spares`/`.swapping`. Write `.run`, `.recipe` (0 auto), `.quota` (0 blocks starts, −1 unlimited), `.<part>.replace` (1 swap).
 - **Logistics:** conveyors/sorters/arms/funnels take `.run` and report `.count`; conveyors report `.speed`; sorters take `.divert` (0 filter / 1 straight / 2 branch); funnels/sorters/arms take `.filter` (numeric ID via `CALL("mi:item_id")`, 0 clears).
 - **Fluids & power:** pumps take `.run`/`.speed` (0–100) and report `DRAIN_ARMED`/`DRAIN_BLOCKED`/`DRAINED`/`DRY`; valves take `.open` (−1 auto); gas compressors take `.pressure` (2–250 bar); gearboxes take `.ratio` (0–3); breakers report `.closed`/`.tripped`/`.setting`/`.power` and take `.close`/`.open`/`.setting`; HVDC stations take `.inverting`; substations take `RECLOSE`.
 - **Synchroscope & PMU:** `FREQ_A`, `FREQ_B`, `DF`, `DV`, `PHASE` (0.1°), `ALLOW`, `BREAKER`, `CLOSE`, `OPEN`.

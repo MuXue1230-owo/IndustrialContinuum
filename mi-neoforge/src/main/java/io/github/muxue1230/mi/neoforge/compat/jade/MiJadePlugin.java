@@ -137,7 +137,7 @@ public class MiJadePlugin implements IWailaPlugin {
                 case "fault" -> ChatFormatting.RED;
                 default -> ChatFormatting.GRAY;
             };
-            var warm = ThermalReadout.preheating(d);
+            var warm = ThermalReadout.statusLine(d);
             if (warm != null) {
                 t.add(warm.withStyle(color));
             } else {

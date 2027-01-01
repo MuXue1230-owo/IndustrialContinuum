@@ -315,7 +315,7 @@ kiln.sp := 95
 [redstone > 0] [kiln.temperature > 115] -> (kiln.run := 0)
 ```
 
-拉杆关着，炉子会自动升到 95 °C。打开后，PLC 以 50% 功率直接加热，温度可以超过设定值。超过 115 °C 时程序停炉，关掉拉杆会重新开机并恢复自动。
+拉杆关着，炉子升到 95 °C，显示「保温」和「配额为 0」。打开后，PLC 以 50% 火力加热，可越过设定值。超过 115 °C 程序停炉，关掉拉杆重新开机并恢复自动。
 
 `.quota := 0` 只禁止开始新批次，空炉仍需能量维持炉温。想单独关热，写 `.heat := 0`。试验结束后先停止这段程序，再恢复 `.quota := -1`、`.heat := -1` 和砖炉的 `.sp := 1150`，再投料。
 
@@ -338,7 +338,7 @@ kiln.sp := 95
 
 接入数据线缆并命名后，常用读写字段速查：
 
-- **通用工艺设施**：读 `.temperature`、`.pressure`、`.status`（0–5）、`.batches`、`.maint`（0–3）、`.<部件>.remaining`/`.spares`/`.swapping`；写 `.run`（0/1）、`.recipe`（配方序号，0 自动）、`.quota`（再做几批停机，-1 不限）、`.<部件>.replace`（1 触发维护口换件）。
+- **通用工艺设施**：读 `.temperature`、`.pressure`、`.status`（0–5）、`.batches`、`.maint`（0–3）、`.<部件>.remaining`/`.spares`/`.swapping`；写 `.run`（0/1）、`.recipe`（配方序号，0 自动）、`.quota`（0 暂停投料，-1 不限）、`.<部件>.replace`（1 触发维护口换件）。
 - **物流执行器**：传送带/分拣器/机械臂/漏斗统一写 `.run`，读 `.count`；传送带读 `.speed`；分拣器写 `.divert`（0 过滤/1 直行/2 分出）；漏斗/分拣器/机械臂写 `.filter`（配合 `CALL("mi:item_id")` 换算数字 ID，0 清除）。
 - **流体与能源设备**：水泵写 `.run`/`.speed`（0–100），排水模式读 `DRAIN_ARMED`/`DRAIN_BLOCKED`/`DRAINED`/`DRY`；阀门写 `.open`（0–100，-1 自动）；气体压缩机写 `.pressure`（2–250 bar）；齿轮箱写 `.ratio`（0–3）；断路器读 `.closed`/`.tripped`/`.setting`/`.power`，写 `.close`/`.open`/`.setting`（0–3）；直流换流站写 `.inverting`（0/1）；变电站跳闸后写 `RECLOSE`。
 - **同步表与 PMU**：读 `FREQ_A`/`FREQ_B`/`DF`/`DV`/`PHASE`（0.1°）/`ALLOW`/`BREAKER`，写 `CLOSE`/`OPEN`。

@@ -12,10 +12,12 @@ import org.jetbrains.annotations.Nullable;
 public final class ThermalReadout {
     private ThermalReadout() {}
 
-    public static @Nullable MutableComponent preheating(CompoundTag snapshot) {
+    public static @Nullable MutableComponent statusLine(CompoundTag snapshot) {
         String reason = snapshot.getString("reason");
-        if (!"blocked".equals(snapshot.getString("status")) || !ProcessMachineLogic.PREHEATING.translationKey().equals(reason))
-            return null;
+        boolean holding = snapshot.getBoolean("at_setpoint");
+        if (!"blocked".equals(snapshot.getString("status"))
+                || (!holding && !ProcessMachineLogic.PREHEATING.translationKey().equals(reason))) return null;
+        boolean paused = false;
         var line = Component.translatable(reason);
         double c = Double.NaN, target = Double.NaN, heat = Double.NaN;
         for (var tag : snapshot.getList("dp", Tag.TAG_COMPOUND)) {
@@ -23,11 +25,14 @@ public final class ThermalReadout {
             switch (row.getString("k")) {
                 case "temperature" -> c = row.getDouble("n");
                 case "sp" -> target = row.getDouble("n");
+                case "quota" -> paused = row.getDouble("n") == 0;
                 case "heat" -> heat = row.getDouble("n");
             }
         }
         // A dual-furnace plant has separate coil and tower readings, no single temperature.
         if (!Double.isFinite(c)) return line;
+        if (holding) return Component.translatable(paused ? "mi.gui.hold_paused" : "mi.gui.hold_ready",
+                MiClientConfig.temperature(c, 0));
         boolean thermostat = heat < 0 && Double.isFinite(target);
         line.append(" · ").append(MiClientConfig.temperature(c, 0, !thermostat));
         if (thermostat) return line.append(" → ").append(MiClientConfig.temperature(target, 0));

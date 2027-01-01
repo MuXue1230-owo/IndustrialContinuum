@@ -131,7 +131,7 @@ Craft a **Hand Crusher** from vanilla materials (stick top-center, flint center,
 Smelt 4 iron ingots in a vanilla furnace to craft a **wrench**. Craft the **Brick Furnace Controller** (furnace + 7 brick blocks) and build a **3×3×3** shell with 24 more brick blocks (solid base, controller centered on front, hollow center on upper two layers). Right-click the controller with the wrench to form.
 
 1. Fit 1–2 item ports on the front or use internal storage directly.
-2. Load coal or charcoal on the input side to preheat the empty furnace. Above **1100 °C**, add crushed iron. Each takes about 10 seconds to smelt. Turn the furnace off between runs to save fuel.
+2. Start the empty furnace with **4 coal or charcoal** in the input. At **1100 °C**, add crushed iron ore. Each takes about 10 seconds to smelt. If left empty, the furnace holds 1150 °C and keeps burning fuel. Switch it off between runs.
 3. Next load **3 crushed copper + 1 crushed tin** together to smelt **4 bronze ingots** (if a single-metal recipe triggers first, stop and lock the bronze recipe).
 4. Stockpile iron and bronze ingots for casings, ports, the coke oven and the blast furnace.
 

@@ -526,9 +526,11 @@ if (thermalCheck || worksCheck || milestoneCheck || steelCheck || guiScene == 'h
     def checkName = worksCheck ? 'works' : milestoneCheck ? 'milestones' : station ? 'station' : steelCheck ? 'steel' : directory
     if (thermalCheck) checkName = 'thermal'
     if (guiScene == 'handling') checkName = System.getenv('MI_GUICHECK_LADLE') == '1' ? 'ladle' : 'handling'
-    def marker = "[mi-${checkName}] PASS"
+    def fullHold = thermalCheck && System.getenv('MI_GUICHECK_HOLD') == '1'
+    def marker = fullHold ? '[mi-thermal] PASS cold hold' : "[mi-${checkName}] PASS"
     tasks.named('runGuiCheck') {
-        timeout = java.time.Duration.ofMinutes(5)
+        // A cold 1150 °C run adds about four minutes of normal server ticks.
+        timeout = java.time.Duration.ofMinutes(fullHold ? 8 : 5)
         long started = 0
         doFirst { started = System.currentTimeMillis() }
         doLast {

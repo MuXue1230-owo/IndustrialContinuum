@@ -1,9 +1,11 @@
 package io.github.muxue1230.mi.machines.gui;
 
 import io.github.muxue1230.mi.api.machine.DataPointSink;
+import io.github.muxue1230.mi.api.machine.ReasonCode;
 import io.github.muxue1230.mi.api.multiblock.PortInfo;
 import io.github.muxue1230.mi.api.multiblock.StructureState;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
+import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
 import io.github.muxue1230.mi.multiblock.match.MatchError;
@@ -125,6 +127,10 @@ public final class FacilitySync {
                 @Override public void put(String name, boolean value) { add(name, value ? "✔" : "✘", value ? 1 : 0); }
                 @Override public void put(String name, String value) { if (!value.isEmpty()) add(name, readable(be, value), Double.NaN); }
             });
+            // Keep the existing machine reason for PLCs, diagnostics and integrations.
+            if (be.machine().reason().equals(ReasonCode.MISSING_INPUT)
+                    && be.logic() instanceof ProcessMachineLogic process && process.atAutomaticSetpoint())
+                tag.putBoolean("at_setpoint", true);
             if (be.logic() instanceof GuiProgress gp) tag.putDouble("progress", gp.guiProgress());
         }
         inspectionRow(dp, inspection, "smelter_quality_");

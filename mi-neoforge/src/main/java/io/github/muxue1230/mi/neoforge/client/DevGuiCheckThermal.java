@@ -4,6 +4,7 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.api.unit.Units;
+import io.github.muxue1230.mi.core.config.MiClientConfig;
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.machines.MiBlocks;
@@ -13,6 +14,7 @@ import io.github.muxue1230.mi.machines.effect.MachineControllerBlock;
 import io.github.muxue1230.mi.machines.env.MiEnvironment;
 import io.github.muxue1230.mi.machines.env.VentBlock;
 import io.github.muxue1230.mi.machines.gui.FacilityMenu;
+import io.github.muxue1230.mi.machines.gui.ThermalReadout;
 import io.github.muxue1230.mi.machines.logic.FacilityStorage;
 import io.github.muxue1230.mi.machines.logic.FluidTankLogic;
 import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
@@ -23,6 +25,7 @@ import io.github.muxue1230.mi.multiblock.block.MiBlockStateProperties;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ClickType;
@@ -65,7 +68,7 @@ final class DevGuiCheckThermal {
             var be = (ControllerBlockEntity) level.getBlockEntity(at);
             if (!be.tryForm(null, true)) throw new IllegalStateException(be.lastErrors().toString());
             be.machine().turnOff(BasicControllerBlock.STOPPED_BY_PLC, level.getGameTime());
-            ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(CALIBRATION[i]));
+            if (i != 0) ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(CALIBRATION[i]));
         }
     }
 
@@ -186,7 +189,39 @@ final class DevGuiCheckThermal {
                             coalTemperature, fed, kept, tank.vented());
                 });
             }
-            case 657 -> mc.stop();
+            // Opt in to a full cold start. The first furnace has only the four coal moved through the menu.
+            case 657 -> {
+                if (!"1".equals(System.getenv("MI_GUICHECK_HOLD"))) mc.stop();
+            }
+            case 5040 -> server((level, sp) -> {
+                var be = (ControllerBlockEntity) level.getBlockEntity(first);
+                sp.teleportTo(level, first.getX() + .5, first.getY(), first.getZ() - 3, 0, 10);
+                ControllerBlockEntity.menuOpener.accept(sp, be);
+            });
+            case 5070, 5100 -> {
+                var menu = (FacilityMenu) mc.player.containerMenu;
+                var line = ThermalReadout.statusLine(menu.data());
+                var expected = Component.translatable(tick == 5070 ? "mi.gui.hold_ready" : "mi.gui.hold_paused",
+                        MiClientConfig.temperature(1150, 0));
+                if (!expected.equals(line) || mc.font.width(expected) > 144
+                        || menu.getSlot(FacilityMenu.IN).getItem().getCount() != 1 || menu.getSlot(FacilityMenu.OUT).hasItem())
+                    throw new IllegalStateException("Furnace hold mismatch: " + line);
+                shot(tick == 5070 ? "thermal_ready" : "thermal_paused");
+                if (tick == 5070) server((level, sp) -> {
+                    var be = (ControllerBlockEntity) level.getBlockEntity(first);
+                    ((ProcessMachineLogic) be.logic()).setQuota(0);
+                    be.setChanged();
+                });
+                else mc.gameMode.handleInventoryButtonClick(menu.containerId, FacilityMenu.BTN_POWER);
+            }
+            case 5140 -> {
+                var menu = (FacilityMenu) mc.player.containerMenu;
+                if (!"off".equals(menu.data().getString("status")) || ThermalReadout.statusLine(menu.data()) != null)
+                    throw new IllegalStateException("Stopped furnace still claims to hold");
+                shot("thermal_stopped");
+                org.slf4j.LoggerFactory.getLogger("MI/GUI").info("[mi-thermal] PASS cold hold, zero quota and menu stop");
+            }
+            case 5150 -> mc.stop();
         }
     }
 }

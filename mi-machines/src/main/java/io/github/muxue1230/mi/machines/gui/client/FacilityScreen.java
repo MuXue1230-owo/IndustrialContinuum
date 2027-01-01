@@ -193,17 +193,23 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
             }
             return;
         }
-        MutableComponent line = ThermalReadout.preheating(d);
+        MutableComponent line = ThermalReadout.statusLine(d);
         if (line == null) {
             line = Component.translatable("mi.machine_status." + status);
             String reason = d.getString("reason");
             if (!reason.isEmpty() && !reason.endsWith(".none")) line.append(" · ").append(Component.translatable(reason));
         }
-        g.drawString(font, font.plainSubstrByWidth(line.getString(), 144), 8, 17, darker(statusColor(status)), false);
+        g.drawString(font, font.plainSubstrByWidth(line.getString(), 144), 8, 17, statusTextColor(status), false);
     }
 
-    private static int darker(int c) {
-        return GuiDraw.brighten(c, -60);
+    // The lamp stays bright. Its matching text needs dark ink on the vanilla grey inventory panel.
+    private static int statusTextColor(String status) {
+        return switch (status) {
+            case "running" -> 0xFF104B19;
+            case "blocked" -> 0xFF603800;
+            case "fault" -> 0xFF870F00;
+            default -> GuiDraw.TEXT;
+        };
     }
 
     private Component parse(String json) {

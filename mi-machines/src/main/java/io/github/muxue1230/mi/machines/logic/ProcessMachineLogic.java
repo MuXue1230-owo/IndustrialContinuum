@@ -172,6 +172,12 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         return Temperature.ofKelvin(kelvin);
     }
 
+    /** Compare before rounding display values, so a cooling or manually driven furnace doesn't report a hold. */
+    public boolean atAutomaticSetpoint() {
+        return thermal != null && thermal.maxHeating() > 0 && manualHeat < 0
+                && setpointK > ThermalModel.AMBIENT_K && Math.abs(kelvin - setpointK) < 1e-6;
+    }
+
     /** 测试与调试用：直接设定炉温。 */
     public void setTemperature(int deciKelvin) {
         kelvin = Temperature.toKelvin(deciKelvin);

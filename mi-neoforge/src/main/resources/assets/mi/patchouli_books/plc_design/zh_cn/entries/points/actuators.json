@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)通用工艺设施$()：读 $(#155A63).temperature$()、$(#155A63).pressure$()、$(#155A63).status$()（0–5）、$(#155A63).batches$()、$(#155A63).maint$()（0–3）、$(#155A63).<部件>.remaining$()/$(#155A63).spares$()/$(#155A63).swapping$()；写 $(#155A63).run$()（0/1）、$(#155A63).recipe$()（配方序号，0 自动）、$(#155A63).quota$()（再做几批停机，-1 不限）、$(#155A63).<部件>.replace$()（1 触发维护口换件）。"
+      "text": "$(li)$(l)通用工艺设施$()：读 $(#155A63).temperature$()、$(#155A63).pressure$()、$(#155A63).status$()（0–5）、$(#155A63).batches$()、$(#155A63).maint$()（0–3）、$(#155A63).<部件>.remaining$()/$(#155A63).spares$()/$(#155A63).swapping$()；写 $(#155A63).run$()（0/1）、$(#155A63).recipe$()（配方序号，0 自动）、$(#155A63).quota$()（0 暂停投料，-1 不限）、$(#155A63).<部件>.replace$()（1 触发维护口换件）。"
     },
     {
       "type": "patchouli:text",
