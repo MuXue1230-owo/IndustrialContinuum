@@ -1,5 +1,5 @@
 {
-  "name": "1 Battery Cell: Busbar Sag",
+  "name": "1 Busbar Voltage Sag",
   "icon": "mi:battery_module",
   "category": "mi:experiments",
   "sortnum": 1,

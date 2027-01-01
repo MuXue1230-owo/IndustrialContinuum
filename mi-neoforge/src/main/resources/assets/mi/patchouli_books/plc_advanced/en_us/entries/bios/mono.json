@@ -1,5 +1,5 @@
 {
-  "name": "Monochrome VRAM & Scrolling",
+  "name": "Scrolling in VRAM",
   "icon": "mi:dot_matrix_display",
   "category": "mi:bios",
   "sortnum": 0,

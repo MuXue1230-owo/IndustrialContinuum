@@ -1,5 +1,5 @@
 {
-  "name": "Raw NIC Datagrams Between Hubs",
+  "name": "NIC Datagrams",
   "icon": "mi:network_card",
   "category": "mi:spi",
   "sortnum": 1,

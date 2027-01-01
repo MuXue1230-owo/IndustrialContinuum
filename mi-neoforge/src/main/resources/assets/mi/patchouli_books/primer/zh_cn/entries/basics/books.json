@@ -5,31 +5,50 @@
   "sortnum": -1,
   "pages": [
     {
+      "type": "patchouli:text",
+      "text": "第一次玩，先用绿皮炼出铁锭，搭大型设备时再查蓝皮。手动操作也能开炉。$(br2)想自己控火，梯形图选红皮，C 选青皮。接入多台 PLC 后查紫皮。$(br2)七本书的配方首次进世界时一起解锁，翻页看配方。"
+    },
+    {
       "type": "patchouli:crafting",
       "recipe": "mi:primer",
-      "recipe2": "mi:manual",
-      "title": "工业入门与工程",
-      "text": "绿皮开局赠送（书+木棍可补做），蓝皮查 62 座设施投影、电网、研发与维护（书+燧石）。"
+      "title": "绿皮 · 入门",
+      "text": "第一次进世界会拿到这本书，丢了可以补做。打开「砖砌熔炉」，只放煤，等到 1100 °C 再放碎铁矿。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "mi:manual",
+      "title": "蓝皮 · 工程",
+      "text": "查 62 座设施的结构投影。先对照炉体的空心层和端口，再按试车页做一批，排查供电、出料和磨损。"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "mi:plc_design",
-      "recipe2": "mi:plc_advanced",
-      "title": "PLC 入门与高阶",
-      "text": "红皮教基础规则、LD/FBD/SFC/ST（书+红石）；紫皮教中控机房、SPI、BIOS、分页与调频（书+红石+中继器）。"
+      "title": "红皮 · PLC 入门",
+      "text": "想试梯形图，找「默认控制面与安全整定」。让空炉恒温在 95 °C，再扳动拉杆，观察 PLC 接管火力。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "mi:plc_advanced",
+      "title": "紫皮 · 机房与固件",
+      "text": "多台 PLC 先在机房核对站点，再逐台刷写和单步联调。想自制 BIOS，可从启动介质、SPI 和内存分页读起。"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "mi:plc_c",
-      "recipe2": "mi:plc_cisc",
-      "title": "MI-C 与 MI-CISC",
-      "text": "青皮精讲 MI-C 语言与裸机系统编程（书+红石+铜锭）；棕皮精讲 MI-CISC 汇编与 204 条指令表（书+红石+铁锭）。"
+      "title": "青皮 · MI-C",
+      "text": "找「亲自控制空炉预热」。复制整段 C 程序，在 CPU I 上控火。读读程序，看看为什么升温和降温时的开关点不同。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "mi:plc_cisc",
+      "title": "棕皮 · MI-CISC",
+      "text": "用 CISC II 或 III 跑排水程序。对照寄存器和标志位，逐条跟踪条件跳转。附 204 条指令的查表页。"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "mi:plc_risc",
-      "title": "MI-RISC 语言精通",
-      "text": "灰皮精讲 MI-RISC 三档精简架构、条件执行、混编与全部 53 条指令表（书+红石+金锭）。首次进入世界会自动解锁全部七本手册配方。"
+      "title": "灰皮 · MI-RISC",
+      "text": "在 RISC I、II、III 上试同一份排水程序，比较条件执行。查 53 条指令时，可配合总线与栈的章节。"
     }
   ]
 }

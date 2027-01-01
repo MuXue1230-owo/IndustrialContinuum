@@ -1,5 +1,5 @@
 {
-  "name": "I/O, Timers & Anti-Windup PID",
+  "name": "Timers and PID",
   "icon": "mi:sync_check_relay",
   "category": "mi:control",
   "sortnum": 0,

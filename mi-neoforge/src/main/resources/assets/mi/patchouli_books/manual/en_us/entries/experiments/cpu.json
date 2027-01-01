@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Stalled on previous result → enable $(l)forwarding$().$(li)Check queue peak on the spectrometer and trim unused depth.$(br2)$(l)Computer-architecture principle (Hazards & Forwarding):$() backpressure prevents FIFO overflow, while bypass forwarding feeds ALU results straight to the next instruction to eliminate Read-After-Write (RAW) pipeline stalls without wasting die area on oversized queues."
+      "text": "$(li)Stalled on previous result → enable $(l)forwarding$().$(li)Check queue peak on the spectrometer and trim unused depth.$(br2)Backpressure keeps the FIFO from overflowing. $(l)Forwarding$() lets the next instruction use an ALU result before writeback. It avoids a read-after-write stall without spending die area on a deeper queue."
     },
     {
       "type": "patchouli:text",

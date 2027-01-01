@@ -1,7 +1,7 @@
 ## c mi:programmable_controller Zero-Basis MI-C Core
 Start from zero programming experience and master variables, arithmetic pitfalls, control flow, bitwise register manipulation, functions, and fixed-width types.
 
-### scan mi:water_pump First C Program & Scan Cycle
+### scan mi:water_pump Your First C Scan
 Pick **C** in the editor and keep `#!MI-PLC 2` and `#@language c`. Unlike desktop programs that exit after `main`, bare-metal MI-C runs `void scan(void)` (or `int main(void)`) automatically every `MI_SCAN(n)` ticks (default 1, range `1..20`):
 
 1. **Input snapshot:** all connected device readings latch at scan entry so repeated reads inside one scan always agree.
@@ -10,7 +10,7 @@ Pick **C** in the editor and keep `#!MI-PLC 2` and `#@language c`. Unlike deskto
 
 @example drain.c
 
-### vars_ops mi:program_card Variables, Math & Int-Div Trap
+### vars_ops mi:program_card Integer Arithmetic
 Every C variable declares a **type** and **name**, and statements end with `;` (`//` line comment, `/* ... */` block comment):
 
 - **Classic beginner trap—integer division:** dividing two `int`s truncates decimals! `3 / 4` evaluates to **`0`**, not `0.75`. Compute percentages via multiply-first `(level * 100) / capacity` (watching overflow), or cast explicitly `(float)level / (float)capacity`.
@@ -33,7 +33,7 @@ void scan(void) {
 }
 ```
 
-### control_flow mi:sync_check_relay Branches, switch & Safe Loops
+### control_flow mi:sync_check_relay Branches and Loops
 - **`if / else if / else`:** any nonzero value is true, zero is false; wrap multi-line bodies in `{ ... }`.
 - **`switch (expr)`:** clean integer dispatch for state machines—end every branch with **`break;`** to avoid unintended fallthrough, and include `default:`.
 - **Watchdog-safe loops:** `for`, `while`, and `do { ... } while` support `break` and `continue`. **Golden industrial rule:** never write `while (!ready) {}` waiting on an external sensor—it burns the entire scan budget and trips the watchdog! Poll across scans with `static` state instead.
@@ -60,7 +60,7 @@ void scan(void) {
 }
 ```
 
-### bitwise mi:integrated_circuit Bitwise Ops & Register Decoding
+### bitwise mi:integrated_circuit Bit Operations
 Hardware status registers pack multiple flags and fields into one 16/32-bit word. Master these five operations:
 
 | Op | Idiom | Hardware use |
@@ -88,7 +88,7 @@ void scan(void) {
 }
 ```
 
-### functions mi:program_card Functions, Value Pass & Stack Safety
+### functions mi:program_card Functions and Stack
 Break repeated logic into clean helper functions:
 
 - **Prototypes & `static`:** declare helpers before callers (or write prototypes at file top). Mark file-private helpers **`static`** to prevent name clashes and aid inlining.
@@ -114,7 +114,7 @@ void scan(void) {
 
 Label a brick furnace controller `kiln` and a separate valve `valve`. Wire both to the PLC with data cable. Heat the furnace. Every 10 °C above 200 °C opens the valve one percentage point. Expect about 35% at 550 °C. If the reading disappears, the program commands zero opening.
 
-### types mi:integrated_circuit Freestanding Data Model & Alignment
+### types mi:integrated_circuit Type Alignment
 MI-C shares one consistent little-endian layout across all five RISC and CISC CPUs:
 
 | Type | Bytes | Notes & natural alignment |
@@ -130,7 +130,7 @@ MI-C shares one consistent little-endian layout across all five RISC and CISC CP
 ## memory mi:ram_1m Pointers, Arrays, Structs & Storage
 Conquer the real heart of C: pointers, array decay, struct padding, union bit-punning, memory sections, and `volatile`.
 
-### pointers mi:ram_1m Pointers Demystified: Address, & and *
+### pointers mi:ram_1m Pointers in C
 One mental model explains every pointer: **memory is an array of numbered byte boxes, and a pointer simply holds a box's street address**.
 
 - **`&x` (address-of):** returns the SRAM address where `x` lives (e.g. `0x8020`).
@@ -158,7 +158,7 @@ void scan(void) {
 }
 ```
 
-### arrays_str mi:ram_1m Arrays, Pointer Decay & C Strings
+### arrays_str mi:ram_1m Arrays and Strings
 - **Decay & bounds:** `uint16_t buf[8];` occupies 16 contiguous bytes and `buf[i]` equals `*(buf + i)`. Known-size arrays get automatic bounds checks; once passed as `const uint16_t *p`, an array decays to a bare pointer—**always pass `int count` alongside it**.
 - **C strings:** null-terminated `char` arrays ending with `'\0'` (`"OK"` takes 3 bytes: `'O', 'K', 0`). Writing `my_strlen` and `zero_buf` by hand:
 
@@ -186,7 +186,7 @@ void scan(void) {
 }
 ```
 
-### structs_unions mi:circuit_board Struct Padding, Unions & Enums
+### structs_unions mi:circuit_board Structs and Unions
 - **Packing structs cleanly:** fields align to their own size and structs pad to their largest member. Reordering `uint8_t a; uint32_t b; uint8_t c;` into `uint32_t b; uint8_t a; uint8_t c;` shrinks the struct from **12 bytes to 8 bytes** (saving 33% SRAM!). Through a pointer, write `p->field` (`(*p).field`).
 - **Union bit-inspection:** all members of a `union` start at offset 0, letting you inspect raw IEEE 754 `float` bits as a `uint32_t` with zero overhead:
 
@@ -218,7 +218,7 @@ void scan(void) {
 }
 ```
 
-### storage mi:fram_8 Five Memory Sections & volatile
+### storage mi:fram_8 Memory Sections
 Know where every byte lives before shipping long-running firmware:
 
 - **`.text` (ROM code):** read-only compiled instructions.
@@ -246,7 +246,7 @@ void scan(void) {
 ## headers mi:circuit_board Preprocessor & Modular Headers
 Write bug-free macros, leverage all seven standard headers, and structure multi-controller projects cleanly.
 
-### preproc mi:circuit_board Preprocessor, Macro Traps & Target Flags
+### preproc mi:circuit_board Macros and Targets
 Supports `#define`, `#undef`, `#if`/`#elif`/`#else`/`#endif`, `#ifdef`/`#ifndef`, `#error`, `#pragma once`, `#pragma mi scan N`, `#` stringize, and `##` paste.
 
 **Three macro hygiene rules:**
@@ -273,7 +273,7 @@ void scan(void) {
 }
 ```
 
-### stdlib mi:rom_3 Seven Standard Headers & stdarg
+### stdlib mi:rom_3 Standard Headers
 Seven headers ship built in: `<miplcstd.h>`, `<stdint.h>`, `<stdbool.h>`, `<stddef.h>`, `<limits.h>`, `<math.h>` (`fabsf`, `sqrtf`, `roundf`, `fminf`, `fmaxf` on hardware FPU in Tier III), and `<stdarg.h>` (`va_list`, `va_start`, `va_arg`, `va_end`):
 
 ```c
@@ -294,7 +294,7 @@ int check_sum;
 void scan(void) { check_sum = sum_all(3, 10, 20, 30); }
 ```
 
-### sharing mi:data_cable Header Architecture & Datapacks
+### sharing mi:data_cable Shared Headers
 - **Clean header discipline:** start every `.h` with `#pragma once`; keep macros, typedefs, `static inline` helpers and `extern` declarations in headers—never non-`static` variable definitions.
 - **Local attachments (`#include "plant.h"`):** drag UTF-8 `.h` files into the editor; re-dropping updates them. Bundled with Copy Package and share codes, omitted from `.mirm` binary exports.
 - **Server datapack headers (`#include <ns:path.h>`):** place at `data/<ns>/mi/plc_include/<path>.h` and run `/reload` (built-in sample: `<mi:control/hysteresis.h>`).
@@ -305,7 +305,7 @@ void scan(void) { check_sum = sum_all(3, 10, 20, 30); }
 ## control mi:level_sensor Control Software & Embedded Patterns
 Combine industrial blocks with timeout-safe state machines, O(1) ring buffers, fixed-point math, and non-blocking room/SPI drivers.
 
-### io_fb mi:sync_check_relay I/O, Timers & Anti-Windup PID
+### io_fb mi:sync_check_relay Timers and PID
 `mi_timer`, `mi_edge`, and `mi_pid_state` are plain value structs you can pack into arrays to drive many identical lines:
 
 - `mi_ton` / `mi_tof` advance by `mi_scan_ticks()`, keeping presets in ticks across `MI_SCAN` changes.
@@ -334,17 +334,17 @@ void scan(void) {
 }
 ```
 
-### kiln mi:brick_furnace_controller Preheat an empty furnace yourself
+### kiln mi:brick_furnace_controller Furnace Preheat
 
 1. Name the formed furnace `kiln`. Run data cable to a powered PLC. Place a lever beside the PLC and leave it off. Write this program to the main ROM and run it. Check that `kiln.on` reads 0 before loading four coal.
-2. Switch the lever on. Watch `.temperature` rise with `.auto` at 0. The heater comes on below 1120 °C and cuts out at 1150 °C. Between those marks it keeps its previous state to avoid rapid switching.
+2. Flip the lever on. Check `kiln.temperature` as it rises. `kiln.auto` stays at 0. Below 1120 °C the PLC turns the heater on. At 1150 °C it turns it off. In between it keeps the last setting.
 3. While the temperature is below 1100 °C, `.quota` stays at 0 and the empty furnace keeps heating. Once it reaches that threshold the program writes -1. Add one crushed iron ore. Take one iron ingot about 10 seconds later. Switch off the lever to stop the furnace and watch it cool.
 
 @example kiln.c
 
 Turn the lever off and check that `.on` is 0 before removing the cable. The PLC cannot change its last command after disconnection. To restore the thermostat, stop this program, write `.heat := -1`, `.sp := 1150` and `.quota := -1`, then start the furnace when needed.
 
-### patterns mi:factory_controller FSMs, Ring Buffers & Fixed-Point
+### patterns mi:factory_controller Control Patterns
 Three hallmarks of rock-solid embedded firmware:
 
 1. **Timeout-guarded FSM:** bound every active wait with a tick counter so stuck valves or lost sensors always return to safe idle/fault.
@@ -380,7 +380,7 @@ void scan(void) {
 }
 ```
 
-### room_spi mi:network_switch Control Room & SPI Drivers
+### room_spi mi:network_switch PLCs and SPI Drivers
 - **Fleet calls:** `mi_plc_status` / `mi_plc_flash` / `mi_plc_start` / `mi_plc_stop` return `mi_plc_reply` asynchronously; always check `r.ok` before reading `r.control`, `r.current`, `r.transferring`, or `r.running`.
 - **SPI frames:** `mi_spi(slot, frame)` covers analog (`MI_ADC_READ`/`MI_PWM_*`), NIC (`MI_NIC_*`) and HID (`MI_HID_*`). Only the last TX per slot commits per scan—never mix `mi_spi` and raw `0xF400`/`0xF800` writes on the same slot in one scan.
 
@@ -401,13 +401,13 @@ void scan(void) {
 ## graphics mi:dot_matrix_display Graphics: Monochrome & GBR888
 Drive the BIOS console, plot directly into split monochrome VRAM, and blast 640×360 true-color frames via DMA.
 
-### console mi:dot_matrix_display Console API & Direct Split VRAM
+### console mi:dot_matrix_display Console and VRAM
 - **BIOS console API:** `mi_screen(0/1/2)`, `mi_print`/`mi_putc`, `mi_pixel`/`mi_hline` (256 event bytes/scan: 1 B/char, 8 B/graphics op). See `scroll.c` below.
 - **Direct 1-bpp VRAM plotting:** read `0xF040`/`0xF044` (seg 1 base/len) and `0xF048`/`0xF04C` (seg 2 base/len), verify `len1 + len2 == 28800`, and plot pixel `(x, y)` at byte offset `p = y * 80 + (x >> 3)` with bit mask `1u << (x & 7)` in segment 1 (`p < len1`) or segment 2 (`p - len1`).
 
 @example scroll.c
 
-### gbr888 mi:dot_matrix_display 640×360 True-Color GBR888 & DMA
+### gbr888 mi:dot_matrix_display GBR888 and DMA
 True color packs **Green, Blue, Red** per pixel (stride `1,920` B/row, **691,200 B** total in physical SRAM; needs ≥ 1 MiB SRAM).
 
 Write `MI_VIDEO_OFF` while rendering to prevent tearing, draw template rows through a 4 KiB MMU window at `0xA000`, blast all 360 rows with hardware DMA (`MI_DMA_GO`), then enable `MI_VIDEO_BASE` and `MI_VIDEO_GBR888` in one clean switch:
@@ -417,7 +417,7 @@ Write `MI_VIDEO_OFF` while rendering to prevent tearing, draw template rows thro
 ## system mi:ram_64m Bare-Metal: MMU, Peripherals & BIOS
 Drop below all abstractions to drive 4 KiB page tables, DMA/IOMMU sandboxes, on-chip timers/GPIO/UART, and B-slot C firmware.
 
-### paging mi:ram_64m 256 MiB 4 KiB Paging & Clocks
+### paging mi:ram_64m Paging and Clocks
 Physical SRAM starts at `MI_RAM_BASE` (`0x10000000`) while C pointers are 24-bit (16-bit on CISC II)—**never** cast `0x10000000` to a C pointer! Reach memory beyond 656 KiB via 4 KiB MMU windows:
 
 1. Write `MI_MMU + MI_PAGE_COUNT = 0` to disable before editing PTEs.
@@ -427,7 +427,7 @@ Physical SRAM starts at `MI_RAM_BASE` (`0x10000000`) while C pointers are 24-bit
 
 @example clock-page.c
 
-### periph_dma mi:plc_backplane DMA, IOMMU & On-Chip Drivers
+### periph_dma mi:plc_backplane DMA and IOMMU
 `mi_reg_read` / `mi_reg_write` (`*(volatile uint32_t *)addr`) give C direct control over all on-chip hardware:
 
 - **DMA & IOMMU verification:** write `MI_DMA_SRC`, `MI_DMA_DST`, `MI_DMA_DESC` (`1..4096` B or `MI_DMA_X0_TX/RX`), then `MI_DMA_GO = 1` (reads `1` ok / `2` fault). Removing `W` from a `MI_IOMMU_COPY` destination page immediately yields `GO == 2` and pinpoints the blocked address in `MI_FAULT_ADDR`.
@@ -453,7 +453,7 @@ void scan(void) {
 }
 ```
 
-### bios_c mi:rom_3 B-Slot C BIOS & Board Handoff
+### bios_c mi:rom_3 BIOS Handoff in C
 Add `#@target bios` to flash C firmware into the B slot (runs at reset before MAIN):
 
 1. **POST guard:** check `mi_bios_info(MI_HW_INSTALLED_RAM)` and call `mi_bios_hold(reason)` on failure (`boot.c`).
@@ -462,12 +462,12 @@ Add `#@target bios` to flash C firmware into the B slot (runs at reset before MA
 @example boot-clock.c
 
 3. **Resident (`MI_RESIDENT`) & full handoff (`MI_KEEP_BOARD`):** run standalone kernels across ticks or hand live IVT, page tables and peripherals directly to MAIN.
-4. **Pre-boot links & HID:** see `boot-link.c` and `boot-input.c` in purple *PLC Advanced Control*.
+4. **Pre-boot links & HID:** see `boot-link.c` and `boot-input.c` in the purple guide, PLC Advanced Control.
 
 ## interop mi:program_card C + ASM Interop, ABI & Tuning
 Combine C's clarity with hand-tuned assembly kernels and profile every cycle.
 
-### abi mi:risc_cpu_3 Calling Convention, --module & .map
+### abi mi:risc_cpu_3 C Calling Convention
 Link assembly modules with C via `mi-plc-cli.jar --module` (declare `extern` in C, `.global` in assembly):
 
 | Contract | MI-RISC ABI | MI-CISC ABI |
@@ -479,7 +479,7 @@ Link assembly modules with C via `mi-plc-cli.jar --module` (declare `extern` in 
 
 - Export `.map` files with `build --map out.map`; press **F8** in-game to jump straight to faulting source (including headers), or match `PC` against `.map` `LINE` records for binary `.mirm` images.
 
-### perf mi:cisc_cpu_3 Cycle, Memory-Wall & ROM Tuning
+### perf mi:cisc_cpu_3 Cycles and Memory
 Five practices that separate senior embedded engineers on 1–16 MHz boards:
 
 1. **Eliminate accidental soft-float:** even `x * 0.5f` pulls in soft-float routines on CPU I / RISC II / CISC II—stick to fixed-point and shifts on Tier I/II, and unleash hardware `float` on Tier III.

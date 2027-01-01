@@ -1,5 +1,5 @@
 {
-  "name": "Automated Flashing & Start/Stop",
+  "name": "Remote Flashing",
   "icon": "mi:rom_2",
   "category": "mi:room",
   "sortnum": 2,

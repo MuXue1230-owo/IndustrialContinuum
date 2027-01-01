@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Both CPUs share the signature industrial extensions: $(l)hardware RLO ladder ops$() ($(#155A63)0F80–0F8D$()), $(l)16 hardware function blocks$() ($(#155A63)0F90–0F9F$()), $(l)atomic array ops$() ($(#155A63)61–63$()), and $(l)$(#155A63)REP MOVSD$()/$(#155A63)STOSD$()$(). All $(l)204 opcodes$() are indexed in the *CISC Opcodes* appendix."
+      "text": "Both CPUs share the signature industrial extensions: $(l)hardware RLO ladder ops$() ($(#155A63)0F80–0F8D$()), $(l)16 hardware function blocks$() ($(#155A63)0F90–0F9F$()), $(l)atomic array ops$() ($(#155A63)61–63$()), and $(l)$(#155A63)REP MOVSD$()/$(#155A63)STOSD$()$(). All $(l)204 opcodes$() are indexed in the CISC Opcode Table."
     }
   ]
 }

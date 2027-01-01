@@ -1,5 +1,5 @@
 {
-  "name": "Direct 0xF300 Bridge & Peripherals",
+  "name": "0xF300 Bridge",
   "icon": "mi:ram_64m",
   "category": "mi:system",
   "sortnum": 1,
@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Clocks, MMU, DMA & GBR888$(): pin $(#155A63)R5$() to $(#155A63)0xF300$()—read $(#155A63)MI_CPU_MAX$() at $(#155A63)[R5, #132]$(), write $(#155A63)MI_CPU_HZ$() at $(#155A63)[R5, #128]$(), configure CPU MMU at $(#155A63)#0/#4/#8$(), launch DMA at $(#155A63)#96..#108$(), and switch $(#155A63)MI_VIDEO_GBR888$() at $(#155A63)#112/#116$().$(li)$(l)Full opcode appendix$(): flip to *RISC Opcodes* at the back of this book for all 53 opcodes, encodings, cycle formulas, and the $(#155A63)ADDA$()/$(#155A63)SUBA$() slot-stepping drill."
+      "text": "$(li)$(l)Clocks, MMU, DMA & GBR888$(): pin $(#155A63)R5$() to $(#155A63)0xF300$()—read $(#155A63)MI_CPU_MAX$() at $(#155A63)[R5, #132]$(), write $(#155A63)MI_CPU_HZ$() at $(#155A63)[R5, #128]$(), configure CPU MMU at $(#155A63)#0/#4/#8$(), launch DMA at $(#155A63)#96..#108$(), and switch $(#155A63)MI_VIDEO_GBR888$() at $(#155A63)#112/#116$().$(li)$(l)Full opcode appendix$(): flip to the RISC Opcode Table at the back of this book for all 53 opcodes, encodings, cycle formulas, and the $(#155A63)ADDA$()/$(#155A63)SUBA$() slot-stepping drill."
     }
   ]
 }

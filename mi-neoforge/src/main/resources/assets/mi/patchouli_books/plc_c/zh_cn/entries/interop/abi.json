@@ -1,5 +1,5 @@
 {
-  "name": "调用约定、--module 与 .map 排障",
+  "name": "调用约定与链接排障",
   "icon": "mi:risc_cpu_3",
   "category": "mi:interop",
   "sortnum": 0,

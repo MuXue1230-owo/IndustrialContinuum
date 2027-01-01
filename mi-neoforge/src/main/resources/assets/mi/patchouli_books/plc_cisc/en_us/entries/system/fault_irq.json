@@ -1,5 +1,5 @@
 {
-  "name": "Writing IVT & Fault Handlers",
+  "name": "Fault Handlers",
   "icon": "mi:plc_backplane",
   "category": "mi:system",
   "sortnum": 1,

@@ -1,5 +1,5 @@
 {
-  "name": "Return turbine condensate to the boiler",
+  "name": "Condensate Return",
   "icon": "mi:lv_cable",
   "category": "mi:energy",
   "sortnum": 4,

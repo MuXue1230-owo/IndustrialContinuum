@@ -1,5 +1,5 @@
 {
-  "name": "SPI Analog Card (ADC & PWM)",
+  "name": "SPI Analog I/O",
   "icon": "mi:spi_analog_card",
   "category": "mi:spi",
   "sortnum": 0,

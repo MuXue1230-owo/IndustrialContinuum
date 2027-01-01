@@ -135,7 +135,11 @@ Smelt 4 iron ingots in a vanilla furnace to craft a **wrench**. Craft the **Bric
 3. Next load **3 crushed copper + 1 crushed tin** together to smelt **4 bronze ingots** (if a single-metal recipe triggers first, stop and lock the bronze recipe).
 4. Stockpile iron and bronze ingots for casings, ports, the coke oven and the blast furnace.
 
-**Optional PLC control** — The built-in thermostat is enough to move on. To control the heater yourself, open “Preheat an empty furnace yourself” in *PLC: Mastering MI-C* and run [kiln.c](../mi-plc/examples/kiln.c). Start with a lever beside the PLC and a data cable to the furnace labelled `kiln`.
+**Optional PLC control**
+
+The built-in thermostat is enough to reach the next stage.
+
+To control the heater yourself, open “Furnace Preheat” in the cyan MI-C guide. Name the furnace `kiln`, connect a data cable to your PLC, put a lever beside the PLC and run [kiln.c](../mi-plc/examples/kiln.c).
 
 ### Step 3: Coke Oven
 
@@ -556,5 +560,5 @@ Industrial Continuum automatically loads isolated compatibility adapters for Cre
 - Use dedicated handling equipment for loose bulk and powders. Finished goods use conveyors, sorters, robotic arms and logistics funnels (external pipe mods such as Pipez, LaserIO, Integrated Tunnels, XNet, Modular Routers and SFM interoperate cleanly).
 - AC frequency follows grid-forming source speed or parallel governor curves. Sub-cycle waveforms are outside the simulation.
 - Factory Controllers do not include a black-box auto-scheduler: splitting orders, reserving stock and handling faults belong to player programs (enable the built-in `mi_examples` data pack for complete reference programs).
-- Offline cluster simulation (`mi-plc-cli.jar cluster`) transfers scalar signals only and does not simulate world logistics, physical NIC framing or hardware receipts; test physical hardware and HID input on an in-world test bench.
+- Use `mi-plc-cli.jar cluster` to test control signals, SPI devices and simulated network links. Try [kiln.micluster](../mi-plc/examples/kiln.micluster) for temperature hysteresis or [network.micluster](../mi-plc/examples/network.micluster) for delayed and lost packets. Test actual logistics, authorized remote flashing, start commands and keyboard or mouse input in the game.
 - Extended minerals (ilmenite, rutile, zircon) and advanced metallurgy live in **MI: Physics (MI-P)**; dedicated bulk warehousing belongs to **MI: Storage**. Industrial Continuum Core runs completely standalone.

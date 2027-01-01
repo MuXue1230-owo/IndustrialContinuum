@@ -1,5 +1,5 @@
 {
-  "name": "MMU Paging & 256 MiB Access",
+  "name": "Paging to 256 MiB",
   "icon": "mi:ram_1m",
   "category": "mi:board",
   "sortnum": 0,

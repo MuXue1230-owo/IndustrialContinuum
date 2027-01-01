@@ -1,5 +1,5 @@
 {
-  "name": "Thermodynamics & Fluid Basics",
+  "name": "Heat and Pressure",
   "icon": "mi:small_boiler_controller",
   "category": "mi:workshop",
   "sortnum": 0,
@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)2. Temperature (°C) ≠ Heat Energy (J)$()$(li)$(l)Temperature$() decides *whether* a reaction can proceed (brick furnaces require 1100 °C for iron; blast furnaces need 1200 °C); $(l)heat$() decides *how much* mass heats up."
+      "text": "$(l)2. Temperature (°C) ≠ Heat Energy (J)$()$(li)$(l)Temperature$() determines when a reaction can start. Iron needs 1100 °C in a brick furnace. A blast furnace needs 1200 °C. Heating a larger batch to the same temperature takes more $(l)energy$()."
     },
     {
       "type": "patchouli:text",

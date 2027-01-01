@@ -1,5 +1,5 @@
 {
-  "name": "编写物理 IVT 异常与中断例程",
+  "name": "异常与中断向量表",
   "icon": "mi:plc_backplane",
   "category": "mi:system",
   "sortnum": 1,

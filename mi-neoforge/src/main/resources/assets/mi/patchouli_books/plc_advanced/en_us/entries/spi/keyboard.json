@@ -1,5 +1,5 @@
 {
-  "name": "HID Card & BIOS Key Remapper",
+  "name": "HID Key Mapping",
   "icon": "mi:spi_hid_card",
   "category": "mi:spi",
   "sortnum": 5,

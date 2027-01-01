@@ -2,7 +2,7 @@
 
 Even if you have never written a line of code, these three pages build the core engineering mindset behind both industrial automation and software design.
 
-### binary mi:integrated_circuit Signals, Bases & Boolean Math
+### binary mi:integrated_circuit Boolean Signals
 
 Controllers handle two signal classes: **digital (`0`/`1` on/off)** and **analog (continuous temperature, level, pressure)**.
 
@@ -23,12 +23,12 @@ Controllers handle two signal classes: **digital (`0`/`1` on/off)** and **analog
 - **De Morgan's Law:** `NOT (A OR B) = (NOT A) AND (NOT B)`. "Stop if E-stop 1 OR E-stop 2 trips" equals wiring two normally-closed contacts `[/estop1] [/estop2]` in **series**—any trip or broken wire cuts power immediately.
 - **Level vs. Edge:** levels check current state; a **rising edge** fires for one scan on `0 → 1`—always use edges for counting, maintenance triggers, or step advances.
 
-### scan_theory mi:sync_check_relay Scan Cycle, Order Trap & Hysteresis
+### scan_theory mi:sync_check_relay Scan Order
 
 Unlike desktop programs that may block waiting for input, an industrial PLC **must never stall**. Every `SCAN 1..20` ticks it runs three deterministic phases:
 
 1. **Sample snapshot:** latch every input at scan start so repeated reads see one consistent snapshot.
-2. **Top-to-bottom execution:** lines run in strict order; exceeding the budget trips the **watchdog**. Watch out for the **scan-order trap**: reading variable `ok` on line 1 when line 5 computes `ok` uses *last scan's* stale value! Separate every program into **Read Inputs → Compute State → Write Outputs**.
+2. **Top-to-bottom execution:** lines run in order. Exceeding the budget trips the **watchdog**. If line 5 computes `ok`, line 1 reads its value from the previous scan. Read inputs first, compute the new state, then write outputs.
 3. **Atomic commit:** push all output writes together at scan end.
 
 **Two essential engineering habits:**
@@ -46,7 +46,7 @@ END_IF
 pump.RUN := pumping;
 ```
 
-### pid_theory mi:temperature_sensor PID Tuning & Response Table
+### pid_theory mi:temperature_sensor Tuning PID
 
 On/off switching oscillates around a target. To hold a valve or heater smoothly at setpoint `SP`, use **PID** feedback on error `e = SP - PV`:
 
@@ -119,7 +119,7 @@ Insert a normally-closed stop contact in series before the arrow:
 
 Force `stop=1` and step—the pump stays off despite flooding. Clear with `-stop`. When using `(S x)` latches, always pair a matching `(R x)` reset rung so outputs never stick on forever.
 
-### fbd mi:level_sensor Function Block Diagram (FBD)
+### fbd mi:level_sensor FBD Blocks
 
 Function blocks encapsulate stateful industrial algorithms: timers, counters, edges, latches, alarms, ramps, filters and PID loops.
 
@@ -136,7 +136,7 @@ To ignore brief splashes, wire `TON` instance `wet` with `PT := 1s`. At default 
 
 **Interrupt test:** apply 3 flooded scans, force `rig.FLOODED=0` on scan 4 (`wet.Q` stays 0), clear force, and verify it takes a full 5 new scans to trigger. Change `1s` to `400ms` to fire on scan 2.
 
-### sfc - Sequential Function Chart (SFC)
+### sfc - SFC Steps
 
 SFC models ordered multi-step processes: active steps run their actions until a `TRANS` condition advances to the next step.
 
@@ -191,7 +191,7 @@ END_IF
 
 Always write an explicit `ELSE` turn-off; if the pump stays on when the lever drops, check for a missing `ELSE` or an active output force.
 
-### st_basics mi:program_card ST Basics: Vars, Loops & Arrays
+### st_basics mi:program_card ST Basics
 
 Master four core constructs to handle almost any text-based industrial controller:
 
@@ -216,7 +216,7 @@ avg_lvl := sum / 8;
 pump.RUN := avg_lvl < 4000;
 ```
 
-### st_deep mi:program_card Full ST Syntax & Built-ins
+### st_deep mi:program_card ST Built-ins
 
 Structure an ST file as `SCAN` period → `FUNCTION`/`FUNCTION_BLOCK` declarations → `VAR` declarations → main statements:
 
@@ -245,7 +245,7 @@ END_IF;
 fuel.open := valve;
 ```
 
-### strings mi:rom_1 Functions, Strings & Libraries
+### strings mi:rom_1 Strings and Libraries
 
 Flash the listing below on CISC III or RISC III and step once: `name` reads `A-水泵`, `n` is 4, and `pos` is 4 (1-based indexing).
 
@@ -265,7 +265,7 @@ In Mixed (`.mipl`) mode, combine Ladder rungs, Function Blocks, SFC steps and ST
 
 **Ordering trap:** move `drain.RUN := wet;` above the rung and step on a 0 → 1 flood transition—ST reads the previous scan's `wet`, delaying start and stop by one full scan! Always sample and compute before writing outputs, and drive each output from one place.
 
-### faults mi:rom_1 Stepping, Forcing & F8 Faults
+### faults mi:rom_1 Stepping and Faults
 
 **Single-stepping & forcing:**
 
@@ -290,7 +290,7 @@ Divide-by-zero halts the PLC. Reopen the editor and press **F8**: the cursor jum
 
 Check exposed setpoints, manual overrides, safety limits and actuator fields before wiring large lines.
 
-### surface mi:valve Default Control Surface
+### surface mi:valve Control Setpoints
 
 Every facility with a built-in loop (furnace thermostats, petrochem tower/coil, tank heating jacket, turbine governors, small steam engine, gas turbine, copper-zinc smelter) exposes three unified points:
 
@@ -316,7 +316,7 @@ With the lever off the furnace holds 95 °C. Switch it on for 50% manual power. 
 
 **Safety limit tuning (always active, clamped to safe max):** `.relief` (bar) on tanks/valved plants and `.overspeed` (rpm, ≤ 3,300) on turbines.
 
-### crafter minecraft:crafter Restock a Maintenance Port
+### crafter minecraft:crafter Automatic Spares
 
 Start with coils. Place a PLC, a vanilla Crafter, a hopper and the turbine maintenance port in a line. Aim the Crafter into the hopper and the hopper into the port. Put the PLC directly against the Crafter so its redstone output leaves the hopper unlocked.
 
@@ -326,7 +326,7 @@ Put one iron ingot in the middle and a copper ingot in each outer slot. You shou
 
 When switching recipes stop the PLC, arrange the ingredients and set `COST` to the number consumed per craft. Use 5 for cutter picks, 6 for jaw plates and 3 for a flat roll. The sensor counts items and cannot check their arrangement.
 
-### actuators mi:conveyor Actuators & Facility Fields
+### actuators mi:conveyor Actuator Fields
 
 Key `label.field` points across the network:
 
@@ -336,7 +336,7 @@ Key `label.field` points across the network:
 - **Synchroscope & PMU:** `FREQ_A`, `FREQ_B`, `DF`, `DV`, `PHASE` (0.1°), `ALLOW`, `BREAKER`, `CLOSE`, `OPEN`.
 - **Cross-PLC reads:** read another PLC's scalar variable with `otherPlc.var`, plus `SCAN_USED` and `SCAN_CAP`.
 
-### runtime mi:ram_2 Scan Cycle, Images & Next Books
+### runtime mi:ram_2 Scan and I/O Images
 
 Every scan atomically freezes all inputs, executes within its cycle budget, and commits outputs only if fault-free.
 

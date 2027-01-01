@@ -1,5 +1,5 @@
 {
-  "name": "Pinned-Frame Diff & Batch Step",
+  "name": "Compare and Step",
   "icon": "mi:factory_controller",
   "category": "mi:room",
   "sortnum": 1,
@@ -20,7 +20,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Pin baseline:$() click $(l)Pin Baseline$() to highlight any change in amber and errors/missing points in red; hover for baseline, PC, stack peak and missing inputs; $(l)Copy$() exports the whole group as TSV.$(li)$(l)Batch single-step:$() select stopped stations in the room list and confirm $(l)Step$(). $(l)Stepping drives real outputs and later faults never roll back earlier writes$()—disconnect hazardous machinery first."
+      "text": "$(li)$(l)Pin Baseline$() marks changes in amber and missing points or errors in red. Hover for the baseline, PC, stack peak and missing inputs. $(l)Copy$() exports the group as TSV.$(li)Disconnect hazardous machines. Select stopped stations and confirm $(l)Step$(). $(l)Each step drives real outputs. A later fault cannot undo earlier writes.$()"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "name": "Registers & NZCV Flags",
+  "name": "Registers and NZCV",
   "icon": "mi:integrated_circuit",
   "category": "mi:arch",
   "sortnum": 2,

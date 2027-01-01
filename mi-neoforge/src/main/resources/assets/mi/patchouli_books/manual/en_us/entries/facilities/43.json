@@ -1,5 +1,5 @@
 {
-  "name": "Heat Treatment Furnace",
+  "name": "Heat Treatment",
   "icon": "mi:heat_treatment_furnace_controller",
   "category": "mi:facilities",
   "sortnum": 43,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:heat_treatment_furnace_controller",
-      "title": "Heat Treatment Furnace",
+      "title": "Heat Treatment",
       "link_recipe": false,
       "text": "Heat-treats tools, jaw plates, drawing dies and rolls at 820–950 °C."
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Heat Treatment Furnace",
+      "name": "Heat Treatment",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {

@@ -1,5 +1,5 @@
 {
-  "name": "Scan Cycle, Order Trap & Hysteresis",
+  "name": "Scan Order",
   "icon": "mi:sync_check_relay",
   "category": "mi:logic",
   "sortnum": 1,
@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Top-to-bottom execution:$() lines run in strict order; exceeding the budget trips the $(l)watchdog$(). Watch out for the $(l)scan-order trap$(): reading variable $(#155A63)ok$() on line 1 when line 5 computes $(#155A63)ok$() uses *last scan's* stale value! Separate every program into $(l)Read Inputs → Compute State → Write Outputs$().$(li)$(l)Atomic commit:$() push all output writes together at scan end."
+      "text": "$(li)$(l)Top-to-bottom execution:$() lines run in order. Exceeding the budget trips the $(l)watchdog$(). If line 5 computes $(#155A63)ok$(), line 1 reads its value from the previous scan. Read inputs first, compute the new state, then write outputs.$(li)$(l)Atomic commit:$() push all output writes together at scan end."
     },
     {
       "type": "patchouli:text",

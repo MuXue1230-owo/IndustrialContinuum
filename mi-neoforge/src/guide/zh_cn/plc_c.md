@@ -10,7 +10,7 @@
 
 @example drain.c
 
-### vars_ops mi:program_card 变量、表达式与整数除法陷阱
+### vars_ops mi:program_card 变量与整数除法
 在 C 语言里，每个变量使用前必须声明**类型**与**名称**，每条语句以分号 `;` 结尾（`//` 单行注释，`/* ... */` 多行注释）：
 
 - **常见新手第一坑——整数除法截断**：两个 `int` 相除直接丢掉小数！`3 / 4` 的结果是 **`0`** 而不是 `0.75`。要得到百分比，要么先乘后除 `(level * 100) / capacity`（注意防溢出），要么把其中一个显式强转成浮点 `(float)level / (float)capacity`。
@@ -33,7 +33,7 @@ void scan(void) {
 }
 ```
 
-### control_flow mi:sync_check_relay 分支、switch 与看门狗安全循环
+### control_flow mi:sync_check_relay 分支与循环看门狗
 - **`if / else if / else`**：条件非零即真、零即假；多行代码块用花括号 `{ ... }` 包起来。
 - **`switch (expr)`**：按整型常量分派状态机，每个分支末尾务必写 **`break;`**，否则会顺延贯穿（fallthrough）执行下一个 `case`！始终加 `default:` 处理未知态。
 - **循环与看门狗**：`for (int i = 0; i < N; i++)`、`while (cond)`、`do { ... } while (cond);` 支持 `break` 跳出和 `continue` 跳过本轮。**工业铁律**：绝不在 `scan()` 里写等待外部信号的 `while (!ready) {}`——传感器未到会直接耗光本轮周期触发看门狗停机！所有等待都应通过静态变量跨扫描轮询。
@@ -60,7 +60,7 @@ void scan(void) {
 }
 ```
 
-### bitwise mi:integrated_circuit 嵌入式灵魂：位运算与寄存器解包
+### bitwise mi:integrated_circuit 位运算与寄存器解码
 硬件寄存器、状态字与事件包都把多个开关和小字段压进一个 16/32 位整数里。熟练掌握位运算是从入门迈向硬件工程师的分水岭：
 
 | 运算 | 写法 | 典型硬件用途 |
@@ -130,7 +130,7 @@ MI-C 在全部五款 RISC/CISC CPU 上采用统一小端定宽数据模型：
 ## memory mi:ram_1m 指针、数组、结构体与内存模型
 彻底攻克 C 语言最核心也最容易卡壳的指针、数组退化、结构体对齐、联合体位操作与 `volatile`。
 
-### pointers mi:ram_1m 从零吃透指针：地址、& 与 *
+### pointers mi:ram_1m 指针与地址
 忘记教科书绕口令，用一句话彻底看懂指针：**内存是一排按字节编号的格子，指针变量里存的就是某个格子的门牌号（总线地址）**。
 
 - **`&x`（取地址）**：问「变量 `x` 住在几号门牌？」（例如 `0x8020`）。
@@ -218,7 +218,7 @@ void scan(void) {
 }
 ```
 
-### storage mi:fram_8 五大内存段、MI_RETAIN 与 volatile
+### storage mi:fram_8 内存分段与断电保持
 彻底弄清变量住在哪里，才能写出零崩溃的长期运行固件：
 
 - **`.text`（ROM 代码）**：编译后的机器指令，只读。
@@ -299,7 +299,7 @@ int check_sum;
 void scan(void) { check_sum = sum_all(3, 10, 20, 30); }
 ```
 
-### sharing mi:data_cable 头文件架构、本地附件与数据包
+### sharing mi:data_cable 本地与共享头文件
 - **头文件拆分准则**：每个 `.h` 开头加 `#pragma once`（或 `#ifndef` 守卫）；头文件只放常量宏、类型定义、`static inline` 轻量工具与 `extern` 原型，不要把非 `static` 全局变量定义直接塞进头文件以免多文件重复定义。
 - **个人本地附件（`#include "plant.h"`）**：把 UTF-8 `.h` 拖进编辑器即可，重拖同名覆盖更新；「复制包」与分享码随源码打包，导出 `.mirm` 不含源码。
 - **服务器共享头（`#include <ns:path.h>`）**：放数据包 `data/<ns>/mi/plc_include/<path>.h`，`/reload` 后全服可在「头文件」浏览引用（内置 `<mi:control/hysteresis.h>`）。
@@ -349,7 +349,7 @@ void scan(void) {
 
 拆线前先关拉杆，确认 `.on` 为 0。断线后 PLC 无法改写上一次命令。要交还原机恒温器，先停掉这段程序，再写 `.heat := -1`、`.sp := 1150`、`.quota := -1`，按需开机。
 
-### patterns mi:factory_controller 状态机、环形队列与定点数学
+### patterns mi:factory_controller 状态机、队列与定点数
 高水平嵌入式固件的三大基石：
 
 1. **带超时保护的状态机（FSM）**：每个等待状态都带 `hold` 计数上限，阀门卡滞或断线绝不永久锁死。
@@ -412,7 +412,7 @@ void scan(void) {
 
 @example scroll.c
 
-### gbr888 mi:dot_matrix_display 640×360 真彩 GBR888 与 DMA 绘图
+### gbr888 mi:dot_matrix_display GBR888 与 DMA 绘图
 真彩模式每像素 3 字节按 **绿（G）、蓝（B）、红（R）** 顺序紧排，行步长 `1,920` 字节，整帧占 **691,200 字节**连续物理 SRAM（需 ≥ 1 MiB SRAM）。
 
 高效架构是「**分页窗口画模板行 + DMA 整行铺满 + 关屏填完一次切换**」：写 `MI_VIDEO_OFF` 防撕裂 → CPU 通过 1 页 MMU 窗口把模板行填进 `0xA000` → 循环触发 `MI_DMA_GO` 以 1,920 B 为单位飞速复制 360 行 → 写 `MI_VIDEO_BASE` 与 `MI_VIDEO_GBR888` 瞬时亮屏：
@@ -422,7 +422,7 @@ void scan(void) {
 ## system mi:ram_64m 裸机系统编程：MMU、外设与 BIOS
 越过抽象层，直接用 C 编写 4 KiB 内存页表、DMA/IOMMU 沙箱、片上外设驱动与 B 槽引导固件。
 
-### paging mi:ram_64m 256 MiB 4 KiB 分页与动态调频
+### paging mi:ram_64m 内存分页与动态调频
 物理 SRAM 统一自 `MI_RAM_BASE`（`0x10000000`）连续编号，而普通 C 指针为 24 位（CISC II 为 16 位），**绝不可**把 `0x10000000` 强转为 C 指针解引用！访问超过 656 KiB 的内存必须通过 4 KiB MMU 滑窗：
 
 1. 写 `MI_MMU + MI_PAGE_COUNT = 0` 关闭窗口（改表前必关）。
@@ -432,7 +432,7 @@ void scan(void) {
 
 @example clock-page.c
 
-### periph_dma mi:plc_backplane DMA、IOMMU 与片上外设驱动
+### periph_dma mi:plc_backplane DMA 与 IOMMU
 利用 `mi_reg_read` / `mi_reg_write`（底层即 `*(volatile uint32_t *)addr`），纯 C 就能直接操控主板全部片上硬件：
 
 - **DMA 与 IOMMU 沙箱测试**：依次写 `MI_DMA_SRC`、`MI_DMA_DST`、`MI_DMA_DESC`（`1..4096` 字节或 `MI_DMA_X0_TX/RX`），最后写 `MI_DMA_GO = 1` 并读回状态（`1` 成功、`2` 故障）。若为 `MI_IOMMU_COPY` 启用页表并故意撤掉目标页 `W` 位，立即读到 `GO == 2` 且 `MI_FAULT_ADDR` 精准指向越权地址！
@@ -458,7 +458,7 @@ void scan(void) {
 }
 ```
 
-### bios_c mi:rom_3 B 槽自制 C BIOS 与系统接管
+### bios_c mi:rom_3 用 C 编写 BIOS
 加 `#@target bios` 即可把 C 编译进 B 槽（复位优先于主片运行）：
 
 1. **硬件门槛自检**：查 `mi_bios_info(MI_HW_INSTALLED_RAM)`，不足时 `mi_bios_hold(reason)` 阻停开机（见 `boot.c`）。
@@ -472,7 +472,7 @@ void scan(void) {
 ## interop mi:program_card C/汇编混编、ABI 与性能工程
 把 C 的工程可维护性与手写汇编的极致周期压缩结合起来，并掌握系统级剖析手段。
 
-### abi mi:risc_cpu_3 调用约定、--module 与 .map 排障
+### abi mi:risc_cpu_3 调用约定与链接排障
 离线编译器 `mi-plc-cli.jar` 支持用 `--module file.mrasm` / `.mcasm` 把同架构汇编与 C 链接进同一 `.mirm`（C 侧写 `extern` 原型，汇编侧 `.global` 导出）：
 
 | 规范项 | MI-RISC ABI | MI-CISC ABI |
@@ -484,7 +484,7 @@ void scan(void) {
 
 - 用 `build --map out.map` 导出函数地址段与每条指令行号表；游戏内停机先按 **F8** 直跳源码（含头文件只读跳转），纯 `.mirm` 故障则凭底部 `PC` 在 `.map` 的 `LINE` 表精确定位。
 
-### perf mi:cisc_cpu_3 面向周期、内存墙与 ROM 的调优
+### perf mi:cisc_cpu_3 周期与存储优化
 在 1–16 MHz 嵌入式控制器上，真正拉开工程师差距的五条性能准则：
 
 1. **警惕隐藏软浮点**：在 CPU I / RISC II / CISC II 上，哪怕一句 `x * 0.5f` 都会拉入整套软浮点辅助库、多耗几十周期并膨胀 ROM；无 FPU 机型尽量用定点数与移位，仅在 RISC III / CISC III 上放开用 `float`。

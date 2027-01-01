@@ -1,5 +1,5 @@
 {
-  "name": "Control Room & SPI Drivers",
+  "name": "PLCs and SPI Drivers",
   "icon": "mi:network_switch",
   "category": "mi:control",
   "sortnum": 3,

@@ -1,5 +1,5 @@
 {
-  "name": "硬件功能块（二）PID 与斜坡",
+  "name": "功能块二：PID 与斜坡",
   "icon": "mi:temperature_sensor",
   "category": "mi:industrial",
   "sortnum": 2,

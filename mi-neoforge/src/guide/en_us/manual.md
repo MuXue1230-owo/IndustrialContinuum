@@ -2,7 +2,7 @@
 
 Start with a dedicated LV feeder, then master five voltage tiers, AC/DC conversion, grid synchronization, energy storage and shaft torque.
 
-### tiers - Five Voltage Tiers & Loss
+### tiers - Voltage and Loss
 
 Run a steam turbine into a substation, wire a breaker on the LV side, and pull a short LV copper feeder. Water pumps require LV AC—never wire them to a rectifier's DC output.
 
@@ -20,7 +20,7 @@ Nominal voltage, circuit cap & resistance per block:
 
 AC loss multiplies by `1 + L / 1000` (skin/reactive drop). Do the math: sending 20 MW across 1,000 blocks on HV (110 kV, ~182 A, 0.2 mΩ/block) loses only ~13.2 kW, whereas MV would overload and waste megawatts; beyond **~2,000 blocks**, AC length penalty exceeds 3× so an EHV HVDC link (two ~98.5% stations, ~3% fixed overhead) wins cleanly. Place substations beside loads and run long spans at HV or EHV.
 
-### acdc mi:rectifier_station_controller AC/DC Grids & DC Breakers
+### acdc mi:rectifier_station_controller AC and DC Grids
 
 Each isolated cable network adopts AC, DC or undetermined from connected sources; cables carry both.
 
@@ -64,7 +64,7 @@ END_IF
 
 **UFLS & PMU:** under-frequency load shedding drops 25% of loads below 97% rated frequency and 50% below 95%, auto-restoring on recovery. Use **PMUs** to compare absolute phase across distant or DC-separated grids.
 
-### storage mi:lv_supercapacitor Storage & Chunk Loading
+### storage mi:lv_supercapacitor Energy Storage
 
 Wire an LV supercapacitor and an industrial chunk loader behind one breaker with no other loads. Charge fully, open the breaker while standing nearby, and confirm the loader stays active.
 
@@ -78,7 +78,7 @@ The chunk loader uses 2 kW LV AC to keep a **3×3 chunk** area loaded, releasing
 
 Verify power source, pumps, plants and destination all sit inside the loaded 3×3 chunks.
 
-### shaft mi:electric_motor Motors, Gearboxes & Stall
+### shaft mi:electric_motor Torque and Stalls
 
 Connect an LV AC electric motor (10 kW, 120 rpm, 90% → ~9 kW shaft, ~1,590 N·m stall torque) to a gearbox rear and run a separate output shaft to a jaw crusher.
 
@@ -86,7 +86,7 @@ Gearboxes run at 97% efficiency (max 2,000 N·m output). Wrench or write `RATIO`
 
 **Loaded test:** feed raw iron into the jaw crusher. Stepping speed up multiplies input torque (`load × ratio ÷ efficiency`). If high gear stalls under load, shed other machines on the shaft and drop to a lower ratio. Free-spinning RPM does not guarantee work—check actual output.
 
-### pump mi:water_pump Pump Speed & Seawater Fouling
+### pump mi:water_pump Pumps and Fouling
 
 Place a water pump between a still water source and an empty fluid input on LV AC (4 J/mB, 50 mB/tick max, 4 kW, preserves water source). Label it `pump` and step this ST line; emptying the 1,000 mB buffer first, the next bucket should take 40 ticks instead of 20:
 
@@ -108,7 +108,7 @@ Navigate T3–T5 metallurgy and silicon fabs, plus built-in engineering properti
 - **T4 Silicon & Cleanrooms:** quartz sand → metallurgical silicon → trichlorosilane → petrochemical rectification (≥5 trays, ≥60 °C) to electronic grade → polysilicon → **Crystal Puller** (3×3×4, consumes quartz crucible) → Wafer Fab (cleanliness 2 wafers, 4 ICs). Sealed cleanrooms add `min(4, filters × 128 ÷ volume)` cleanliness.
 - **T5 Endgame & 50% Combined-Cycle Ledger:** **Cubic Press** (3×3×3) makes industrial diamond; ancient debris (wolframite) yields tungsten carbide tools/dies; End sperrylite yields Pt/Rh/Ir for Pt-Rh thermocouples; Haber ammonia + GaN make white LEDs; **Gas Turbine** (modular 3×1×3, 35% electrical, 550 °C exhaust) + **Heat Recovery Boiler** (3×3×4, fuel-free 40 bar steam adding ~15% via steam turbine) hits ~**50%** combined Brayton+Rankine efficiency; **Precision Casting Furnace** (3×3×4) pours superalloy blades; Ti-Sn wire builds zero-loss EHV superconducting cable.
 
-### mip_quality mi:forge_press_controller Properties & Production Quality
+### mip_quality mi:forge_press_controller Production Quality
 
 Hold **Shift** over any item, block or fluid bucket to view built-in density, specific heat, hardness, strength, toughness, thermal/electrical conductivity and phase temperatures.
 
@@ -120,7 +120,7 @@ With optional **MI-P** installed, supported mining, crushing, smelting, chemical
 - **Multi-slot outputs:** graded stacks share the item ID but split by grade—leave spare output slots. Hover the yield line in the screen for pass rate, root defect and suggested adjustment.
 - **Forge Press die mode:** place a reusable MI-P precision die in a 3×3×3 Forge Press (rated 60 rpm) to stamp structural plates with matching scrap returns (8 scrap re-form on the forming bench); remove the die to return to standard plates.
 
-### mip_service mi:lv_cable Re-Coring Cables, Pipes & Drives
+### mip_service mi:lv_cable Replacing Cores
 
 With an MI-P build providing `mi_physics:service/v1`, electrical, thermal and mechanical lines compute real loss, heat, torque and lifetime from their fitted parts:
 
@@ -134,7 +134,7 @@ With an MI-P build providing `mi_physics:service/v1`, electrical, thermal and me
 
 Start from a failing pulse trace. Jump to the first red violation, clone a reference, tweak one variable and validate physically only after all bars go green.
 
-### first mi:sectioning_stage First Teardown & Simulation
+### first mi:sectioning_stage First Teardown
 
 Build the **5×3×3 Reverse Engineering Lab** with sectioning stage, microscopy station and composition spectrometer, MV+ power and cleanliness ≥ 2.
 
@@ -142,7 +142,7 @@ Put 1 nether star + 1 intact sample in the controller's **Internal** input (exte
 
 **Save a baseline failure first:** click any red readout to jump to the first limit breach. Use Space to pause, Left/Right to step, and switch all three instruments. Click **Clone** for a yellow reference trace and test one change at a time; undo if worse. Simulation and layout codes are completely free.
 
-### cell mi:battery_module 1 Battery Cell: Busbar Sag
+### cell mi:battery_module 1 Busbar Voltage Sag
 
 Open with a battery module. Six standard cells total 72 capacity (just enough). Switch probe to min terminal voltage, jump to the first dip, click near/far terminals and inspect busbars A and B on the sectioning stage.
 
@@ -152,7 +152,7 @@ Open with a battery module. Six standard cells total 72 capacity (just enough). 
 
 Low-impedance cells hold 9 capacity (cost 1); high-capacity cells add 3 capacity with higher resistance. Place types strategically near vs far. Saving drops cost to 10; throughput hits harder pulses. Unlocks 2× high-density battery modules.
 
-### igbt mi:power_valve 2 IGBT: Zero Bridge Overlap
+### igbt mi:power_valve 2 IGBT Timing
 
 Open with a power valve. Pause at first overlap on the conduction probe: 2 means shoot-through overlap, 0 dead time, 1 useful power delivery.
 
@@ -162,7 +162,7 @@ Step back one beat to catch where one arm opens before the other closes (includi
 
 Standard requires 0 overlap across 4 frames, ≥ 14 effective beats on worst frame, skew ≤ 3; throughput raises beats to 16; saving requires 0 extra drivers. Full IGBT stations halve converter losses.
 
-### spindle mi:milling_machine 3 5-Axis Spindle: Clamp Clearance
+### spindle mi:milling_machine 3 Spindle Clearance
 
 Open with a milling machine. Select the collision probe, jump to the first hit and step around it to see whether the tool strikes the upper or lower clamp at X=4.
 
@@ -181,11 +181,11 @@ Open with an integrated circuit. Run II Standard: 8 orders retired in order by b
 - Stalled on previous result → enable **forwarding**.
 - Check queue peak on the spectrometer and trim unused depth.
 
-**Computer-architecture principle (Hazards & Forwarding):** backpressure prevents FIFO overflow, while bypass forwarding feeds ALU results straight to the next instruction to eliminate Read-After-Write (RAW) pipeline stalls without wasting die area on oversized queues.
+Backpressure keeps the FIFO from overflowing. **Forwarding** lets the next instruction use an ALU result before writeback. It avoids a read-after-write stall without spending die area on a deeper queue.
 
 After passing II physically, clone and select **III Stress** (writeback blocked beats 9–12 and 23–24; 16 orders by beat 50, cost ≤ 11). One dossier serves both RISC and CISC at that tier—Tier III requires no second nether star.
 
-### link mi:network_card 5 Network: Wired & Wireless
+### link mi:network_card 5 Network Speed
 
 Open with one intact SPI Network Card. Wired target: deliver 64 KiB lossless in ≤ 12 beats, cost ≤ 14. Click Dropped to hit beat 1 overflow (8 KiB/beat ingress into a 4 KiB buffer). Enable **flow control** first, speed up egress, inspect beats 5 and 10 stalls, then step buffer size up until zero drops meet the deadline.
 
@@ -195,13 +195,13 @@ Wired trial (1 set): 1 advanced control board, 2 ICs, 2 gold bonding wires. Unlo
 
 Switch to **Wireless** on the same project (cost ≤ 10, ≤ 18 beats, 4 KiB/beat cap): inspect fading on beats 3–6 and 11–14, enable **diversity**, and trim extra ingress/egress cost. Requires passing wired first; costs 3 sets (+1 ender frequency reference/set) and unlocks 4 KiB/t fast wireless bridges.
 
-### plant mi:technical_dossier 6 Process R&D Roadmap
+### plant mi:technical_dossier 6 Process Research
 
 Press **T** for the Process R&D tree (or keys 6–9). Green nodes are qualified at this bench; dossiers copied from other players also work immediately.
 
 All four branches are independent and legacy recipes keep making every sample: pick ceramic shells (casting), butadiene (rubber), copper (superconducting wire) or acid (EAF dust) based on your bottleneck. Pass Standard (1 set) before optional Saving or Throughput (3 sets each). Lock the recipe in the machine so low stock never falls back to the base recipe.
 
-### casting mi:superalloy_turbine_blade 7 Blade Casting: Gate Freeze
+### casting mi:superalloy_turbine_blade 7 Casting Gates
 
 Press 6 and strip a superalloy turbine blade. On the sectioning stage, cavity A freezes at 35 on beat 7—raising total flow just overflows.
 
@@ -209,7 +209,7 @@ Raise Preheat A to 2 (keeps gate A open through beat 9) and Preheat B to 1 with 
 
 Standard in 3×3×4 Precision Casting: 2 shells + 576 mB molten superalloy (≥1350 °C) → 4 blades in 720 t. Saving uses 1 shell (800 t); Throughput runs 8 beats fast (raise flow, trim early B flow) for 560 t at 30 kW.
 
-### polymer mi:synthetic_rubber 8 Rubber Polymer: Peak Cooling
+### polymer mi:synthetic_rubber 8 Polymer Cooling
 
 Press 7 and strip synthetic rubber. Jump to beat 3 hotspot and compare feed vs reaction on the sectioning stage to see monomer buildup.
 
@@ -217,7 +217,7 @@ Lower early feed, boost agitation, and check the residual curve clears during th
 
 Trial set: 2 synthetic rubber, 1 polymerization catalyst, 1 stainless plate. Standard in an agitated+cooled 3×3×4 reactor: 1,000 mB butadiene → 12 rubber in 720 t (80% catalyst return). Saving uses 900 mB (800 t); Throughput 18 kW in 560 t.
 
-### wire mi:superconducting_wire 9 Wire Stability: Split Cooling
+### wire mi:superconducting_wire 9 Wire Cooling
 
 Press 8 and strip Ti-Sn superconducting wire. Compare Hot A (beat 4) and Hot B (beats 8–10)—they peak at different times on one cooling loop.
 
@@ -225,7 +225,7 @@ Tune total cooling and A split first, then align brief current shunting onto hea
 
 Trial set: 2 Ti-Sn wires, 2 copper wires, 1 titanium sponge. Standard in 5×5×5 EAF: 4 Ti sponge + 2 Sn + 2 Cu → 8 wires (1,080 t). Saving makes 16 wires from 3 Cu (2,400 t); Throughput 900 kW in 840 t.
 
-### recovery mi:eaf_dust 10 Dust Recovery: Backwash
+### recovery mi:eaf_dust 10 Dust Recovery
 
 Press 9 and strip EAF dust. Raise acid dosing and filtration grade, comparing impurity vs pressure drop—finer beds catch more impurity but clog faster.
 
@@ -233,7 +233,7 @@ Tune backwash period and phase so washing fires right before pressure trips (pha
 
 Trial set: 4 EAF dust, 1 limestone, 1 zinc dust. Standard in heated 3×3×4 reactor: 8 dust + 450 mB acid → 4 zinc dust + 2 slag (360 t). Saving drops acid to 350 mB (400 t); Throughput 500 mB in 280 t.
 
-### memory_bus mi:ram_64m 11 Memory Bus: 1 to 64 MiB
+### memory_bus mi:ram_64m 11 Memory Bus
 
 Strip one RAM III (256 KiB) with a nether star to qualify **4 MHz (1 MiB)**, **8 MHz (8 MiB)** and **16 MHz (64 MiB)** high-speed SRAM sequentially. This lab models real high-speed PCB **signal integrity**:
 
@@ -241,14 +241,14 @@ Strip one RAM III (256 KiB) with a nether star to qualify **4 MHz (1 MiB)**, **8
 - **Setup/hold & bus turnaround:** center the sample point to maximize setup and hold margin, trim far skew for trace flight time so all 16 beats stay ≥ 1, then scale burst length and parallel banks. If read/write turnaround beats drop to 0, back off one step and watch heat and routing budgets.
 - **Trial sets & wafer fab:** 4 MHz takes 1 set (2 wafers, 3 ICs, 2 gold wire); 8 MHz takes 2 sets (3 wafers, 4 ICs, 3 gold wire, 1 ender freq ref); 16 MHz takes 3 sets (4 wafers, 5 ICs, 4 gold wire, 1 ender freq ref, 1 Ti-Sn wire). Upgrade RAM III → 1 MiB → 8 MiB → 64 MiB in a cleanliness-4 Wafer Fab (four 64 MiB sticks + backplane = **256 MiB**).
 
-### joint mi:superconducting_cable 12 Joint Dossier Production
+### joint mi:superconducting_cable 12 Paired Dossiers
 
 Leaving two specific specialized dossiers together in one station unlocks cross-line recipes:
 
 - **Powder Galvanizing:** Casting Saving + Recovery Throughput in a heated 3×3×4 reactor turns 8 steel plates + 1 zinc dust into 8 galvanized plates in 320 t (10 kW), skipping zinc smelting.
 - **Superconducting Cable:** Polymer Saving + Wire Throughput in Assembly Station 1 (robot arm) with 5 Ti-Sn wires + 8 insulation, Station 2 (robot arm) with 2 rubber, and a Test Bench outputs 8 cables. Keep both dossiers in Station 1.
 
-### proof mi:technical_dossier 13 Physical Trials & Copying
+### proof mi:technical_dossier 13 Trials and Copies
 
 Once simulation passes, verify the selected tier, load trial materials into Internal input with an empty Internal output slot, and confirm **Physical Trial**.
 
@@ -278,7 +278,7 @@ Section a forged steel turbine rotor. Step 5 amplifies static force. Step 6 ampl
 
 Precision casting takes one rotor, a ceramic shell and 432 mB of molten superalloy at 1,350 °C or above. Saving uses 288 mB. Steam and gas turbines can mix rotors. A complete set increases efficiency by 8% relative to steel.
 
-### coil mi:supercritical_coil 17 Once-through steam
+### coil mi:supercritical_coil 17 Once-Through Coil
 
 Section a large coal boiler controller. Compare film thickness with header pressure. Demand rises on step 5. Feed earlier if the film dries out. If the header surges, adjust firing and heat recovery. Bypass relieves pressure at the expense of useful steam.
 
@@ -320,7 +320,7 @@ Charge the arc furnace with 4 superconducting wires, 4 copper wires, 2 alumina a
 
 Solid logistics rules, unattended maintenance across 13 wearing plants, mining rig pit drainage, whole-line blueprints and pollution control.
 
-### transfer mi:robotic_arm Belts, Arms & Chest Rule
+### transfer mi:robotic_arm Belts and Arms
 
 Attach a **Logistics Funnel** to a source chest (back against chest), run conveyors to a receiving funnel on the destination chest. Redstone pauses extraction; set item filters in the screen (up to 16 items per 8 ticks).
 
@@ -329,7 +329,7 @@ Attach a **Logistics Funnel** to a source chest (back against chest), run convey
 - **Sorter:** right-click with filter item (matches go left, others straight); networked `.divert` / `.filter`.
 - **Robotic Arm:** LV powered (500 J/move), grabs a stack behind and places ahead.
 
-### spares mi:maintenance_port Maintenance Port & Spares
+### spares mi:maintenance_port Spares and Repairs
 
 Fit at most 1 **Maintenance Port** (4 spare slots + 2 scrap slots) per wearing plant. Ordinary item inputs never supply maintenance; feed spares and pull scrap (remeltable in EAF) via arms/belts.
 
@@ -348,7 +348,7 @@ Check `<dev>.maint`: `0` idle, `1` swapping, `2` missing spares, `3` safety cond
 - Hot-swap (2–5 s live): machining tools, drawing dies, catalyst beds.
 - Safe-shutdown swap: mining rig 4 picks; jaw crusher 2 plates (60 s); EAF 3 electrodes; blast furnace 32 fire bricks; rolling stand 1 roll after clearing workpiece (old roll keeps durability); gas turbine 16 superalloy blades + 8 copper coils (120 s each).
 
-### mining mi:mining_rig_controller Mining Rig & Pit Drainage
+### mining mi:mining_rig_controller Pit Drainage
 
 The **Stationary Mining Rig** (modular 3×2×3, 1–4 drill segments) excavates PLC bounds (`X0/X1/Z0/Z1` clamped to ±16, `YMIN/YMAX` down to world bottom): `MODE = 0` selectively mines `#mi:mining_targets` ores & limestone; `MODE = 1` strips all rock and routes waste to the second item output. Honors fake-player claim checks, skips bedrock/block entities and blocks on unloaded chunks (`CHUNK_UNLOADED`).
 
@@ -358,19 +358,20 @@ The **Stationary Mining Rig** (modular 3×2×3, 1–4 drill segments) excavates 
 2. Switch to **Drain** mode, select the intake face and click **Authorize Drain** on site (re-authorize after changing face or pasting configs).
 3. At full speed it removes 1 isolated source block in 20 ticks (4,000 J). If `DRAIN_BLOCKED = 1`, check power, tank space, water pollution and claim permissions; isolate infinite water and waterlogged blocks first. Verify `DRAINED` increments and `DRY = 1` (6 empty ticks).
 
-### blueprints mi:factory_builder Blueprints & Factory Builder
+### blueprints mi:factory_builder Factory Blueprints
 
 - **Engineering Blueprint:** 8 paper + 1 lapis; right-click controller for hologram, air right-click cycles layers. Pair with LV **Auto Builder** (1 kJ/block, 1 block / 5 ticks).
 - **Config Copier:** sneak-right-click source, right-click target to copy settings with optional label/binding prefix remap. Matches Create 6.0.11 safe schematics—never duplicates stock, fluids, power, wear, chips, rolls or drain permission.
 - **Factory Surveyor & Builder:** survey opposite corners (≤ 64/side, ≤ 32,768 vol, ≤ 2,048 blocks). Place plain blocks in a single chest/barrel beneath the builder, load plan, rotate/mirror/prefix, preview and check BOM. Optional **Fit PLC** auto-loads CPU/RAM/blank ROM and flashes sourced programs (leaving PLCs stopped).
 
-### environment mi:flue_gas_scrubber_controller Environmental Engineering
+### environment mi:flue_gas_scrubber_controller Pollution Control
 
-Chunks track air, water and soil pollution (mild/moderate/severe at 1,000 / 4,000 / 12,000), decaying and spreading every 400 ticks by wind and connected water:
+Each chunk tracks air, water and soil pollution. The three thresholds are 1,000, 4,000 and 12,000. Every 400 ticks pollution decays and spreads by wind and connected water.
 
-- Mild slows crops & tints water; moderate halves breeding & halts water pumps/seawater intakes; severe air weakens survival players.
-- **Mitigation:** **Flue Gas Scrubber** (3×3×5, limestone + water → gypsum), **Water Treatment Plant** (5×3×3, reclaims clean water), **Tailings Pond** (5×5×2, unpowered, 4,096 capacity, settles 12/min), Soil Conditioner (−3,000 soil) and growing trees (−300 air, −50 soil).
-- Monitor via **Environment Monitor** (`AIR`/`WATER`/`SOIL`/`LEVEL`/`WIND`); chimneys and outfalls expose `FLOW` and `RUN`.
+- Mild pollution slows crops and tints water. Moderate pollution halves breeding and stops water pumps and seawater intakes. Severe air pollution weakens survival players.
+- Feed limestone and water to a **Flue Gas Scrubber** (3×3×5) to make gypsum. Route wastewater to a **Water Treatment Plant** (5×3×3).
+- A **Tailings Pond** (5×5×2) holds 4,096 items and settles 12 per minute. Soil Conditioner removes 3,000 soil pollution. A growing tree removes 300 air and 50 soil.
+- Read `AIR`, `WATER`, `SOIL`, `LEVEL` and `WIND` at the monitor. Check `FLOW` and `RUN` at each chimney or outfall.
 
 ## parts mi:plc_backplane Controller Hardware & Sensors
 
@@ -385,7 +386,7 @@ Both PLCs and Factory Controllers require a CPU, main ROM and S1 SRAM.
 - **Backplane (BP):** required from S2+ on PLCs, S3+ on Factory Controllers, and for N1–N4 retention slots. Remove expanded chips before pulling BP.
 - **SRAM:** 16–256 KiB standard, or 1 / 8 / 64 MiB researched high-speed sticks (up to **256 MiB** across S1–S4).
 
-### memory_bus_hw mi:ram_64m Four-Speed Memory Bus
+### memory_bus_hw mi:ram_64m Memory Bus Speeds
 
 Four SRAM bus tiers determine memory wait states:
 
@@ -404,7 +405,7 @@ Craft a **Dot-Matrix Display** (top: 3 glass panes; mid: redstone, IC, redstone;
 - **Mirroring & reclaiming RAM:** multiple panels on one controller share one framebuffer. Sneak-right-click any panel with an empty hand to turn it off and reclaim 28,800 B immediately; repeat to restore.
 - Right-click to zoom (sampled every 4 ticks; Esc exits). Stock diagnostic BIOS on 64 KiB shows `SRAM 00010000`, `VRAM 00007080`. See **PLC Advanced Control** for GBR888 color scanout.
 
-### retained mi:fram_1 Retention Chips & Power Loss
+### retained mi:fram_1 Power Loss
 
 Stop a test PLC, fit BP and an N1 FRAM (no UPS), flash this ST snippet and step twice (`n = 7`, `temp = 2`):
 
@@ -421,7 +422,7 @@ Cut LV power until the PLC reports power loss, then restore power without starti
 - **FRAM vs EEPROM:** use **FRAM** for counters changing every scan (instant writeback); use **EEPROM** for occasional setpoints (20-tick check on 16-byte pages, 1M writes/page—early power loss can keep old values). N1–N4 hold 1–8 KiB each, max **8 KiB** total.
 - **UPS:** keeps full volatile RAM alive through brief outages once charged. Preserve N1–N4 slot order and variable names/types/lengths when relocating.
 
-### limits mi:programmable_controller Thermal Limits & Watchdog
+### limits mi:programmable_controller Thermal Limits
 
 Keep controllers clear of furnaces, boilers and arc furnaces:
 
@@ -429,7 +430,7 @@ Keep controllers clear of furnaces, boilers and arc furnaces:
 - **Above 105 °C:** thermal shutdown; cool down, single-step to verify outputs, then restart manually.
 - **Watchdog:** test your busiest branch (orders + restock together), bound loops, or move long audits into background `TASK`s while keeping safety interlocks in the main scan. Recompile when swapping CPUs.
 
-### network mi:data_cable Sensors & Network Monitor
+### network mi:data_cable Network Monitor
 
 Mount any of the 14 sensors facing the target block, label it, and wire into the data cable network (max 4,096 cable blocks per search; bridge distant buildings with facing 256-block Microwave Relays).
 

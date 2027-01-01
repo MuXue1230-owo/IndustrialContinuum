@@ -1,5 +1,5 @@
 {
-  "name": "256 MiB 4 KiB Paging & Clocks",
+  "name": "Paging and Clocks",
   "icon": "mi:ram_64m",
   "category": "mi:system",
   "sortnum": 0,

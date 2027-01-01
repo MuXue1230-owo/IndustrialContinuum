@@ -1,5 +1,5 @@
 {
-  "name": "Boot two boards together",
+  "name": "Two-Board Boot",
   "icon": "mi:network_switch",
   "category": "mi:bios",
   "sortnum": 5,

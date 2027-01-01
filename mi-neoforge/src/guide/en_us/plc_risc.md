@@ -1,7 +1,7 @@
 ## arch mi:risc_cpu_3 RISC Architecture & Predicates
 Start from zero-basis load/store philosophy and exact 32-bit machine encoding, then master all three MI-RISC tiers, registers, and full predication.
 
-### basics mi:integrated_circuit RISC Basics & 32-Bit Encoding
+### basics mi:integrated_circuit RISC Encoding
 Why do modern embedded processors favor RISC? Three clean design principles:
 
 - **Load/Store separation:** only `LDR`/`STR` touch memory; every arithmetic and logic op runs register-to-register in 1 cycle with simpler silicon, lower watts, and larger default budgets (RISC III draws just 3 kW for 49,152 cycles!).
@@ -14,7 +14,7 @@ Why do modern embedded processors favor RISC? Three clean design principles:
   - **Format E (`PUSH`/`POP`):** `cond | op | regmask16[16:1]` (bit per `R0..R15`, excluding `SP`)
 - **Hand-encoding a real 32-bit machine word:** take `ADD R0, R1, R2`—`cond = AL(14 = 0xE) << 28 = 0xE0000000`, `op = ADD(3) << 22 = 0x00C00000`, `S = 0`, `Rd = 0`, `Rn = 1 << 13 = 0x2000`, `Rm = 2 << 9 = 0x0400` → OR them into **`0xE0C02400`** (little-endian ROM bytes: `00 24 C0 E0`)! Change it to `ADD.S R0, R1, R2, LSL #2` (add `S = 1<<21` and `imm5 = 2<<2`) → **`0xE0E02408`** (`08 24 E0 E0`)!
 
-### models mi:cpu_1 RISC I / II / III Comparison
+### models mi:cpu_1 RISC I, II and III
 MI-RISC is a clean, **fixed 32-bit (4-byte) load/store** architecture with only **53 opcodes** spanning ultra-low-power 8-bit control up to 16 MHz floating-point compute:
 
 | Property | CPU I (`risc_1`) | RISC CPU II (`risc_2`) | RISC CPU III (`risc_3`) |
@@ -25,9 +25,9 @@ MI-RISC is a clean, **fixed 32-bit (4-byte) load/store** architecture with only 
 | Dynamic clock limit | 1 MHz | 4 MHz | 16 MHz |
 | Idle / load power | 100 / 500 W | 200 / 800 W | 600 / 3,000 W |
 
-Every instruction fits one of five regular 32-bit formats: **A** (ALU/shift/FPU/sys), **B** (memory `[Rn, #s13]` and service `#u13`), **C** (16-bit halfword `MOVW`/`MOVT`), **D** (22-bit word-relative `B`/`BL`), and **E** (multi-register `PUSH`/`POP`). All 53 encodings appear in the *RISC Opcodes* appendix.
+Every instruction fits one of five regular 32-bit formats: **A** (ALU/shift/FPU/sys), **B** (memory `[Rn, #s13]` and service `#u13`), **C** (16-bit halfword `MOVW`/`MOVT`), **D** (22-bit word-relative `B`/`BL`), and **E** (multi-register `PUSH`/`POP`). All 53 encodings appear in the RISC Opcode Table.
 
-### regs mi:integrated_circuit Registers & NZCV Flags
+### regs mi:integrated_circuit Registers and NZCV
 Sixteen registers `R0–R15` use standard aliases for the top three:
 
 - **`R0–R3`**: arguments 0–3, return value (`R0`), caller-saved scratch.
@@ -42,7 +42,7 @@ Sixteen registers `R0–R15` use standard aliases for the top three:
 > **Subtraction carry polarity (worked proof):** MI-RISC follows ARM hardware—`Rn - Rm` computes **`Rn + (~Rm) + 1`**, so **NO borrow (unsigned `Rn ≥ Rm`) produces adder carry-out `C = 1`**, and a borrow produces `C = 0`!
 > Worked 8-bit proof: `5 - 3 = 5 + (~3) + 1 = 5 + 252 + 1 = 258 = 256 + 2` → carry-out **`C = 1`** (`CS` true); `3 - 5 = 3 + 250 + 1 = 254` (two's-complement `-2`, below 256) → **`C = 0`** (`CC` true). You will never flip `CS`/`CC` again!
 
-### predication mi:level_sensor Full 16-Condition Predication
+### predication mi:level_sensor Predication
 The top four bits of every 32-bit instruction carry a condition code. Almost **any** instruction accepts a `.cond` suffix (`MOVW.NE`, `ADD.GT`, `STR.EQ`, `RET.LE`), letting you eliminate short branches altogether (a false predicate costs fetch + 1 cycle and changes nothing):
 
 | Suffix | Flag test | Meaning |
@@ -58,7 +58,7 @@ The top four bits of every 32-bit instruction carry a condition code. Almost **a
 
 `B` and `BL` also accept joined shorthands such as `BEQ`, `BNE`, `BGE`, `BLT`, `BLNE` (only `BIC` is bit-clear, not a branch).
 
-### memmap mi:ram_64m 24-Bit Flat Bus & Stack Map
+### memmap mi:ram_64m 24-Bit Bus
 All three MI-RISC tiers share one 24-bit little-endian address space:
 
 | Range | Purpose |
@@ -74,14 +74,14 @@ All three MI-RISC tiers share one 24-bit little-endian address space:
 ## native mi:program_card Syntax, Shifts & Addressing
 Start from the tier-portable drain interlock, then master immediate expansion, the barrel shifter, and narrow-CPU addressing.
 
-### risc mi:water_pump Cross-Tier Drain Interlock
+### risc mi:water_pump Pump Interlock
 Set `#@language risc_asm`, `#@isa risc`, and `#@input` / `#@output` headers (inputs start at `0xE000 = 57344`, outputs at `0xE800 = 59392`, 4 bytes per slot—exactly `+2048` apart). Enter at `.global main` / `main:` and end each scan with **`HLT`**.
 
 This single listing runs unmodified on CPU I, RISC II, and RISC III: `MOV.S R0, R0, LSL #1` shifts off the float sign bit and tests all 31 value bits in one cycle, followed by predicated `MOVW.NE R0, #1` with zero branches:
 
 @example drain.mrasm
 
-### imm_shift mi:circuit_board Pseudo-Ops, MOVW/T & Shifter
+### imm_shift mi:circuit_board Immediates
 - **Directives:** `;` comments, `.text`/`.rodata`/`.data`/`.bss`/`.retain`/`.section`, `.global` (**linker rule: `main:` MUST sit at `.text` offset 0—put helper routines after `HLT`!**), `.byte`/`.short`/`.word` (numeric constants), `.space`, `.align 1|2|4`.
 - **32-bit load `MOV Rd, #imm32` / `#symbol`**: expands to two words—`MOVW Rd, #lo16` (clears upper 16 bits) + `MOVT Rd, #hi16`. Allowed only for **`R0–R12`** without `.S`. Use a single `MOVW Rd, #u16` whenever the constant fits in 16 bits.
 - **Immediate compare `CMP Rn, #imm, Rscratch`**: requires an explicit scratch register (`R0–R12 != Rn`, typically `R12`), expanding to `MOVW` + `MOVT` + `CMP` (12 bytes).
@@ -99,7 +99,7 @@ main:
     HLT
 ```
 
-### mem_addr mi:ram_1m Loads, Stores & ADDA/SUBA
+### mem_addr mi:ram_1m Loads and Stores
 Only B-format instructions touch memory, using a signed 13-bit byte offset **`[-4096, +4095]`**:
 
 | Width | Load (unsigned / sign-extended) | Store |
@@ -124,12 +124,12 @@ main:
 ## flow mi:program_card Branches, Calls & RISC ABI
 Write clean leaf and nested subroutines, multi-register prologues, and C-callable `--module` kernels.
 
-### branch_call mi:program_card B/BL, RET & Multi-Reg Stack
+### branch_call mi:program_card Branch and Return
 - **`B` (`20`) and `BL` (`21`)**: 22-bit signed **word offset** relative to the next instruction (±8 MiB reach; 2 cycles taken, 1 cycle not taken). `BL` saves the return address into `LR` (`R14`).
 - **`RET`**: assembles to `MOV PC, LR`. Leaf functions return in 1 cycle with zero stack traffic and support predicates like `RET.LE`.
 - **`PUSH {reglist}` (`22`) / `POP {reglist}` (`23`)**: save or restore any subset of `R0–R12, LR, PC` (**never `SP`**, no duplicates) in one 4-byte instruction (2 base cycles). Classic non-leaf pattern: `PUSH {R4, R5, LR}` on entry and `POP {R4, R5, PC}` to restore and return in one step.
 
-### abi mi:risc_cpu_2 Calling Convention & C Interop
+### abi mi:risc_cpu_2 Calling C
 Match this register contract when linking assembly modules with MI-C via `--module`:
 
 | Role | Registers / Stack | Rule |
@@ -158,7 +158,7 @@ clamp_hi:
 ## math mi:risc_cpu_3 Integer, Multi-Word & FPU
 Cover hardware multiply/divide, carry-chained multi-word math, RISC III hardware floating-point, and cycle optimization.
 
-### int_math mi:risc_cpu_2 Multiply, Divide & Carry Chains
+### int_math mi:risc_cpu_2 Integer Arithmetic
 - **Core ALU** (1 cycle): `ADD`/`ADC`, `SUB`/`SBC`, `AND`, `ORR`, `EOR`, `BIC` (`Rn & ~Rm`), `MOV`, `MVN`.
 - **Register-count shifts** (`12–15`, 1 cycle): `LSL`, `LSR`, `ASR`, `ROR Rd, Rn, Rm` when the shift count lives in a register.
 - **Multiply & divide**: `MUL` (`2 × W/8` cycles), `SDIV`/`UDIV` (`4 × W/8` cycles; divide by zero faults).
@@ -179,7 +179,7 @@ main:
     HLT
 ```
 
-### fpu mi:risc_cpu_3 RISC III Hardware FPU & Tuning
+### fpu mi:risc_cpu_3 RISC III FPU
 **RISC III** provides hardware binary32 floating-point directly on `R0–R12` (`28–30`; faults as illegal on CPU I / RISC II):
 
 | Opcode | Mnemonic | Cycles | Operation |
@@ -207,7 +207,7 @@ main:
 
 **Optimization tips**: replace short `if/else` blocks with predicated instructions; fold ×2/×4/×8 into barrel shifts; pin I/O and bridge base pointers in `R4–R11` and reach nearby registers via `[Rn, #offset]`.
 
-### idioms mi:program_card Branchless & Shifter Idioms
+### idioms mi:program_card Branchless Code
 Expert RISC engineers replace slow branches and multiplies with 1-cycle straight-line idioms:
 
 - **1-cycle constant multiply** (`MUL` takes `2 × W/8` cycles; shifted add/sub takes **1 cycle**!):
@@ -237,7 +237,7 @@ That sequence computes `min(abs(x) * 5, 1000)` with zero branches and zero multi
 ## system mi:rom_3 SVC, BIOS & 0xF300 Bridge
 Drive BIOS display calls, interrupts, dynamic clocks, MMU paging, DMA, and GBR888 directly from RISC assembly.
 
-### svc_irq mi:dot_matrix_display SVC Console, IRQs & Probes
+### svc_irq mi:dot_matrix_display SVC and Probes
 - **`SVC #u13` (`24`, 4 cycles)**: invoke BIOS/board services. `SVC #16` writes byte `R0` to console; `SVC #18` sends `(cmd, x0, y, x1)` in `R0..R3`; `SVC #21` queries hardware info via `R0`; `SVC #24` registers a B-slot display entry in `R0`.
 - **`IRET` (`31`, 4 cycles)**: restores flags and returns to `EPC` (IVT `0x10` access fault, `0x14` custom service; IRQ 6=GPIO, 7=TIMER, 8/9=UART, 10/11=X0/X1, 12/13=DMA/display fault).
 - **`WFI` (`26`)** idles resident firmware until an IRQ; **`TRAP #u13` (`25`)** raises a debug trap; **`PROBE #u13` (`3F`)** emits a 0-cycle profiler marker; **`HLT` (`27`)** ends the scan.
@@ -254,14 +254,14 @@ main:
     HLT
 ```
 
-### bridge mi:ram_64m Direct 0xF300 Bridge & Peripherals
+### bridge mi:ram_64m 0xF300 Bridge
 With its 24-bit flat bus and 32-bit `LDR`/`STR`, RISC III drives the entire 0.8.0 board cleanly with offset addressing:
 
 - **Wide SPI sockets**: load `R4` with `0xF500` (`X0`) or `0xF900` (`X1`) and reach ID/TX/RX/STATUS/IRQ at `[R4, #0/4/8/12/16]`.
 - **Clocks, MMU, DMA & GBR888**: pin `R5` to `0xF300`—read `MI_CPU_MAX` at `[R5, #132]`, write `MI_CPU_HZ` at `[R5, #128]`, configure CPU MMU at `#0/#4/#8`, launch DMA at `#96..#108`, and switch `MI_VIDEO_GBR888` at `#112/#116`.
-- **Full opcode appendix**: flip to *RISC Opcodes* at the back of this book for all 53 opcodes, encodings, cycle formulas, and the `ADDA`/`SUBA` slot-stepping drill.
+- **Full opcode appendix**: flip to the RISC Opcode Table at the back of this book for all 53 opcodes, encodings, cycle formulas, and the `ADDA`/`SUBA` slot-stepping drill.
 
-### kernel mi:plc_backplane Bare-Metal IRQ & MMU Driver
+### kernel mi:plc_backplane IRQ and MMU Drivers
 Multi-register `PUSH`/`POP` makes RISC interrupt handlers remarkably tight: one `PUSH {R0, R1, R2, R3, R12, LR}` saves all caller-saved context, and one `POP` plus `IRET` returns cleanly to `MI_EPC`.
 
 This RISC III kernel skeleton boosts `MI_CPU_HZ` to `MI_CPU_MAX` through bridge base `0xF300` (`62208`), installs both a **fault handler** at IVT `0x10` (16, vector 4) and a **timer ISR** at IVT `0x1C` (28, IRQ 7), and returns cleanly with `IRET`:

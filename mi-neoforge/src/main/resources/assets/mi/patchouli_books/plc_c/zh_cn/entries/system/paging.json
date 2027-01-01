@@ -1,5 +1,5 @@
 {
-  "name": "256 MiB 4 KiB 分页与动态调频",
+  "name": "内存分页与动态调频",
   "icon": "mi:ram_64m",
   "category": "mi:system",
   "sortnum": 0,

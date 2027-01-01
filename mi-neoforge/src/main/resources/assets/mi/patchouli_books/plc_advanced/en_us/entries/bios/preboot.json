@@ -1,5 +1,5 @@
 {
-  "name": "Cold-Boot Dual-Board Handshake",
+  "name": "Boot Handshake",
   "icon": "mi:network_card",
   "category": "mi:bios",
   "sortnum": 4,

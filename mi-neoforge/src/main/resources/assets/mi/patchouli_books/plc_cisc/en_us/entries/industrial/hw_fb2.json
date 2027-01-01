@@ -1,5 +1,5 @@
 {
-  "name": "Hardware FBs II: PID, Ramp & Scale",
+  "name": "PID, Ramp and Scale",
   "icon": "mi:temperature_sensor",
   "category": "mi:industrial",
   "sortnum": 2,

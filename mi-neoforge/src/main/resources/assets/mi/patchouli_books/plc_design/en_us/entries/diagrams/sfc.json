@@ -1,5 +1,5 @@
 {
-  "name": "Sequential Function Chart (SFC)",
+  "name": "SFC Steps",
   "icon": "mi:programmable_controller",
   "category": "mi:diagrams",
   "sortnum": 4,

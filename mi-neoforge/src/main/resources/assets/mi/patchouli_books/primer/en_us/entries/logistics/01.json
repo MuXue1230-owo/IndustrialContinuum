@@ -1,5 +1,5 @@
 {
-  "name": "Dose a batch into an overhead silo",
+  "name": "Weighing Silo Feed",
   "icon": "mi:conveyor",
   "category": "mi:logistics",
   "sortnum": 1,

@@ -5,31 +5,50 @@
   "sortnum": -1,
   "pages": [
     {
+      "type": "patchouli:text",
+      "text": "Start with green for your first ingot. Use blue for machine layouts. You can run the furnace by hand.$(br2)For PLC heat control, try red for ladder or cyan for C. Purple covers PLC rooms.$(br2)All seven recipes unlock on first join. Turn the page to see them."
+    },
+    {
       "type": "patchouli:crafting",
       "recipe": "mi:primer",
-      "recipe2": "mi:manual",
-      "title": "Foundations & Engineering",
-      "text": "Green is gifted on first join (book + stick). Blue covers all 62 3D layouts, grids, R&D and maintenance (book + flint)."
+      "title": "Green · Foundations",
+      "text": "You get this guide on first join. Find Brick Furnace, add coal and wait for 1100 °C before adding crushed iron."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "mi:manual",
+      "title": "Blue · Engineering",
+      "text": "Project any of 62 layouts. Check the hollow layers and ports, then follow the trial run for one batch."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "mi:plc_design",
-      "recipe2": "mi:plc_advanced",
-      "title": "PLC Basics & Advanced",
-      "text": "Red teaches basic rules and LD/FBD/SFC/ST (book + redstone). Purple covers PLC rooms, SPI, BIOS, paging and clocks (book + redstone + repeater)."
+      "title": "Red · PLC Basics",
+      "text": "Open Control Setpoints. Run the ladder example at 95 °C, then flip the lever for manual heat."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "mi:plc_advanced",
+      "title": "Purple · Firmware",
+      "text": "Pair the stations, flash a PLC and step a scan. For custom BIOS work, read about boot media, SPI and paging."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "mi:plc_c",
-      "recipe2": "mi:plc_cisc",
-      "title": "MI-C & MI-CISC",
-      "text": "Cyan is the complete MI-C textbook (book + redstone + copper ingot). Brown covers MI-CISC assembly and all 204 opcodes (book + redstone + iron ingot)."
+      "title": "Cyan · MI-C",
+      "text": "Open Furnace Preheat. Copy the C program to a CPU I PLC and compare the on and off temperatures."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "mi:plc_cisc",
+      "title": "Brown · MI-CISC",
+      "text": "Trace the pump program on CISC II or III. Check each branch against the flags. Look up all 204 opcodes."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "mi:plc_risc",
-      "title": "Mastering MI-RISC",
-      "text": "Gray covers MI-RISC tiers, predication, C interop and all 53 opcodes (book + redstone + gold ingot). All seven recipes unlock automatically on first join."
+      "title": "Gray · MI-RISC",
+      "text": "Run one pump example on all three RISC tiers. Compare predication and look up the 53 instructions."
     }
   ]
 }

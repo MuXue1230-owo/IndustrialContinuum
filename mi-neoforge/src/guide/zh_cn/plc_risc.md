@@ -1,7 +1,7 @@
 ## arch mi:risc_cpu_3 RISC 架构与谓词模型
 从零基础精简指令集思想与 32 位定长机器码位域出发，深入掌握 MI-RISC 三代硬件、16 寄存器与全指令条件执行。
 
-### basics mi:integrated_circuit 零基础精简架构与 32 位编码
+### basics mi:integrated_circuit RISC 指令编码
 为什么现代高性能嵌入式芯片几乎全是 RISC（精简指令集）？核心哲学只有三条：
 
 - **加载—存储分离（Load/Store）**：只有 `LDR`/`STR` 访问内存，所有算术和逻辑运算都在寄存器之间 1 周期完成，硬件流水线简单、功耗更低、同级默认周期预算更高（RISC III 仅 3 kW 却拥有 49,152 周期！）。
@@ -81,7 +81,7 @@ MI-RISC 每条 32 位指令的高 4 位都编码了条件码，几乎**任何指
 
 @example drain.mrasm
 
-### imm_shift mi:circuit_board 伪指令、MOVW/T 与桶形移位
+### imm_shift mi:circuit_board 伪指令与桶形移位
 - **段与伪指令**：支持 `;` 注释、`.text` / `.rodata` / `.data` / `.bss` / `.retain` / `.section`、`.global`（**铁律：`main:` 必须位于 `.text` 0 偏移处，子程序写在 `HLT` 后面！**）、`.byte` / `.short` / `.word`（数值常量）、`.space`、`.align 1|2|4`。
 - **32 位装数伪指令 `MOV Rd, #imm32` / `#symbol`**：汇编器自动展开为 2 条定长字——`MOVW Rd, #lo16`（清高 16 位）+ `MOVT Rd, #hi16`（写高 16 位）。`Rd` 仅限 **`R0–R12`**，且不可带 `.S`。只需要低 16 位常量时直接写单条 `MOVW Rd, #u16` 省 4 字节！
 - **立即数比较伪指令 `CMP Rn, #imm, Rscratch`**：显式指定一个与 `Rn` 不同的临时寄存器（`R0–R12`，常用 `R12`），展开为 `MOVW` + `MOVT` + `CMP`（3 字 / 12 字节）。
@@ -124,7 +124,7 @@ main:
 ## flow mi:program_card 分支、子程序与标准 ABI
 用无冗余指令构建嵌套调用、多寄存器现场保护与 MI-C 混合链接模块。
 
-### branch_call mi:program_card 分支、BL/RET 与多寄存器栈
+### branch_call mi:program_card 分支、调用与栈
 - **`B`（`20`）与 `BL`（`21`）**：D 类 22 位有符号**字位移**（相对下一条指令，覆盖 ±8 MiB）。跳转成立耗 2 周期，条件不成立耗 1 周期。`BL` 在跳转前将下一条指令地址写入 `LR`（`R14`）。
 - **`RET`**：展开为 `MOV PC, LR`，叶函数（不再调用其他函数）可直接 `RET` 返回，零栈操作！支持条件返回（如 `RET.LE`）。
 - **`PUSH {reglist}`（`22`）与 `POP {reglist}`（`23`）**：E 类指令用单条 4 字节指令批量压栈或出栈任意组合（`R0–R12, LR, PC`，**不含 `SP`**，且不可重复寄存器），每条基费仅 2 周期！经典非叶函数首尾：`PUSH {R4, R5, LR}` 入口、`POP {R4, R5, PC}` 一条指令恢复现场并返回。

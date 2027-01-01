@@ -1,5 +1,5 @@
 {
-  "name": "五大内存段、MI_RETAIN 与 volatile",
+  "name": "内存分段与断电保持",
   "icon": "mi:fram_8",
   "category": "mi:memory",
   "sortnum": 3,

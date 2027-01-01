@@ -52,7 +52,8 @@ public final class DevManualCheck {
                 int count = 0, scaled = 0;
                 for (var entry : contents.entries.values()) {
                     var gui = new GuiBookEntry(book, entry);
-                    int nameWidth = mc.font.width(entry.getName().withStyle(book.getFontStyle()));
+                    // PageText draws the entry's own visual text, without the body font override.
+                    int nameWidth = mc.font.width(entry.getName().getVisualOrderText());
                     if (nameWidth > 116) System.out.println("[MI-TITLE] " + id + "/" + entry.getId() + " " + nameWidth);
                     int page = 0;
                     for (var p : entry.getPages()) {

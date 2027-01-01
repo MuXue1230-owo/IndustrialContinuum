@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Offline cluster simulation ($(#155A63)mi-plc-cli.jar cluster$()) transfers scalar signals only and does not simulate world logistics, physical NIC framing or hardware receipts; test physical hardware and HID input on an in-world test bench."
+      "text": "$(li)Use $(#155A63)mi-plc-cli.jar cluster$() to test control signals, SPI devices and simulated network links. Try kiln.micluster for temperature hysteresis or network.micluster for delayed and lost packets. Test actual logistics, authorized remote flashing, start commands and keyboard or mouse input in the game."
     },
     {
       "type": "patchouli:text",

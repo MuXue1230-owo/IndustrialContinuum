@@ -1,5 +1,5 @@
 {
-  "name": "Direct Reduction Furnace",
+  "name": "Direct Reduction",
   "icon": "mi:direct_reduction_furnace_controller",
   "category": "mi:facilities",
   "sortnum": 27,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:direct_reduction_furnace_controller",
-      "title": "Direct Reduction Furnace",
+      "title": "Direct Reduction",
       "link_recipe": false,
       "text": "Reduces iron concentrate to sponge iron with hydrogen or natural gas, with no blast furnace and no coke; the sponge iron then goes to the arc furnace."
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Direct Reduction Furnace",
+      "name": "Direct Reduction",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {

@@ -1,5 +1,5 @@
 {
-  "name": "Battery Storage Station",
+  "name": "Battery Station",
   "icon": "mi:battery_bank_controller",
   "category": "mi:facilities",
   "sortnum": 31,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:battery_bank_controller",
-      "title": "Battery Storage Station",
+      "title": "Battery Station",
       "link_recipe": false,
       "text": "One layer of battery modules per section."
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Battery Storage Station",
+      "name": "Battery Station",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {

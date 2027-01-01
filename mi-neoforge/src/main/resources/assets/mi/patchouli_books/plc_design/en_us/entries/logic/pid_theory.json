@@ -1,5 +1,5 @@
 {
-  "name": "PID Tuning & Response Table",
+  "name": "Tuning PID",
   "icon": "mi:temperature_sensor",
   "category": "mi:logic",
   "sortnum": 2,

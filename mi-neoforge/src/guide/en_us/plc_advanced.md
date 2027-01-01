@@ -2,7 +2,7 @@
 
 Factory Controllers offer 4× the default scan and call budgets of a plain PLC for the same CPU, plus a built-in order book, LIB slot and X0/X1 expansion slots.
 
-### orders mi:inventory_sensor Order Book & Async CALL
+### orders mi:inventory_sensor Orders and CALL
 
 Enter `mi:steel_plate 9 1 12` on the Order page (item, qty, priority, deadline minutes; `-id` deletes). Every `CALL("mi:...")` runs on the main server thread and returns its receipt on a **subsequent scan**—always check `OK` before reading fields:
 
@@ -25,7 +25,7 @@ END_IF;
 
 **Unconfirmed requests (`PLC_REQUEST_UNCONFIRMED`):** if power drops mid-delivery, disconnect the trigger input, enter `?7` (your order ID) in the receiving controller's order box to inspect delivered/remaining/last posted qty, then `?` to return. Fix startup logic before clicking **Reviewed, Reset** and stepping once.
 
-### stock mi:inventory_sensor Two-Phase Reservations & Concurrency
+### stock mi:inventory_sensor Reserving Stock
 
 **Why not check inventory count and then dispatch directly?** If two PLCs inspect a 10-ingot chest on the same tick, both see ≥ 8 and dispatch simultaneously—starving one line. That is a textbook **TOCTOU concurrency race**.
 
@@ -69,7 +69,7 @@ Submit `mi:steel_plate 9 1 12` (starts `LEAD` = 220 s before due). **Delivery on
 
 On cold boot the example holds the furnace off. It reads one row per scan and adds up `DELIVERED` for steel plates. Pass `INCLUDE_DONE := 1` to both `mi:order_count` and `mi:order_read` to read retained rows in entry order. Both default to open orders.
 
-### tasks mi:ram_2 Background TASKs & Scan Budgets
+### tasks mi:ram_2 TASK Scan Budgets
 
 At steady 20 TPS, logical throughput equals `avg_cycles_used × 20 ÷ scan_ticks` (divide by 1,000,000 for MHz). Idle ticks between scans never carry budget forward.
 
@@ -90,7 +90,7 @@ Default tariffs cost 50,039 cycles/scan (~1.001 MHz), well under the central 196
 
 One Factory Controller manages up to **64 paired PLCs across 8 groups** with staged testing, remote LIB flashing and synchronized frame debugging.
 
-### setup mi:factory_controller Pairing 64 Stations & Flashing
+### setup mi:factory_controller Pairing 64 Stations
 
 1. **Stage the master image:** compile, flash and single-step on a compatible test PLC, then move that plain ROM into the central controller's **`LIB`** slot (keep the central program in Main; swapping chips stops the controller).
 2. **Three-tier slave consent:** on each slave PLC open **Room Pairing**, select the central controller and choose:
@@ -99,7 +99,7 @@ One Factory Controller manages up to **64 paired PLCs across 8 groups** with sta
    - **Allow program flash & start/stop:** adds `plc_start` / `plc_stop` authority.
 3. **Group & flash:** assign groups 1–8 and operate up to 16 stations at a time. Stop first, then **Flash ROM**: transfers carry compiled `.mirm` only (preserving local bindings; no source/debug maps). New images replace old chips only after passing POST; interrupted transfers leave finished units untouched and aborted units on their previous image. Use dual-ISA FAT images for mixed RISC/CISC racks.
 
-### inspect mi:factory_controller Pinned-Frame Diff & Batch Step
+### inspect mi:factory_controller Compare and Step
 
 Load the counter below onto two stopped slave PLCs, then open **PLC Room → Inspect** on the Factory Controller:
 
@@ -109,10 +109,10 @@ n := n + 1;
 ```
 
 1. **Watch up to four items:** enter comma-separated expressions (`n, levels[2], in:rig.FLOODED, out:drain.RUN`, or leave blank for hardware telemetry), refreshed every 10 ticks. `T` is world tick, `#` each station's scan count; `—` missing, `∅` invalid input, `!` invalid read, strings truncate at 47 chars.
-2. **Pin baseline:** click **Pin Baseline** to highlight any change in amber and errors/missing points in red; hover for baseline, PC, stack peak and missing inputs; **Copy** exports the whole group as TSV.
-3. **Batch single-step:** select stopped stations in the room list and confirm **Step**. **Stepping drives real outputs and later faults never roll back earlier writes**—disconnect hazardous machinery first.
+2. **Pin Baseline** marks changes in amber and missing points or errors in red. Hover for the baseline, PC, stack peak and missing inputs. **Copy** exports the group as TSV.
+3. Disconnect hazardous machines. Select stopped stations and confirm **Step**. **Each step drives real outputs. A later fault cannot undo earlier writes.**
 
-### deploy mi:rom_2 Automated Flashing & Start/Stop
+### deploy mi:rom_2 Remote Flashing
 
 On a safe bench with a NIC in X0, master ROM in LIB and `line` granted **Allow program flash & start/stop**, run an automated deploy-and-test state machine:
 
@@ -136,7 +136,7 @@ END_IF;
 
 **Reply fields:** `OK`, `CURRENT` (matches LIB), `ACCEPTED`, `TRANSFERRING`, `RUNNING`, `FAULT`, `GROUP`, `ENABLED` (flash permission), `CONTROL` (flash + start/stop), `RATE` (bytes/tick), `WIRELESS`, `SENT`, `TOTAL`, `TICKS`, `FAILED`. C provides `mi_plc_status`, `mi_plc_flash`, `mi_plc_start` and `mi_plc_stop`.
 
-### wiring mi:network_switch Copper, Wireless & Fiber Trunks
+### wiring mi:network_switch Network Links
 
 Use data cables for small benches; scale up with **Network Ports** flush against PLCs, straight trunks, 6-sided **Switches** at corners/branches and facing **Microwave Relays** or **Fast Wireless Bridges** across buildings (256-block line of sight; opaque blocks or unloaded chunks break links).
 
@@ -153,7 +153,7 @@ Use data cables for small benches; scale up with **Network Ports** flush against
 
 Factory Controllers provide **X0 and X1** independent 16-bit SPI Mode 0 masters (MSB-first, 1/4 CPU clock, 64 CPU cycles/frame).
 
-### analog mi:spi_analog_card SPI Analog Card (ADC & PWM)
+### analog mi:spi_analog_card SPI Analog I/O
 
 **Register windows:** 16-bit base X0 = `0xF400`, X1 = `0xF800` (+0 ID, +2 TX, +4 RX, +6 status/write-1-clear, +8 IRQ enable; IRQ 10/11); 32-bit stride-4 windows at `0xF500`/`0xF900`. Never mix raw TX writes and `CALL("mi:spi")` on the same slot in one scan.
 
@@ -169,7 +169,7 @@ d := CALL("mi:spi", SLOT := 0, FRAME := 14335);
 - `0x0000` ID; `0x1000` (4096) ADC (`redstone × 273`, 0–4095); `0x2nnn` (8192 + 2..4095) PWM period ticks; `0x3nnn` (12288 + 0..4095) duty; `0x4000`/`0x5000` read back period/duty.
 - Here `p = 8196` sets a 4-tick period and `d = 14335` sets 50% duty (2 ticks on, 2 off); stopping or pulling the card clears output.
 
-### datagram mi:network_card Raw NIC Datagrams Between Hubs
+### datagram mi:network_card NIC Datagrams
 
 Beyond room telemetry (`0x1000` rate, `0x2000` members, `0x3000` pending, `0x4000/5000` sent bytes), base (`0x2101`) and fast (`0x2102`) NICs exchange raw datagrams up to **256 bytes** (4-packet RX FIFO):
 
@@ -183,7 +183,7 @@ Beyond room telemetry (`0x1000` rate, `0x2000` members, `0x3000` pending, `0x400
 
 Example: Board A sends `0x6001`, `0x7002`; Board B sends `0x6002`, `0x7001`; A pushes `0x8000`, `0x80ff` and sends `0x9000` (returns 2); B reads `0xa000` and pops 0 and 255. If `SEND` returns 0, retry `0x9000` alone without re-pushing bytes. Datagrams never grant flashing or run authority.
 
-### protocol mi:network_card Reliable Protocols Over Raw NIC
+### protocol mi:network_card Reliable Delivery
 
 Raw NIC frames deliver best-effort 256-byte datagrams. Build dependable multi-factory SCADA by layering a compact transport frame on top:
 
@@ -216,7 +216,7 @@ void scan(void) {
 }
 ```
 
-### media mi:spi_media_card Sector transfers and world clock
+### media mi:spi_media_card Sectors and Clock
 
 Stop a factory controller and fit a blank **SPI Storage & Clock Card** in X0. Use a RISC III or CISC III, 64 KiB SRAM, a MAIN ROM and a 32 KiB B ROM. Install a counter on MAIN and burn this example to B. Leave two scratch buffers at `0x9000` and `0x9200` free during reset.
 
@@ -230,7 +230,7 @@ Read `0x6000` to latch world ticks and get the low word. Read `0x6001` through `
 
 OR `MI_DMA_X0_BURST` or `MI_DMA_X1_BURST` with an even byte count from 2 to 528. Both buffers use that socket's IOMMU. B waits for the exchange. Check `GO` on MAIN's next scan. The values are 3 busy, 1 done, 2 invalid address or descriptor, 4 rejected command. From a rejected word onward replies are `0xffff`. Earlier commands stand.
 
-### video mi:spi_video_card Drive Three Separate Displays
+### video mi:spi_video_card Three Displays
 
 Fit a factory controller with a tier III CPU, at least 1 MiB SRAM, a 32 KiB B ROM and two **SPI Video Output Cards**. Place a panel north and one south, both facing away from the controller. Put a third one to the east for the onboard signal.
 
@@ -240,7 +240,7 @@ Burn the following C firmware to B. It stays resident. The north X0 panel should
 
 Stage address bits 0–11, 12–23 and 24–31 in three frames. Send `MI_GFX_FLIP` with mode 0 for off, 1 for monochrome or 2 for GBR. Read `MI_GFX_STATUS`. If bit `0x100` is set, check the slot's IOMMU mappings and IRQ 13. An empty slot leaves onboard video connected. A fitted card starts with its own signal off.
 
-### keyboard mi:spi_hid_card HID Card & BIOS Key Remapper
+### keyboard mi:spi_hid_card HID Key Mapping
 
 Fit an **SPI HID Card (`0x3101`)** in Factory Controller X0 with RISC II, 64 KiB SRAM, 32 KiB main ROM, 32 KiB B ROM and a Dot-Matrix Display flush against the controller.
 
@@ -270,7 +270,7 @@ Start the controller, right-click the screen, click **Capture Input**, tap **A**
 
 Drive 640×360 monochrome shared VRAM and 24-bit GBR888 color scanout, and author B-slot boot, diagnostic, pre-boot networking and resident firmware.
 
-### mono mi:dot_matrix_display Monochrome VRAM & Scrolling
+### mono mi:dot_matrix_display Scrolling in VRAM
 
 Stock monochrome VRAM uses 28,800 B (80 B/row, bit 0 left) via `mi_screen` (`0` BIOS, `1` 40×22 text, `2` clear canvas), `mi_print`/`mi_putc` and `mi_pixel`/`mi_hline` (256 event bytes/scan: 1 per text byte, 8 per mode/pixel/hline). Flash `scroll.c` to watch A–Z scrolling (LF 10 scrolls, CR 13 rewrites row start):
 
@@ -278,7 +278,7 @@ Stock monochrome VRAM uses 28,800 B (80 B/row, bit 0 left) via `mi_screen` (`0` 
 
 **Direct dual-segment VRAM:** read 32-bit registers `0xF040`/`0xF044` (seg 1 base/len) and `0xF048`/`0xF04C` (seg 2 base/len), verify total = 28,800, then address byte `p = y * 80 + (x >> 3)`, mask `1 << (x & 7)`. The stack grows downward from `0xC000`—bottom-edge stripes warn of stack overflow into low VRAM.
 
-### gbr mi:dot_matrix_display True-Color GBR888 Scanout
+### gbr mi:dot_matrix_display GBR888 Scanout
 
 Stock BIOS is always monochrome. For 24-bit color on a 640×360 display, fit RISC III, ≥ 1 MiB SRAM, a blank B chip and a display (main slot optional), open BIOS → C and flash:
 
@@ -296,7 +296,7 @@ Start with a 4×3 wall. Place three **Video Wall Extensions** to the right of th
 
 One receiver drives up to 8×5 blocks from the same 640×360 image. Black borders preserve the aspect ratio. Right-click any tile to zoom. Sneak-use the receiver with an empty hand to toggle the debug pin. Stay near the receiver to use a keyboard. The stock ROM stays monochrome. For colour, drive the plane from your program or B firmware.
 
-### custom mi:rom_1 Custom BIOS, Diagnostics & Services
+### custom mi:rom_1 Custom BIOS
 
 Both PLCs and Factory Controllers run removable B-slot firmware (`#@target bios`) in C, RISC ASM or CISC ASM. Flash `boot.c` to enforce a 64 KiB SRAM check (change `65536` to `131072` to observe `BIOS_HOLD 64`):
 
@@ -312,7 +312,7 @@ Both PLCs and Factory Controllers run removable B-slot firmware (`#@target bios`
 - `22`/`25` enable/reply HID input service; `23` nonzero `BIOS_HOLD`; `24` register display entry; `30`/`31` `mi_bios_keep(addr, len)`.
 - Display-routine registers: `0xE000–0xE004` (pins/free pages), `0xE100` (event queue), `0xE806–0xE807` (high/low page counts = 225), `0xF040` (write 1 to map raster `0x4000–0xB07F`).
 
-### preboot mi:network_card Cold-Boot Dual-Board Handshake
+### preboot mi:network_card Boot Handshake
 
 Set up two Factory Controllers—A with RISC II, B with CISC III—each with 64 KiB SRAM, 32 KiB main ROM, X0 base NIC and X1 analog card linked via data cable and base switch; mount a display on A's north face, redstone block south of A, nothing south of B.
 
@@ -326,7 +326,7 @@ Cut power and remove UPS so both go cold. Insert blank 32 KiB B ROMs and flash `
 
 A sends `4D 49 00 FF`, B increments the first two bytes and replies `4E 4A`, and both hand off 4 bytes at `0x10000` via `mi_bios_keep(0x10000, 4)`. Step once: A reads `reply=20042, sample=4095`, B reads `reply=19785, sample=0`. Unplugging the link holds A at `BIOS_HOLD 2` and B at `BIOS_HOLD 3`; saving mid-SPI reports `BIOS_INTERRUPTED` on reload.
 
-### exchange mi:network_switch Boot two boards together
+### exchange mi:network_switch Two-Board Boot
 
 Equip two factory controllers with 64 KiB SRAM, NICs in X0 and analog cards in X1. Keep the previous `boot-loader.c` on MAIN. Burn the same `boot-exchange.c` below onto both B ROMs. Cable them to one switch. Leave the south side of A empty and place a redstone block south of B. No LIB is needed.
 
@@ -336,7 +336,7 @@ Power both boards together. Signal 0 through 7 selects address 1 and 8 through 1
 
 Run `java -jar build/libs/mi-plc-cli.jar cluster examples/network.micluster` on your computer. One direction takes four ticks. A later test drops one accepted packet. The receiver times out with hold 23. A cable cut instead fails at SEND with hold 22. The final checks after power is restored use new samples.
 
-### takeover mi:cpu_1 Resident Mode & Three Handoffs
+### takeover mi:cpu_1 BIOS Handoff
 
 Writing `MI_BOARD_CONTROL` (`0xF390`) selects how a B chip hands off (or retains) the board:
 
@@ -352,7 +352,7 @@ Writing `MI_BOARD_CONTROL` (`0xF390`) selects how a B chip hands off (or retains
 
 Master the 0.8.0 board bridge (`0xF300–0xF3AC`), MMU/IOMMU paging, 16 MHz clocking, DMA and on-chip peripherals.
 
-### last_page mi:ram_1m MMU Paging & 256 MiB Access
+### last_page mi:ram_1m Paging to 256 MiB
 
 CPU pointers stay 24-bit (16-bit on CISC II), covering low SRAM (`0x8000–0xBFFF`, 16 KiB) and legacy extended SRAM (`0x10000–0xAFFFF`, 640 KiB). Full physical SRAM up to **256 MiB** begins at `MI_RAM_BASE = 0x10000000`—never cast physical addresses to C pointers; map them with MMU PTEs or move them via DMA.
 
@@ -372,7 +372,7 @@ Write `mi_reg_read(MI_CPU_RATED)` to `MI_CPU_HZ` to start at the fitted chip’s
 
 - **Clock & Wait-State Wall math:** Tier I/II/III max clocks are **1 / 4 / 16 MHz**; budget = `clock_hz × scan_ticks ÷ 20`. Wait cycles per SRAM beat = `max(0, ceil(cpu_hz / slowest_ram_hz) - 1)`. Running a 16 MHz CPU on legacy 1 MHz SRAM adds **15 wait cycles per beat** (16× memory slowdown!); upgrading to 16 MHz 64 MiB SRAM drops waits to **0 cycles**—a textbook demonstration of the Memory Wall.
 
-### bridge mi:plc_backplane Board Bridge & IOMMU Map
+### bridge mi:plc_backplane Bridge and IOMMU
 
 Registers `0xF300–0xF3AC` are little-endian 32-bit (on 16-bit CISC II write low half first, then high half to strobe):
 
@@ -382,7 +382,7 @@ Registers `0xF300–0xF3AC` are little-endian 32-bit (on 16-bit CISC II write lo
 - **`0xF360–0xF36C` DMA:** set `SRC`, `DST`, `DESC` (1..4096 bytes or `MI_DMA_X0/X1_TX/RX`), then strobe `GO` (reads back 1 ok / 2 fault; IRQ 12 done / IRQ 13 fault).
 - **`0xF370–0xF3AC`:** video format/base, clocks/RAM size, control/panel pins, and 4 read-only media lengths (physical windows `0x01000000` Main, `0x01040000` LIB, `0x01080000` Boot, `0x010C0000` Rescue).
 
-### peripherals mi:data_cable Memory Map, IVT & Peripherals
+### peripherals mi:data_cable Peripheral Map
 
 **24-bit physical map:**
 
@@ -396,7 +396,7 @@ Registers `0xF300–0xF3AC` are little-endian 32-bit (on 16-bit CISC II write lo
 
 IRQ priority (vectors 0 RESET, 4 FAULT, 5 SVC are synchronous): `2 > 1 > 3 > 6(GPIO) > 7(Timer) > 8(UART RX) > 9(UART TX) > 10(X0) > 11(X1) > 12(DMA) > 13(IO Fault) > 14 > 15`.
 
-### os_arch mi:risc_cpu_3 OS Architecture: Faults & Boot
+### os_arch mi:risc_cpu_3 Boot and Faults
 
 With MMU, IOMMU, DMA, an IVT and resident B-slot ROM, a Factory Controller becomes a real bare-metal computer capable of core OS design:
 
@@ -409,7 +409,7 @@ With MMU, IOMMU, DMA, an IVT and resident B-slot ROM, a Factory Controller becom
 
 Drive virtual reverse-engineering sweeps from a PLC and use `mi-plc-cli.jar` plus the VS Code extension for offline builds, 64-station clusters and world upgrades.
 
-### lab mi:reverse_engineering_lab_controller Automate Lab Virtual Trials
+### lab mi:reverse_engineering_lab_controller Automated Trials
 
 Label an opened lab `bench` and wire it to a PLC (max 1 virtual run/tick, free of materials; write 0 to pause; physical trials remain manual):
 
@@ -450,7 +450,7 @@ Each group lists standard, saving and throughput in that order. The four **LAB_M
 
 Save a tape prototype, write 54 and wait for **LAB_RUN** to change. For **LAB_METRIC** 66, replay **LAB_STEP** and compare quench risk with splice tension. Remote tests neither consume a coupon nor award a dossier.
 
-### cli mi:rom_2 Offline CLI, 64-PLC Cluster & IDE
+### cli mi:rom_2 CLI and Clusters
 
 Keep `mi-plc-cli.jar` (Java 21) outside your game directory:
 

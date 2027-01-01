@@ -66,6 +66,7 @@ def constant_pool(data):
 
 FORBIDDEN_PREFIXES = (
     PREFIX + "neoforge/client/DevGuiCheck",
+    PREFIX + "neoforge/compat/patchouli/DevManualCheck",
     PREFIX + "neoforge/gametest/",
     PREFIX + "plc/cli/",
     "com/simibubi/create/",

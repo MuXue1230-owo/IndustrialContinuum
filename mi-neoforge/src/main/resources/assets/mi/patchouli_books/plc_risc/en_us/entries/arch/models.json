@@ -1,5 +1,5 @@
 {
-  "name": "RISC I / II / III Comparison",
+  "name": "RISC I, II and III",
   "icon": "mi:cpu_1",
   "category": "mi:arch",
   "sortnum": 1,
@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "(22-bit word-relative $(#155A63)B$()/$(#155A63)BL$()), and $(l)E$() (multi-register $(#155A63)PUSH$()/$(#155A63)POP$()). All 53 encodings appear in the *RISC Opcodes* appendix."
+      "text": "(22-bit word-relative $(#155A63)B$()/$(#155A63)BL$()), and $(l)E$() (multi-register $(#155A63)PUSH$()/$(#155A63)POP$()). All 53 encodings appear in the RISC Opcode Table."
     }
   ]
 }

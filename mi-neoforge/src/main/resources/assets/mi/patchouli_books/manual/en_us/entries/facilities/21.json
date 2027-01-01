@@ -1,5 +1,5 @@
 {
-  "name": "Steam Turbine Generator",
+  "name": "Turbine Generator",
   "icon": "mi:steam_turbine_controller",
   "category": "mi:facilities",
   "sortnum": 21,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:steam_turbine_controller",
-      "title": "Steam Turbine Generator",
+      "title": "Turbine Generator",
       "link_recipe": false,
       "text": "Turns boiler steam into electricity and is the main power source of most factories. More rotor stages mean more power. Forged steel rotors are stronger and spin faster than iron ones."
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Steam Turbine Generator",
+      "name": "Turbine Generator",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {

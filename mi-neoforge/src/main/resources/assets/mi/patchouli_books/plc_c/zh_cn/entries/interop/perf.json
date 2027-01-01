@@ -1,5 +1,5 @@
 {
-  "name": "面向周期、内存墙与 ROM 的调优",
+  "name": "周期与存储优化",
   "icon": "mi:cisc_cpu_3",
   "category": "mi:interop",
   "sortnum": 1,

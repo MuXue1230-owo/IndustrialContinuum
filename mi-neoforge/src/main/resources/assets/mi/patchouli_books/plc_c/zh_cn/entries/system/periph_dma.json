@@ -1,5 +1,5 @@
 {
-  "name": "DMA、IOMMU 与片上外设驱动",
+  "name": "DMA 与 IOMMU",
   "icon": "mi:plc_backplane",
   "category": "mi:system",
   "sortnum": 1,

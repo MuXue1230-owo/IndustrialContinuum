@@ -1,5 +1,5 @@
 {
-  "name": "B-Slot C BIOS & Board Handoff",
+  "name": "BIOS Handoff in C",
   "icon": "mi:rom_3",
   "category": "mi:system",
   "sortnum": 2,
@@ -20,7 +20,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Resident ($(#155A63)MI_RESIDENT$()) & full handoff ($(#155A63)MI_KEEP_BOARD$()):$() run standalone kernels across ticks or hand live IVT, page tables and peripherals directly to MAIN.$(li)$(l)Pre-boot links & HID:$() see $(#155A63)boot-link.c$() and $(#155A63)boot-input.c$() in purple *PLC Advanced Control*."
+      "text": "$(li)$(l)Resident ($(#155A63)MI_RESIDENT$()) & full handoff ($(#155A63)MI_KEEP_BOARD$()):$() run standalone kernels across ticks or hand live IVT, page tables and peripherals directly to MAIN.$(li)$(l)Pre-boot links & HID:$() see $(#155A63)boot-link.c$() and $(#155A63)boot-input.c$() in the purple guide, PLC Advanced Control."
     }
   ]
 }

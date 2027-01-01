@@ -1,5 +1,5 @@
 {
-  "name": "MMIO.R32 & 16-bit Bridge Writes",
+  "name": "MMIO Bridge",
   "icon": "mi:ram_64m",
   "category": "mi:system",
   "sortnum": 2,
@@ -20,7 +20,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Optimization & reference:$() keep hot pointers in $(#155A63)EBX$()/$(#155A63)ESI$()/$(#155A63)EDI$(), replace small multiplies with $(#155A63)LEA$(), batch transfers with $(#155A63)LOOP$()/$(#155A63)REP$()/$(#155A63)ARR_*$(), and consult the *CISC Opcodes* appendix for all 204 opcodes and drills."
+      "text": "$(li)$(l)Optimization & reference:$() keep hot pointers in $(#155A63)EBX$()/$(#155A63)ESI$()/$(#155A63)EDI$(), replace small multiplies with $(#155A63)LEA$(), batch transfers with $(#155A63)LOOP$()/$(#155A63)REP$()/$(#155A63)ARR_*$(), and consult the CISC Opcode Table for all 204 opcodes and drills."
     }
   ]
 }

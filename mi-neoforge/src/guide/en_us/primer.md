@@ -2,7 +2,7 @@
 
 Even with zero background in thermodynamics, circuits or mechanics, work through the first three hands-on physics lessons—with real calculations—before building your first steelworks.
 
-### thermo mi:small_boiler_controller Thermodynamics & Fluid Basics
+### thermo mi:small_boiler_controller Heat and Pressure
 
 **1. Energy (J), Power (W) and Ticks**
 
@@ -12,7 +12,7 @@ Even with zero background in thermodynamics, circuits or mechanics, work through
 
 **2. Temperature (°C) ≠ Heat Energy (J)**
 
-- **Temperature** decides *whether* a reaction can proceed (brick furnaces require 1100 °C for iron; blast furnaces need 1200 °C); **heat** decides *how much* mass heats up.
+- **Temperature** determines when a reaction can start. Iron needs 1100 °C in a brick furnace. A blast furnace needs 1200 °C. Heating a larger batch to the same temperature takes more **energy**.
 - Higher specific heat (`J/(kg·K)`) and larger shells warm slowly yet hold temperature steadily. Every `2 kJ` lost along a steam pipe condenses `1 mB` of steam back to water—use **insulated steel pipe** on long steam runs.
 
 **3. Pressure (bar) and Pipe Rules**
@@ -21,7 +21,7 @@ Even with zero background in thermodynamics, circuits or mechanics, work through
 - **Match the pipe:** 10 bar LP steam fits copper (16 bar / 250 °C); 40 bar HP steam from a large boiler bursts copper instantly—use steel (64 bar / 600 °C); 1500 °C molten iron needs refractory-lined pipe (1800 °C / 6 bar); acids/chlorine corrode non-resistant pipe every 8 m³ until it leaks at level 3.
 - **Tank stratification:** fluid tanks hold up to 4 fluids layered by density (heavy liquid on bottom, gas on top); lower outlets draw bottom layers and upper outlets draw top layers.
 
-### circuits mi:lv_cable Circuits, Ohm's Law & Line Loss
+### circuits mi:lv_cable Ohm's Law and Loss
 
 **1. Voltage (V), Current (A) and Resistance (Ω)**
 
@@ -43,7 +43,7 @@ Transmit **32 kW** across **20 blocks** of copper cable:
 - **AC** reverses at 50/60 Hz, steps cleanly through transformers, drives AC induction motors (pumps, blowers, arms), and crosses zero 100 times/s so ordinary breakers extinguish arcs cleanly.
 - **DC** flows steadily for electrolysis (aluminum, chlor-alkali, copper-zinc) and battery charging. With no zero-crossings, ordinary AC breakers cannot clear DC arcs—**always fit DC Breakers** on DC grids, and never short live AC straight to live DC.
 
-### mechanics mi:electric_motor Mechanics, Torque & Stall Math
+### mechanics mi:electric_motor Torque and Speed
 
 **1. Rigid Shafts and Torque**
 
@@ -62,14 +62,14 @@ Plug in real MI numbers:
   - At **×2**: input needs `400 × 2 ÷ 0.97 = 825 N·m < 1,590 N·m` → **RUNS AT FULL 240 RPM!**
 - If torque stays below stall yet total power exceeds 9 kW, the shaft slows smoothly to `ω = P ÷ T`.
 
-### mass_balance mi:blast_furnace_controller Mass Balance & Closed Loops
+### mass_balance mi:blast_furnace_controller Mass Balance
 
 Real factories obey mass and energy conservation—nothing appears from thin air:
 
 - **Iron yield progression:** vanilla furnace gives `1 ingot/raw iron`; hand crushing averages `1.5 ingots`; jaw crusher (`1 → 2` crushed) + reagent flotation (`2 → 2.5` concentrate) + blast furnace yields **`2.5 ingots` per raw iron** (+150% over vanilla!).
 - **Closing heat and byproduct loops:** use blast furnace gas to preheat air for iron concentrate and save one coke per batch, send surplus gas to boilers, grind slag into cement, pipe smelter SO₂ into a sulfuric acid plant, and settle tailings to reclaim clean water. Engineering rule: **there is no waste—only an unconnected downstream line.**
 
-### checklist mi:hand_crusher Site Scouting & Early Ores
+### checklist mi:hand_crusher Choosing a Site
 
 Gather four basics first: coal, vanilla iron ore, riverbed clay and flat ground. Brick furnaces take lots of clay, and coke oven bricks take bricks and sand.
 
@@ -79,7 +79,7 @@ Gather four basics first: coal, vanilla iron ore, riverbed clay and flat ground.
 - Limestone is both blast furnace flux and slag cement feedstock—bring home a couple of stacks.
 - Bauxite spawns shallow and bituminous coal yields extra coke per batch; mark both when found.
 
-### brick_coke mi:brick_furnace_controller Brick Furnace & Coke Pitfalls
+### brick_coke mi:brick_furnace_controller Brick Furnace & Coke
 
 A **Brick Furnace** (3×3×3) can preheat on coal alone. Automatic control burns fuel to stay hot. Turn it off during long breaks or write `.heat := 0` from a PLC to cut heat.
 
@@ -91,7 +91,7 @@ The **Coke Oven** uses coal as both feed and fuel. Each chamber processes eight 
 
 Save tar for electrodes and anodes. Logs yield charcoal and pine oil for early flotation.
 
-### blast_steel mi:blast_furnace_controller Blast Furnace & First Steel
+### blast_steel mi:blast_furnace_controller Blast Furnace Heat
 
 After forming the **Blast Furnace** (5×5×11), run your first batch without hot blast: load 8 raw iron, 4 coke, 2 limestone plus heating coke. Above 1200 °C verify all three exits flow cleanly—molten pig iron into refractory-lined pipe or a tank, slag out an item port, and blast furnace gas to storage or your stove.
 
@@ -115,7 +115,7 @@ When moving to electricity, run a modular **Steam Turbine Generator** (3×1×3 h
 - Upgrading to a **Large Coal Boiler** (5×5×9) raises steam to 40 bar—replace every copper pipe with steel pipe first or it will burst.
 - Electrolysis, aluminum potlines and copper-zinc plants need DC power, not direct AC.
 
-### next_books minecraft:book Zero-to-Expert 7-Book Roadmap
+### next_books minecraft:book Choosing a Guide
 
 All seven guides form one continuous curriculum from first ore to bare-metal systems engineering:
 

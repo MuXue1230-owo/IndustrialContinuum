@@ -1,5 +1,5 @@
 {
-  "name": "OS Architecture: Faults & Boot",
+  "name": "Boot and Faults",
   "icon": "mi:risc_cpu_3",
   "category": "mi:board",
   "sortnum": 3,

@@ -1,5 +1,5 @@
 {
-  "name": "Subroutines, Frames & ABI",
+  "name": "Stack Frames",
   "icon": "mi:program_card",
   "category": "mi:flow",
   "sortnum": 2,

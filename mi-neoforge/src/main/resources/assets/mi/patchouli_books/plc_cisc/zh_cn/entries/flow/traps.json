@@ -1,5 +1,5 @@
 {
-  "name": "有符号与无符号跳转及多字运算",
+  "name": "条件跳转与多字运算",
   "icon": "mi:level_sensor",
   "category": "mi:flow",
   "sortnum": 1,

@@ -1,5 +1,5 @@
 {
-  "name": "Build an overhead line that returns empty crates",
+  "name": "Return Empty Crates",
   "icon": "mi:conveyor",
   "category": "mi:logistics",
   "sortnum": 2,

@@ -61,14 +61,32 @@ TEXT = {
               "end": "."},
 }
 T = TEXT["zh_cn"]
-# 标题一行放不下（约 24 个西文字符）时用的短名
+# 书页标题超过 116 像素时用短名，页面链接仍使用原条目 ID
 SHORT = {"新手路线（开局到第一块钢）": "从开局到第一块钢", "沉浸工程（Immersive Engineering）": "沉浸工程",
          "Getting Started (from day one to your first steel)": "Your First Steel",
          "Step 4: Blast Furnace and Hot Blast Stove": "4. Blast & Hot Air",
          "Materials & Metallurgy Additions": "More Metallurgy",
          "Grinding & Flotation Plant": "Flotation Plant", "Aluminum Reduction Potline": "Aluminum Potline",
          "Basic Petrochemical Plant": "Petrochemical Plant", "Precision Casting Furnace": "Precision Casting",
-         "Hand Crusher (single block)": "Hand Crusher", "Programmable Logic (T4)": "Your First PLC (T4)"}
+         "Hand Crusher (single block)": "Hand Crusher", "Programmable Logic (T4)": "Your First PLC (T4)",
+         "Steam Turbine Generator": "Turbine Generator",
+         "Direct Reduction Furnace": "Direct Reduction",
+         "Battery Storage Station": "Battery Station",
+         "HVDC Converter Station": "HVDC Converter",
+         "Heat Treatment Furnace": "Heat Treatment",
+         "Reverse Engineering Lab": "Research Lab",
+         "Solvent Extraction Column": "Solvent Extraction",
+         "Step 8: Parts and Assembly": "Step 8. Assembly",
+         "Return turbine condensate to the boiler": "Condensate Return",
+         "Split steam, preheat feed and chill brine": "Steam and Chillers",
+         "Dose a batch into an overhead silo": "Weighing Silo Feed",
+         "Build an overhead line that returns empty crates": "Return Empty Crates",
+         "Leave room for maintenance": "Maintenance Access",
+         "Non-ferrous Metallurgy": "Nonferrous Metals",
+         "Machining and Assembly": "Machine Parts",
+         "T4 Electronics & Storage": "T4 Electronics",
+         "Material Properties & MI-P Integration": "Materials and MI-P",
+         "Milestones (advancements)": "Milestones"}
 
 # 页面大小（按游戏内截图校准）：每行约 12 个汉字，正文页 16 行（留 1 行余量），带标题的首页 12 行，物品展示页 7 行
 LINE_UNITS = 12.0
@@ -412,26 +430,46 @@ def primer(code):
     lang_dir = BOOKS / "primer" / code
     manual = Path(ROOT, "docs", T["manual"]).read_text(encoding="utf8")
     zh = code == "zh_cn"
+    # A second crafting grid leaves only enough space for a tiny caption. Give each guide
+    # one recipe, a concrete first task and a facing page in the same subject.
+    guides = [
+        ("primer", "绿皮 · 入门", "Green · Foundations",
+         "第一次进世界会拿到这本书，丢了可以补做。打开「砖砌熔炉」，只放煤，等到 1100 °C 再放碎铁矿。",
+         "You get this guide on first join. Find Brick Furnace, add coal and wait for 1100 °C before adding crushed iron."),
+        ("manual", "蓝皮 · 工程", "Blue · Engineering",
+         f"查 {len(SL.FACILITIES)} 座设施的结构投影。先对照炉体的空心层和端口，再按试车页做一批，排查供电、出料和磨损。",
+         f"Project any of {len(SL.FACILITIES)} layouts. Check the hollow layers and ports, then follow the trial run for one batch."),
+        ("plc_design", "红皮 · PLC 入门", "Red · PLC Basics",
+         "想试梯形图，找「默认控制面与安全整定」。让空炉恒温在 95 °C，再扳动拉杆，观察 PLC 接管火力。",
+         "Open Control Setpoints. Run the ladder example at 95 °C, then flip the lever for manual heat."),
+        ("plc_advanced", "紫皮 · 机房与固件", "Purple · Firmware",
+         "多台 PLC 先在机房核对站点，再逐台刷写和单步联调。想自制 BIOS，可从启动介质、SPI 和内存分页读起。",
+         "Pair the stations, flash a PLC and step a scan. For custom BIOS work, read about boot media, SPI and paging."),
+        ("plc_c", "青皮 · MI-C", "Cyan · MI-C",
+         "找「亲自控制空炉预热」。复制整段 C 程序，在 CPU I 上控火。读读程序，看看为什么升温和降温时的开关点不同。",
+         "Open Furnace Preheat. Copy the C program to a CPU I PLC and compare the on and off temperatures."),
+        ("plc_cisc", "棕皮 · MI-CISC", "Brown · MI-CISC",
+         "用 CISC II 或 III 跑排水程序。对照寄存器和标志位，逐条跟踪条件跳转。附 204 条指令的查表页。",
+         "Trace the pump program on CISC II or III. Check each branch against the flags. Look up all 204 opcodes."),
+        ("plc_risc", "灰皮 · MI-RISC", "Gray · MI-RISC",
+         "在 RISC I、II、III 上试同一份排水程序，比较条件执行。查 53 条指令时，可配合总线与栈的章节。",
+         "Run one pump example on all three RISC tiers. Compare predication and look up the 53 instructions.")
+    ]
+    assert [g[0] for g in guides] == list(COVERS)
+    intro = ("第一次玩，先用绿皮炼出铁锭，搭大型设备时再查蓝皮。手动操作也能开炉。"
+             "$(br2)想自己控火，梯形图选红皮，C 选青皮。接入多台 PLC 后查紫皮。"
+             "$(br2)七本书的配方首次进世界时一起解锁，翻页看配方。"
+             if zh else
+             "Start with green for your first ingot. Use blue for machine layouts. You can run the furnace by hand."
+             "$(br2)For PLC heat control, try red for ladder or cyan for C. Purple covers PLC rooms."
+             "$(br2)All seven recipes unlock on first join. Turn the page to see them.")
     write(lang_dir / "entries/basics/books.json", {
         "name": "七本手册" if zh else "Seven Guides", "icon": "minecraft:book",
         "category": "mi:basics", "sortnum": -1,
-        "pages": [
-            {"type": "patchouli:crafting", "recipe": "mi:primer", "recipe2": "mi:manual",
-             "title": "工业入门与工程" if zh else "Foundations & Engineering",
-             "text": (f"绿皮开局赠送（书+木棍可补做），蓝皮查 {len(SL.FACILITIES)} 座设施投影、电网、研发与维护（书+燧石）。"
-                      if zh else f"Green is gifted on first join (book + stick). Blue covers all {len(SL.FACILITIES)} 3D layouts, grids, R&D and maintenance (book + flint).")},
-            {"type": "patchouli:crafting", "recipe": "mi:plc_design", "recipe2": "mi:plc_advanced",
-             "title": "PLC 入门与高阶" if zh else "PLC Basics & Advanced",
-             "text": ("红皮教基础规则、LD/FBD/SFC/ST（书+红石）；紫皮教中控机房、SPI、BIOS、分页与调频（书+红石+中继器）。"
-                      if zh else "Red teaches basic rules and LD/FBD/SFC/ST (book + redstone). Purple covers PLC rooms, SPI, BIOS, paging and clocks (book + redstone + repeater).")},
-            {"type": "patchouli:crafting", "recipe": "mi:plc_c", "recipe2": "mi:plc_cisc",
-             "title": "MI-C 与 MI-CISC" if zh else "MI-C & MI-CISC",
-             "text": ("青皮精讲 MI-C 语言与裸机系统编程（书+红石+铜锭）；棕皮精讲 MI-CISC 汇编与 204 条指令表（书+红石+铁锭）。"
-                      if zh else "Cyan is the complete MI-C textbook (book + redstone + copper ingot). Brown covers MI-CISC assembly and all 204 opcodes (book + redstone + iron ingot).")},
-            {"type": "patchouli:crafting", "recipe": "mi:plc_risc",
-             "title": "MI-RISC 语言精通" if zh else "Mastering MI-RISC",
-             "text": ("灰皮精讲 MI-RISC 三档精简架构、条件执行、混编与全部 53 条指令表（书+红石+金锭）。首次进入世界会自动解锁全部七本手册配方。"
-                      if zh else "Gray covers MI-RISC tiers, predication, C interop and all 53 opcodes (book + redstone + gold ingot). All seven recipes unlock automatically on first join.")}
+        "pages": [{"type": "patchouli:text", "text": intro}] + [
+            {"type": "patchouli:crafting", "recipe": f"mi:{book}",
+             "title": title_zh if zh else title_en, "text": text_zh if zh else text_en}
+            for book, title_zh, title_en, text_zh, text_en in guides
         ]})
     chapters = sections(manual, 2)
     for sort, ((cid, icon, nums), cname) in enumerate(zip(CATEGORIES, T["cats"])):
@@ -582,6 +620,8 @@ def assembly_tables(code):
         for order, (first, end) in enumerate(zip(cuts, cuts[1:])):
             group = rows[first:end]
             label = f"{group[0][0]} {group[0][1]} – {group[-1][1]}"
+            if len(label) > 20:
+                label = f"{group[0][0]}–{group[-1][0]} {group[0][1]}"
             pages = []
             count = math.ceil(len(group) / 5)
             for page in range(count):

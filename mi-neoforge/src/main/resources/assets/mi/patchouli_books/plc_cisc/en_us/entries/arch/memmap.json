@@ -1,5 +1,5 @@
 {
-  "name": "Memory Map & I/O Slots",
+  "name": "I/O Memory Map",
   "icon": "mi:ram_64m",
   "category": "mi:arch",
   "sortnum": 3,

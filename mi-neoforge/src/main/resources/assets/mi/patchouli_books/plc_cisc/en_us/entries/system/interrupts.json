@@ -1,5 +1,5 @@
 {
-  "name": "Interrupts, SVC & Console",
+  "name": "Interrupts and SVC",
   "icon": "mi:dot_matrix_display",
   "category": "mi:system",
   "sortnum": 0,

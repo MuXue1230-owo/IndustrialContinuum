@@ -1,5 +1,5 @@
 {
-  "name": "Reverse Engineering Lab",
+  "name": "Research Lab",
   "icon": "mi:reverse_engineering_lab_controller",
   "category": "mi:facilities",
   "sortnum": 51,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:reverse_engineering_lab_controller",
-      "title": "Reverse Engineering Lab",
+      "title": "Research Lab",
       "link_recipe": false,
       "text": "At cleanliness 2, open an intact sample with a Nether Star. Tune the prototype and simulate for free. A physical trial consumes all kits. Passing earns a reusable production dossier."
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Reverse Engineering Lab",
+      "name": "Research Lab",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {

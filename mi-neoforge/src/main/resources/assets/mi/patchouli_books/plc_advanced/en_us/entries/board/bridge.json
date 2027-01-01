@@ -1,5 +1,5 @@
 {
-  "name": "Board Bridge & IOMMU Map",
+  "name": "Bridge and IOMMU",
   "icon": "mi:plc_backplane",
   "category": "mi:board",
   "sortnum": 1,

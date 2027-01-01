@@ -1,5 +1,5 @@
 {
-  "name": "DMA, IOMMU & On-Chip Drivers",
+  "name": "DMA and IOMMU",
   "icon": "mi:plc_backplane",
   "category": "mi:system",
   "sortnum": 1,

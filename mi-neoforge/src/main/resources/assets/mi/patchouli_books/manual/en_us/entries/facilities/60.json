@@ -1,5 +1,5 @@
 {
-  "name": "Solvent Extraction Column",
+  "name": "Solvent Extraction",
   "icon": "mi:solvent_extractor_controller",
   "category": "mi:facilities",
   "sortnum": 60,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:solvent_extractor_controller",
-      "title": "Solvent Extraction Column",
+      "title": "Solvent Extraction",
       "link_recipe": false,
       "text": "Separate the zinc liquor using flotation reagent and recover acid for the next leach. A heavy oil and naphtha feed produces lubricant for machining centres."
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Solvent Extraction Column",
+      "name": "Solvent Extraction",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {

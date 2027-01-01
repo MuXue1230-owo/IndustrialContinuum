@@ -1,5 +1,5 @@
 {
-  "name": "B 槽自制 C BIOS 与系统接管",
+  "name": "用 C 编写 BIOS",
   "icon": "mi:rom_3",
   "category": "mi:system",
   "sortnum": 2,

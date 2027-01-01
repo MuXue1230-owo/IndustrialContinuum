@@ -1,7 +1,7 @@
 ## arch mi:cisc_cpu_3 CISC Architecture & Bus
 Start from zero-basis computer fundamentals (two's complement, little-endian, IEEE 754) and master the variable-length MI-CISC ISA, register file, flags, and memory map.
 
-### basics mi:integrated_circuit Assembly Basics: Bits, Endian, Float
+### basics mi:integrated_circuit Bit Layout
 Four hardware concepts turn assembly from magic into crystal-clear engineering:
 
 - **Fetch–Decode–Execute:** the CPU fetches bytes from `PC`, decodes opcode and addressing mode, executes in registers/ALU, and advances `PC`. Assembly mnemonics map 1-to-1 to those hardware bytes.
@@ -21,7 +21,7 @@ MI-CISC is a variable-length (1–7 bytes/instruction) ISA optimized for code de
 | Default budget (PLC / Center) | 8,192 / 32,768 | 32,768 / 131,072 |
 | Dynamic clock limit | 4 MHz | 16 MHz |
 
-Both CPUs share the signature industrial extensions: **hardware RLO ladder ops** (`0F80–0F8D`), **16 hardware function blocks** (`0F90–0F9F`), **atomic array ops** (`61–63`), and **`REP MOVSD`/`STOSD`**. All **204 opcodes** are indexed in the *CISC Opcodes* appendix.
+Both CPUs share the signature industrial extensions: **hardware RLO ladder ops** (`0F80–0F8D`), **16 hardware function blocks** (`0F90–0F9F`), **atomic array ops** (`61–63`), and **`REP MOVSD`/`STOSD`**. All **204 opcodes** are indexed in the CISC Opcode Table.
 
 ### regs mi:integrated_circuit Registers, CR & Flags
 Eight numbered general registers (`0..7`) expose 32-, 16-, and 8-bit views:
@@ -41,7 +41,7 @@ Eight numbered general registers (`0..7`) expose 32-, 16-, and 8-bit views:
 - **Flags**: `S` (sign), `Z` (zero), `P` (low-byte even parity), `C` (carry / sub borrow), `O` (signed overflow), plus a dedicated 1-bit **`RLO`** (Result of Logic Operation).
 - **16 condition codes**: `O/NO`, `B/AE` (unsigned `<`/`≥`), `E(Z)/NE(NZ)`, `BE/A` (unsigned `≤`/`>`), `S/NS`, `P/NP`, `L/GE` (signed `<`/`≥`), `LE/G` (signed `≤`/`>`).
 
-### memmap mi:ram_64m Memory Map & I/O Slots
+### memmap mi:ram_64m I/O Memory Map
 All memory and peripherals share one little-endian address space:
 
 | Range | Purpose |
@@ -69,7 +69,7 @@ Since `rig.FLOODED` is an IEEE 754 float (zero has its low 31 bits clear regardl
 
 @example drain32.mcasm
 
-### syntax mi:circuit_board Directives, Sections & Suffixes
+### syntax mi:circuit_board Assembly Syntax
 The MI-CISC assembler uses `;` line comments and standard linker directives:
 
 - **Sections**: `.text`, `.rodata`, `.data`, `.bss`, `.retain`, `.section <name>`.
@@ -77,7 +77,7 @@ The MI-CISC assembler uses `;` line comments and standard linker directives:
 - **Explicit forms**: plain `ADD`/`MOV`/`CMP` picks the encoding automatically, or force exact forms via `.M8`/`.MW` (r/m left), `.R8`/`.RW` (reg left), `.A8`/`.AW` (accumulator + imm), `.I8`/`.IW` (reg + imm).
 - **Branches**: `JZ`/`JNZ` alias `JE`/`JNE`. Symbolic jumps default to 16-bit `.L`; add `.S` when the target fits within `-128..+127` bytes.
 
-### addressing mi:ram_1m ModR/M & SIB Addressing
+### addressing mi:ram_1m ModR/M and SIB
 All memory operands use square brackets `[...]` and fit in at most **7 encoded bytes**:
 
 | Mode | Example | Notes |
@@ -108,7 +108,7 @@ loop_sum:
 ## flow mi:cisc_cpu_3 ALU, Control, Stack & FPU
 Build subroutines, loops, C-compatible stack frames, and hardware floating-point kernels.
 
-### alu_flow mi:high_speed_processor Arithmetic, Shifts & LOOP
+### alu_flow mi:high_speed_processor ALU and LOOP
 - **ALU**: `ADD`/`ADC`, `SUB`/`SBB`, `AND`, `OR`, `XOR`, `CMP`, `INC`, `DEC` (`INC`/`DEC` update `SZPO` while **preserving `C`**, ideal for multi-word loops).
 - **Multiply, divide & shifts**: `MUL` (`2 × W/8` cyc), `SDIV`/`UDIV` (`4 × W/8` cyc, divide-by-zero traps). `SHL`, `SHR` (logical), and `SAR` (arithmetic) use `RW` form—the shift count comes from a register or memory operand, not an immediate.
 - **`LOOP rel8` (`C9`)**: decrements `CX`/`ECX` and branches while non-zero (1 cyc fall-through, 2 cyc taken; leaves flags intact).
@@ -127,7 +127,7 @@ acc:
     HLT
 ```
 
-### traps mi:level_sensor Signed vs. Unsigned & Multi-Word
+### traps mi:level_sensor Signed Arithmetic
 The #1 assembly pitfall is confusing signed and unsigned branches. `CMP A, B` runs the exact same subtraction either way: `0xFFFF` vs. `0x0001` is **`-1 < 1` (`JL`, signed)** AND **`65535 > 1` (`JA`, unsigned)**:
 
 | Relation | Signed (`int`) | Unsigned (addresses, `uint`) |
@@ -150,7 +150,7 @@ main:
     HLT
 ```
 
-### stack_abi mi:program_card Subroutines, Frames & ABI
+### stack_abi mi:program_card Stack Frames
 `CALL` (`C4`/`C5`) pushes the return address; `RET` (`C3`) or `RET imm16` (`C2`) returns. Follow the MI-CISC ABI to interop cleanly with MI-C via `--module`:
 
 - **Physical RAM stack-frame layout (CISC III, growing downward):**
@@ -217,7 +217,7 @@ main:
 ## industrial mi:sync_check_relay Industrial Hardware Ops
 The heart of MI-CISC: single-instruction ladder RLO, 16 silicon function blocks, and atomic array engines.
 
-### rlo mi:level_sensor Hardware RLO Ladder Ops
+### rlo mi:level_sensor Ladder RLO Ops
 Opcodes `0F80–0F8D` evaluate PLC contact networks directly in the 1-bit `RLO` flag:
 
 - **Contacts** (`r/m8`, nonzero = 1): `RLO.LD` / `RLO.LDN`, `RLO.AND` / `RLO.ANDN`, `RLO.OR` / `RLO.ORN`.
@@ -239,7 +239,7 @@ main:
     HLT
 ```
 
-### hw_fb1 mi:sync_check_relay Hardware FBs I: Timers & Counters
+### hw_fb1 mi:sync_check_relay Timers and Counters
 Opcodes `0F90–0F9F` update an entire PLC function block in one instruction and **copy `x[1] != 0` into `RLO`**. Every instance must be **4-byte aligned** (`.align 4`) in SRAM (misalignment faults with `SEGFAULT`), laid out as consecutive 32-bit words `x[0..n-1]`:
 
 | Opcode | Words | Cyc | 32-bit word layout `x[0..n-1]` |
@@ -268,7 +268,7 @@ main:
     HLT
 ```
 
-### hw_fb2 mi:temperature_sensor Hardware FBs II: PID, Ramp & Scale
+### hw_fb2 mi:temperature_sensor PID, Ramp and Scale
 The remaining analog and mailbox blocks follow the same 4-byte alignment and `x[1] → RLO` rule (float fields hold IEEE 754 binary32 bits):
 
 | Opcode | Words | Cyc | 32-bit word layout `x[0..n-1]` |
@@ -301,7 +301,7 @@ main:
     HLT
 ```
 
-### blocks mi:ram_1m Atomic Array & REP Block Ops
+### blocks mi:ram_1m Array and REP Ops
 Two hardware block engines pre-validate bounds and budget before writing (RAM only—never MMIO):
 
 1. **Atomic array ops**: `ARR_SUM` (`61`), `ARR_FIND` (`62`), `ARR_COPY` (`63`) take no operands and cost **`2 + ceil(N/2)`** base cycles. Point `ESI`/`SI` at a 16-byte descriptor:
@@ -340,7 +340,7 @@ main:
 ## system mi:rom_3 System Ops, BIOS & Bridge
 Drive interrupts, BIOS display services, and the `0xF300` board bridge directly from CISC assembly.
 
-### interrupts mi:dot_matrix_display Interrupts, SVC & Console
+### interrupts mi:dot_matrix_display Interrupts and SVC
 - **Services**: `INT imm8` (`CA`) and `SVC imm8` (`CD`) cost 4 cycles. Key services: `INT 16` (print byte in `AX`/`EAX`), `INT 18` (`AX,CX,DX,BX` or `EAX..EBX` video command), `INT 21` (hardware info), `INT 24` (register B-slot display entry).
 - **Control**: `IRET` (`CB`) restores flags and returns from IRQ/fault; `WFI` (`CE`) idles a resident BIOS until an IRQ arrives; `TRAP` (`CC`) raises a debug trap; `PROBE imm16` (`0FF0`) inserts a 0-cycle profiler marker; `HLT` (`F4`) ends the scan.
 
@@ -356,7 +356,7 @@ main:
     HLT
 ```
 
-### fault_irq mi:plc_backplane Writing IVT & Fault Handlers
+### fault_irq mi:plc_backplane Fault Handlers
 To handle hardware IRQs or page faults (IVT `0x10` vector 4 = access fault, `0x14` vector 5 = sync service, IRQ 6–13 at `0x18..0x34`) in bare-metal firmware, obey three rules:
 
 1. **Preserve all touched registers:** `PUSH` every modified register on entry, `POP` in reverse order, and finish with **`IRET`** (`CB`) to restore flags and return to `MI_EPC`.
@@ -377,7 +377,7 @@ isr_stub:
     IRET
 ```
 
-### bridge mi:ram_64m MMIO.R32 & 16-bit Bridge Writes
+### bridge mi:ram_64m MMIO Bridge
 - **CISC III**: access `0xF300–0xF3AC` with `MOV EAX, [0xF38C]` or explicitly ordered **`MMIO.R32 r32, m`** (`64`) and **`MMIO.W32 m, r32`** (`65`).
 - **CISC II halfword commit**: when writing a 32-bit bridge register from 16-bit code, always write the **low 16 bits (`addr`) first, followed immediately by the high 16 bits (`addr+2`)** with no intervening bridge writes.
 - **CISC III `0xF300` clock boost:** read `MI_CPU_MAX` (`0xF384 = 62340`) via `MMIO.R32` and write `MI_CPU_HZ` (`0xF380 = 62336`) via `MMIO.W32`:
@@ -390,4 +390,4 @@ main:
     HLT
 ```
 
-- **Optimization & reference:** keep hot pointers in `EBX`/`ESI`/`EDI`, replace small multiplies with `LEA`, batch transfers with `LOOP`/`REP`/`ARR_*`, and consult the *CISC Opcodes* appendix for all 204 opcodes and drills.
+- **Optimization & reference:** keep hot pointers in `EBX`/`ESI`/`EDI`, replace small multiplies with `LEA`, batch transfers with `LOOP`/`REP`/`ARR_*`, and consult the CISC Opcode Table for all 204 opcodes and drills.

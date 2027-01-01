@@ -1,5 +1,5 @@
 {
-  "name": "分支、switch 与看门狗安全循环",
+  "name": "分支与循环看门狗",
   "icon": "mi:sync_check_relay",
   "category": "mi:c",
   "sortnum": 2,

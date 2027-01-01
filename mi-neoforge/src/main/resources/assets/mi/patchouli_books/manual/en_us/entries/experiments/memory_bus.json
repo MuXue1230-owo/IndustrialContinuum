@@ -1,5 +1,5 @@
 {
-  "name": "11 Memory Bus: 1 to 64 MiB",
+  "name": "11 Memory Bus",
   "icon": "mi:ram_64m",
   "category": "mi:experiments",
   "sortnum": 11,

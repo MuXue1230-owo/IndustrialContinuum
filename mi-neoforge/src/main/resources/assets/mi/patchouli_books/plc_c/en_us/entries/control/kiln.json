@@ -1,5 +1,5 @@
 {
-  "name": "Preheat an empty furnace yourself",
+  "name": "Furnace Preheat",
   "icon": "mi:brick_furnace_controller",
   "category": "mi:control",
   "sortnum": 1,
@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Switch the lever on. Watch $(#155A63).temperature$() rise with $(#155A63).auto$() at 0. The heater comes on below 1120 °C and cuts out at 1150 °C. Between those marks it keeps its previous state to avoid rapid switching."
+      "text": "$(li)Flip the lever on. Check $(#155A63)kiln.temperature$() as it rises. $(#155A63)kiln.auto$() stays at 0. Below 1120 °C the PLC turns the heater on. At 1150 °C it turns it off. In between it keeps the last setting."
     },
     {
       "type": "patchouli:text",

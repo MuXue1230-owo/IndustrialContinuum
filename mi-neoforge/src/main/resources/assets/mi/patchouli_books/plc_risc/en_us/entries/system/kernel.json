@@ -1,5 +1,5 @@
 {
-  "name": "Bare-Metal IRQ & MMU Driver",
+  "name": "IRQ and MMU Drivers",
   "icon": "mi:plc_backplane",
   "category": "mi:system",
   "sortnum": 2,

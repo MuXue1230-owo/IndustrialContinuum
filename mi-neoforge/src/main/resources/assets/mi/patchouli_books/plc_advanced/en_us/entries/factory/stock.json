@@ -1,5 +1,5 @@
 {
-  "name": "Two-Phase Reservations & Concurrency",
+  "name": "Reserving Stock",
   "icon": "mi:inventory_sensor",
   "category": "mi:factory",
   "sortnum": 1,

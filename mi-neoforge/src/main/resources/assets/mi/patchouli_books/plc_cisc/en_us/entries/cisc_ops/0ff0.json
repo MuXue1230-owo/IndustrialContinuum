@@ -1,5 +1,5 @@
 {
-  "name": "0FF0 PROBE – REP STOSD",
+  "name": "0FF0–F3AB PROBE",
   "icon": "mi:cisc_cpu_3",
   "category": "mi:cisc_ops",
   "sortnum": 14,
