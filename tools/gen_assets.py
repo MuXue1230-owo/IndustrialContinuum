@@ -154,6 +154,36 @@ def blueprint():
     return img
 
 
+def first_steel_plan():
+    # A furnace drawing with a warm seal. Each character is a native item pixel.
+    pixels = (
+        "................",
+        "....##########..",
+        "...#pppppppppc#.",
+        "..#ppwwwwwwwwc#.",
+        ".#ppwaaaaaaaac#.",
+        ".#pwaauuuauaac#.",
+        ".#pwaaubbauaac#.",
+        ".#pwabbbbbbaac#.",
+        ".#pwaabuubaacc#.",
+        ".#pwaabffba##cc#",
+        ".#cwaabyyb#fffc#",
+        ".#cwaaabb#ffyyf#",
+        ".#cwwwwww#ffwf#.",
+        "..#cccccc#fff#..",
+        "...#######cc#...",
+        "..........##....",
+    )
+    inks = {".": (0, 0, 0, 0), "#": (58, 42, 45), "p": (238, 210, 155), "c": (173, 116, 80),
+            "w": (255, 242, 197), "a": (50, 97, 131), "u": (43, 58, 84), "b": (178, 221, 225),
+            "f": (199, 68, 32), "y": (255, 176, 50)}
+    img = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(pixels):
+        for x, ink in enumerate(row):
+            img.putpixel((x, y), inks[ink])
+    return img
+
+
 def port(seed, color):
     img = noise_tile((120, 126, 134), 6, seed, border=(80, 86, 94))
     dr = ImageDraw.Draw(img)
@@ -490,6 +520,7 @@ def main():
     save(controller_front(5), os.path.join(tex, "prototype_controller_front.png"))
     save(wrench(), os.path.join(ASSETS, "textures", "item", "wrench.png"))
     save(blueprint(), os.path.join(ASSETS, "textures", "item", "engineering_blueprint.png"))
+    save(first_steel_plan(), os.path.join(ASSETS, "textures", "item", "first_steel_plan.png"))
 
     for b in blocks:
         model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{b}"}}
@@ -671,6 +702,9 @@ def main():
                {"parent": "minecraft:item/handheld", "textures": {"layer0": "mi:item/wrench"}})
     write_json(os.path.join(ASSETS, "models", "item", "engineering_blueprint.json"),
                {"parent": "minecraft:item/generated", "textures": {"layer0": "mi:item/engineering_blueprint"}})
+
+    write_json(os.path.join(ASSETS, "models", "item", "first_steel_plan.json"),
+               {"parent": "minecraft:item/generated", "textures": {"layer0": "mi:item/first_steel_plan"}})
 
     # 材料形态模板与物品模型
     import art_forms  # noqa: E402

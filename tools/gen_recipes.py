@@ -64,6 +64,12 @@ for port, medium in (("item", "minecraft:chest"), ("fluid", "minecraft:bucket"),
     shapeless(out_name, ["machine_casing", medium, "minecraft:dropper"])
     if port in ("item", "fluid"):
         shapeless(f"{port}_byproduct_port", [out_name, "minecraft:comparator"])
+        # A mechanical diverter can be built before visiting the Nether for comparator quartz.
+        paint = "purple_dye" if port == "fluid" else "lime_dye"
+        shapeless(f"{port}_byproduct_port_piston", [out_name, "minecraft:piston", "minecraft:" + paint],
+                  result=f"{port}_byproduct_port")
+
+shapeless("first_steel_plan", ["minecraft:paper", "minecraft:coal", "minecraft:raw_iron"])
 
 # ---------- T1：铁 + 铜 ----------
 shaped("copper_coil", ["CCC", "CIC", "CCC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot"}, count=2)

@@ -113,6 +113,8 @@ public final class MiNeoForge {
         bus.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, MemberInteraction::onRightClick);
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
                 net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, MemberInteraction::onAddonLabel);
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
+                net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, PortBuckets::onRightClick);
         MemberStatus.register();
         MiBlockChangeHook.install(events);
 

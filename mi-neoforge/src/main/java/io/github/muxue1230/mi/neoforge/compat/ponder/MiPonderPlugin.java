@@ -3,6 +3,7 @@ package io.github.muxue1230.mi.neoforge.compat.ponder;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.machines.MiBlocks;
+import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
 import io.github.muxue1230.mi.machines.MiTransport;
 import net.createmod.ponder.api.registration.PonderPlugin;
@@ -35,6 +36,8 @@ public final class MiPonderPlugin implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         PonderSceneRegistrationHelper<ItemLike> h = helper.withKeyFunction(MiPonderPlugin::id);
+        h.forComponents(MiItems.FIRST_STEEL_PLAN.get())
+                .addStoryBoard("build_first_steel", MiPonderScenes::firstSteel);
         h.forComponents(MiTransport.ROBOTIC_ARM.get(), MiTransport.CONVEYOR.get(), MiTransport.SORTER.get())
                 .addStoryBoard("transport", MiPonderScenes::transport);
         h.forComponents(MiBlocks.FLUID_TANK_CONTROLLER.get(), MiBlocks.MACHINE_CASING.get())

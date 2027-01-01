@@ -450,6 +450,10 @@ def primer(code):
                 pages = guide_pages(ebody)
                 if not pages:
                     continue
+                if cid == "basics" and n == 0:
+                    pages.insert(0, {"type": "patchouli:crafting", "recipe": "mi:crafting/first_steel_plan",
+                                     "recipe2": "mi:crafting/fluid_byproduct_port_piston",
+                                     "title": "首炉钢图纸" if zh else "First Steel Plan"})
                 write(os.path.join(lang_dir, "entries", cid, f"{n:02d}.json"), {
                     "name": SHORT.get(etitle, etitle), "icon": icon, "category": f"mi:{cid}", "sortnum": n,
                     "pages": pages})

@@ -115,7 +115,8 @@ public final class DevGuiCheck {
             return;
         }
         if ("instrument".equals(System.getenv("MI_GUICHECK_SCENE"))) {
-            instrumentScene(mc);
+            if ("1".equals(System.getenv("MI_GUICHECK_STEEL"))) DevGuiCheckSteel.tick(mc, tick);
+            else instrumentScene(mc);
             return;
         }
         if ("builder".equals(System.getenv("MI_GUICHECK_SCENE"))) {

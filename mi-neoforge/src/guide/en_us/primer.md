@@ -67,7 +67,7 @@ Plug in real MI numbers:
 Real factories obey mass and energy conservation—nothing appears from thin air:
 
 - **Iron yield progression:** vanilla furnace gives `1 ingot/raw iron`; hand crushing averages `1.5 ingots`; jaw crusher (`1 → 2` crushed) + reagent flotation (`2 → 2.5` concentrate) + blast furnace yields **`2.5 ingots` per raw iron** (+150% over vanilla!).
-- **Closing heat and byproduct loops:** burn blast furnace gas in a hot blast stove to cut coke by 25% and boost speed by 50%, send surplus gas to boilers, grind slag into cement, pipe smelter SO₂ into a sulfuric acid plant, and settle tailings to reclaim clean water. Engineering rule: **there is no waste—only an unconnected downstream line.**
+- **Closing heat and byproduct loops:** use blast furnace gas to preheat air for iron concentrate and save one coke per batch, send surplus gas to boilers, grind slag into cement, pipe smelter SO₂ into a sulfuric acid plant, and settle tailings to reclaim clean water. Engineering rule: **there is no waste—only an unconnected downstream line.**
 
 ### checklist mi:hand_crusher Site Scouting & Early Ores
 
@@ -81,19 +81,23 @@ Gather four basics first: coal, vanilla iron ore, riverbed clay and flat ground.
 
 ### brick_coke mi:brick_furnace_controller Brick Furnace & Coke Pitfalls
 
-Two mistakes account for almost every stalled **Brick Furnace** (3×3×3): putting fuel coal in the material input slot instead of the fuel slot, or letting a single-metal recipe grab copper before tin finishes loading.
+A **Brick Furnace** (3×3×3) can preheat on coal alone. Automatic control burns fuel to stay hot. Turn it off during long breaks or write `.heat := 0` from a PLC to cut heat.
 
-1. Load fuel coal first and watch temperature climb past 1100 °C.
+1. Put coal on the input side. Wait for 1100 °C, then add crushed iron.
 2. For bronze, turn the furnace off, load 3 crushed copper + 1 crushed tin, lock the bronze recipe in the screen, then turn it on.
 3. Without item ports, insert and collect everything on the Internal page.
 
-On your **Coke Oven** (3×1×5 head + 1–2 sections), preheat with 4 coal until temperature passes 1000 °C, and always attach two separate fluid outputs for coal tar and coke oven gas—otherwise batch two immediately blocks on output full. Store coal tar for electrodes and anodes, and dry-distill logs for charcoal plus pine oil (early flotation reagent).
+The **Coke Oven** uses coal as both feed and fuel. Each chamber processes eight coal in a batch. Add extra for warm-up. Try 52 coal in the plan's four chambers. Four coal heat the oven but cannot make a batch of coke. Use separate fluid outlets for tar and gas. Check them first if production stalls.
+
+Save tar for electrodes and anodes. Logs yield charcoal and pine oil for early flotation.
 
 ### blast_steel mi:blast_furnace_controller Blast Furnace & First Steel
 
 After forming the **Blast Furnace** (5×5×11), run your first batch without hot blast: load 8 raw iron, 4 coke, 2 limestone plus heating coke. Above 1200 °C verify all three exits flow cleanly—molten pig iron into refractory-lined pipe or a tank, slag out an item port, and blast furnace gas to storage or your stove.
 
-Next build a **Hot Blast Stove** (3×3×7) to burn blast furnace gas into 1000 °C hot blast, cutting blast time from 10 s to 6.7 s and coke from 4 to 3.
+Raw iron yields 2,304 mB. The converter uses 1,296 mB and keeps 1,008 for later. Eight iron concentrate yield 1,152 mB, so let that route accumulate more than one batch.
+
+For concentrate, add a **Hot Blast Stove** (3×3×7). Each batch takes 1,600 mB of air at 800 °C or hotter to cut coke from four to three and recipe time from 10 to 6.7 seconds.
 
 **Converter** (5×5×6) & Casting Line:
 

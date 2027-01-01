@@ -64,19 +64,22 @@ def size(d):
     return len(layers[0][0]), len(layers[0]), len(layers)
 
 
-def _parts(d):
+def _parts(d, counts=None):
     """返回 [(层列表, 段名或 None)]，每个层列表是 y → 行（z）→ 字符（x），repeat 已展开。"""
     if d["kind"] == "fixed":
         return [(expand(d["layers"]), None)]
     out = [(expand(d["head"]), None)]
     for seg in d["segments"]:
-        for _ in range(max(1, seg.get("min", 1))):
+        count = (counts or {}).get(seg["name"], max(1, seg.get("min", 1)))
+        if not seg.get("min", 1) <= count <= seg["max"]:
+            raise ValueError(f"{seg['name']} count {count} is outside this structure's range")
+        for _ in range(count):
             out.append((expand(seg["layers"]), seg.get("name", "section")))
     out.append((expand(d["tail"]), None))
     return out
 
 
-def layout(name):
+def layout(name, counts=None):
     """返回 dict：size (x, y, z)、blocks {(x,y,z): (方块, 属性)}、controller、ports [(x,y,z)]、slots [(x,y,z)]、
     segments [(z0, z1)]（重复段占的 z 范围）、info（结构 JSON）。"""
     d = load(name)
@@ -86,7 +89,7 @@ def layout(name):
     controller = None
     z0 = 0
     height = width = 0
-    for layers, seg in _parts(d):
+    for layers, seg in _parts(d, counts):
         depth = len(layers[0])
         height = max(height, len(layers))
         for y, rows in enumerate(layers):

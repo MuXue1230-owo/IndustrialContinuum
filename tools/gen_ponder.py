@@ -55,14 +55,12 @@ def _payload(b, v):
         b.write(struct.pack(">b", TAG_END))
 
 
-def write_nbt(path, root):
+def encoded_nbt(root):
     b = io.BytesIO()
     b.write(struct.pack(">b", TAG_COMPOUND))
     _str(b, "")
     _payload(b, root)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with gzip.open(path, "wb") as f:
-        f.write(b.getvalue())
+    return b.getvalue()
 
 
 # ---------------------------------------------------------------- 场景
@@ -77,7 +75,7 @@ class Scene:
     def set(self, x, y, z, name, **props):
         self.blocks[(x, y, z)] = (name, {k: str(v).lower() for k, v in props.items()})
 
-    def save(self, name):
+    def encoded(self):
         palette, index, blocks = [], {}, []
         for pos, (block, props) in sorted(self.blocks.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
             key = (block, tuple(sorted(props.items())))
@@ -88,8 +86,19 @@ class Scene:
                     entry["Properties"] = dict(props)
                 palette.append(entry)
             blocks.append({"pos": list(pos), "state": index[key]})
-        write_nbt(os.path.join(OUT, name + ".nbt"), {
+        return encoded_nbt({
             "DataVersion": DATA_VERSION, "size": list(self.size), "palette": palette, "blocks": blocks, "entities": []})
+
+    def save(self, name):
+        path = os.path.join(OUT, name + ".nbt")
+        os.makedirs(OUT, exist_ok=True)
+        data = self.encoded()
+        if os.path.exists(path):
+            with gzip.open(path, "rb") as f:
+                if f.read() == data:
+                    return
+        with open(path, "wb") as f, gzip.GzipFile(fileobj=f, filename="", mode="wb", mtime=0) as out:
+            out.write(data)
 
 
 def transport():
@@ -147,7 +156,105 @@ def pipes():
     return s
 
 
-SCENES = {"transport": transport, "fluid_tank": fluid_tank, "pipes": pipes}
+def first_steel():
+    """One drawing for the paper plan, Ponder and the live commissioning test.
+    Coordinates are relative to the north-west corner of a 16x16 work pad.
+    The pad at height 0 is for Ponder only. Explicit air marks fireboxes and empty slots.
+    """
+    s = Scene(16, 12, 16, "minecraft:smooth_stone")
+    ports = set()
+
+    def place(x, y, z, name, **props):
+        assert 0 <= x < 16 and 0 < y < 12 and 0 <= z < 16, (name, x, y, z)
+        assert (x, y, z) not in s.blocks, (name, x, y, z, s.blocks.get((x, y, z)))
+        s.set(x, y, z, name if ":" in name else "mi:" + name, **props)
+
+    def machine(name, x, y, z, south=False, **counts):
+        part = SL.layout(name, counts)
+        cx, cy, cz = part["controller"]
+        sign = -1 if south else 1
+        width, height, depth = part["size"]
+        for dy in range(height):
+            for dz in range(depth):
+                for dx in range(width):
+                    # The structure definition's X axis runs west when its controller faces north.
+                    pos = (x - sign * (dx - cx), y + dy - cy, z + sign * (dz - cz))
+                    cell = (dx, dy, dz)
+                    block, props = part["blocks"].get(cell, ("minecraft:air", {}))
+                    if cell in part["slots"]:
+                        block, props = "minecraft:air", {}
+                    if cell in part["ports"]:
+                        ports.add(pos)
+                    if south and props.get("facing") == "north":
+                        props = {"facing": "south"}
+                    if block == "mi:turbine_rotor":
+                        block = "mi:iron_turbine_rotor"
+                    place(*pos, block, **props)
+
+    def port(x, y, z, name, facing="north"):
+        ports.remove((x, y, z))
+        s.set(x, y, z, "mi:" + name + "_port", facing=facing)
+
+    machine("coke_oven", 1, 2, 3, chamber=4)
+    machine("blast_furnace", 5, 2, 3)
+    machine("converter", 10, 2, 7, south=True)
+    port(0, 2, 3, "item_input")
+    port(2, 2, 3, "item_output", "east")
+    port(1, 3, 3, "fluid_output")
+    port(1, 5, 3, "fluid_output")
+    port(3, 2, 3, "item_input", "west")
+    port(4, 2, 3, "item_output")
+    port(6, 2, 3, "fluid_byproduct")
+    port(7, 2, 7, "fluid_output", "east")
+    port(8, 2, 7, "fluid_input", "west")
+    port(9, 2, 7, "fluid_input", "south")
+    place(9, 2, 8, "air_blower")
+    port(10, 2, 3, "fluid_output")
+    port(12, 2, 7, "item_output", "south")
+
+    machine("caster", 10, 2, 0)
+    machine("flying_shear", 13, 2, 0)
+    port(10, 2, 2, "fluid_input", "south")
+    port(10, 3, 0, "fluid_input")
+    port(10, 4, 1, "lv_energy", "up")
+    port(11, 2, 0, "link_output", "east")
+    port(12, 2, 0, "link_input", "west")
+    port(13, 3, 0, "item_output")
+
+    machine("small_boiler", 5, 2, 10)
+    machine("steam_turbine", 8, 5, 10, stage=2)
+    machine("substation", 12, 5, 15, south=True)
+    port(6, 2, 10, "item_input")
+    port(4, 2, 10, "fluid_input")
+    port(5, 2, 12, "item_output", "south")
+    port(5, 5, 10, "fluid_output")
+    for x in range(5, 8):
+        place(x, 5, 9, "copper_fluid_pipe")
+    port(7, 5, 10, "fluid_input")
+    port(7, 5, 15, "fluid_output", "south")
+    port(9, 5, 15, "mv_energy_output", "east")
+    place(10, 5, 15, "mv_cable")
+    port(11, 5, 15, "mv_energy", "west")
+    port(13, 5, 15, "lv_energy_output", "east")
+    for z in range(1, 16):
+        place(14, 5, z, "lv_breaker" if z == 13 else "lv_cable")
+    for x in range(10, 14):
+        place(x, 5, 1, "lv_cable")
+    for x in range(9, 14):
+        place(x, 5, 8, "lv_cable")
+    for y in (3, 4):
+        place(9, y, 8, "lv_cable")
+    # Support the elevated generator, transformer and cable turns with ordinary stone.
+    for x, z in ((7, 10), (9, 10), (7, 15), (9, 15), (11, 13), (13, 13), (11, 15), (13, 15)):
+        for y in range(1, 4):
+            place(x, y, z, "minecraft:smooth_stone")
+    for z in (3, 8, 15):
+        for y in range(1, 5):
+            place(14, y, z, "minecraft:smooth_stone")
+    return s
+
+
+SCENES = {"transport": transport, "fluid_tank": fluid_tank, "pipes": pipes, "build_first_steel": first_steel}
 
 
 # ---------------------------------------------------------------- 每座设施的搭建演示（场景脚本是通用的 MiPonderScenes.build）
@@ -211,7 +318,8 @@ SCENE_JAVA = os.path.join(ROOT, "mi-neoforge", "src", "main", "java", "io", "git
                           "compat", "ponder", "MiPonderScenes.java")
 ZH_LANG = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "assets", "mi", "lang", "zh_cn.json")
 # 场景标题的中文（英文写在 scene.title 里）
-ZH_TITLES = {"transport": "机械臂与传送带", "fluid_tank": "搭建多方块：流体储罐", "pipes": "水泵与管道"}
+ZH_TITLES = {"transport": "机械臂与传送带", "fluid_tank": "搭建多方块：流体储罐", "pipes": "水泵与管道",
+             "build_first_steel": "从冷炉起步炼出九锭钢"}
 
 
 EN_LANG = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "assets", "mi", "lang", "en_us.json")
@@ -219,7 +327,7 @@ EN_LANG = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "assets"
 
 def _write_lang(path, entries):
     lang = json.load(open(path, encoding="utf-8"))
-    lang = {k: v for k, v in lang.items() if not k.startswith("mi.ponder.")}
+    lang = {k: v for k, v in lang.items() if not k.startswith("mi.ponder.") or k in entries}
     lang.update(entries)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(lang, f, ensure_ascii=False, indent=2)

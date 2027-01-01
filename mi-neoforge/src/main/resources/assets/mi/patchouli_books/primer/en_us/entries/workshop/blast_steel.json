@@ -10,11 +10,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Next build a $(l)Hot Blast Stove$() (3×3×7) to burn blast furnace gas into 1000 °C hot blast, cutting blast time from 10 s to 6.7 s and coke from 4 to 3.$(br2)$(l)Converter$() (5×5×6) & Casting Line:$(li)Place an LV air blower flush against a dedicated converter fluid input and wait for 4,000 mB compressed air."
+      "text": "Raw iron yields 2,304 mB. The converter uses 1,296 mB and keeps 1,008 for later. Eight iron concentrate yield 1,152 mB, so let that route accumulate more than one batch.$(br2)For concentrate, add a $(l)Hot Blast Stove$() (3×3×7). Each batch takes 1,600 mB of air at 800 °C or hotter to cut coke from four to three and recipe time from 10 to 6.7 seconds."
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Chain only a $(l)Continuous Caster$() (3×3×4) and $(l)Flying Shear$() (3×3×4) (output link flush against input link) for your first 9 steel ingots.$(li)Pipe cooling water into its own dedicated fluid input; mixed fluids in that port stall casting."
+      "text": "$(l)Converter$() (5×5×6) & Casting Line:$(li)Place an LV air blower flush against a dedicated converter fluid input and wait for 4,000 mB compressed air.$(li)Chain only a $(l)Continuous Caster$() (3×3×4) and $(l)Flying Shear$() (3×3×4) (output link flush against input link) for your first 9 steel ingots."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Pipe cooling water into its own dedicated fluid input; mixed fluids in that port stall casting."
     }
   ]
 }

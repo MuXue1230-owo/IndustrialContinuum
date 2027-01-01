@@ -111,6 +111,8 @@ public final class MiItems {
             () -> new io.github.muxue1230.mi.machines.control.NetworkMonitorItem(new Item.Properties().stacksTo(1)));
     public static final RegistryRef<Item> PROGRAM_CARD = register("program_card",
             () -> new io.github.muxue1230.mi.machines.control.ProgramCardItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryRef<Item> FIRST_STEEL_PLAN = register("first_steel_plan",
+            io.github.muxue1230.mi.machines.blueprint.FirstSteelPlanItem::new);
     public static final RegistryRef<Item> FACTORY_BLUEPRINT = register("factory_blueprint",
             () -> new io.github.muxue1230.mi.machines.blueprint.FactoryBlueprintItem(new Item.Properties()));
     public static final RegistryRef<Item> FREIGHT_CRATE = register("freight_crate",

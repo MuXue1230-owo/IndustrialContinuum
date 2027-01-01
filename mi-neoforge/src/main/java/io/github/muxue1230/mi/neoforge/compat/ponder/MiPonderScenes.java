@@ -29,6 +29,87 @@ final class MiPonderScenes {
         return scene.overlay().showText(ticks).text(en);
     }
 
+    /** Commission the actual drawing in the order a player can check it, one hand-off at a time. */
+    static void firstSteel(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("build_first_steel", "First Steel from Scratch");
+        scene.configureBasePlate(0, 0, 16);
+        scene.scaleSceneView(0.30f);
+        scene.showBasePlate();
+        scene.idle(10);
+        scene.overlay().showOutline(PonderPalette.GREEN, "corner", util.select().position(15, 0, 0), 100);
+        say(scene, 100, "Face the 16×16 pad. Click the near left corner. Right-click air to change layers.",
+                "面向 16×16 的地基，拿图纸右击近处左角的顶面。对空右击切到下一层。")
+                .pointAt(util.vector().centerOf(15, 0, 0)).placeNearTarget().attachKeyFrame();
+        scene.idle(110);
+
+        scene.world().showSection(util.select().fromTo(4, 1, 10, 6, 5, 12), Direction.DOWN);
+        scene.idle(15);
+        scene.world().showSection(util.select().fromTo(5, 5, 9, 7, 5, 9), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(7, 1, 10, 9, 6, 15), Direction.DOWN);
+        scene.overlay().showOutline(PonderPalette.BLUE, "feed", util.select().position(4, 2, 10), 100);
+        say(scene, 100, "Fill the boiler with 16 water buckets before adding 16 coal. Three copper pipes feed a two-stage iron turbine.",
+                "先灌16桶水，再加16个煤炭。三根铜管接两级铁转子汽轮机。")
+                .pointAt(util.vector().centerOf(4, 2, 10)).placeNearTarget().attachKeyFrame();
+        scene.idle(110);
+
+        scene.world().showSection(util.select().fromTo(10, 1, 13, 13, 7, 15), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(14, 1, 3, 14, 5, 15), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(14, 5, 1, 14, 5, 2), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(9, 2, 8, 13, 5, 8), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(10, 5, 1, 13, 5, 1), Direction.DOWN);
+        scene.overlay().showOutline(PonderPalette.OUTPUT, "lv", util.select().position(14, 5, 13), 90);
+        say(scene, 90, "Step MV down to LV. The breaker feeds the blower and caster. Check the turbine exhaust if power drops.",
+                "变电站将中压降到低压，断路器后接鼓风机和连铸机。掉电时检查汽轮机的排水口。")
+                .pointAt(util.vector().centerOf(14, 5, 13)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
+
+        scene.world().showSection(util.select().fromTo(0, 1, 3, 2, 5, 12), Direction.DOWN);
+        scene.idle(12);
+        scene.overlay().showOutline(PonderPalette.GREEN, "oven", util.select().position(0, 2, 3), 100);
+        say(scene, 100, "Feed 52 coal. Give tar and gas separate outlets.",
+                "四室焦炉投52个煤炭。煤焦油和焦炉煤气分别出料。")
+                .pointAt(util.vector().centerOf(0, 2, 3)).placeNearTarget().attachKeyFrame();
+        scene.idle(110);
+
+        for (int y = 1; y <= 11; y++) {
+            scene.world().showSection(util.select().fromTo(3, y, 3, 7, y, 7), Direction.DOWN);
+            scene.idle(3);
+        }
+        scene.overlay().showOutline(PonderPalette.OUTPUT, "coke", util.select().fromTo(2, 2, 3, 3, 2, 3), 100);
+        say(scene, 100, "Add 8 raw iron and 2 limestone. Coke enters here. Purple collects gas.",
+                "让出焦口紧贴高炉进料口，在进料口加 8 个粗铁和 2 个石灰石。紫色副产口排煤气。")
+                .pointAt(util.vector().centerOf(3, 2, 3)).placeNearTarget().attachKeyFrame();
+        scene.idle(110);
+
+        // Turn the plant to expose the two converter inlets, which are behind the furnace.
+        var turbineHall = util.select().fromTo(4, 1, 9, 14, 7, 15);
+        scene.world().hideSection(turbineHall, Direction.UP);
+        scene.rotateCameraY(180);
+        scene.idle(35);
+        scene.world().showSection(util.select().fromTo(8, 1, 3, 12, 6, 7), Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showOutline(PonderPalette.BLUE, "air", util.select().fromTo(9, 2, 7, 9, 2, 8), 95);
+        say(scene, 95, "Use separate inlets for molten iron and compressed air.",
+                "转炉要留两个进液口。一个紧贴高炉接铁水，另一个紧贴鼓风机接压缩空气。")
+                .pointAt(util.vector().centerOf(9, 2, 7)).placeNearTarget().attachKeyFrame();
+        scene.idle(105);
+
+        scene.rotateCameraY(-180);
+        scene.world().showSection(turbineHall, Direction.DOWN);
+        scene.idle(35);
+        scene.world().showSection(util.select().fromTo(9, 1, 0, 14, 4, 2), Direction.DOWN);
+        scene.overlay().showOutline(PonderPalette.BLUE, "caster", util.select().position(10, 3, 0), 90);
+        say(scene, 90, "Add one water bucket here. Steel enters from behind. Touch the link ports together.",
+                "在连铸机控制器上方加一桶水，背面接钢水。连接出口紧贴飞剪的连接入口。")
+                .pointAt(util.vector().centerOf(10, 3, 0)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
+        scene.overlay().showOutline(PonderPalette.OUTPUT, "ingots", util.select().position(13, 3, 0), 100);
+        say(scene, 100, "Collect nine steel ingots. Save the leftover iron for the next heat.",
+                "在飞剪出料口收取 9 锭钢。转炉余下的铁水留给下一炉。")
+                .pointAt(util.vector().centerOf(13, 3, 0)).placeNearTarget().attachKeyFrame();
+        scene.idle(110);
+    }
+
     /** 机械臂与传送带。 */
     static void transport(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("transport", "Robotic Arms and Conveyors");

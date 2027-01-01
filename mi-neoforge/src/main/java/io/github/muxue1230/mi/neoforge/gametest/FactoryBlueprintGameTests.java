@@ -57,6 +57,19 @@ public final class FactoryBlueprintGameTests {
         return MultiblockGameTests.rightClick(player, pos, player.getMainHandItem()).consumesAction();
     }
 
+    @GameTest(template = "empty_16x16", batch = "starter_steel")
+    public static void printedPlanLoadsButCannotStartOnAnEmptyBarrel(GameTestHelper h) {
+        var site = site(h);
+        var plan = new ItemStack(MiItems.FIRST_STEEL_PLAN.get());
+        site.player.setItemInHand(InteractionHand.MAIN_HAND, plan);
+        check(h, use(site.player, site.machine.getBlockPos()), "First steel drawing not accepted");
+        check(h, site.machine.materials().stream().mapToInt(Builder.Material::missing).sum() == 702,
+                "Bill of materials is incomplete");
+        check(h, !site.machine.guiButton(site.player, Builder.START) && site.machine.placed() == 0
+                && site.chest.isEmpty() && !plan.isEmpty(), "The printed plan must never supply free blocks");
+        h.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void factoryBlueprintMeasuresAndTransformsOnlyGeometry(GameTestHelper h) {
         var site = site(h);

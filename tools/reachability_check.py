@@ -578,6 +578,22 @@ def products(recipes):
     return out
 
 
+def starter_parts(recipes):
+    """Check the shipped geometry, without a seed, Nether trip or access to steel."""
+    import gzip
+    import gen_ponder
+    drawing = gen_ponder.first_steel()
+    parts = {block for block, _ in drawing.blocks.values() if block != "minecraft:air"}
+    parts.add("mi:first_steel_plan")
+    cold = World(1).run([r for r in recipes if not any(
+        o.startswith("mi:steel_") or o == "fluid:mi:molten_steel" for o in r.outputs)])
+    missing = sorted(part for part in parts if not cold.ok(part))
+    with gzip.open(os.path.join(gen_ponder.OUT, "build_first_steel.nbt"), "rb") as nbt:
+        if nbt.read() != drawing.encoded():
+            missing.append("图纸与结构定义不符，请运行 tools/gen_ponder.py")
+    return missing
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--round", type=int, default=0, help="只跑这一轮（1–4）")
@@ -588,6 +604,10 @@ def main():
     targets = products(recipes)
     failed = False
     for rnd in ([args.round] if args.round else [1, 2, 3, 4]):
+        if rnd == 1:
+            missing = starter_parts(recipes)
+            print("   主世界无钢开局图纸：" + ("缺 " + "、".join(missing) if missing else "可达"))
+            failed |= bool(missing)
         w = World(rnd, args.seed).run(recipes)
         print(f"== 第 {rnd} 轮（{ROUND_NAMES[rnd]}）：可达 {len(w.have & targets)} / {len(targets)} 项 MI 产物")
         if rnd == 4:

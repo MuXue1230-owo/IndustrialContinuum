@@ -5,8 +5,34 @@
   "sortnum": 0,
   "pages": [
     {
+      "type": "patchouli:crafting",
+      "recipe": "mi:crafting/first_steel_plan",
+      "recipe2": "mi:crafting/fluid_byproduct_port_piston",
+      "title": "First Steel Plan"
+    },
+    {
       "type": "patchouli:text",
-      "text": "You do not need electricity, PLCs or reverse engineering on day one. Follow these eight steps to go from raw iron to your first steel line. Before building each multiblock, open its entry in the $(l)Senior Engineer’s Guide$() for a 3D hologram projection and wrench-check the controller once assembled."
+      "text": "You can start with iron and bronze and design your own plant using the eight steps below. For a working line to copy, craft a $(l)First Steel Plan$(). The drawing includes its own power supply and uses Overworld materials. You can leave PLCs and research for later."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Mark the site.$() Combine one paper, one coal and one raw iron. Face into a clear 16×16 site with 11 blocks of headroom. Right-click the top of the near left corner. Hold the plan in your offhand to place blocks. With the plan in your main hand, sneak and scroll to page through the materials. Right-click air to change layers. After layer 11 you see the whole plant. Sneak and right-click air to hide it. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Check red frames for a wrong block, facing or blocked cavity. With Ponder installed, hold W over the plan for a tour.$(br2)$(l)Gather supplies.$() The 702 blocks exclude the foundation. Start with 310 refractory bricks, 152 machine casings, 121 coke oven bricks and 36 smooth stone. Follow the list for each layer. Craft the furnace gas outlet from a fluid output port, a piston and purple dye. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Check that all eight controllers have formed.$(br2)$(l)Start cold.$() Right-click a fluid inlet with a water bucket. Add one bucket above the caster controller. Fill the boiler with 16 buckets of water, then add 16 coal. Check that the turbine gains speed and the LV blower feeds air to the converter. Put 52 coal in the four-chamber coke oven and 8 raw iron plus 2 limestone in the blast furnace. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Coke transfers automatically. Use raw iron for this run. Concentrate yields a different amount. The boiler, coke oven and furnace burn fuel to hold temperature even when short of ingredients. Switch them off during long breaks.$(br2)$(l)Check the result.$() Take nine steel ingots from the item output above the shear. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Leave the remaining 1,008 mB of pig iron in the converter inlet for the next heat. Before repeating, make room for condensate, tar, both gases and both slags. Refill fuel, coolant and feedstock."
     }
   ]
 }

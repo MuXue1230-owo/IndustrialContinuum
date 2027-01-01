@@ -108,7 +108,15 @@ Browsing never charges the machine or changes the recipe. **Lock recipe** restri
 
 ## 2 Getting Started (from day one to your first steel)
 
-You do not need electricity, PLCs or reverse engineering on day one. Follow these eight steps to go from raw iron to your first steel line. Before building each multiblock, open its entry in the **Senior Engineer’s Guide** for a 3D hologram projection and wrench-check the controller once assembled.
+You can start with iron and bronze and design your own plant using the eight steps below. For a working line to copy, craft a **First Steel Plan**. The drawing includes its own power supply and uses Overworld materials. You can leave PLCs and research for later.
+
+**Mark the site.** Combine one paper, one coal and one raw iron. Face into a clear 16×16 site with 11 blocks of headroom. Right-click the top of the near left corner. Hold the plan in your offhand to place blocks. With the plan in your main hand, sneak and scroll to page through the materials. Right-click air to change layers. After layer 11 you see the whole plant. Sneak and right-click air to hide it. Check red frames for a wrong block, facing or blocked cavity. With Ponder installed, hold W over the plan for a tour.
+
+**Gather supplies.** The 702 blocks exclude the foundation. Start with 310 refractory bricks, 152 machine casings, 121 coke oven bricks and 36 smooth stone. Follow the list for each layer. Craft the furnace gas outlet from a fluid output port, a piston and purple dye. Check that all eight controllers have formed.
+
+**Start cold.** Right-click a fluid inlet with a water bucket. Add one bucket above the caster controller. Fill the boiler with 16 buckets of water, then add 16 coal. Check that the turbine gains speed and the LV blower feeds air to the converter. Put 52 coal in the four-chamber coke oven and 8 raw iron plus 2 limestone in the blast furnace. Coke transfers automatically. Use raw iron for this run. Concentrate yields a different amount. The boiler, coke oven and furnace burn fuel to hold temperature even when short of ingredients. Switch them off during long breaks.
+
+**Check the result.** Take nine steel ingots from the item output above the shear. Leave the remaining 1,008 mB of pig iron in the converter inlet for the next heat. Before repeating, make room for condensate, tar, both gases and both slags. Refill fuel, coolant and feedstock.
 
 ### Step 1: Hand Crusher
 
@@ -123,7 +131,7 @@ Craft a **Hand Crusher** from vanilla materials (stick top-center, flint center,
 Smelt 4 iron ingots in a vanilla furnace to craft a **wrench**. Craft the **Brick Furnace Controller** (furnace + 7 brick blocks) and build a **3×3×3** shell with 24 more brick blocks (solid base, controller centered on front, hollow center on upper two layers). Right-click the controller with the wrench to form.
 
 1. Fit 1–2 item ports on the front or use internal storage directly.
-2. Add coal or charcoal to the fuel slot and wait for temperature to climb past **1100 °C**; crushed iron smelts in ~10 s per ingot.
+2. Load coal or charcoal on the input side to preheat the empty furnace. Above **1100 °C**, add crushed iron. Each takes about 10 seconds to smelt. Turn the furnace off between runs to save fuel.
 3. Next load **3 crushed copper + 1 crushed tin** together to smelt **4 bronze ingots** (if a single-metal recipe triggers first, stop and lock the bronze recipe).
 4. Stockpile iron and bronze ingots for casings, ports, the coke oven and the blast furnace.
 
@@ -131,7 +139,7 @@ Smelt 4 iron ingots in a vanilla furnace to craft a **wrench**. Craft the **Bric
 
 Craft coke oven bricks from bricks and sand and build a modular **Coke Oven** (head 3×1×5; 1–2 sections are plenty to start) with at least 1 item input, 1 item output and 2 fluid outputs (coal tar and coke oven gas).
 
-1. Preheat above **1000 °C** using 4 coal before coking begins.
+1. Coal alone heats the oven. Four coal add heat but cannot make a batch. Start the four-chamber plan with 52 so each chamber still has 8 coal for coking above **1000 °C**.
 2. Each section turns **8 coal → 6 coke + 250 mB coal tar + 600 mB coke oven gas** every 60 s (bituminous coal yields 7 coke). Logs dry-distill into charcoal and pine oil (an early flotation reagent substitute).
 3. If batch two stalls, make sure tar and gas outlets have space. Blast furnaces burn coke only, so keep the coke oven running early.
 
@@ -139,8 +147,8 @@ Craft coke oven bricks from bricks and sand and build a modular **Coke Oven** (h
 
 Build a **5×5×11 Blast Furnace** from refractory bricks (ports fit on bottom, tuyere and top layers).
 
-1. **First run without hot blast**: load 8 raw iron (or iron concentrate), 4 coke and 2 limestone, plus heating coke. Above **1200 °C**, molten pig iron exits the fluid output, slag exits the item output and blast furnace gas leaves a second fluid output.
-2. **Add a Hot Blast Stove** (3×3×7): pipe blast furnace gas into the stove to blow **1000 °C hot blast** back into the blast furnace, cutting batch time from 10 s to 6.7 s and coke from 4 to 3.
+1. **First heat.** Load 8 raw iron, 4 coke and 2 limestone, plus additional coke for heating. At **1200 °C** the batch yields 2,304 mB of pig iron, 2 slag and 2,000 mB of blast furnace gas. Touch the iron outlet to the converter inlet. Use the dedicated byproduct port for gas.
+2. **After switching to iron concentrate**, connect a hot blast stove. Eight concentrate yield 1,152 mB of pig iron. Supplying 1,600 mB of air at 800 °C or hotter cuts recipe time from 10 to 6.7 seconds and coke from 4 to 3. The hot blast recipe requires concentrate.
 3. Watch refractory lining life (100 running hours, faster wear above 1800 °C) and keep 32 refractory bricks on hand.
 
 ### Step 5: First Power

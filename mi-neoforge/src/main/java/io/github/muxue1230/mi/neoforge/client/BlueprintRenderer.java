@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -24,6 +25,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 /**
  * 建造投影的客户端显示：缺的格子画小号虚影方块和青色框，放错的格子画红框；
@@ -86,6 +88,98 @@ public final class BlueprintRenderer {
         buffers.endBatch();
     }
 
+    private static final int PER_PAGE = 4;
+    private static int page;
+    private static int pages;
+    private static BlueprintPayload counted;
+
+    @SubscribeEvent
+    public static void scroll(net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent event) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || !mc.player.isShiftKeyDown() || mc.screen != null || mc.options.hideGui
+                || !mc.player.getMainHandItem().is(io.github.muxue1230.mi.machines.MiItems.FIRST_STEEL_PLAN.get())
+                || event.getScrollDeltaY() == 0) return;
+        if (turnPage(event.getScrollDeltaY() < 0 ? 1 : -1)) event.setCanceled(true);
+    }
+
+    static boolean turnPage(int delta) {
+        if (counted == null || counted != BlueprintClient.current() || pages <= 1) return false;
+        page = Math.floorMod(page + delta, pages);
+        rows = java.util.List.of();
+        return true;
+    }
+    private static java.util.List<Component> rows = java.util.List.of();
+
+    /** Count once per server update. The highlighted material list is for this slice, progress for the whole plan. */
+    @SubscribeEvent
+    public static void materials(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        BlueprintPayload p = BlueprintClient.current();
+        if (p == null || mc.player == null || mc.level == null || mc.screen != null || mc.options.hideGui
+                || !mc.player.isHolding(io.github.muxue1230.mi.machines.MiItems.FIRST_STEEL_PLAN.get())
+                || !mc.level.isLoaded(p.controller())) {
+            counted = null;
+            return;
+        }
+        if (counted != p || rows.isEmpty()) {
+            if (counted == null || counted.layer() != p.layer() || !counted.controller().equals(p.controller())) page = 0;
+            counted = p;
+            var counts = new java.util.LinkedHashMap<Block, Integer>();
+            int blocked = 0;
+            for (var g : p.ghosts()) {
+                if (g.wrong()) blocked++;
+                if (g.stateId() != 0) counts.merge(Block.stateById(g.stateId()).getBlock(), 1, Integer::sum);
+            }
+            var entries = new java.util.ArrayList<Component>();
+            Component layer = p.layer() < 0 ? Component.translatable("mi.steel_plan.all")
+                    : Component.translatable("mi.steel_plan.slice", p.layer() + 1);
+            entries.add(Component.translatable("mi.steel_plan.status", layer, p.done(), p.total()));
+            if (blocked > 0) entries.add(Component.translatable("mi.steel_plan.blocked", blocked).withStyle(ChatFormatting.RED));
+            pages = Math.max(1, Math.ceilDiv(counts.size(), PER_PAGE));
+            page = Math.min(page, pages - 1);
+            counts.entrySet().stream().sorted(java.util.Map.Entry.<Block, Integer>comparingByValue().reversed())
+                    .skip((long) page * PER_PAGE).limit(PER_PAGE).forEach(e -> entries.add(Component.literal(e.getValue() + " × ").withStyle(ChatFormatting.AQUA)
+                            .append(e.getKey().getName().withStyle(ChatFormatting.WHITE))));
+            if (pages > 1) entries.add(Component.translatable("mi.steel_plan.more", page + 1, pages)
+                    .withStyle(ChatFormatting.GRAY));
+            if (p.ghosts().isEmpty()) entries.add(Component.translatable(p.done() == p.total() ?
+                    "mi.steel_plan.ready" : "mi.steel_plan.next").withStyle(ChatFormatting.GREEN));
+            rows = java.util.List.copyOf(entries);
+        }
+        var gui = event.getGuiGraphics();
+        int width = Math.min(gui.guiWidth() - 26, rows.stream().mapToInt(mc.font::width).max().orElse(0));
+        int x = 7, y = 7, step = mc.font.lineHeight + 3;
+        gui.fill(x - 3, y - 3, x + width + 5, y + step * rows.size(), 0xC0121F2B);
+        gui.fill(x - 3, y - 3, x - 1, y + step * rows.size(), 0xFF77CACC);
+        for (var row : rows) {
+            gui.drawString(mc.font, mc.font.width(row) <= width
+                    ? row.getVisualOrderText() : net.minecraft.locale.Language.getInstance().getVisualOrder(mc.font.substrByWidth(row, width)),
+                    x + 1, y, row == rows.getFirst() ? 0xFFEBBD : 0xFFFFFF);
+            y += step;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        counted = null;
+        rows = java.util.List.of();
+        BlueprintClient.accept(BlueprintPayload.clear());
+    }
+
+    private static Component expected(BlueprintPayload.Ghost g) {
+        if (g.stateId() == 0) return "minecraft:air".equals(g.expected()) ?
+                Component.translatable("mi.steel_plan.air") : Component.literal(g.expected());
+        var state = Block.stateById(g.stateId());
+        if (state.getBlock() instanceof io.github.muxue1230.mi.logistics.port.PortBlock)
+            return state.getBlock().getName();
+        for (var prop : java.util.List.of(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.FACING)) {
+            if (state.hasProperty(prop))
+                return Component.translatable("mi.steel_plan.facing", state.getBlock().getName(),
+                        Component.translatable("mi.direction." + state.getValue(prop).getName()));
+        }
+        return state.getBlock().getName();
+    }
+
     @SubscribeEvent
     public static void hologram(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -96,7 +190,7 @@ public final class BlueprintRenderer {
         for (BlueprintPayload.Ghost g : p.ghosts()) {
             boolean target = g.pos().equals(bh.getBlockPos()) || g.pos().equals(bh.getBlockPos().relative(bh.getDirection()));
             if (!target) continue;
-            Component expected = g.stateId() != 0 ? Block.stateById(g.stateId()).getBlock().getName() : Component.literal(g.expected());
+            Component expected = expected(g);
             BlockState now = mc.level.getBlockState(g.pos());
             Component msg = now.isAir()
                     ? Component.translatable("mi.blueprint.missing", expected).withStyle(ChatFormatting.AQUA)
@@ -108,8 +202,7 @@ public final class BlueprintRenderer {
 
     private static boolean holdingBlueprint(Minecraft mc) {
         if (mc.player == null) return false;
-        var item = io.github.muxue1230.mi.multiblock.MiMultiblock.BLUEPRINT.get();
         var factory = io.github.muxue1230.mi.machines.MiItems.FACTORY_BLUEPRINT.get();
-        return mc.player.isHolding(item) || mc.player.isHolding(factory);
+        return mc.player.isHolding(s -> s.getItem() instanceof io.github.muxue1230.mi.multiblock.item.BlueprintItem || s.is(factory));
     }
 }

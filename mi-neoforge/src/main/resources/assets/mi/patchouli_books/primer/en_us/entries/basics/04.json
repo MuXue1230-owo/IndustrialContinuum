@@ -10,11 +10,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)First run without hot blast$(): load 8 raw iron (or iron concentrate), 4 coke and 2 limestone, plus heating coke. Above $(l)1200 °C$(), molten pig iron exits the fluid output, slag exits the item output and blast furnace gas leaves a second fluid output."
+      "text": "$(li)$(l)First heat.$() Load 8 raw iron, 4 coke and 2 limestone, plus additional coke for heating. At $(l)1200 °C$() the batch yields 2,304 mB of pig iron, 2 slag and 2,000 mB of blast furnace gas. Touch the iron outlet to the converter inlet. Use the dedicated byproduct port for gas."
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Add a Hot Blast Stove$() (3×3×7): pipe blast furnace gas into the stove to blow $(l)1000 °C hot blast$() back into the blast furnace, cutting batch time from 10 s to 6.7 s and coke from 4 to 3.$(li)Watch refractory lining life (100 running hours, faster wear above 1800 °C) and keep 32 refractory bricks on hand."
+      "text": "$(li)$(l)After switching to iron concentrate$(), connect a hot blast stove. Eight concentrate yield 1,152 mB of pig iron. Supplying 1,600 mB of air at 800 °C or hotter cuts recipe time from 10 to 6.7 seconds and coke from 4 to 3. The hot blast recipe requires concentrate.$(li)Watch refractory lining life (100 running hours, faster wear above 1800 °C) and keep 32 refractory bricks on hand."
     }
   ]
 }
