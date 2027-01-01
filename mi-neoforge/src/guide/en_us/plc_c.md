@@ -336,9 +336,9 @@ void scan(void) {
 
 ### kiln mi:brick_furnace_controller Preheat an empty furnace yourself
 
-1. Form a brick furnace. Name the controller `kiln` and run data cable to the PLC. Place a lever beside the PLC and leave it off. Load just four coal. Copy the complete program below and run it.
-2. Switch the lever on. This program owns both run and heat commands. Watch `.temperature` rise with `.auto` at 0. The heater comes on below 1120 °C and cuts out at 1150 °C. Between those marks it keeps its previous state to avoid rapid switching.
-3. While the temperature is below 1100 °C, `.quota` stays at 0 and the empty furnace keeps heating. Once it reaches that threshold the program writes -1. Add crushed iron and check the output for ingots. Switch off the lever to stop the furnace and watch it cool.
+1. Name the formed furnace `kiln`. Run data cable to a powered PLC. Place a lever beside the PLC and leave it off. Write this program to the main ROM and run it. Check that `kiln.on` reads 0 before loading four coal.
+2. Switch the lever on. Watch `.temperature` rise with `.auto` at 0. The heater comes on below 1120 °C and cuts out at 1150 °C. Between those marks it keeps its previous state to avoid rapid switching.
+3. While the temperature is below 1100 °C, `.quota` stays at 0 and the empty furnace keeps heating. Once it reaches that threshold the program writes -1. Add one crushed iron ore. Take one iron ingot about 10 seconds later. Switch off the lever to stop the furnace and watch it cool.
 
 @example kiln.c
 

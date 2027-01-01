@@ -31,7 +31,7 @@ class PlcCliTest {
     @Test
     void onlyIndexedExamplesAreReadableAndTheirTextMatchesTheSources() throws Exception {
         var names = run(0, "example").lines().toList();
-        assertTrue(names.containsAll(java.util.List.of("video.c", "boot-exchange.c", "network.micluster", "include/plant.h", "kiln.c")));
+        assertTrue(names.containsAll(java.util.List.of("video.c", "boot-exchange.c", "network.micluster", "include/plant.h", "kiln.c", "kiln.micluster")));
         for (var name : names) {
             assertTrue(name.matches("[a-zA-Z0-9_/\\-]+[.][a-zA-Z]+"));
             assertEquals(java.nio.file.Files.readString(Path.of("examples", name)).replace("\r\n", "\n"),
@@ -43,17 +43,10 @@ class PlcCliTest {
 
     @Test
     void emptyKilnPreheatWorksAtStockClocksAcrossAllFiveCpus() {
-        for (String cpu : List.of("risc_1", "risc_2,cisc_2", "risc_3,cisc_3")) {
-            String src = Path.of("examples", "kiln.c").toString();
-            run(0, "test", src, "--cpu", cpu, "--input", "redstone=15", "--input", "kiln.TEMPERATURE=1099",
-                    "--expect", "kiln.RUN=1", "--expect", "kiln.HEAT=100", "--expect", "kiln.QUOTA=0");
-            run(0, "test", src, "--cpu", cpu, "--input", "redstone=15", "--input", "kiln.TEMPERATURE=1100",
-                    "--expect", "kiln.HEAT=100", "--expect", "kiln.QUOTA=-1");
-            run(0, "test", src, "--cpu", cpu, "--input", "redstone=15", "--input", "kiln.TEMPERATURE=1150",
-                    "--expect", "kiln.HEAT=0", "--expect", "kiln.QUOTA=-1");
-            run(0, "test", src, "--cpu", cpu, "--input", "redstone=0", "--input", "kiln.TEMPERATURE=1100",
-                    "--expect", "kiln.RUN=0", "--expect", "kiln.HEAT=0", "--expect", "kiln.QUOTA=0");
-        }
+        String trace = run(0, "cluster", "examples/kiln.micluster");
+        assertTrue(trace.contains("stations=5 images=5 wires=0 ticks=24 scans=60 assertions=110"), trace);
+        assertTrue(trace.contains("tick=6 scan=3 r1.out:kiln.HEAT=100"));
+        assertTrue(trace.contains("tick=10 scan=5 r1.out:kiln.HEAT=0"));
     }
 
     @Test

@@ -3,6 +3,7 @@ package io.github.muxue1230.mi.machines.gui.client;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.api.unit.Units;
 import io.github.muxue1230.mi.machines.gui.FacilityMenu;
+import io.github.muxue1230.mi.machines.gui.ThermalReadout;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -192,9 +193,12 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
             }
             return;
         }
-        MutableComponent line = Component.translatable("mi.machine_status." + status);
-        String reason = d.getString("reason");
-        if (!reason.isEmpty() && !reason.endsWith(".none")) line.append(" · ").append(Component.translatable(reason));
+        MutableComponent line = ThermalReadout.preheating(d);
+        if (line == null) {
+            line = Component.translatable("mi.machine_status." + status);
+            String reason = d.getString("reason");
+            if (!reason.isEmpty() && !reason.endsWith(".none")) line.append(" · ").append(Component.translatable(reason));
+        }
         g.drawString(font, font.plainSubstrByWidth(line.getString(), 144), 8, 17, darker(statusColor(status)), false);
     }
 
@@ -289,7 +293,7 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
             for (int i = 0; i < Math.min(dp.size(), maxDp); i++) {
                 CompoundTag t = dp.getCompound(i);
                 Component name = Component.translatableWithFallback("mi.datapoint." + t.getString("k"), t.getString("k"));
-                String value = font.plainSubstrByWidth(t.getString("v"), SIDE_W / 2);
+                String value = font.plainSubstrByWidth(ThermalReadout.value(t), SIDE_W / 2);
                 int vw = font.width(value);
                 String n = font.plainSubstrByWidth(name.getString(), SIDE_W - 20 - vw);
                 g.drawString(font, n, x + 8, cy, 0xFF5A5A5A, false);

@@ -10,11 +10,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Actuator ($(#155A63).heat$() / $(#155A63).open$() / $(#155A63).fuel$()):$() write $(#155A63)0–100$() (%%) for manual PLC takeover; write $(l)$(#155A63)-1$()$() to return control to the built-in controller.$(li)$(l)$(#155A63).auto$():$() read-only ($(#155A63)1$() auto, $(#155A63)0$() manual). Server config $(#155A63)controllers.defaultMode = NEW_OFF$() starts newly formed facilities in manual mode at 0%%.$(br2)$(l)Practice · warm an empty furnace.$() Label a Brick Furnace $(#155A63)kiln$(), "
+      "text": "$(li)$(l)Actuator ($(#155A63).heat$() / $(#155A63).open$() / $(#155A63).fuel$()):$() write $(#155A63)0–100$() (%%) for manual PLC takeover; write $(l)$(#155A63)-1$()$() to return control to the built-in controller.$(li)$(l)$(#155A63).auto$():$() read-only ($(#155A63)1$() auto, $(#155A63)0$() manual). Server config $(#155A63)controllers.defaultMode = NEW_OFF$() starts newly formed facilities in manual mode at 0%%.$(br2)$(l)Practice · warm an empty furnace.$() Label a cold Brick Furnace $(#155A63)kiln$(). "
     },
     {
       "type": "patchouli:text",
-      "text": "run a data cable to the PLC and put only coal in the input. Add a lever beside the PLC. These low temperatures are for testing."
+      "text": "Run data cable to a powered PLC. Leave the lever beside the PLC off. Run the test below and check that $(#155A63).sp$() reads 95 before adding coal."
     },
     {
       "type": "mi:plc_code",

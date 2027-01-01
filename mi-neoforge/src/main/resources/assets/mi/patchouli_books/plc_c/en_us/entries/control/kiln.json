@@ -6,15 +6,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)Form a brick furnace. Name the controller $(#155A63)kiln$() and run data cable to the PLC. Place a lever beside the PLC and leave it off. Load just four coal. Copy the complete program below and run it."
+      "text": "$(li)Name the formed furnace $(#155A63)kiln$(). Run data cable to a powered PLC. Place a lever beside the PLC and leave it off. Write this program to the main ROM and run it. Check that $(#155A63)kiln.on$() reads 0 before loading four coal."
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Switch the lever on. This program owns both run and heat commands. Watch $(#155A63).temperature$() rise with $(#155A63).auto$() at 0. The heater comes on below 1120 °C and cuts out at 1150 °C. Between those marks it keeps its previous state to avoid rapid switching."
+      "text": "$(li)Switch the lever on. Watch $(#155A63).temperature$() rise with $(#155A63).auto$() at 0. The heater comes on below 1120 °C and cuts out at 1150 °C. Between those marks it keeps its previous state to avoid rapid switching."
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)While the temperature is below 1100 °C, $(#155A63).quota$() stays at 0 and the empty furnace keeps heating. Once it reaches that threshold the program writes -1. Add crushed iron and check the output for ingots. Switch off the lever to stop the furnace and watch it cool."
+      "text": "$(li)While the temperature is below 1100 °C, $(#155A63).quota$() stays at 0 and the empty furnace keeps heating. Once it reaches that threshold the program writes -1. Add one crushed iron ore. Take one iron ingot about 10 seconds later. Switch off the lever to stop the furnace and watch it cool."
     },
     {
       "type": "mi:plc_code",

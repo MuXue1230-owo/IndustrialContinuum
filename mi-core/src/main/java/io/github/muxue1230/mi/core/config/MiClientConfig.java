@@ -51,9 +51,14 @@ public final class MiClientConfig {
 
     /** 按设置的单位格式化温度；decimals 是摄氏时的小数位，开尔文同样位数。 */
     public static String temperature(double celsius, int decimals) {
-        return temperatureUnit == TemperatureUnit.KELVIN
-                ? String.format(Locale.ROOT, "%." + decimals + "f K", celsius + 273.15)
-                : String.format(Locale.ROOT, "%." + decimals + "f °C", celsius);
+        return temperature(celsius, decimals, true);
+    }
+
+    /** In a pair such as "300 → 500 K", convert both readings but label only the last. */
+    public static String temperature(double celsius, int decimals, boolean withUnit) {
+        boolean kelvin = temperatureUnit == TemperatureUnit.KELVIN;
+        String unit = withUnit ? (kelvin ? " K" : " °C") : "";
+        return String.format(Locale.ROOT, "%." + decimals + "f" + unit, kelvin ? celsius + 273.15 : celsius);
     }
 
     /** 按设置的单位格式化压力（输入 bar）：bar 一位小数，kPa 取整。 */

@@ -19,6 +19,7 @@ drain.st
 drain32.mcasm
 include/plant.h
 kiln.c
+kiln.micluster
 media.c
 network.micluster
 rack.micluster

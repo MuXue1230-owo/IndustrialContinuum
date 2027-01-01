@@ -3,6 +3,7 @@ package io.github.muxue1230.mi.machines.logic;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.capability.CapabilitySet;
 import io.github.muxue1230.mi.api.machine.DataPointSink;
+import io.github.muxue1230.mi.api.machine.MachineStatus;
 import io.github.muxue1230.mi.api.machine.ReasonCode;
 import io.github.muxue1230.mi.api.multiblock.DropSink;
 import io.github.muxue1230.mi.api.multiblock.StructureContext;
@@ -16,6 +17,7 @@ import io.github.muxue1230.mi.core.machine.WearState;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.effect.MachineControllerBlock;
+import io.github.muxue1230.mi.multiblock.world.StructureWorlds;
 import io.github.muxue1230.mi.process.MiProcess;
 import io.github.muxue1230.mi.process.ProcessEvaluator;
 import io.github.muxue1230.mi.process.ProcessProgress;
@@ -196,6 +198,14 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     // Scale the heat-loss coefficient only. Shell upgrades never change stored heat or capacity.
     private double lossFactor = 1;
     private int displayedHeat = -1;
+    private @Nullable StructureContext formed;
+
+    /** A changed command can start work with fuel already in the input. Repeated PLC scans can leave an idle plant asleep. */
+    private void wakeForControl() {
+        if (formed == null || formed.status() != MachineStatus.IDLE) return;
+        var world = StructureWorlds.getIfPresent(formed.level());
+        if (world != null) world.wake(formed.controllerPos());
+    }
 
     private void showLining(StructureContext ctx) {
         displayedHeat = MachineControllerBlock.updateEmbers(ctx, temperature(), displayedHeat);
@@ -203,6 +213,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     @Override
     public void onFormed(StructureContext ctx) {
+        formed = ctx;
         lossFactor = 1;
         displayedHeat = -1;
         if (thermal == null) return;
@@ -237,6 +248,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
         RecipeManager rm = ctx.level().getRecipeManager();
         int k = maxBatches(ctx);
+        // Cooling and storage decay span the full idle interval. Newly available work starts on this cycle.
+        int workTicks = ctx.status() == MachineStatus.IDLE ? Math.min(dt, tickInterval) : dt;
         double seconds = dt / 20.0;
         if (storageCapacity > 0 && stored > 0) stored = Math.max(0, stored - storageReleasePerMinute * seconds / 60.0);
 
@@ -323,7 +336,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         double beforeHeating = kelvin;
         if (thermal != null) {
             double buffered = heatBuffer;
-            heat(ports, seconds, scale);
+            heat(ports, seconds, workTicks / 20.0, scale);
             showLining(ctx);
             if (kelvin != beforeHeating || heatBuffer != buffered) ctx.markDirty();
         }
@@ -349,7 +362,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             }
             if (torque > 0) ports.setShaftLoad(torque);
             // 用能源的配方每次最多推进一个周期，避免空闲后累积的 dt 一次透支能源口
-            int step = current.energy().isEmpty() ? dt : Math.min(dt, tickInterval);
+            int step = current.energy().isEmpty() ? workTicks : Math.min(workTicks, tickInterval);
             if (train != null) admitNext(ctx, rm, ports, current, step);
             int occupied = inFlight();
             Env actual = env(ctx, ports, current, occupied, step);
@@ -434,6 +447,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         switch (field) {
             case "HOLD_FEED" -> {
                 if (train == null || !Double.isFinite(value)) return false;
+                if (train.hold && value <= 0) wakeForControl();
                 train.hold = value > 0;
                 return true;
             }
@@ -443,12 +457,16 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
                 double maxC = thermal.overheat() < Double.MAX_VALUE
                         ? Math.max(targetC, Temperature.toCelsius(Temperature.ofKelvin(thermal.overheat())) + 200)
                         : Math.max(2500, targetC * 1.5);
-                setpointK = Temperature.toKelvin(Temperature.ofCelsius(Math.clamp(value, 20.0, maxC)));
+                double next = Temperature.toKelvin(Temperature.ofCelsius(Math.clamp(value, 20.0, maxC)));
+                if (setpointK != next && manualHeat < 0) wakeForControl();
+                setpointK = next;
                 return true;
             }
             case "HEAT" -> {
                 if (thermal == null || !Double.isFinite(value)) return false;
-                manualHeat = value < 0 ? -1 : Math.clamp(value, 0.0, 100.0);
+                double next = value < 0 ? -1 : Math.clamp(value, 0.0, 100.0);
+                if (manualHeat != next) wakeForControl();
+                manualHeat = next;
                 return true;
             }
             case "RELIEF" -> {
@@ -695,6 +713,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     @Override
     public void setQuota(int batches) {
+        if (quota == 0 && batches != 0) wakeForControl();
         quota = Math.max(-1, batches);
     }
 
@@ -710,6 +729,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     @Override
     public void selectRecipe(int index) {
+        if (pinnedRecipe != Math.max(0, index)) wakeForControl();
         pinnedRecipe = Math.max(0, index);
     }
 
@@ -785,10 +805,10 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     // ---------------- 热 ----------------
 
-    private void heat(PortSet ports, double seconds, double scale) {
+    private void heat(PortSet ports, double elapsedSeconds, double seconds, double scale) {
         ThermalModel t = thermal;
         if (t == null) return;
-        kelvin = t.cool(kelvin, seconds * lossFactor, scale);
+        kelvin = t.cool(kelvin, elapsedSeconds * lossFactor, scale);
         if (t.maxHeating() > 0) {
             double capacity = t.heatCapacity() * scale;
             double want;
@@ -925,11 +945,13 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     @Override
     public void onSuspended(StructureContext ctx, SuspendReason reason) {
+        formed = null;
         ctx.setActive(false);
     }
 
     @Override
     public void onDismantled(StructureContext ctx, DropSink drops) {
+        formed = null;
         // 进行中的批次投料已经扣除，拆除时随设施损失；端口缓冲留在端口方块里
         resetBatch();
     }
@@ -1042,7 +1064,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     @Override
     public void readConfig(CompoundTag tag, HolderLookup.Provider registries) {
-        if (train != null && tag.contains("hold_feed")) train.hold = tag.getBoolean("hold_feed");
+        if (train != null && tag.contains("hold_feed")) writeControl("HOLD_FEED", tag.getBoolean("hold_feed") ? 1 : 0);
         if (tag.contains("setpoint_k")) writeControl("SP", Temperature.toCelsius(Temperature.ofKelvin(tag.getDouble("setpoint_k"))));
         if (tag.contains("manual_heat")) writeControl("HEAT", tag.getDouble("manual_heat"));
         if (reliefPressure > 0 && tag.contains("relief_setting")) {

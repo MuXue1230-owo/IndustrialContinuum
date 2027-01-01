@@ -1,0 +1,54 @@
+# Run the same player program on each stock CPU. Inputs are sensor readings, not a furnace simulation.
+ticks 24
+station r1 risc_1 kiln.c
+station r2 risc_2 kiln.c
+station r3 risc_3 kiln.c
+station c2 cisc_2 kiln.c
+station c3 cisc_3 kiln.c
+
+# Start empty, then permit a charge at 1100 C.
+input 1 *.redstone 15
+input 1 *.kiln.TEMPERATURE 1099
+expect 2 *.out:kiln.RUN 1
+expect 2 *.out:kiln.HEAT 100
+expect 2 *.out:kiln.QUOTA 0
+input 3 *.kiln.TEMPERATURE 1100
+expect 4 *.out:kiln.HEAT 100
+expect 4 *.out:kiln.QUOTA -1
+
+# The same 1130 C reading holds the previous command in either direction.
+input 5 *.kiln.TEMPERATURE 1130
+watch 6 r1.out:kiln.HEAT
+expect 6 *.out:kiln.HEAT 100
+input 7 *.kiln.TEMPERATURE 1150
+expect 8 *.out:kiln.HEAT 0
+expect 8 *.out:kiln.QUOTA -1
+input 9 *.kiln.TEMPERATURE 1130
+watch 10 r1.out:kiln.HEAT
+expect 10 *.out:kiln.HEAT 0
+input 11 *.kiln.TEMPERATURE 1120
+expect 12 *.out:kiln.HEAT 0
+input 13 *.kiln.TEMPERATURE 1119
+expect 14 *.out:kiln.HEAT 100
+
+# Drop just the temperature input. These are commands, not proof of delivery across a cut cable.
+input 15 *.kiln.TEMPERATURE off
+watch 16 r1.out:kiln.RUN
+expect 16 *.out:kiln.RUN 0
+expect 16 *.out:kiln.HEAT 0
+expect 16 *.out:kiln.QUOTA 0
+input 17 *.kiln.TEMPERATURE 1130
+expect 18 *.out:kiln.RUN 1
+expect 18 *.out:kiln.HEAT 0
+input 19 *.kiln.TEMPERATURE 1100
+expect 20 *.out:kiln.HEAT 100
+
+# Stop from the lever. Re-enabling inside the dead band must not reignite.
+input 21 *.redstone 0
+expect 22 *.out:kiln.RUN 0
+expect 22 *.out:kiln.HEAT 0
+expect 22 *.out:kiln.QUOTA 0
+input 23 *.redstone 15
+input 23 *.kiln.TEMPERATURE 1130
+expect 24 *.out:kiln.RUN 1
+expect 24 *.out:kiln.HEAT 0

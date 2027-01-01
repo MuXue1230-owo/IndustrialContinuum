@@ -5,6 +5,7 @@ import io.github.muxue1230.mi.api.energy.CurrentType;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.api.unit.Units;
+import io.github.muxue1230.mi.core.config.MiClientConfig;
 import io.github.muxue1230.mi.core.config.MiServerConfig;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
@@ -17,6 +18,8 @@ import io.github.muxue1230.mi.machines.MiTransport;
 import io.github.muxue1230.mi.machines.control.BasicControllerBlock;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock;
 import io.github.muxue1230.mi.machines.effect.MachineControllerBlock;
+import io.github.muxue1230.mi.machines.gui.FacilitySync;
+import io.github.muxue1230.mi.machines.gui.ThermalReadout;
 import io.github.muxue1230.mi.machines.logic.FacilityStorage;
 import io.github.muxue1230.mi.machines.logic.FluidTankLogic;
 import io.github.muxue1230.mi.machines.logic.PowerConversionLogic;
@@ -242,6 +245,52 @@ public final class ControlSurfaceGameTests {
         });
     }
 
+    /** Idle polling spans 100 ticks. A late delivery or command must not pay for that entire interval. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 140)
+    public static void coldBrickFurnaceHeatsOnlyAfterFuelArrives(GameTestHelper h) {
+        lateIgnition(h, "delivery");
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 140)
+    public static void plcCanOpenColdHeaterWithoutReinsertingCoal(GameTestHelper h) {
+        lateIgnition(h, "heat");
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 140)
+    public static void plcCanRaiseColdTargetWithoutReinsertingCoal(GameTestHelper h) {
+        lateIgnition(h, "sp");
+    }
+
+    private static void lateIgnition(GameTestHelper h, String trigger) {
+        var ctrl = new BlockPos(4, 2, 3);
+        var be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        form(h, be, "Delayed brick furnace");
+        var local = FacilityStorage.of(h.getLevel(), be.getBlockPos());
+        var logic = (ProcessMachineLogic) be.logic();
+        var lever = ctrl.north(3);
+        boolean delivery = trigger.equals("delivery");
+        if (!delivery) {
+            be.setLabel("kiln");
+            h.setBlock(ctrl.north(), MiControl.DATA_CABLE.get());
+            plc(h, ctrl.north(2), "SCAN 2\n[redstone = 0] -> (kiln." + trigger + " := "
+                    + (trigger.equals("heat") ? 0 : 20) + ")\n[redstone > 0] -> (kiln." + trigger + " := 100)\n");
+            h.runAfterDelay(25, () -> local.itemIn().setItem(0, new ItemStack(Items.COAL, 4)));
+        }
+        h.runAfterDelay(70, () -> {
+            check(h, be.instance().idle() && Temperature.toCelsius(logic.temperature()) < 20.5
+                    && (delivery || local.itemIn().getItem(0).getCount() == 4), "Cold idle expected before " + trigger);
+            if (delivery) local.itemIn().setItem(0, new ItemStack(Items.COAL, 4));
+            else h.setBlock(lever, Blocks.REDSTONE_BLOCK);
+        });
+        h.runAfterDelay(86, () -> {
+            double c = Temperature.toCelsius(logic.temperature());
+            // 40 kW / 6 kJ per degree, 16 ticks since the event plus one scheduler interval at most.
+            check(h, c > 22 && c < 27 && local.itemIn().getItem(0).getCount() == 3
+                    && local.itemOut().isEmpty() && logic.batchesDone() == 0, trigger + " 16 ticks after ignition: " + c);
+            h.succeed();
+        });
+    }
+
     /** First ignite with fuel only. A real program holds admission, switches to manual and stops the furnace. */
     @GameTest(template = TEMPLATE, timeoutTicks = 760)
     public static void plcPreheatsEmptyBrickFurnaceAndKeepsTheBatchOnHold(GameTestHelper h) throws java.io.IOException {
@@ -259,6 +308,22 @@ public final class ControlSurfaceGameTests {
             check(h, c > 40 && c < 65 && in.getItem(0).getCount() == 3
                     && be.machine().reason().equals(ProcessMachineLogic.PREHEATING), "只放煤冷启动 " + c);
             check(h, logic.batchesDone() == 0 && out.isEmpty(), "空炉不能生成产物");
+            var data = FacilitySync.build(be);
+            var unit = MiClientConfig.temperatureUnit;
+            try {
+                MiClientConfig.temperatureUnit = MiClientConfig.TemperatureUnit.CELSIUS;
+                var automatic = ThermalReadout.preheating(data);
+                check(h, automatic != null && automatic.getString().endsWith(Math.round(c) + " → 1150 °C"),
+                        "Automatic preheat should show actual and target temperatures " + automatic);
+                MiClientConfig.temperatureUnit = MiClientConfig.TemperatureUnit.KELVIN;
+                var kelvin = ThermalReadout.preheating(data);
+                check(h, kelvin != null && kelvin.getString().endsWith(Math.round(c + 273.15) + " → 1423 K"),
+                        "Both readings should use the display unit " + kelvin);
+            } finally {
+                MiClientConfig.temperatureUnit = unit;
+            }
+            check(h, PlcBlock.PlcBlockEntity.dataPoint(be, "sp") == 1150
+                    && PlcBlock.PlcBlockEntity.readDevice(be, "RUN") == 0, "Preheating is not a production batch");
             put(h, at(h, ctrl, F, 0, 0, -1), MiControl.DATA_CABLE.get().defaultBlockState());
             plc(h, new BlockPos(4, 2, 1), ladder);
         });
@@ -268,11 +333,17 @@ public final class ControlSurfaceGameTests {
             check(h, Math.abs(c - 95) < 1 && logic.quota() == 0, "零配额时独立恒温 " + c);
             put(h, power, Blocks.REDSTONE_BLOCK.defaultBlockState());
         });
+        h.runAfterDelay(365, () -> {
+            var manual = ThermalReadout.preheating(FacilitySync.build(be));
+            check(h, manual != null && manual.getString().endsWith("50%") && !manual.getString().contains("→"),
+                    "Manual heat must not imply a thermostat limit " + manual);
+        });
         h.runAfterDelay(510, () -> {
             double c = Temperature.toCelsius(logic.temperature());
             check(h, c > 112 && c < 120 && be.machine().status() == io.github.muxue1230.mi.api.machine.MachineStatus.OFF,
                     "手动 50% 可超过设定值，PLC 应停炉 " + c);
             check(h, PlcBlock.PlcBlockEntity.dataPoint(be, "heat") == 50, "PLC 没有接管功率");
+            check(h, ThermalReadout.preheating(FacilitySync.build(be)) == null, "Cooling hearth must show its stop reason");
         });
         h.runAfterDelay(670, () -> {
             double c = Temperature.toCelsius(logic.temperature());

@@ -5,6 +5,7 @@ import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.core.gui.GuiDevice;
 import io.github.muxue1230.mi.core.gui.GuiWriter;
 import io.github.muxue1230.mi.machines.gui.FacilitySync;
+import io.github.muxue1230.mi.machines.gui.ThermalReadout;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlock;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -136,11 +137,16 @@ public class MiJadePlugin implements IWailaPlugin {
                 case "fault" -> ChatFormatting.RED;
                 default -> ChatFormatting.GRAY;
             };
-            MutableComponent line = Component.translatable("mi.machine_status." + status).withStyle(color);
-            String reason = d.getString("reason");
-            if (!reason.isEmpty() && !reason.endsWith(".none")) line.append(Component.literal(" · ").withStyle(ChatFormatting.GRAY))
-                    .append(Component.translatable(reason).withStyle(ChatFormatting.GRAY));
-            t.add(line);
+            var warm = ThermalReadout.preheating(d);
+            if (warm != null) {
+                t.add(warm.withStyle(color));
+            } else {
+                MutableComponent line = Component.translatable("mi.machine_status." + status).withStyle(color);
+                String reason = d.getString("reason");
+                if (!reason.isEmpty() && !reason.endsWith(".none")) line.append(Component.literal(" · ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.translatable(reason).withStyle(ChatFormatting.GRAY));
+                t.add(line);
+            }
             if (d.contains("progress")) progress(t, d.getDouble("progress"));
             for (Tag x : d.getList("fluids", Tag.TAG_COMPOUND)) {
                 CompoundTag f = (CompoundTag) x;
@@ -150,7 +156,7 @@ public class MiJadePlugin implements IWailaPlugin {
             for (int i = 0; i < Math.min(4, dp.size()); i++) {
                 CompoundTag p = dp.getCompound(i);
                 t.add(Component.translatableWithFallback("mi.datapoint." + p.getString("k"), p.getString("k"))
-                        .withStyle(ChatFormatting.GRAY).append(": " + p.getString("v")));
+                        .withStyle(ChatFormatting.GRAY).append(": " + ThermalReadout.value(p)));
             }
         }
 

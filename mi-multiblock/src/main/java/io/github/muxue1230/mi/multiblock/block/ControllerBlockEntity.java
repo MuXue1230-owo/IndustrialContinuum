@@ -115,7 +115,11 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
 
     public ControllerBlockEntity(BlockPos pos, BlockState blockState) {
         super(MiMultiblock.CONTROLLER_BLOCK_ENTITY.get(), pos, blockState);
-        machine.setListener((o, n, r) -> setChanged());
+        machine.setListener((oldStatus, newStatus, reason) -> {
+            // Direct menu/PLC switches and a poll that starts preheating also leave the idle bucket.
+            if (instance != null && oldStatus != newStatus) instance.setIdle(false);
+            setChanged();
+        });
     }
 
     public StructureState state() {

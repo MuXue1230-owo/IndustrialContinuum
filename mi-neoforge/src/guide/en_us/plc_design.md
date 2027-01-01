@@ -298,7 +298,7 @@ Every facility with a built-in loop (furnace thermostats, petrochem tower/coil, 
 - **Actuator (`.heat` / `.open` / `.fuel`):** write `0–100` (%) for manual PLC takeover; write **`-1`** to return control to the built-in controller.
 - **`.auto`:** read-only (`1` auto, `0` manual). Server config `controllers.defaultMode = NEW_OFF` starts newly formed facilities in manual mode at 0%.
 
-**Practice · warm an empty furnace.** Label a Brick Furnace `kiln`, run a data cable to the PLC and put only coal in the input. Add a lever beside the PLC. These low temperatures are for testing.
+**Practice · warm an empty furnace.** Label a cold Brick Furnace `kiln`. Run data cable to a powered PLC. Leave the lever beside the PLC off. Run the test below and check that `.sp` reads 95 before adding coal.
 
 ```ladder
 SCAN 2

@@ -45,6 +45,14 @@ java -jar build/libs/mi-plc-cli.jar test station.mirm --expect-text-file name=ex
 
 在装有 RISC III 或 CISC III、64 KiB ROM 和 64 KiB RAM 的 PLC 上停机。打开编辑器，拖入同一个 `station.mirm` 并确认写入。退出编辑器，点一次「单步」，翻到变量页。两个架构的 `name` 都应为 `A-水泵`，共 4 个字符，「泵」在第 4 位，`fill` 为 75。运行结果一致，两段机器码和周期数分别计算。保留源码以便以后修改。
 
+## 给控温程序换一组工况
+
+在 `mi-plc` 目录执行 `java -jar build/libs/mi-plc-cli.jar cluster examples/kiln.micluster`。五款处理器各跑一份 [kiln.c](examples/kiln.c)，每两刻扫描一次。打开[温度序列](examples/kiln.micluster)，对照终端里同为 1130 °C 的两次读数。
+
+- 第 6 刻从低温升上来，火力仍为 100%。第 10 刻从 1150 °C 降下来，火力保持 0%。这就是回差。
+- 试着把第 9 刻的 1130 改为 1119，再运行。五个站都会指出第 10 刻的实际火力已经回到 100%。改回去，完整测试应通过 110 项断言。
+- 第 15 刻的 `off` 只撤掉温度输入。第 16 刻能看到程序请求停机。实际接线时，请[在断开数据线之前停炉](../docs/plc.md#用入门-plc-控制砖炉)。
+
 ## 一次联调 64 台 PLC
 
 先在 `mi-plc` 目录运行下面的命令。示例 [rack.micluster](examples/rack.micluster) 会在本地启动 64 份独立的 CPU、RAM 和端口。它复用同目录的 [ST](examples/drain.st)、[C](examples/drain.c)、[CISC ASM](examples/drain.mcasm) 和 [RISC ASM](examples/drain.mrasm) 排水联锁。

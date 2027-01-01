@@ -12,6 +12,7 @@ import io.github.muxue1230.mi.machines.control.BasicControllerBlock;
 import io.github.muxue1230.mi.machines.effect.MachineControllerBlock;
 import io.github.muxue1230.mi.machines.env.MiEnvironment;
 import io.github.muxue1230.mi.machines.env.VentBlock;
+import io.github.muxue1230.mi.machines.gui.FacilityMenu;
 import io.github.muxue1230.mi.machines.logic.FacilityStorage;
 import io.github.muxue1230.mi.machines.logic.FluidTankLogic;
 import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
@@ -24,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -68,7 +70,7 @@ final class DevGuiCheckThermal {
     }
 
     private static final BlockPos TANK = ROW.east(30), STEAM = TANK.east(4), SMOKE = TANK.west(4);
-    private static long fed;
+    private static long fed, fuelAt;
     private static double coalTemperature;
 
     private static void plumbing(ServerLevel level, ServerPlayer sp) {
@@ -109,7 +111,7 @@ final class DevGuiCheckThermal {
     static void tick(Minecraft mc, int tick) {
         mc.getToasts().clear();
         var first = ROW.east(6);
-        if (tick >= 250 && tick < 365 && tick % 4 == 0) server(DevGuiCheckThermal::feed);
+        if (tick >= 382 && tick < 497 && tick % 4 == 0) server(DevGuiCheckThermal::feed);
         switch (tick) {
             case 35 -> { mc.options.hideGui = true; server(DevGuiCheckThermal::build); }
             case 127 -> {
@@ -123,11 +125,35 @@ final class DevGuiCheckThermal {
                 shot("thermal_lining");
                 server((level, sp) -> {
                     var be = (ControllerBlockEntity) level.getBlockEntity(first);
-                    FacilityStorage.of(level, first).itemIn().setItem(0, new ItemStack(Items.COAL, 4));
-                    be.machine().turnOn(level.getGameTime());
+                    sp.teleportTo(level, first.getX() + .5, first.getY(), first.getZ() - 3, 0, 10);
+                    sp.getInventory().setItem(9, new ItemStack(Items.COAL, 4));
+                    ControllerBlockEntity.menuOpener.accept(sp, be);
                 });
             }
-            case 214 -> {
+            case 155 -> {
+                var menu = (FacilityMenu) mc.player.containerMenu;
+                if (!"off".equals(menu.data().getString("status")) || !menu.data().getBoolean("internal"))
+                    throw new IllegalStateException("Expected a stopped starter furnace with local slots");
+                mc.gameMode.handleInventoryButtonClick(menu.containerId, FacilityMenu.BTN_POWER);
+            }
+            case 225 -> {
+                var menu = (FacilityMenu) mc.player.containerMenu;
+                if (!"idle".equals(menu.data().getString("status")) || !menu.getSlot(FacilityMenu.PLAYER).getItem().is(Items.COAL))
+                    throw new IllegalStateException("Expected empty running furnace and coal in inventory");
+                server((level, sp) -> fuelAt = level.getGameTime());
+                mc.gameMode.handleInventoryMouseClick(menu.containerId, FacilityMenu.PLAYER, 0, ClickType.QUICK_MOVE, mc.player);
+            }
+            case 305 -> {
+                var menu = (FacilityMenu) mc.player.containerMenu;
+                if (!ProcessMachineLogic.PREHEATING.translationKey().equals(menu.data().getString("reason"))
+                        || menu.getSlot(FacilityMenu.IN).getItem().getCount() != 3
+                        || menu.getSlot(FacilityMenu.OUT).hasItem() || menu.getSlot(FacilityMenu.PLAYER).hasItem())
+                    throw new IllegalStateException("Coal-only preheat did not reach menu");
+                shot("thermal_menu");
+                mc.player.closeContainer();
+                server((level, sp) -> sp.teleportTo(level, ROW.getX() + .5, ROW.getY() + .3, ROW.getZ() - 7.4, 0, 9));
+            }
+            case 346 -> {
                 shot("thermal_preheat");
                 if (!mc.level.getBlockState(first).getValue(MiBlockStateProperties.ACTIVE))
                     throw new IllegalStateException("Coal-only furnace not firing");
@@ -135,17 +161,19 @@ final class DevGuiCheckThermal {
                     var be = (ControllerBlockEntity) level.getBlockEntity(first);
                     var store = FacilityStorage.of(level, first);
                     double c = Temperature.toCelsius(((ProcessMachineLogic) be.logic()).temperature());
-                    if (c <= 30 || store.itemIn().getItem(0).getCount() != 3 || !store.itemOut().isEmpty())
-                        throw new IllegalStateException("Coal-only heat or inventory mismatch");
+                    long elapsed = level.getGameTime() - fuelAt;
+                    double ceiling = 20 + (elapsed + be.tickInterval()) * 40_000d / (20 * 6_000);
+                    if (c <= 30 || c > ceiling + .1 || store.itemIn().getItem(0).getCount() != 3 || !store.itemOut().isEmpty())
+                        throw new IllegalStateException("Coal-only heat or inventory mismatch " + c + " C after " + elapsed + " ticks");
                     coalTemperature = c;
                 });
             }
-            case 230 -> server(DevGuiCheckThermal::plumbing);
-            case 340 -> {
+            case 362 -> server(DevGuiCheckThermal::plumbing);
+            case 472 -> {
                 checkPlumes(mc, true);
                 shot("thermal_steam");
             }
-            case 510 -> {
+            case 642 -> {
                 checkPlumes(mc, false);
                 shot("thermal_clear");
                 server((level, sp) -> {
@@ -154,11 +182,11 @@ final class DevGuiCheckThermal {
                     if (coalTemperature <= 30 || fed <= 0 || tank.vented() * 5 != fed * 3 || fed != kept + tank.vented())
                         throw new IllegalStateException("Tank or furnace mismatch " + fed + "/" + kept + "/" + tank.vented());
                     org.slf4j.LoggerFactory.getLogger("MI/GUI").info(
-                            "[mi-thermal] PASS stopped light 0/4/8/12, coal-only {} C, fed {} kept {} vented {} mB, stacks clear",
+                            "[mi-thermal] PASS stopped light 0/4/8/12, menu ignition, coal-only {} C, fed {} kept {} vented {} mB, stacks clear",
                             coalTemperature, fed, kept, tank.vented());
                 });
             }
-            case 525 -> mc.stop();
+            case 657 -> mc.stop();
         }
     }
 }
