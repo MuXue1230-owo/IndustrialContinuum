@@ -136,8 +136,12 @@ public final class UnattendedFactoryGameTests {
             if (failure == null) helper.runAfterDelay(1, helper::succeed);
             else {
                 failure.printStackTrace();
+                // Keep the test lectern page within the vanilla writable-book limit.
+                // The complete snapshot and trace are already in the report and the server log.
                 String message = failure.toString();
-                helper.runAfterDelay(1, () -> helper.fail(message));
+                if (message.length() > 900) message = message.substring(0, 900) + "…";
+                String page = message;
+                helper.runAfterDelay(1, () -> helper.fail(page));
             }
         }
     }

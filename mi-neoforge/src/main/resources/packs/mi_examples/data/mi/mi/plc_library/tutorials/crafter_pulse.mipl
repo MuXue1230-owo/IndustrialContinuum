@@ -1,0 +1,21 @@
+#!MI-PLC 2
+#@name     备件合成器与出料联锁
+#@author   Industrial Continuum
+#@license  CC0-1.0
+#@target   plc
+#@requires mi >= 0.9
+#@bind supply : * "合成器的库存传感器"
+#@bind tray : * "出料漏斗的库存传感器"
+#@param COST := 9 "单次耗用物品总数"
+
+SCAN 10
+IF supply < COST THEN
+    SIGNAL 0;
+    pulse := 0;
+ELSIF COST > 0 AND tray = 0 AND NOT pulse THEN
+    SIGNAL 15;
+    pulse := 1;
+ELSE
+    SIGNAL 0;
+    pulse := 0;
+END_IF;

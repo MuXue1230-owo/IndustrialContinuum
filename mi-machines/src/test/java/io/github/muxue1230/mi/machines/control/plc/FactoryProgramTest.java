@@ -31,6 +31,20 @@ class FactoryProgramTest {
         }
     }
 
+    @Test void crafterNeedsAFullBatchAndAnEmptyTrayBeforeEachEdge() throws IOException {
+        for (var model : List.of(CpuModel.RISC_2, CpuModel.CISC_2)) {
+            var plc = load("crafter_pulse", model);
+            int tick = 0;
+            for (int[] step : new int[][]{{8, 0, 0}, {36, 1, 0}, {36, 0, 15}, {36, 0, 0},
+                    {27, 2, 0}, {27, 0, 15}, {18, 0, 0}, {18, 0, 15}, {9, 0, 0}, {9, 0, 15}, {0, 0, 0}}) {
+                var scan = plc.scan(tick += 10, Map.of("supply", (double) step[0], "tray", (double) step[1]), PROFILES);
+                assertNull(scan.fault(), scan::toString);
+                assertTrue(scan.missing().isEmpty(), scan::toString);
+                assertEquals((double) step[2], scan.outputs().get(".SIGNAL"), scan::toString);
+            }
+        }
+    }
+
     @Test void drainageAndMiningUseIndependentInterlocks() throws IOException {
         for (var model : List.of(CpuModel.RISC_2, CpuModel.CISC_2)) {
             var plc = load("mining_pit_interlock", model);

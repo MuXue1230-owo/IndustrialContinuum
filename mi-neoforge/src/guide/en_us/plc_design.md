@@ -316,6 +316,16 @@ With the lever off the furnace holds 95 °C. Switch it on for 50% manual power. 
 
 **Safety limit tuning (always active, clamped to safe max):** `.relief` (bar) on tanks/valved plants and `.overspeed` (rpm, ≤ 3,300) on turbines.
 
+### crafter minecraft:crafter Restock a Maintenance Port
+
+Start with coils. Place a PLC, a vanilla Crafter, a hopper and the turbine maintenance port in a line. Aim the Crafter into the hopper and the hopper into the port. Put the PLC directly against the Crafter so its redstone output leaves the hopper unlocked.
+
+Aim one inventory sensor at each container. Label the Crafter sensor `supply` and the hopper sensor `tray`, then wire both to the PLC. Load `crafter_pulse` from `mi_examples`. Every ten ticks the program checks for a full batch and an empty hopper. Each pulse is followed by a low scan.
+
+Put one iron ingot in the middle and a copper ingot in each outer slot. You should see two coils. Four ingots per slot make the eight coils for a four-stage turbine. Lock the hopper while it contains coils to pause production. Unlock it and watch the next pulse once it empties.
+
+When switching recipes stop the PLC, arrange the ingredients and set `COST` to the number consumed per craft. Use 5 for cutter picks, 6 for jaw plates and 3 for a flat roll. The sensor counts items and cannot check their arrangement.
+
 ### actuators mi:conveyor Actuators & Facility Fields
 
 Key `label.field` points across the network:

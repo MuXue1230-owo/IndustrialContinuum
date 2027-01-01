@@ -1,0 +1,24 @@
+{
+  "name": "Restock a Maintenance Port",
+  "icon": "minecraft:crafter",
+  "category": "mi:points",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Start with coils. Place a PLC, a vanilla Crafter, a hopper and the turbine maintenance port in a line. Aim the Crafter into the hopper and the hopper into the port. Put the PLC directly against the Crafter so its redstone output leaves the hopper unlocked."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Aim one inventory sensor at each container. Label the Crafter sensor $(#155A63)supply$() and the hopper sensor $(#155A63)tray$(), then wire both to the PLC. Load $(#155A63)crafter_pulse$() from $(#155A63)mi_examples$(). Every ten ticks the program checks for a full batch and an empty hopper. Each pulse is followed by a low scan.$(br2)Put one iron ingot in the middle and a copper ingot in each outer slot. You should see two coils. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Four ingots per slot make the eight coils for a four-stage turbine. Lock the hopper while it contains coils to pause production. Unlock it and watch the next pulse once it empties."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When switching recipes stop the PLC, arrange the ingredients and set $(#155A63)COST$() to the number consumed per craft. Use 5 for cutter picks, 6 for jaw plates and 3 for a flat roll. The sensor counts items and cannot check their arrangement."
+    }
+  ]
+}

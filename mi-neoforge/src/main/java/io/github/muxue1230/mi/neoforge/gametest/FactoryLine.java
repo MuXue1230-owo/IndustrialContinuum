@@ -13,6 +13,7 @@ import io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity;
 import io.github.muxue1230.mi.machines.line.LineStationLogic;
 import io.github.muxue1230.mi.machines.logic.GasTurbineLogic;
 import io.github.muxue1230.mi.machines.logic.MiningRigLogic;
+import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
 import io.github.muxue1230.mi.machines.port.MaintenancePortBlockEntity;
 import io.github.muxue1230.mi.machines.power.ChunkLoaderBlock;
 import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
@@ -31,6 +32,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ItemLike;
@@ -57,7 +59,10 @@ final class FactoryLine {
     private final ServerLevel world;
     private final boolean selfSupply = Boolean.getBoolean("mi.factorySelfSupply");
     private static final int PRIMING_FUEL = 1_000;
-    private FluidPortBlockEntity fieldFuel, gasOut, wash, cooling;
+    private FluidPortBlockEntity fieldFuel, gasOut, wash, cooling, superalloy;
+    private FactoryWorkshop workshop;
+    private Container shells, returnedRoll, steelInput, salvageInput, slag;
+    private static final int BLADE_BATCHES = 8;
     private final List<FluidPortBlockEntity> waterConsumers = new ArrayList<>();
     private long extractedAtStart;
     private long commissionedFuel;
@@ -186,6 +191,10 @@ final class FactoryLine {
     }
 
     private void spares(String machine, String id, ItemLike item, int count) {
+        if (selfSupply) {
+            spareCounts.put(machine + "." + id, 0);
+            return;
+        }
         var port = service.get(machine);
         var stack = new ItemStack(item, count);
         expect(port.insertExternal(stack, false).isEmpty(), "Spare rejected " + machine + "." + id);
@@ -236,9 +245,9 @@ final class FactoryLine {
     private void generation() {
         var turbine = machine("drive", "gas_turbine", 9, 19, -3, 4);
         fuel = fluid(10, 19, -3, true);
-        reserve = fluid(9, 20, 4, true);
+        reserve = fluid(9, 20, selfSupply ? -3 : 4, true);
         fluid(8, 19, -3, false);
-        maintenance("drive", 9, 20, -3);
+        maintenance("drive", 9, 20, selfSupply ? 4 : -3);
         place(p(10, 19, 4), MiPower.MV_ENERGY_OUTPUT_PORT.get());
         electric(p(10, 19, 4), true);
         place(p(8, 19, 4), MiPower.LV_ENERGY_OUTPUT_PORT.get());
@@ -253,22 +262,30 @@ final class FactoryLine {
         }
         spares("drive", "blades", MiItems.SUPERALLOY_TURBINE_BLADE.get(), 16);
         spares("drive", "generator", MiBlocks.COPPER_COIL.get(), 8);
-        // Black start on finite reserves while the used turbine and its winding are serviced.
-        for (int i = 0; i < (selfSupply ? 22 : 14); i++) {
-            boolean medium = i == 12 || i == 13;
-            // An extra LV bank keeps the well and loader up through both turbine repairs.
-            var at = p(i >= 14 ? 5 : medium ? 12 : 6, 15 + (i % 12), 5);
-            place(at, medium ? MiPower.MV_SUPERCAPACITOR.get() : MiPower.LV_SUPERCAPACITOR.get());
-            var bank = (EnergyStorageBlock.StorageBlockEntity) world.getBlockEntity(at);
-            bank.setStored(medium ? 2_500_000 : 450_000);
-            storage.add(bank);
-            electric(at, medium);
+        // Black start on finite reserves. A full blade casting run precedes both turbine exchanges.
+        bank(6, 12, false);
+        bank(12, selfSupply ? 4 : 2, true);
+        if (selfSupply) {
+            bank(5, 12, false);
+            bank(7, 12, false);
         }
         var loc = p(1, 18, 1);
         expect(new ChunkPos(loc).equals(home), "Loader not in deposit chunk");
         place(loc, MiPower.CHUNK_LOADER.get());
         loader = (ChunkLoaderBlock.LoaderBlockEntity) world.getBlockEntity(loc);
         electric(loc, false);
+    }
+
+    private void bank(int x, int height, boolean medium) {
+        for (int i = 0; i < height; i++) {
+            var at = p(x, 15 + i, 5);
+            expect(world.isEmptyBlock(at), "Storage overlaps " + at.subtract(origin));
+            place(at, medium ? MiPower.MV_SUPERCAPACITOR.get() : MiPower.LV_SUPERCAPACITOR.get());
+            var bank = (EnergyStorageBlock.StorageBlockEntity) world.getBlockEntity(at);
+            bank.setStored(medium ? 2_500_000 : 450_000);
+            storage.add(bank);
+            electric(at, medium);
+        }
     }
 
     /** A normal source pool and a powered pump. There is no tank mutation after construction. */
@@ -288,6 +305,76 @@ final class FactoryLine {
         electric(at, false);
         place(pool, Blocks.WATER);
         waterConsumers.add(sink);
+    }
+
+    /** The old parts leave outside faces. The arc furnace has its own charge port for returned metal. */
+    private void workshop() {
+        workshop = new FactoryWorkshop(world, origin);
+        workshop.cell("picks", service.get("rig").getBlockPos(), Direction.WEST, Direction.WEST, " S SRS R ", 1);
+        workshop.cell("jaws", service.get("crusher").getBlockPos(), Direction.WEST, Direction.WEST, "IFIIFI   ", 1);
+        workshop.cell("roll", service.get("stand").getBlockPos(), Direction.SOUTH, Direction.SOUTH, "SBS      ", 1);
+        workshop.cell("coils", service.get("drive").getBlockPos(), Direction.UP, Direction.EAST, "CCCCICCCC", 4);
+        workshop.cells().forEach((name, cell) -> {
+            plc(name, cell.plc(), false);
+            data.add(cell.supply());
+            data.add(cell.tray());
+        });
+
+        machine("foundry", "precision_casting", 9, 25, 1);
+        superalloy = fluid(8, 25, 1, true);
+        var alloy = MiMaterials.fluid(MiConstants.id("superalloy"), MiConstants.id("molten")).orElseThrow().get();
+        int charge = BLADE_BATCHES * 288;
+        expect(superalloy.tank().fill(alloy, charge, Temperature.ofCelsius(1450), false) == charge, "Blade alloy");
+        item(10, 25, 1, true);
+        shells = (Container) world.getBlockEntity(p(10, 25, 1));
+        shells.setItem(0, new ItemStack(MiItems.CERAMIC_SHELL.get(), BLADE_BATCHES));
+        item(9, 25, 3, false);
+        power(9, 26, 3, true);
+        form("foundry");
+        workshop.route(p(9, 25, 4), Direction.DOWN, 4);
+
+        funnel("old_picks", -1, 45, -1, Direction.SOUTH, MiItems.WORN_CUTTER_PICK.get());
+        workshop.route(p(-1, 45, -2), Direction.DOWN, 3);
+        workshop.route(p(-1, 42, -2), Direction.WEST, 4);
+        funnel("old_jaws", 0, 36, -2, Direction.UP, MiItems.WORN_JAW_PLATE.get());
+        workshop.route(p(0, 35, -2), Direction.WEST, 5);
+        workshop.route(p(-5, 42, -2), Direction.DOWN, 13);
+        workshop.route(p(-5, 29, -2), Direction.SOUTH, 6);
+        workshop.route(p(-5, 29, 4), Direction.EAST, 2);
+        workshop.route(p(-3, 29, 4), Direction.DOWN, 10);
+        funnel("old_blades", 9, 20, 5, Direction.NORTH, MiItems.WORN_TURBINE_BLADE.get());
+        workshop.route(p(9, 20, 6), Direction.WEST, 12);
+        workshop.route(p(-3, 20, 6), Direction.NORTH, 2);
+
+        // A 97%-worn roll is still a usable tool, not two units of remeltable scrap.
+        funnel("old_roll", -6, 18, 10, Direction.DOWN, MiLine.FLAT_ROLL.get());
+        transport.get("old_roll").setFilter(ItemStack.EMPTY);
+        place(p(-6, 19, 10), Blocks.BARREL);
+        returnedRoll = (Container) world.getBlockEntity(p(-6, 19, 10));
+        events.add("workshop steel_ingots=5 steel_rods=2 iron_blocks=1 iron_ingots=8 copper_ingots=32 flint=2"
+                + " alloy_mB=" + charge + " shells=" + BLADE_BATCHES + " preloaded_spares=0");
+    }
+
+    private static int total(Container container) {
+        int count = 0;
+        for (int i = 0; i < container.getContainerSize(); i++) count += container.getItem(i).getCount();
+        return count;
+    }
+
+    private void verifyWorkshop() {
+        workshop.verify(events);
+        expect(shells.isEmpty() && superalloy.tank().isEmpty(), "Uncast blades");
+        expect(transport.get("old_picks").moved() == 4 && transport.get("old_jaws").moved() == 2
+                && transport.get("old_blades").moved() == 16 && transport.get("old_roll").moved() == 1,
+                "Wrong return counts");
+        expect(total(returnedRoll) == 1 && returnedRoll.getItem(0).is(MiLine.FLAT_ROLL.get())
+                && returnedRoll.getItem(0).getDamageValue() == initialDamage.get("stand.roll"), "Roll lost its wear");
+        expect(steelInput.isEmpty() && salvageInput.isEmpty() && molten.tank().isEmpty()
+                && transport.get("steel_feed").moved() == 36 && total(slag) == 10
+                && slag.getItem(0).is(MiItems.SLAG.get()),
+                "Unbalanced arc furnace charge or slag: " + total(steelInput) + "/" + total(salvageInput) + "/" + total(slag));
+        expect(plates() == 58 && peakPlates == 58, "Expected exactly 36 primary and 22 recycled plates");
+        events.add("recovery sponge=36 picks=4 jaws=2 blades=16 roll_retained=1 slag=10 primary_plates=36 recycled_plates=22");
     }
 
     private void supplyPlant() {
@@ -363,7 +450,7 @@ final class FactoryLine {
         var be = machine("rig", "mining_rig", 0, 45, 0, 1);
         item(1, 45, 0, false);
         power(1, 45, 1, false);
-        maintenance("rig", -1, 45, 1);
+        maintenance("rig", -1, 45, selfSupply ? 0 : 1);
         form("rig");
         data.add(be.getBlockPos());
         rig = (MiningRigLogic) be.logic();
@@ -432,14 +519,19 @@ final class FactoryLine {
         var arc = machine("furnace", "electric_arc_furnace", -3, 16, 3);
         item(-1, 16, 3, true);
         item(-2, 16, 3, false);
+        if (selfSupply) {
+            item(-3, 19, 4, true);
+            salvageInput = (Container) world.getBlockEntity(p(-3, 19, 4));
+            steelInput = (Container) world.getBlockEntity(p(-1, 16, 3));
+            slag = (Container) world.getBlockEntity(p(-2, 16, 3));
+        }
         maintenance("furnace", -4, 16, 3);
         power(-5, 16, 3, true);
         molten = fluid(-3, 16, 7, false);
         form("furnace");
         arc.machine().turnOff(BasicControllerBlock.STOPPED_BY_PLC, world.getGameTime());
         data.add(arc.getBlockPos());
-        if (selfSupply) spareCounts.put("furnace.electrodes", 0);
-        else spares("furnace", "electrodes", MiItems.CARBON_ELECTRODE.get(), 3);
+        spares("furnace", "electrodes", MiItems.CARBON_ELECTRODE.get(), 3);
     }
 
     private void rolling() {
@@ -453,7 +545,7 @@ final class FactoryLine {
         place(p(-5, 15, 8), MiLine.LINK_INPUT_PORT.get());
         place(p(-7, 15, 8), MiLine.LINK_OUTPUT_PORT.get());
         power(-6, 16, 8, true);
-        maintenance("stand", -6, 15, 10);
+        maintenance("stand", -6, selfSupply ? 17 : 15, 10);
         place(p(-8, 15, 8), MiLine.LINK_INPUT_PORT.get());
         item(-9, 16, 8, false);
         form("caster");
@@ -552,7 +644,10 @@ final class FactoryLine {
     }
 
     private PlcBlockEntity plc(String example, int height, boolean central) {
-        var pos = p(4, height, -7);
+        return plc(example, p(4, height, -7), central);
+    }
+
+    private PlcBlockEntity plc(String example, BlockPos pos, boolean central) {
         place(pos, central ? MiControl.FACTORY_CONTROLLER.get() : MiControl.PLC.get());
         var plc = (PlcBlockEntity) world.getBlockEntity(pos);
         plc.setItem(plc.mainRomSlot(), new ItemStack(MiItems.ROM_2.get()));
@@ -582,7 +677,10 @@ final class FactoryLine {
         steelmaking();
         rolling();
         logistics();
-        if (selfSupply) supplyPlant();
+        if (selfSupply) {
+            workshop();
+            supplyPlant();
+        }
         wearIn();
         plc("mining_pit_interlock", 29, false);
         plc("auto_maintenance", 27, false);
@@ -617,20 +715,28 @@ final class FactoryLine {
             world.getChunkSource().removeRegionTicket(STARTUP, chunk, 2, chunk);
         }
         for (var entry : controls.entrySet()) {
-            String program = example(entry.getKey());
+            var cell = workshop == null ? null : workshop.cells().get(entry.getKey());
+            String program = example(cell == null ? entry.getKey() : "crafter_pulse");
             var plc = entry.getValue();
             var bindings = new LinkedHashMap<String, String>();
             for (var binding : io.github.muxue1230.mi.plc.frontend.ProgramText.parse(program).binds()) {
-                bindings.put(binding.alias(), "mill_" + binding.alias());
+                String prefix = cell == null ? "mill_" : "mill_" + entry.getKey() + "_";
+                bindings.put(binding.alias(), prefix + binding.alias());
             }
             expect(!bindings.isEmpty(), "Example has no bindings " + entry.getKey());
             plc.setBindings(bindings);
+            if (cell != null) plc.setParamOverrides(Map.of("COST", (double) cell.cost()));
             expect(plc.writeProgramToRom(program), entry.getKey() + " " + plc.buildError());
             plc.setRunning(false);
             events.add("example=" + entry.getKey() + " cpu=" + plc.model().hardware + " bytes=" + plc.romUsed() + " " + bindings);
         }
-        for (double fraction : new double[]{0.55, 0.75, 0.97}) {
-            orders.addOrder("mi:steel_plate 9 1 " + (ticks * fraction / 1200));
+        // Limit primary production so the last order must use every returned part.
+        // At minimum grade yield 48 concentrate gives 12 reduction charges, i.e. 36 sponge.
+        if (selfSupply) ((ProcessMachineLogic) machines.get("reducer").logic()).setQuota(12);
+        int[] sizes = selfSupply ? new int[]{18, 18, 22} : new int[]{9, 9, 9};
+        double[] deadlines = {0.55, 0.75, 0.97};
+        for (int i = 0; i < sizes.length; i++) {
+            orders.addOrder("mi:steel_plate " + sizes[i] + " 1 " + (ticks * deadlines[i] / 1200));
         }
         expect(orders.orders().all().size() == 3, "Missing orders");
         for (String name : List.of("crusher", "flotation", "reducer", "caster", "stand", "shear")) {
@@ -639,7 +745,10 @@ final class FactoryLine {
         if (selfSupply) {
             expect(gas.tank().isEmpty() && fuel.tank().isEmpty() && fieldFuel.tank().isEmpty()
                     && commissionedFuel <= PRIMING_FUEL, "Unexpected process fuel before commissioning");
-            for (String name : List.of("well", "coker", "paste")) machines.get(name).machine().turnOn(world.getGameTime());
+            expect(service.values().stream().allMatch(Container::isEmpty), "Preloaded spares");
+            expect(workshop.cells().values().stream().allMatch(c -> !c.grid().isEmpty() && c.outlet().isEmpty()),
+                    "Crafter ran before commissioning");
+            for (String name : List.of("well", "coker", "paste", "foundry")) machines.get(name).machine().turnOn(world.getGameTime());
         }
         for (var plc : controls.values()) plc.setRunning(true);
         System.out.println("[MI-M8] commissioned " + events);
@@ -718,6 +827,11 @@ final class FactoryLine {
         if (fieldFuel != null) msg.append(" coker_mB=").append(fieldFuel.tank().amount()).append(" gas_mB=")
                 .append(gas.tank().amount()).append(" gas_out=").append(gasOut.tank().amount())
                 .append(" crude_mB=").append(extraction()).append(" electrodes=").append(stock());
+        if (workshop != null) {
+            msg.append(" alloy=").append(superalloy.tank().amount());
+            workshop.cells().forEach((name, cell) -> msg.append(' ').append(name).append("_raw=")
+                    .append(total(cell.grid())).append('/').append(total(cell.outlet())));
+        }
         if (molten != null) msg.append(" molten=").append(molten.tank().amount());
         if (dock != null) msg.append(" plates=").append(plates());
         return msg.append(" serviced=").append(serviced).append(" orders=").append(delivered).toString();
@@ -745,7 +859,8 @@ final class FactoryLine {
             if (selfSupply && port == service.get("furnace") && port.getItem(i).is(MiItems.CARBON_ELECTRODE.get())) continue;
             expect(port.getItem(i).isEmpty(), "Unused spare " + port.getItem(i));
         }
-        expect(service.get("rig").getItem(4).getCount() == 4 && service.get("crusher").getItem(4).getCount() == 2
+        if (selfSupply) verifyWorkshop();
+        else expect(service.get("rig").getItem(4).getCount() == 4 && service.get("crusher").getItem(4).getCount() == 2
                 && service.get("stand").getItem(4).getDamageValue() == initialDamage.get("stand.roll")
                 && service.get("drive").getItem(4).getCount() == 16, "Missing worn parts");
         for (var name : List.of("caster", "stand", "shear")) {

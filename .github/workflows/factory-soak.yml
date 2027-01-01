@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       ticks:
-        description: "240000 keeps the reference line, 1000000 requires field fuel and pumped water"
+        description: "240000 keeps the reference line, 1000000 makes fuel and spares, pumps water and remelts worn parts"
         type: choice
         default: "240000"
         options: ["240000", "1000000"]
@@ -57,6 +57,8 @@ jobs:
           grep -E "^factory_ticks=$TICKS .* mi_interactions=0 " report.txt
           if [ "$TICKS" = 1000000 ]; then
             grep -E '^field crude_mB=[1-9][0-9]* fuel_mB=[1-9][0-9]* burned_mB=[1-9][0-9]* electrodes=[1-9][0-9]* water_intakes=4$' report.txt
+            grep -Fx 'crafters=4 inputs_consumed=true trays_empty=true' report.txt
+            grep -Fx 'recovery sponge=36 picks=4 jaws=2 blades=16 roll_retained=1 slag=10 primary_plates=36 recycled_plates=22' report.txt
           fi
           grep -Fx 'orders=3 delivered=3 late=0 wear_types=6 serviced=6' report.txt
           test "$(wc -l < interactions.csv)" -eq 1

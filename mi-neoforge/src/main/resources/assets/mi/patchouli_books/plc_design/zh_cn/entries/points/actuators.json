@@ -2,7 +2,7 @@
   "name": "执行器与设施数据点",
   "icon": "mi:conveyor",
   "category": "mi:points",
-  "sortnum": 1,
+  "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",
