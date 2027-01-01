@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t5/flow_battery",
+  "display": {
+    "icon": {
+      "id": "mi:ehv_substation_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t5.ehv_substation.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t5.ehv_substation.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:ehv_substation"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

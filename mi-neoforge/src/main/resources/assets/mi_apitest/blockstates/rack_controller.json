@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "mi:block/machine_casing" }
+  }
+}

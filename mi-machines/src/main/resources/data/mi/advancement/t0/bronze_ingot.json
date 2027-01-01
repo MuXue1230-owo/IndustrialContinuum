@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t0/brick_furnace",
+  "display": {
+    "icon": {
+      "id": "mi:bronze_ingot"
+    },
+    "title": {
+      "translate": "advancements.mi.t0.bronze_ingot.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t0.bronze_ingot.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:bronze_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

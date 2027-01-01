@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t1/root",
+  "parent": "mi:t1/jaw_crusher",
   "display": {
     "icon": {
       "id": "mi:flotation_plant_controller"

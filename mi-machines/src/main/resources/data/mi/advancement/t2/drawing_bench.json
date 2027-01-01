@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t2/forge_press",
+  "display": {
+    "icon": {
+      "id": "mi:drawing_bench_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t2.drawing_bench.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t2.drawing_bench.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:drawing_bench"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

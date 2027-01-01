@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t2/root",
+  "parent": "mi:t2/aluminum_smelter",
   "display": {
     "icon": {
       "id": "mi:aluminum_smelter_controller"

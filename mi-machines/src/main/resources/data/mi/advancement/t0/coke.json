@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t0/root",
+  "parent": "mi:t0/coke_oven",
   "display": {
     "icon": {
       "id": "mi:coke"

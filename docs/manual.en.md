@@ -312,16 +312,16 @@ Hold **Shift** over any item, block or fluid bucket to view its built-in enginee
 
 ### Milestones (advancements)
 
-Vanilla advancements include 7 Industrial Continuum tabs (T0–T6) as a progression checklist with no locks or rewards:
+Press L, pick an era and hover over a node for a practical next step. Pick up the item or stand within 24 blocks of the controller when the structure forms. Lines suggest an order. Skipping a milestone is fine. Equipment and research requirements still apply.
 
 <!-- milestones:start -->
-- **T0**: Industrial Continuum: Before Power (Get a hand crusher, a brick furnace or coke oven bricks); Crank It (Crush iron ore by hand); Brick by Brick (Form a brick furnace); Dry Distillation (Form a coke oven); Better Than Coal (Get coke)
-- **T1**: Iron and Steam (Make a blast furnace or boiler controller); Hot Metal (Form a blast furnace); Let There Be Power (Form a steam turbine); Full Steam Ahead (Form a small steam engine); Step Down (Form a substation); Froth (Form a flotation plant)
-- **T2**: The Steel Age (Get a steel ingot); Blow Oxygen (Form a converter); Continuous (Form a continuous caster); Chips Fly (Form a machining center); Nonferrous (Form a copper-zinc plant); Crack It (Form a petrochemical plant); Solid Electricity (Get an aluminum ingot)
-- **T3**: A Reason to Go to the Nether (Make rock wool from basalt); No Coke Needed (Form a direct reduction furnace); High Voltage (Form an HV substation)
-- **T4**: Wafer Thin (Slice a silicon wafer); Grow a Crystal (Form a crystal puller); Chip Off the Old Block (Make an integrated circuit); Stored Away (Form a battery bank); Automate Everything (Make a programmable controller)
-- **T5**: Pressure Makes Diamonds (Make an industrial diamond); Six Anvils (Form a cubic press); Combined Cycle (Form a gas turbine); Single Crystal Blades (Form a precision casting furnace); Failure Analysis (Form a reverse engineering lab); What Was It Made Of? (Write your first technical dossier)
-- **T6**: Plant Manager (Make a factory controller); Control Room (Make a telemetry board)
+- **T0** (9 milestones)  Crush ore, warm the brick furnace and mark out a 16×16 steel plant.
+- **T1** (13 milestones)  Follow steam from boiler to turbine. Check the blower on the LV side of the substation.
+- **T2** (23 milestones)  Connect caster to shear for ingots. Add stands later, then branch into machining, nonferrous metals or oil.
+- **T3** (19 milestones)  Check voltage conversion, water treatment and cooling before feeding a continuous reactor.
+- **T4** (14 milestones)  Follow a wafer into a PLC, or automate material handling and maintenance.
+- **T5** (14 milestones)  Recover turbine exhaust, try an unattended mine and validate a second process with a pilot coupon.
+- **T6** (12 milestones)  Connect two PLCs. Compare upload times, read an SPI device and drive a wall with your own program.
 <!-- milestones:end -->
 
 ## 4 Energy

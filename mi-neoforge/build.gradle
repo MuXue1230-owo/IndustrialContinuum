@@ -450,7 +450,7 @@ tasks.named('jar', Jar) {
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     // 游戏内测试与性能基准只在开发环境跑，不进发布的 jar
-    exclude 'io/github/muxue1230/mi/neoforge/gametest/**', 'data/mi_soak/**', 'data/mi_quality/**'
+    exclude 'io/github/muxue1230/mi/neoforge/gametest/**', 'data/mi_soak/**', 'data/mi_quality/**', 'assets/mi_apitest/**'
     exclude 'io/github/muxue1230/mi/neoforge/client/DevGuiCheck*.class', 'data/mi/structure/empty_16x16.nbt'
     exclude 'io/github/muxue1230/mi/plc/cli/**'
 }
@@ -512,11 +512,12 @@ neoForge.ideSyncTask generateModMetadata
 // worlds opt in so these checks cannot touch a player's game directory.
 def guiScene = System.getenv('MI_GUICHECK_SCENE')
 def steelCheck = guiScene == 'instrument' && System.getenv('MI_GUICHECK_STEEL') == '1'
-if (steelCheck || guiScene == 'handling' || guiScene == 'audio' || guiScene == 'matrix_input' || (guiScene == 'plc_editor' && System.getenv('MI_GUICHECK_STATION_ROM') != null)) {
+def milestoneCheck = guiScene == 'instrument' && System.getenv('MI_GUICHECK_MILESTONES') == '1'
+if (milestoneCheck || steelCheck || guiScene == 'handling' || guiScene == 'audio' || guiScene == 'matrix_input' || (guiScene == 'plc_editor' && System.getenv('MI_GUICHECK_STATION_ROM') != null)) {
     def station = guiScene == 'plc_editor'
     def directory = station ? 'editor' : guiScene == 'handling' ? 'instrument' : guiScene.replace('_', '-')
     def log = layout.buildDirectory.file(directory + '-client/logs/latest.log')
-    def marker = station ? '[mi-station] PASS' : steelCheck ? '[mi-steel] PASS' : guiScene == 'handling' ? '[mi-handling] PASS' : "[mi-${directory}] PASS"
+    def marker = milestoneCheck ? '[mi-milestones] PASS' : station ? '[mi-station] PASS' : steelCheck ? '[mi-steel] PASS' : guiScene == 'handling' ? '[mi-handling] PASS' : "[mi-${directory}] PASS"
     tasks.named('runGuiCheck') {
         timeout = java.time.Duration.ofMinutes(5)
         long started = 0

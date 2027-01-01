@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t4/root",
+  "display": {
+    "icon": {
+      "id": "mi:hand_scope"
+    },
+    "title": {
+      "translate": "advancements.mi.t4.hand_scope.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t4.hand_scope.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:hand_scope"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

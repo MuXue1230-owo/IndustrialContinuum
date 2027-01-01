@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t1/root",
+  "parent": "mi:t1/steam_turbine",
   "display": {
     "icon": {
       "id": "mi:substation_controller"

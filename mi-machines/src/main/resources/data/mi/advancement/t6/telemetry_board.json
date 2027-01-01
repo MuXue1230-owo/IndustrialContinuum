@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t6/root",
+  "parent": "mi:t6/network_monitor",
   "display": {
     "icon": {
       "id": "mi:telemetry_board"

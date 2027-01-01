@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t6/root",
+  "display": {
+    "icon": {
+      "id": "mi:spi_analog_card"
+    },
+    "title": {
+      "translate": "advancements.mi.t6.spi_analog_card.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t6.spi_analog_card.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:spi_analog_card"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

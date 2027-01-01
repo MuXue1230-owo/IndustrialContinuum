@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t4/bridge_crane",
+  "display": {
+    "icon": {
+      "id": "mi:molten_ladle"
+    },
+    "title": {
+      "translate": "advancements.mi.t4.molten_ladle.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t4.molten_ladle.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:molten_ladle"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

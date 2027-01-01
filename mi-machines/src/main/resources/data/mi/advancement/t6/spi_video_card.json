@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t6/matrix_wall",
+  "display": {
+    "icon": {
+      "id": "mi:spi_video_card"
+    },
+    "title": {
+      "translate": "advancements.mi.t6.spi_video_card.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t6.spi_video_card.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:spi_video_card"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

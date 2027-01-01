@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t5/root",
+  "display": {
+    "icon": {
+      "id": "mi:flow_battery_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t5.flow_battery.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t5.flow_battery.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:flow_battery"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

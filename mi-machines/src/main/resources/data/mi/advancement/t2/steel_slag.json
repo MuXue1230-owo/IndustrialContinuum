@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t2/converter",
+  "display": {
+    "icon": {
+      "id": "mi:steel_slag"
+    },
+    "title": {
+      "translate": "advancements.mi.t2.steel_slag.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t2.steel_slag.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:steel_slag"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

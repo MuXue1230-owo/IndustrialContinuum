@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t5/root",
+  "parent": "mi:t5/precision_casting",
   "display": {
     "icon": {
       "id": "mi:gas_turbine_controller"

@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t0/root",
+  "parent": "mi:t0/hand_crush",
   "display": {
     "icon": {
       "id": "mi:brick_furnace_controller"

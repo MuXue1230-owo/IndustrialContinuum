@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t3/air_separation_unit",
+  "display": {
+    "icon": {
+      "id": "mi:continuous_reactor_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t3.continuous_reactor.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t3.continuous_reactor.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:continuous_reactor"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

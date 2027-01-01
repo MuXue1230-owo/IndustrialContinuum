@@ -102,6 +102,8 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
         run: python tools/structure_check.py
+      - name: Check advancement branches and guide routes
+        run: python tools/gen_progression.py --check
       - name: Check both translations and PLC guide examples
         env:
           PYTHONIOENCODING: utf-8

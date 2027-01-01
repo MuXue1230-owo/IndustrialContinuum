@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t4/battery_bank",
+  "display": {
+    "icon": {
+      "id": "mi:maintenance_port"
+    },
+    "title": {
+      "translate": "advancements.mi.t4.maintenance_port.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t4.maintenance_port.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:maintenance_port"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

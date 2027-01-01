@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t5/technical_dossier",
+  "display": {
+    "icon": {
+      "id": "mi:once_through_boiler_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t5.once_through_boiler.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t5.once_through_boiler.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:once_through_boiler"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

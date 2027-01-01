@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t2/root",
+  "parent": "mi:t2/oil_pump",
   "display": {
     "icon": {
       "id": "mi:petrochemical_plant_controller"

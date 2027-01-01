@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t1/root",
+  "parent": "mi:t1/small_boiler",
   "display": {
     "icon": {
       "id": "mi:steam_engine_controller"

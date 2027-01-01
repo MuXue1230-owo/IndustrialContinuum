@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t2/root",
+  "parent": "mi:t2/converter",
   "display": {
     "icon": {
       "id": "mi:caster_controller"

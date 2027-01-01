@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t4/root",
+  "parent": "mi:t4/integrated_circuit",
   "display": {
     "icon": {
       "id": "mi:programmable_controller"

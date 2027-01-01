@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t0/root",
+  "parent": "mi:t0/first_steel_plan",
   "display": {
     "icon": {
       "id": "mi:coke_oven_controller"

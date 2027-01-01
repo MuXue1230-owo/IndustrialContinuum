@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t4/root",
+  "parent": "mi:t4/wafer_fab",
   "display": {
     "icon": {
       "id": "mi:integrated_circuit"

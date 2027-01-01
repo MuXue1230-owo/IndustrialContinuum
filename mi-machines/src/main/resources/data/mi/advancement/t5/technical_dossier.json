@@ -1,5 +1,5 @@
 {
-  "parent": "mi:t5/root",
+  "parent": "mi:t5/reverse_engineering_lab",
   "display": {
     "icon": {
       "id": "mi:technical_dossier"

@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t4/weigh_feeder",
+  "display": {
+    "icon": {
+      "id": "mi:bridge_crane"
+    },
+    "title": {
+      "translate": "advancements.mi.t4.bridge_crane.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t4.bridge_crane.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:bridge_crane"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

@@ -86,6 +86,27 @@ public final class ResearchGameTests {
             check(h, server.getAdvancements().get(MiConstants.id(era + "/root")) != null, "应加载进度 mi:" + era + "/root");
         }
         check(h, server.getAdvancements().get(MiConstants.id("t5/reverse_engineering_lab")) != null, "应加载实验室进度");
+        var advancements = server.getAdvancements();
+        int routes = 0;
+        for (var holder : advancements.getAllAdvancements()) {
+            if (!holder.id().getNamespace().equals(MiConstants.MOD_ID) || !holder.id().getPath().matches("t[0-6]/.+"))
+                continue;
+            var a = holder.value();
+            check(h, a.display().isPresent() && !a.display().get().getIcon().isEmpty(), "Missing icon " + holder.id());
+            if (!holder.id().getPath().endsWith("/root"))
+                check(h, a.parent().isPresent() && advancements.get(a.parent().get()) != null,
+                        "Orphaned milestone " + holder.id());
+            routes++;
+        }
+        check(h, routes >= 104, "Incomplete industrial progression " + routes);
+        for (var edge : java.util.Map.of("t0/first_steel_plan", "t0/root", "t1/substation", "t1/steam_turbine",
+                "t2/flying_shear", "t2/caster", "t3/continuous_reactor", "t3/air_separation_unit",
+                "t4/wafer_fab", "t4/cleanroom_controller", "t5/pilot_coupon", "t5/technical_dossier",
+                "t6/spi_video_card", "t6/matrix_wall").entrySet()) {
+            var node = advancements.get(MiConstants.id(edge.getKey()));
+            check(h, node != null && node.value().parent().orElseThrow().equals(MiConstants.id(edge.getValue())),
+                    "Incorrect lead-in to " + edge.getKey());
+        }
         var table = server.reloadableRegistries().getLootTable(
                 net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
                         ResourceLocation.withDefaultNamespace("chests/abandoned_mineshaft")));

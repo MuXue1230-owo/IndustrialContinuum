@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t2/caster",
+  "display": {
+    "icon": {
+      "id": "mi:flying_shear_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t2.flying_shear.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t2.flying_shear.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:flying_shear"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

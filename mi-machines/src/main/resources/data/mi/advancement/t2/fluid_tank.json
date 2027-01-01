@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t2/oil_pump",
+  "display": {
+    "icon": {
+      "id": "mi:fluid_tank_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t2.fluid_tank.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t2.fluid_tank.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:fluid_tank"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

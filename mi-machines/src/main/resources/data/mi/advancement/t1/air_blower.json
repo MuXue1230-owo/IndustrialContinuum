@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t1/substation",
+  "display": {
+    "icon": {
+      "id": "mi:air_blower"
+    },
+    "title": {
+      "translate": "advancements.mi.t1.air_blower.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t1.air_blower.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:air_blower"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

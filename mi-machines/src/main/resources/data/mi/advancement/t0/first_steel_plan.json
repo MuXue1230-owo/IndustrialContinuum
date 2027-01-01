@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t0/root",
+  "display": {
+    "icon": {
+      "id": "mi:first_steel_plan"
+    },
+    "title": {
+      "translate": "advancements.mi.t0.first_steel_plan.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t0.first_steel_plan.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:first_steel_plan"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

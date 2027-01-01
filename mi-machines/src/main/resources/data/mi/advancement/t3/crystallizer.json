@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t3/solvent_extractor",
+  "display": {
+    "icon": {
+      "id": "mi:crystallizer_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t3.crystallizer.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t3.crystallizer.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:crystallizer"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

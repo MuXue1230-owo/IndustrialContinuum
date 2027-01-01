@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t3/large_boiler",
+  "display": {
+    "icon": {
+      "id": "mi:flue_gas_scrubber_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t3.flue_gas_scrubber.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t3.flue_gas_scrubber.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:flue_gas_scrubber"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}
