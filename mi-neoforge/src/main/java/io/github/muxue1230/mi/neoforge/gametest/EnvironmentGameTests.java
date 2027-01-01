@@ -52,6 +52,48 @@ import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.put;
 public final class EnvironmentGameTests {
     private EnvironmentGameTests() {}
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 160)
+    public static void chimneyShowsOnlyActuallyDischargedSteamAndSmoke(GameTestHelper h) {
+        var pos = new BlockPos(4, 2, 4);
+        h.setBlock(pos, MiEnvironment.CHIMNEY.get());
+        var chimney = (VentBlock.VentBlockEntity) h.getBlockEntity(pos);
+        var steam = new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 160, Temperature.ofCelsius(180));
+        var smoke = new TemperedFluid(MiFluids.FLUE_GAS.get(), 1, Temperature.ofCelsius(150));
+        var exhaust = new TemperedFluid(MiFluids.EXHAUST_STEAM.get(), 80, Temperature.ofCelsius(106));
+        var air = new TemperedFluid(MiFluids.COMPRESSED_AIR.get(), 80, Temperature.AMBIENT);
+        var powered = net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+        check(h, chimney.receive(steam, true) == 160, "Can simulate venting");
+        h.runAfterDelay(15, () -> {
+            check(h, !h.getBlockState(pos).getValue(powered) && h.getBlockState(pos).getValue(VentBlock.PLUME) == 0,
+                    "Simulation must not create a plume");
+            check(h, chimney.receive(steam, false) == 160, "Accept live steam");
+        });
+        h.runAfterDelay(30, () -> {
+            check(h, h.getBlockState(pos).getValue(VentBlock.PLUME) == VentBlock.STEAM, "Steam alone");
+            check(h, chimney.receive(smoke, false) == 1 && chimney.receive(exhaust, false) == 80, "Mixed exhaust");
+        });
+        h.runAfterDelay(45, () -> check(h, h.getBlockState(pos).getValue(VentBlock.PLUME)
+                == (VentBlock.STEAM | VentBlock.SMOKE), "Mixed stack must show both components"));
+        h.runAfterDelay(70, () -> {
+            check(h, !h.getBlockState(pos).getValue(powered) && h.getBlockState(pos).getValue(VentBlock.PLUME) == 0,
+                    "Old plumes must clear");
+            check(h, chimney.receive(air, false) == 80, "Clear air flows");
+        });
+        h.runAfterDelay(85, () -> {
+            check(h, h.getBlockState(pos).getValue(powered) && h.getBlockState(pos).getValue(VentBlock.PLUME) == 0,
+                    "Air carries no visible smoke");
+            check(h, chimney.receive(smoke, false) == 1, "Real flue gas");
+        });
+        h.runAfterDelay(100, () -> {
+            check(h, h.getBlockState(pos).getValue(VentBlock.PLUME) == VentBlock.SMOKE, "Smoke alone");
+            check(h, chimney.writeControl("RUN", 0) && chimney.receive(steam, false) == 0, "Disabled");
+        });
+        h.runAfterDelay(135, () -> {
+            check(h, h.getBlockState(pos).getValue(VentBlock.PLUME) == 0, "Rejected steam remains invisible");
+            h.succeed();
+        });
+    }
+
     private static void clear(ServerLevel level, List<BlockPos> spots) {
         Pollution p = Pollution.get(level);
         for (BlockPos s : spots) for (int m = 0; m < PollutionMath.MEDIA; m++) p.set(level, s, m, 0);

@@ -236,6 +236,7 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
         int ins = ctx.memberCount(MiBlocks.INSULATION.get());
         insulation = glass + ins == 0 ? 0 : ins / (double) (glass + ins);
         valves = ctx.memberCount(MiBlocks.SAFETY_VALVE.get());
+        relief.resetOutlet();
     }
 
     /** 罐壁上的安全阀个数。 */
@@ -298,7 +299,7 @@ public final class FluidTankLogic implements StructureLogic, io.github.muxue1230
             if (intake.consumed() == 0) continue;
             if (!intake.retained().isEmpty()) fill(intake.retained(), false);
             p.tank().drain(null, intake.consumed(), false);
-            if (intake.released() > 0) relief.vent(ctx.level(), p.getBlockPos(), c.fluid(), intake.released());
+            if (intake.released() > 0) relief.release(ctx, p.getBlockPos(), c.fluid(), intake.released(), true);
             moved = true;
         }
         for (int i = 0; i < out.size(); i++) {

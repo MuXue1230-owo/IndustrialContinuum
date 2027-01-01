@@ -2,6 +2,7 @@ package io.github.muxue1230.mi.machines.env;
 
 import io.github.muxue1230.mi.core.block.BlockProfile;
 import io.github.muxue1230.mi.core.block.ProfiledBlock;
+import io.github.muxue1230.mi.core.config.MiClientConfig;
 import io.github.muxue1230.mi.api.control.ControlPoint;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.port.FluidEndpoint;
@@ -9,6 +10,7 @@ import io.github.muxue1230.mi.logistics.fluid.FluidPropertiesManager;
 import io.github.muxue1230.mi.machines.control.DataLabels;
 import io.github.muxue1230.mi.machines.control.DataNetwork;
 import io.github.muxue1230.mi.machines.effect.RunIndicator;
+import io.github.muxue1230.mi.machines.effect.SteamPlume;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +53,9 @@ public class VentBlock extends ProfiledBlock implements EntityBlock {
             box(0, 12, 3, 3, 16, 13), box(13, 12, 3, 16, 16, 13));
 
     public static final long MAX_MB_PER_TICK = 4_000;
+    // Steam and smoke can share one stack. Pure air and other clear gases produce neither.
+    public static final IntegerProperty PLUME = IntegerProperty.create("plume", 0, 3);
+    public static final int STEAM = 1, SMOKE = 2;
 
     public enum Kind { CHIMNEY, OUTFALL }
 
@@ -58,7 +64,7 @@ public class VentBlock extends ProfiledBlock implements EntityBlock {
     public VentBlock(Properties properties, Kind kind) {
         super(properties, kind == Kind.CHIMNEY ? CHIMNEY : BlockProfile.FULL);
         this.kind = kind;
-        registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.POWERED, false));
+        registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.POWERED, false).setValue(PLUME, 0));
     }
 
     public Kind kind() {
@@ -67,18 +73,14 @@ public class VentBlock extends ProfiledBlock implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BlockStateProperties.POWERED);
+        builder.add(BlockStateProperties.POWERED, PLUME);
     }
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(BlockStateProperties.POWERED) || !io.github.muxue1230.mi.core.config.MiClientConfig.smallParticles(random)) return;
-        if (kind == Kind.CHIMNEY) {
-            for (int i = 0; i < 2; i++) level.addParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.3 + random.nextDouble() * 0.4,
-                    pos.getY() + 1.05, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.08, 0);
-        } else {
+        if (kind == Kind.OUTFALL && state.getValue(BlockStateProperties.POWERED)
+                && MiClientConfig.smallParticles(random))
             level.addParticle(ParticleTypes.BUBBLE_POP, pos.getX() + random.nextDouble(), pos.getY() + 0.9, pos.getZ() + random.nextDouble(), 0, 0.02, 0);
-        }
     }
 
     @Override
@@ -88,7 +90,20 @@ public class VentBlock extends ProfiledBlock implements EntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
+        if (level.isClientSide) {
+            if (kind != Kind.CHIMNEY || state.getValue(PLUME) == 0) return null;
+            return (l, p, s, be) -> {
+                if ((l.getGameTime() + p.hashCode()) % 8 != 0 || MiClientConfig.renderDetail == MiClientConfig.RenderDetail.MINIMAL
+                        || !l.isEmptyBlock(p.above())) return;
+                int plume = s.getValue(PLUME);
+                if ((plume & STEAM) != 0) SteamPlume.jet(l, p, Direction.UP, 1);
+                if ((plume & SMOKE) != 0) {
+                    for (int i = 0; i < MiClientConfig.effectPasses(2); i++)
+                        l.addParticle(ParticleTypes.LARGE_SMOKE, p.getX() + .3 + l.random.nextDouble() * .4,
+                                p.getY() + 1.05, p.getZ() + .3 + l.random.nextDouble() * .4, 0, .06 + i * .03, 0);
+                }
+            };
+        }
         return (l, pos, s, be) -> {
             if (l instanceof ServerLevel sl && be instanceof VentBlockEntity v) v.tick(sl);
         };
@@ -130,6 +145,7 @@ public class VentBlock extends ProfiledBlock implements EntityBlock {
         /** 本 tick 已收的量。 */
         private long tickStamp = Long.MIN_VALUE;
         private long acceptedThisTick;
+        private long lastSteam = -100, lastSmoke = -100;
         /** 污染点的千分之一，攒够整点再计入区块。 */
         private final long[] pending = new long[PollutionMath.MEDIA];
         private long thisSecond;
@@ -171,6 +187,10 @@ public class VentBlock extends ProfiledBlock implements EntityBlock {
             if (n <= 0 || simulate) return Math.max(0, n);
             acceptedThisTick += n;
             thisSecond += n;
+            if (kind() == Kind.CHIMNEY) {
+                if (SteamPlume.steam(fluid.fluid())) lastSteam = now;
+                else if (SteamPlume.smoky(fluid.fluid())) lastSmoke = now;
+            }
             int[] f = Pollutants.INSTANCE.fluid(fluid.fluid());
             boolean intoWater = kind() == Kind.CHIMNEY || nextToWater();
             for (int m = 0; m < PollutionMath.MEDIA; m++) {
@@ -197,7 +217,9 @@ public class VentBlock extends ProfiledBlock implements EntityBlock {
         }
 
         void tick(ServerLevel level) {
-            indicator.update(level, worldPosition);
+            long now = level.getGameTime();
+            int plume = (now - lastSteam <= 20 ? STEAM : 0) | (now - lastSmoke <= 20 ? SMOKE : 0);
+            indicator.update(level, worldPosition, PLUME, plume);
             boolean any = false;
             for (int m = 0; m < PollutionMath.MEDIA; m++) {
                 long pts = pending[m] / 1000;

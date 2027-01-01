@@ -77,6 +77,11 @@ public class MachineControllerBlock extends ControllerBlock {
 
     public String machineName() { return name; }
 
+    @Override protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        if (id == SteamPlume.VENT) return SteamPlume.event(state, level, pos, param);
+        return super.triggerEvent(state, level, pos, id, param);
+    }
+
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(MiBlockStateProperties.ACTIVE)) {

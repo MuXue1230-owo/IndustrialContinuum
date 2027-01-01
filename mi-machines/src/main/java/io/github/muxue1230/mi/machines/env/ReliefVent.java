@@ -1,5 +1,7 @@
 package io.github.muxue1230.mi.machines.env;
 
+import io.github.muxue1230.mi.api.multiblock.StructureContext;
+import io.github.muxue1230.mi.machines.effect.SteamPlume;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.material.Fluid;
@@ -11,6 +13,18 @@ import net.minecraft.world.level.material.Fluid;
  */
 public final class ReliefVent {
     private final long[] pending = new long[PollutionMath.MEDIA];
+    private SteamPlume.Outlet outlet;
+
+    public void release(StructureContext ctx, BlockPos port, Fluid fluid,
+                        long mb, boolean shellValve) {
+        vent(ctx.level(), port, fluid, mb);
+        if (outlet == null) outlet = new SteamPlume.Outlet();
+        outlet.release(ctx, fluid, mb, shellValve);
+    }
+
+    public void resetOutlet() {
+        if (outlet != null) outlet.reset();
+    }
 
     /** 记一次泄放。@param mb 泄放量 mB */
     public void vent(ServerLevel level, BlockPos pos, Fluid fluid, long mb) {

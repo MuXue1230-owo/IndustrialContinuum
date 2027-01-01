@@ -1,10 +1,19 @@
 package io.github.muxue1230.mi.neoforge.client;
 
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.api.unit.Units;
+import io.github.muxue1230.mi.logistics.MiLogistics;
+import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
+import io.github.muxue1230.mi.machines.MiBlocks;
+import io.github.muxue1230.mi.machines.MiFluids;
 import io.github.muxue1230.mi.machines.control.BasicControllerBlock;
 import io.github.muxue1230.mi.machines.effect.MachineControllerBlock;
+import io.github.muxue1230.mi.machines.env.MiEnvironment;
+import io.github.muxue1230.mi.machines.env.VentBlock;
 import io.github.muxue1230.mi.machines.logic.FacilityStorage;
+import io.github.muxue1230.mi.machines.logic.FluidTankLogic;
 import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
 import io.github.muxue1230.mi.multiblock.StructureRegistry;
 import io.github.muxue1230.mi.multiblock.Transform;
@@ -18,16 +27,26 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import static io.github.muxue1230.mi.neoforge.client.DevGuiCheck.server;
 import static io.github.muxue1230.mi.neoforge.client.DevGuiCheck.shot;
 
-/** Test world only. Check each residual colour separately from a live coal-only ignition. */
+/** Isolated client fixture. Calibrated embers, coal-only ignition and real steam discharge. */
 final class DevGuiCheckThermal {
     private static final BlockPos ROW = new BlockPos(113, 221, 56);
     private static final int[] CALIBRATION = {20, 650, 940, 1200};
     private static final Transform NORTH = new Transform(Direction.NORTH, false);
+
+    private static void platform(ServerLevel level, BlockPos origin, int height, Block backdrop) {
+        for (int x = -11; x <= 11; x++) for (int z = -10; z <= 4; z++) {
+            var p = origin.offset(x, -2, z);
+            level.setBlock(p, Blocks.POLISHED_ANDESITE.defaultBlockState(), 3);
+            for (int y = 1; y <= height; y++)
+                level.setBlock(p.above(y), (z == 4 ? backdrop : Blocks.AIR).defaultBlockState(), 3);
+        }
+    }
 
     private static void build(ServerLevel level, ServerPlayer sp) {
         sp.setGameMode(GameType.CREATIVE);
@@ -35,12 +54,7 @@ final class DevGuiCheckThermal {
         sp.onUpdateAbilities();
         sp.teleportTo(level, ROW.getX() + .5, ROW.getY() + .3, ROW.getZ() - 7.4, 0, 9);
         level.setDayTime(18000);
-        for (int x = -11; x <= 11; x++) for (int z = -10; z <= 4; z++) {
-            var p = ROW.offset(x, -2, z);
-            level.setBlock(p, Blocks.POLISHED_ANDESITE.defaultBlockState(), 3);
-            for (int y = 1; y <= 7; y++)
-                level.setBlock(p.above(y), (z == 4 ? Blocks.DEEPSLATE_BRICKS : Blocks.AIR).defaultBlockState(), 3);
-        }
+        platform(level, ROW, 7, Blocks.DEEPSLATE_BRICKS);
         var def = StructureRegistry.INSTANCE.get(MiConstants.id("brick_furnace")).orElseThrow();
         for (int i = 0; i < CALIBRATION.length; i++) {
             var at = ROW.east(6 - i * 4);
@@ -53,9 +67,49 @@ final class DevGuiCheckThermal {
         }
     }
 
+    private static final BlockPos TANK = ROW.east(30), STEAM = TANK.east(4), SMOKE = TANK.west(4);
+    private static long fed;
+    private static double coalTemperature;
+
+    private static void plumbing(ServerLevel level, ServerPlayer sp) {
+        sp.teleportTo(level, TANK.getX() + .5, TANK.getY() + .8, TANK.getZ() - 7.3, 0, 4);
+        level.setDayTime(5000);
+        fed = 0;
+        platform(level, TANK, 10, Blocks.LIGHT_GRAY_CONCRETE);
+        var def = StructureRegistry.INSTANCE.get(MiConstants.id("fluid_tank")).orElseThrow();
+        for (var c : def.layout(new int[]{1})) level.setBlock(NORTH.apply(TANK, c.x(), c.y(), c.z()),
+                DevGuiCheck.galleryState(c.matcher(), Direction.NORTH), 3);
+        level.setBlock(TANK.east(), MiLogistics.FLUID_INPUT_PORT.get().defaultBlockState(), 3);
+        level.setBlock(TANK.west(), MiLogistics.FLUID_OUTPUT_PORT.get().defaultBlockState(), 3);
+        level.setBlock(TANK.above(2), MiBlocks.SAFETY_VALVE.get().defaultBlockState(), 3);
+        var be = (ControllerBlockEntity) level.getBlockEntity(TANK);
+        if (!be.tryForm(null, true)) throw new IllegalStateException(be.lastErrors().toString());
+        for (var stack : new BlockPos[]{STEAM, SMOKE}) {
+            level.setBlock(stack.below(), MiBlocks.MACHINE_CASING.get().defaultBlockState(), 3);
+            level.setBlock(stack, MiEnvironment.CHIMNEY.get().defaultBlockState(), 3);
+        }
+    }
+
+    private static void feed(ServerLevel level, ServerPlayer sp) {
+        var inlet = (FluidPortBlockEntity) level.getBlockEntity(TANK.east());
+        fed += inlet.fillExternal(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 200,
+                Temperature.ofCelsius(400), Units.bar(40), TemperedFluid.DEFAULT_PURITY), false);
+        ((VentBlock.VentBlockEntity) level.getBlockEntity(STEAM)).receive(
+                new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 10, Temperature.ofCelsius(180)), false);
+        ((VentBlock.VentBlockEntity) level.getBlockEntity(SMOKE)).receive(
+                new TemperedFluid(MiFluids.FLUE_GAS.get(), 10, Temperature.ofCelsius(150)), false);
+    }
+
+    private static void checkPlumes(Minecraft mc, boolean flowing) {
+        if (mc.level.getBlockState(STEAM).getValue(VentBlock.PLUME) != (flowing ? VentBlock.STEAM : 0)
+                || mc.level.getBlockState(SMOKE).getValue(VentBlock.PLUME) != (flowing ? VentBlock.SMOKE : 0))
+            throw new IllegalStateException("Stack state mismatch, flowing=" + flowing);
+    }
+
     static void tick(Minecraft mc, int tick) {
         mc.getToasts().clear();
         var first = ROW.east(6);
+        if (tick >= 250 && tick < 365 && tick % 4 == 0) server(DevGuiCheckThermal::feed);
         switch (tick) {
             case 35 -> { mc.options.hideGui = true; server(DevGuiCheckThermal::build); }
             case 127 -> {
@@ -81,11 +135,30 @@ final class DevGuiCheckThermal {
                     var be = (ControllerBlockEntity) level.getBlockEntity(first);
                     var store = FacilityStorage.of(level, first);
                     double c = Temperature.toCelsius(((ProcessMachineLogic) be.logic()).temperature());
-                    if (c > 30 && store.itemIn().getItem(0).getCount() == 3 && store.itemOut().isEmpty())
-                        org.slf4j.LoggerFactory.getLogger("MI/GUI").info("[mi-thermal] PASS stopped light 0/4/8/12, coal-only {} C", c);
+                    if (c <= 30 || store.itemIn().getItem(0).getCount() != 3 || !store.itemOut().isEmpty())
+                        throw new IllegalStateException("Coal-only heat or inventory mismatch");
+                    coalTemperature = c;
                 });
             }
-            case 230 -> mc.stop();
+            case 230 -> server(DevGuiCheckThermal::plumbing);
+            case 340 -> {
+                checkPlumes(mc, true);
+                shot("thermal_steam");
+            }
+            case 510 -> {
+                checkPlumes(mc, false);
+                shot("thermal_clear");
+                server((level, sp) -> {
+                    var tank = (FluidTankLogic) ((ControllerBlockEntity) level.getBlockEntity(TANK)).logic();
+                    long kept = tank.totalAmount() + ((FluidPortBlockEntity) level.getBlockEntity(TANK.west())).tank().amount();
+                    if (coalTemperature <= 30 || fed <= 0 || tank.vented() * 5 != fed * 3 || fed != kept + tank.vented())
+                        throw new IllegalStateException("Tank or furnace mismatch " + fed + "/" + kept + "/" + tank.vented());
+                    org.slf4j.LoggerFactory.getLogger("MI/GUI").info(
+                            "[mi-thermal] PASS stopped light 0/4/8/12, coal-only {} C, fed {} kept {} vented {} mB, stacks clear",
+                            coalTemperature, fed, kept, tank.vented());
+                });
+            }
+            case 525 -> mc.stop();
         }
     }
 }

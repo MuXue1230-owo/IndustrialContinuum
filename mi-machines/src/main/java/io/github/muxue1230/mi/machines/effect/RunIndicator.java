@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 单方块设备的「运行中」外观（方块状态 powered）：最近 1 秒内干过活就算运行，
@@ -34,6 +35,11 @@ public final class RunIndicator {
     }
 
     public void update(ServerLevel level, BlockPos pos) {
+        update(level, pos, null, 0);
+    }
+
+    /** Commit any supplementary appearance in the same block update as the running flag. */
+    public void update(ServerLevel level, BlockPos pos, @Nullable IntegerProperty detail, int value) {
         long now = level.getGameTime();
         if (now % 10 != 0) return;
         boolean on = now - lastActive <= 20;
@@ -43,6 +49,7 @@ public final class RunIndicator {
         if (!s.hasProperty(BlockStateProperties.POWERED)) return;
         var next = s.setValue(BlockStateProperties.POWERED, on);
         if (s.hasProperty(LOAD)) next = next.setValue(LOAD, band);
+        if (detail != null && s.hasProperty(detail)) next = next.setValue(detail, on ? value : 0);
         if (next != s) level.setBlock(pos, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 }

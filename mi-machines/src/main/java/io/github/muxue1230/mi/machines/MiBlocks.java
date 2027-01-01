@@ -147,7 +147,9 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> STEAM_ENGINE_CONTROLLER = controller("steam_engine_controller");
     public static final RegistryRef<ControllerBlock> STEAM_HAMMER_CONTROLLER = controller("steam_hammer_controller");
     /** 储罐安全阀：替换罐壁外壳上的一格；没有它的储罐超压阻塞，超过爆破压强爆缸。 */
-    public static final RegistryRef<CasingBlock> SAFETY_VALVE = casing("safety_valve", MapColor.COLOR_RED, SoundType.METAL, 5f);
+    public static final RegistryRef<CasingBlock> SAFETY_VALVE = register("safety_valve",
+            () -> new io.github.muxue1230.mi.machines.effect.SteamPlume.Valve(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
     public static final RegistryRef<ControllerBlock> HV_SUBSTATION_CONTROLLER = controller("hv_substation_controller");
     /** T4：单晶炉、晶圆线、储能站。 */
     public static final RegistryRef<ControllerBlock> CRYSTAL_PULLER_CONTROLLER = controller("crystal_puller_controller");

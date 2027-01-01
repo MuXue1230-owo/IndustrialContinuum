@@ -471,7 +471,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             var fluid = fp.tank().fluid();
             fp.tank().drain(fluid, n, false);
             vented += n;
-            relief.vent(ctx.level(), fp.getBlockPos(), fluid, n);
+            relief.release(ctx, fp.getBlockPos(), fluid, n, false);
             any = true;
         }
         return any;
