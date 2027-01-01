@@ -140,7 +140,9 @@ public final class DevGuiCheck {
         }
         if ("plc_editor".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             String station = System.getenv("MI_GUICHECK_STATION_ROM");
-            if (station != null) DevGuiCheckStation.run(mc, tick, java.nio.file.Path.of(station));
+            String kiln = System.getenv("MI_GUICHECK_KILN_ROM");
+            if (kiln != null) DevGuiCheckKiln.run(mc, tick, java.nio.file.Path.of(kiln));
+            else if (station != null) DevGuiCheckStation.run(mc, tick, java.nio.file.Path.of(station));
             else editorScene(mc);
             return;
         }

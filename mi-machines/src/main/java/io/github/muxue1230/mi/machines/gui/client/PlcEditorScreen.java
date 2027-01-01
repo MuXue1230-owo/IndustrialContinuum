@@ -391,7 +391,8 @@ public class PlcEditorScreen extends Screen {
 
         if (tab == Tab.CODE) {
             editor = new CodeBox(font, x + GUTTER, bodyY, w - GUTTER, bodyH,
-                    Component.translatable(binaryOnly() ? "mi.plc.no_source" : bios ? "mi.plc.bios.hint" : "mi.plc.hint"));
+                    Component.translatable(pendingImage != null || binaryOnly()
+                            ? "mi.plc.no_source" : bios ? "mi.plc.bios.hint" : "mi.plc.hint"));
             editor.setCharacterLimit(ProgramCardItem.MAX_LENGTH);
             editor.open(sourceText);
             editor.active = sourceLoaded && pendingImage == null;

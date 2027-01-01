@@ -44,13 +44,22 @@ final class DevGuiCheckThermal {
     private static final int[] CALIBRATION = {20, 650, 940, 1200};
     private static final Transform NORTH = new Transform(Direction.NORTH, false);
 
-    private static void platform(ServerLevel level, BlockPos origin, int height, Block backdrop) {
+    static void platform(ServerLevel level, BlockPos origin, int height, Block backdrop) {
         for (int x = -11; x <= 11; x++) for (int z = -10; z <= 4; z++) {
             var p = origin.offset(x, -2, z);
             level.setBlock(p, Blocks.POLISHED_ANDESITE.defaultBlockState(), 3);
             for (int y = 1; y <= height; y++)
                 level.setBlock(p.above(y), (z == 4 ? backdrop : Blocks.AIR).defaultBlockState(), 3);
         }
+    }
+
+    static ControllerBlockEntity furnace(ServerLevel level, BlockPos at) {
+        var def = StructureRegistry.INSTANCE.get(MiConstants.id("brick_furnace")).orElseThrow();
+        for (var c : def.layout(new int[0])) level.setBlock(NORTH.apply(at, c.x(), c.y(), c.z()),
+                DevGuiCheck.galleryState(c.matcher(), Direction.NORTH), 3);
+        var be = (ControllerBlockEntity) level.getBlockEntity(at);
+        if (!be.tryForm(null, true)) throw new IllegalStateException(be.lastErrors().toString());
+        return be;
     }
 
     private static void build(ServerLevel level, ServerPlayer sp) {
@@ -60,13 +69,8 @@ final class DevGuiCheckThermal {
         sp.teleportTo(level, ROW.getX() + .5, ROW.getY() + .3, ROW.getZ() - 7.4, 0, 9);
         level.setDayTime(18000);
         platform(level, ROW, 7, Blocks.DEEPSLATE_BRICKS);
-        var def = StructureRegistry.INSTANCE.get(MiConstants.id("brick_furnace")).orElseThrow();
         for (int i = 0; i < CALIBRATION.length; i++) {
-            var at = ROW.east(6 - i * 4);
-            for (var c : def.layout(new int[0])) level.setBlock(NORTH.apply(at, c.x(), c.y(), c.z()),
-                    DevGuiCheck.galleryState(c.matcher(), Direction.NORTH), 3);
-            var be = (ControllerBlockEntity) level.getBlockEntity(at);
-            if (!be.tryForm(null, true)) throw new IllegalStateException(be.lastErrors().toString());
+            var be = furnace(level, ROW.east(6 - i * 4));
             be.machine().turnOff(BasicControllerBlock.STOPPED_BY_PLC, level.getGameTime());
             if (i != 0) ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(CALIBRATION[i]));
         }

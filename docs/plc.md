@@ -158,6 +158,8 @@ void scan(void) {
 
 自动模式下，空炉到达设定温度后，界面会提示「待投料」。如果显示「配额为 0」，只加矿不会开工。先检查 PLC 是否还在写零配额，再按需要写入 `.quota := 1` 允许开一批，或写 `.quota := -1` 允许连续投料。两种保温状态都会继续消耗热量。
 
+想在电脑上编译后导入游戏，可按[双架构 ROM 教程](../mi-plc/README.md#把同一份控炉镜像写入两种-cpu)生成 `kiln.mirm`。
+
 想先离线试一下，可以把 [kiln.micluster](../mi-plc/examples/kiln.micluster) 和 [kiln.c](../mi-plc/examples/kiln.c) 放在同一目录，运行 `java -jar mi-plc-cli.jar cluster kiln.micluster`。五款 CPU 会收到同一组模拟温度。看第 6 刻和第 10 刻，两次都是 1130 °C，升温途中火力保持 100%，降温途中保持 0%。第 15 刻撤掉温度信号，下一次扫描会发停炉命令。这个试验只检查 PLC 写出的命令。游戏里如果整条数据线都断了，停炉命令也传不过去。
 
 ### MI-C 运行模型与类型约定

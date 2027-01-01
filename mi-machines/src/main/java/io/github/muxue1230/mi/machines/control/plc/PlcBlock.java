@@ -2138,7 +2138,8 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
 
         public void writeGui(GuiWriter out, int orderLookup) {
             String preview = source.length() > INLINE_PREVIEW_MAX ? source.substring(0, INLINE_PREVIEW_MAX) : source;
-            out.editor(0, preview, true, Component.translatable("mi.plc.hint"));
+            boolean binaryOnly = imageBytes > 0 && source.isEmpty();
+            out.editor(0, preview, true, Component.translatable(binaryOnly ? "mi.plc.no_source" : "mi.plc.hint"));
             if (level instanceof ServerLevel sl) refreshDevices(sl, sl.getGameTime());
             CompoundTag meta = new CompoundTag();
             meta.putInt("rev", programRevision);
@@ -2148,7 +2149,7 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
             meta.putInt("cost", romUsed());
             meta.putInt("limit", instructionLimit());
             meta.putInt("rom_used", romUsed());
-            meta.putBoolean("binary_only", imageBytes > 0 && source.isEmpty());
+            meta.putBoolean("binary_only", binaryOnly);
             meta.putInt("rom_cap", romCapacity());
             meta.putString("cpu", model() == null ? "" : model().id);
             meta.putString("fault", bootFault());

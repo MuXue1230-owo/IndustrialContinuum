@@ -517,14 +517,18 @@ neoForge.ideSyncTask generateModMetadata
 def guiScene = System.getenv('MI_GUICHECK_SCENE')
 def steelCheck = guiScene == 'instrument' && System.getenv('MI_GUICHECK_STEEL') == '1'
 def thermalCheck = guiScene == 'instrument' && System.getenv('MI_GUICHECK_THERMAL') == '1'
+def editorCheck = guiScene == 'plc_editor'
+def kilnRomCheck = editorCheck && System.getenv('MI_GUICHECK_KILN_ROM') != null
+def stationRomCheck = editorCheck && System.getenv('MI_GUICHECK_STATION_ROM') != null
 def worksCheck = guiScene == 'instrument' && System.getenv('MI_GUICHECK_WORKS') == '1'
 def milestoneCheck = guiScene == 'instrument' && System.getenv('MI_GUICHECK_MILESTONES') == '1'
-if (thermalCheck || worksCheck || milestoneCheck || steelCheck || guiScene == 'handling' || guiScene == 'audio' || guiScene == 'matrix_input' || (guiScene == 'plc_editor' && System.getenv('MI_GUICHECK_STATION_ROM') != null)) {
-    def station = guiScene == 'plc_editor'
-    def directory = station ? 'editor' : guiScene == 'handling' ? 'instrument' : guiScene.replace('_', '-')
+if (kilnRomCheck || stationRomCheck || thermalCheck || worksCheck || milestoneCheck || steelCheck
+        || guiScene in ['handling', 'audio', 'matrix_input']) {
+    def directory = editorCheck ? 'editor' : guiScene == 'handling' ? 'instrument' : guiScene.replace('_', '-')
     def log = layout.buildDirectory.file(directory + '-client/logs/latest.log')
-    def checkName = worksCheck ? 'works' : milestoneCheck ? 'milestones' : station ? 'station' : steelCheck ? 'steel' : directory
+    def checkName = worksCheck ? 'works' : milestoneCheck ? 'milestones' : stationRomCheck ? 'station' : steelCheck ? 'steel' : directory
     if (thermalCheck) checkName = 'thermal'
+    if (kilnRomCheck) checkName = 'kiln-rom'
     if (guiScene == 'handling') checkName = System.getenv('MI_GUICHECK_LADLE') == '1' ? 'ladle' : 'handling'
     def fullHold = thermalCheck && System.getenv('MI_GUICHECK_HOLD') == '1'
     def marker = fullHold ? '[mi-thermal] PASS cold hold' : "[mi-${checkName}] PASS"

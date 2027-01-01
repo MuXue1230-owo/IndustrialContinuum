@@ -40,20 +40,37 @@ final class DevGuiCheckStation {
         throw new IllegalStateException("No single-step button");
     }
 
-    static void run(Minecraft mc, int tick, Path rom) {
-        if (tick == 2) {
-            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
-            mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
-            try {
-                if (!Files.isRegularFile(rom) || Files.size(rom) > 262144) throw new IllegalArgumentException("station.mirm");
-                image = Files.readAllBytes(rom);
-            } catch (java.io.IOException e) {
-                throw new IllegalStateException("Missing station ROM", e);
-            }
+    static byte[] readImage(Minecraft mc, Path rom) {
+        mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+        mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
+        try {
+            if (!Files.isRegularFile(rom) || Files.size(rom) > 262144) throw new IllegalArgumentException("Invalid ROM file");
+            return Files.readAllBytes(rom);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Missing test ROM", e);
         }
+    }
+
+    static void importImage(Minecraft mc, int phase, Path rom, String shotName) {
+        switch (phase) {
+            case 70 -> {
+                mc.getToasts().clear();
+                press(mc, Component.translatable("mi.plc.editor_button").getString());
+            }
+            case 90 -> mc.screen.onFilesDrop(List.of(rom));
+            case 101 -> shot(shotName + "_confirm");
+            case 106 -> press(mc, Component.translatable("mi.plc.editor.burn_image").getString());
+            case 130 -> mc.screen.onClose();
+        }
+    }
+
+    static void run(Minecraft mc, int tick, Path rom) {
+        if (tick == 2) image = readImage(mc, rom);
         boolean risc = tick < 201;
         String id = risc ? "risc_3" : "cisc_3";
-        switch (tick - (risc ? 0 : 200)) {
+        int phase = tick - (risc ? 0 : 200);
+        importImage(mc, phase, rom, "station_" + id);
+        switch (phase) {
             case 35 -> server((level, player) -> {
                 player.setGameMode(GameType.CREATIVE);
                 pos = player.blockPosition().offset(risc ? -1 : 1, 0, -3);
@@ -67,14 +84,6 @@ final class DevGuiCheckStation {
                 plc.setRunning(false);
                 GuiDevices.open(player, plc);
             });
-            case 70 -> {
-                mc.getToasts().clear();
-                press(mc, Component.translatable("mi.plc.editor_button").getString());
-            }
-            case 90 -> mc.screen.onFilesDrop(List.of(rom));
-            case 101 -> shot("station_" + id + "_confirm");
-            case 106 -> press(mc, Component.translatable("mi.plc.editor.burn_image").getString());
-            case 130 -> mc.screen.onClose();
             case 142 -> step(mc);
             case 160 -> server((level, player) -> {
                 var plc = (PlcBlockEntity) level.getBlockEntity(pos);

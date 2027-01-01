@@ -53,6 +53,18 @@ java -jar build/libs/mi-plc-cli.jar test station.mirm --expect-text-file name=ex
 - 试着把第 9 刻的 1130 改为 1119，再运行。五个站都会指出第 10 刻的实际火力已经回到 100%。改回去，完整测试应通过 110 项断言。
 - 第 15 刻的 `off` 只撤掉温度输入。第 16 刻能看到程序请求停机。实际接线时，请[在断开数据线之前停炉](../docs/plc.md#用入门-plc-控制砖炉)。
 
+## 把同一份控炉镜像写入两种 CPU
+
+在 `mi-plc` 目录编译 [kiln.c](examples/kiln.c)。以下命令把 RISC I 和 CISC II 的机器码装进同一个文件，并分别检查两段程序在 1099 °C 的输出。
+
+```sh
+java -jar build/libs/mi-plc-cli.jar build examples/kiln.c --cpu "risc_1,cisc_2" -o kiln.mirm
+java -jar build/libs/mi-plc-cli.jar verify kiln.mirm
+java -jar build/libs/mi-plc-cli.jar test kiln.mirm --input redstone=15 --input kiln.TEMPERATURE=1099 --expect kiln.RUN=1 --expect kiln.HEAT=100 --expect kiln.QUOTA=0
+```
+
+在游戏里给 PLC 装 CPU I（RISC I）或高速数据处理器（CISC II），再装 ROM I 和 RAM I，各 16 KiB。按[接线步骤](../docs/plc.md#用入门-plc-控制砖炉)连接名为 `kiln` 的砖炉，先关拉杆。烧录会覆盖 ROM 中的原程序和源码，这份镜像不含源码，请先备份。停下 PLC，把 `kiln.mirm` 拖进编辑器，点「确认烧录」，返回面板点「运行」。确认炉子已关，再放煤。打开拉杆，炉子应显示 100% 火力，配额为 0，温度上升。关拉杆后先看炉子是否停机，再拆数据线。
+
 ## 一次联调 64 台 PLC
 
 先在 `mi-plc` 目录运行下面的命令。示例 [rack.micluster](examples/rack.micluster) 会在本地启动 64 份独立的 CPU、RAM 和端口。它复用同目录的 [ST](examples/drain.st)、[C](examples/drain.c)、[CISC ASM](examples/drain.mcasm) 和 [RISC ASM](examples/drain.mrasm) 排水联锁。
