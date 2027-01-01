@@ -4,6 +4,8 @@ Welcome to **Industrial Continuum (InCon, mod ID `mi`)**. This mod centers on mu
 
 For exact dimensions, port rules and complete recipes of all 63 facilities, see the [Facility Reference](manual-reference.en.md). For line sizing and ratios, see [production ratios](balance.md) (Chinese). For PLC programming, hardware selection and assembly, see the [PLC guide](plc.md) and [assembly reference](plc-asm.md). For engineering properties and optional MI-P inspection, see [MI-P documentation](mi-p.md); for tech-pack interoperability, see the [compatibility matrix](compat.md).
 
+**Before upgrading a world, back it up and switch off unused heaters.** Furnaces, boilers and electric heaters with a thermostat can draw fuel, heat or power to warm up and hold temperature even when inputs are missing or the batch quota is zero. If your PLC used to save energy by cutting the feed or setting the quota to zero, write `.heat := 0` to turn off the heater or `.run := 0` to stop the machine. Read `.on` to confirm shutdown. See the [brick furnace example](../mi-plc/examples/kiln.c).
+
 ### Seven In-Game Guides (Patchouli)
 
 With Patchouli installed, every player receives the green **Industrial Foundations** book on first joining a world, and all seven guide recipes unlock automatically in the recipe book:
