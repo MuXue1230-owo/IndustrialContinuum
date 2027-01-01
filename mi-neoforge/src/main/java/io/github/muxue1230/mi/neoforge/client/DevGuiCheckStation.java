@@ -40,6 +40,18 @@ final class DevGuiCheckStation {
         throw new IllegalStateException("No single-step button");
     }
 
+    // Exercise hit testing at the two adjacent edges. Calling onPress would miss an overlap.
+    private static void openTool(Minecraft mc, boolean bios) {
+        var label = bios ? Component.literal("BIOS") : Component.translatable("mi.plc.diagram_button");
+        var button = mc.screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
+                .filter(b -> b.visible && b.active && b.getMessage().equals(label)).findFirst().orElseThrow();
+        int x = button.getX() + (bios ? button.getWidth() - 1 : 1);
+        mc.screen.mouseClicked(x, button.getY() + button.getHeight() / 2, 0);
+        var expected = Component.translatable(bios ? "mi.plc.bios.title" : "mi.plc.diagram");
+        if (!mc.screen.getTitle().equals(expected))
+            throw new IllegalStateException(label.getString() + " opened " + mc.screen.getTitle().getString());
+    }
+
     static byte[] readImage(Minecraft mc, Path rom) {
         mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
@@ -84,6 +96,8 @@ final class DevGuiCheckStation {
                 plc.setRunning(false);
                 GuiDevices.open(player, plc);
             });
+            case 135 -> openTool(mc, true);
+            case 139, 188 -> mc.screen.onClose();
             case 142 -> step(mc);
             case 160 -> server((level, player) -> {
                 var plc = (PlcBlockEntity) level.getBlockEntity(pos);
@@ -102,6 +116,7 @@ final class DevGuiCheckStation {
                 press(mc, ">");
             }
             case 182 -> shot("station_" + id + "_values");
+            case 184 -> openTool(mc, false);
             case 190 -> {
                 if (verified != (risc ? 1 : 3)) throw new IllegalStateException("Station round trip failed on " + id);
                 mc.screen.onClose();

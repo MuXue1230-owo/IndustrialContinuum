@@ -54,6 +54,15 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
                 || menu.deviceSlots() == PlcSocket.MAX);
     }
 
+    // Both PLC racks can expose a BIOS. Reserve the same space as the BIOS button, even with an empty chip slot.
+    private boolean hasBiosSlot() {
+        return menu.data().getCompound("plc_meta").contains("bios_cap");
+    }
+
+    private int editorButtonY() {
+        return topPos + (rack() ? 117 : menu.deviceSlots() > 0 ? 96 : 77);
+    }
+
     private int programRevision;
 
     private int areaX() {
@@ -92,10 +101,10 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
         programRevision = menu.data().getCompound("plc_meta").getInt("rev");
         // 有程序图的设备（PLC）：编辑器按钮旁边放「程序图」按钮，打开全屏的图
         if (diagramShown) {
-            int btnY = rack() ? topPos + 117 : menu.deviceSlots() > 0 ? topPos + 96 : topPos + 77;
+            boolean bios = hasBiosSlot();
             addRenderableWidget(Button.builder(Component.translatable("mi.plc.diagram_button"),
-                    b -> minecraft.setScreen(new PlcDiagramScreen(this))).bounds(leftPos + (menu.deviceSlots() == PlcSocket.MAX ? 121 : 106), btnY,
-                            menu.deviceSlots() == PlcSocket.MAX ? 48 : 55, 14).build());
+                    b -> minecraft.setScreen(new PlcDiagramScreen(this)))
+                    .bounds(leftPos + (bios ? 121 : 106), editorButtonY(), bios ? 48 : 55, 14).build());
         }
         buttonKey = "";
         buttons.clear();
@@ -121,21 +130,19 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
             boolean slotted = menu.deviceSlots() > 0;
             int boxY = rack() ? topPos + 70 : slotted ? topPos + 41 : topPos + 17;
             int boxH = rack() ? 32 : slotted ? 52 : 56;
-            int btnY = rack() ? topPos + 117 : slotted ? topPos + 96 : topPos + 77;
+            int btnY = editorButtonY();
             var box = new net.minecraft.client.gui.components.MultiLineEditBox(font, leftPos + 7, boxY, 162, boxH, hint, hint);
             box.setCharacterLimit(io.github.muxue1230.mi.machines.gui.DeviceTextPayload.MAX);
             box.setValue(w.getString("text"));
             editors.put(id, addRenderableWidget(box));
             boolean hasPlcMeta = menu.data().contains("plc_meta");
-            boolean biosSlot = hasPlcMeta && menu.data().getCompound("plc_meta").contains("bios_cap");
+            boolean biosSlot = hasBiosSlot();
             int saveW = biosSlot ? 34 : diagram() != null ? 44 : (hasPlcMeta ? 64 : 80);
             var save = addRenderableWidget(Button.builder(Component.translatable("mi.gui.save"), b -> sendText(id, box.getValue()))
                     .bounds(leftPos + 7, btnY, saveW, 14).build());
             if (hasPlcMeta) {
                 var meta = menu.data().getCompound("plc_meta");
                 box.active = save.active = !meta.getBoolean("binary_only") && meta.getInt("len") <= box.getValue().length();
-            }
-            if (hasPlcMeta) {
                 addRenderableWidget(Button.builder(Component.translatable("mi.plc.editor_button"),
                                 b -> minecraft.setScreen(new PlcEditorScreen(this)))
                         .bounds(leftPos + 7 + saveW + 2, btnY, biosSlot ? 42 : 50, 14).build());
