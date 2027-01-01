@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/coke_oven_controller",
+  "textures": {
+    "front": "mi:block/coke_oven_controller_embers_2"
+  }
+}

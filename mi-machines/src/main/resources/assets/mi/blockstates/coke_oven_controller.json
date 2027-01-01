@@ -1,18 +1,78 @@
 {
   "variants": {
-    "active=false,facing=north": {
+    "active=false,formed=false,facing=north": {
       "model": "mi:block/coke_oven_controller"
     },
-    "active=false,facing=east": {
+    "active=false,formed=true,embers=0,facing=north": {
+      "model": "mi:block/coke_oven_controller"
+    },
+    "active=false,formed=false,facing=east": {
       "model": "mi:block/coke_oven_controller",
       "y": 90
     },
-    "active=false,facing=south": {
+    "active=false,formed=true,embers=0,facing=east": {
+      "model": "mi:block/coke_oven_controller",
+      "y": 90
+    },
+    "active=false,formed=false,facing=south": {
       "model": "mi:block/coke_oven_controller",
       "y": 180
     },
-    "active=false,facing=west": {
+    "active=false,formed=true,embers=0,facing=south": {
       "model": "mi:block/coke_oven_controller",
+      "y": 180
+    },
+    "active=false,formed=false,facing=west": {
+      "model": "mi:block/coke_oven_controller",
+      "y": 270
+    },
+    "active=false,formed=true,embers=0,facing=west": {
+      "model": "mi:block/coke_oven_controller",
+      "y": 270
+    },
+    "active=false,formed=true,embers=1,facing=north": {
+      "model": "mi:block/coke_oven_controller_embers_1"
+    },
+    "active=false,formed=true,embers=1,facing=east": {
+      "model": "mi:block/coke_oven_controller_embers_1",
+      "y": 90
+    },
+    "active=false,formed=true,embers=1,facing=south": {
+      "model": "mi:block/coke_oven_controller_embers_1",
+      "y": 180
+    },
+    "active=false,formed=true,embers=1,facing=west": {
+      "model": "mi:block/coke_oven_controller_embers_1",
+      "y": 270
+    },
+    "active=false,formed=true,embers=2,facing=north": {
+      "model": "mi:block/coke_oven_controller_embers_2"
+    },
+    "active=false,formed=true,embers=2,facing=east": {
+      "model": "mi:block/coke_oven_controller_embers_2",
+      "y": 90
+    },
+    "active=false,formed=true,embers=2,facing=south": {
+      "model": "mi:block/coke_oven_controller_embers_2",
+      "y": 180
+    },
+    "active=false,formed=true,embers=2,facing=west": {
+      "model": "mi:block/coke_oven_controller_embers_2",
+      "y": 270
+    },
+    "active=false,formed=true,embers=3,facing=north": {
+      "model": "mi:block/coke_oven_controller_embers_3"
+    },
+    "active=false,formed=true,embers=3,facing=east": {
+      "model": "mi:block/coke_oven_controller_embers_3",
+      "y": 90
+    },
+    "active=false,formed=true,embers=3,facing=south": {
+      "model": "mi:block/coke_oven_controller_embers_3",
+      "y": 180
+    },
+    "active=false,formed=true,embers=3,facing=west": {
+      "model": "mi:block/coke_oven_controller_embers_3",
       "y": 270
     },
     "active=true,facing=north": {

@@ -1267,9 +1267,21 @@ def apply(assets, controllers, ores):
         tma = dict(tm, front=w.anim(name + "_front_active", frames, frametime))
         w.json(f"models/block/{name}_active.json", model(tma, controller()))
         variants = {}
-        for active in (False, True):
-            for k, v in rot4(f"mi:block/{name}" + ("_active" if active else "")).items():
-                variants[f"active={'true' if active else 'false'},{k}"] = v
+        for k, v in rot4(f"mi:block/{name}").items():
+            if name in art_controllers.HEARTHS:
+                variants[f"active=false,formed=false,{k}"] = v
+                variants[f"active=false,formed=true,embers=0,{k}"] = v
+            else:
+                variants[f"active=false,{k}"] = v
+        if name in art_controllers.HEARTHS:
+            for band in range(1, len(art_controllers.EMBERS)):
+                warm = f"{name}_embers_{band}"
+                window = w.tex(warm, art_controllers.hearth(name, accent, band))
+                w.json(f"models/block/{warm}.json", {"parent": f"mi:block/{name}", "textures": {"front": window}})
+                for k, v in rot4(f"mi:block/{warm}").items():
+                    variants[f"active=false,formed=true,embers={band},{k}"] = v
+        for k, v in rot4(f"mi:block/{name}_active").items():
+            variants[f"active=true,{k}"] = v
         w.json(f"blockstates/{name}.json", {"variants": variants})
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}"})
 

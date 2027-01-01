@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/brick_furnace_controller",
+  "textures": {
+    "front": "mi:block/brick_furnace_controller_embers_1"
+  }
+}

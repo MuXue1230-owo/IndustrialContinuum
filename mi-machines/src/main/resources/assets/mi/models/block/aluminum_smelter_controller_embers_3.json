@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/aluminum_smelter_controller",
+  "textures": {
+    "front": "mi:block/aluminum_smelter_controller_embers_3"
+  }
+}

@@ -115,7 +115,8 @@ public final class DevGuiCheck {
             return;
         }
         if ("instrument".equals(System.getenv("MI_GUICHECK_SCENE"))) {
-            if ("1".equals(System.getenv("MI_GUICHECK_STEEL"))) DevGuiCheckSteel.tick(mc, tick);
+            if ("1".equals(System.getenv("MI_GUICHECK_THERMAL"))) DevGuiCheckThermal.tick(mc, tick);
+            else if ("1".equals(System.getenv("MI_GUICHECK_STEEL"))) DevGuiCheckSteel.tick(mc, tick);
             else if ("1".equals(System.getenv("MI_GUICHECK_WORKS"))) DevGuiCheckWorks.tick(mc, tick);
             else if ("1".equals(System.getenv("MI_GUICHECK_MILESTONES"))) DevGuiCheckMilestones.tick(mc, tick);
             else instrumentScene(mc);
@@ -2023,7 +2024,7 @@ public final class DevGuiCheck {
         sp.teleportTo(level, origin.getX() + width / 2.0, camY, origin.getZ() - d, 0f, (float) pitch);
     }
 
-    private static BlockState galleryState(BlockMatcher m, Direction facing) {
+    static BlockState galleryState(BlockMatcher m, Direction facing) {
         if (m instanceof BlockMatcher.Slot slot) {
             for (var id : slot.moduleTypes()) {
                 var b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(id);

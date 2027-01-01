@@ -782,7 +782,26 @@ def _shade(c, d):
     return tuple(max(0, min(255, v + d)) for v in c)
 
 
-def _render(name, accent, frame):
+# Only the five controller faces with a window onto a simulated hot lining
+# have residual colours. Idle bands never light the green running indicator.
+HEARTHS = {"blast_furnace_controller", "brick_furnace_controller", "coke_oven_controller",
+           "heat_treatment_furnace_controller", "aluminum_smelter_controller"}
+EMBERS = [
+    ((33, 28, 27), (53, 45, 42), (72, 59, 54)),
+    ((69, 31, 25), (124, 40, 25), (163, 53, 30)),
+    ((122, 35, 21), (205, 62, 30), (247, 112, 48)),
+    ((183, 50, 20), (247, 119, 36), (255, 203, 82)),
+]
+
+
+def hearth(name, accent, band):
+    if name == "blast_furnace_controller":
+        low, mid, high = EMBERS[band]
+        return art_hand.draw(art_hand._bf("orRY"), dict(art_hand.BF_PAL, o=low, r=mid, R=high, Y=high))
+    return _render(name, accent, None, band)
+
+
+def _render(name, accent, frame, band=None):
     """frame=None 是静止图；0..3 是运行动画的帧。"""
     pic = _rows(P[name], 12, 9)
     brick = BRICK_FRAMED.get(name)
@@ -796,6 +815,10 @@ def _render(name, accent, frame):
     fpal["2"] = LAMP["2"][0 if (not on or frame % 2 == 0) else 1]
     fpal["3"] = LAMP["3"][1]
     spal = dict(SCREEN, A=accent, a=_shade(accent, -60), Q=_shade(accent, 60))
+    if band is not None:
+        spal.update(zip("hfF", EMBERS[band]))
+        if name == "coke_oven_controller":
+            spal["s"] = spal["."]
     if on:
         spal = {ch: (spal[CYCLE[ch][frame]] if ch in CYCLE else c) for ch, c in spal.items()}
     img = Image.new("RGBA", (16, 16))
@@ -810,11 +833,12 @@ def _render(name, accent, frame):
 def get(name, accent):
     """手绘正面：返回 (静止图, 运行帧列表, 每帧 tick)；没画的返回 None。"""
     if name == "blast_furnace_controller":
-        return (art_hand.draw(art_hand.BF_FRONT, art_hand.BF_PAL),
+        return (hearth(name, accent, 0),
                 [art_hand.draw(g, art_hand.BF_PAL) for g in art_hand.BF_ACTIVE], FRAMETIME)
     if name not in P:
         return None
-    return _render(name, accent, None), [_render(name, accent, k) for k in range(FRAMES)], FRAMETIME
+    idle = hearth(name, accent, 0) if name in HEARTHS else _render(name, accent, None)
+    return idle, [_render(name, accent, k) for k in range(FRAMES)], FRAMETIME
 
 
 def check(names):

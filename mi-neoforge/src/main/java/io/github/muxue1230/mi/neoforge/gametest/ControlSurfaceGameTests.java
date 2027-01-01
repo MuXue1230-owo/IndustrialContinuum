@@ -14,7 +14,10 @@ import io.github.muxue1230.mi.machines.MiFluids;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
 import io.github.muxue1230.mi.machines.MiTransport;
+import io.github.muxue1230.mi.machines.control.BasicControllerBlock;
 import io.github.muxue1230.mi.machines.control.plc.PlcBlock;
+import io.github.muxue1230.mi.machines.effect.MachineControllerBlock;
+import io.github.muxue1230.mi.machines.logic.FacilityStorage;
 import io.github.muxue1230.mi.machines.logic.FluidTankLogic;
 import io.github.muxue1230.mi.machines.logic.PowerConversionLogic;
 import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
@@ -24,6 +27,7 @@ import io.github.muxue1230.mi.machines.transport.ConveyorBlock;
 import io.github.muxue1230.mi.machines.transport.FunnelBlock;
 import io.github.muxue1230.mi.machines.transport.RoboticArmBlock;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
+import io.github.muxue1230.mi.multiblock.block.MiBlockStateProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -117,9 +121,11 @@ public final class ControlSurfaceGameTests {
     public static void copiedKilnProgramFiresFromColdAndAdmitsIron(GameTestHelper h) throws java.io.IOException {
         var ctrl = new BlockPos(4, 2, 3);
         var be = build(h, "brick_furnace", ctrl, F, new int[0]);
-        var in = itemIn(h, ctrl, -1, 0, 0);
-        var out = itemOut(h, ctrl, 1, 0, 0);
         form(h, be, "Brick furnace");
+        var storage = FacilityStorage.of(h.getLevel(), be.getBlockPos());
+        check(h, storage != null && storage.hasItems(), "Starter furnace requires no external ports");
+        var in = storage.itemIn();
+        var out = storage.itemOut();
         var logic = (ProcessMachineLogic) be.logic();
         be.setLabel("kiln");
         var enable = new BlockPos(4, 2, 0);
@@ -141,6 +147,7 @@ public final class ControlSurfaceGameTests {
             double c = Temperature.toCelsius(logic.temperature());
             check(h, c > 1115 && c < 1155 && logic.quota() == -1 && logic.batchesDone() == 0 && out.isEmpty(),
                     "Hysteresis or admission failed " + c + " quota " + logic.quota() + " " + p.fault());
+            check(h, h.getBlockState(ctrl).getValue(MachineControllerBlock.EMBERS) == 3, "Hot lining before the first charge");
             in.setItem(1, new ItemStack(MiItems.CRUSHED_IRON_ORE.get()));
         });
         h.runAfterDelay(5120, () -> {
@@ -154,6 +161,50 @@ public final class ControlSurfaceGameTests {
                     && PlcBlock.PlcBlockEntity.dataPoint(be, "heat") == 0, "Lever failed to stop " + c);
             System.out.println("[mi-kiln] C cold start, one ingot, lever off, cooling to " + c
                     + " C, coal left=" + in.getItem(0).getCount() + " scans=" + p.scans());
+            h.succeed();
+        });
+    }
+
+    private static void residual(GameTestHelper h, BlockPos ctrl, int band) {
+        var s = h.getBlockState(ctrl);
+        check(h, s.getValue(MachineControllerBlock.EMBERS) == band && !s.getValue(MiBlockStateProperties.ACTIVE)
+                && s.getLightEmission(h.getLevel(), h.absolutePos(ctrl)) == 4 * band, "Residual heat " + band + " " + s);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 490)
+    public static void stoppedFurnaceLosesIncandescenceWithoutRestarting(GameTestHelper h) {
+        var ctrl = new BlockPos(4, 2, 3);
+        var be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        var in = itemIn(h, ctrl, -1, 0, 0);
+        itemOut(h, ctrl, 1, 0, 0);
+        form(h, be, "Cooling window");
+        var logic = (ProcessMachineLogic) be.logic();
+        be.machine().turnOff(BasicControllerBlock.STOPPED_BY_PLC, h.getLevel().getGameTime());
+        in.setItem(0, new ItemStack(Items.COAL, 3));
+        // Begin just above each threshold and let passive heat loss cross it.
+        logic.setTemperature(Temperature.ofCelsius(1110));
+        h.runAfterDelay(35, () -> residual(h, ctrl, 3));
+        h.runAfterDelay(135, () -> {
+            residual(h, ctrl, 2);
+            logic.setTemperature(Temperature.ofCelsius(805));
+        });
+        h.runAfterDelay(255, () -> {
+            residual(h, ctrl, 1);
+            logic.setTemperature(Temperature.ofCelsius(503));
+        });
+        h.runAfterDelay(375, () -> {
+            residual(h, ctrl, 0);
+            check(h, in.getItem(0).getCount() == 3 && logic.batchesDone() == 0, "No hidden fire or admission");
+            logic.setTemperature(Temperature.ofCelsius(1200));
+        });
+        h.runAfterDelay(410, () -> {
+            residual(h, ctrl, 3);
+            h.setBlock(ctrl.above(), Blocks.AIR);
+        });
+        h.runAfterDelay(460, () -> {
+            var s = h.getBlockState(ctrl);
+            check(h, !s.getValue(MiBlockStateProperties.FORMED)
+                    && s.getLightEmission(h.getLevel(), h.absolutePos(ctrl)) == 0, "Unformed heater must go dark " + s);
             h.succeed();
         });
     }

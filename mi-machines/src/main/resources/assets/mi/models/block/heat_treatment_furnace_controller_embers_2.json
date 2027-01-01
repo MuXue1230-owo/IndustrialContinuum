@@ -1,0 +1,6 @@
+{
+  "parent": "mi:block/heat_treatment_furnace_controller",
+  "textures": {
+    "front": "mi:block/heat_treatment_furnace_controller_embers_2"
+  }
+}

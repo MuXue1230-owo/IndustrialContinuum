@@ -15,6 +15,7 @@ import io.github.muxue1230.mi.api.unit.Units;
 import io.github.muxue1230.mi.core.machine.WearState;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.machines.MiItems;
+import io.github.muxue1230.mi.machines.effect.MachineControllerBlock;
 import io.github.muxue1230.mi.process.MiProcess;
 import io.github.muxue1230.mi.process.ProcessEvaluator;
 import io.github.muxue1230.mi.process.ProcessProgress;
@@ -194,11 +195,18 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     // Scale the heat-loss coefficient only. Shell upgrades never change stored heat or capacity.
     private double lossFactor = 1;
+    private int displayedHeat = -1;
+
+    private void showLining(StructureContext ctx) {
+        displayedHeat = MachineControllerBlock.updateEmbers(ctx, temperature(), displayedHeat);
+    }
 
     @Override
     public void onFormed(StructureContext ctx) {
         lossFactor = 1;
+        displayedHeat = -1;
         if (thermal == null) return;
+        showLining(ctx);
         int barrier = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.THERMAL_BARRIER_BRICKS.get());
         if (barrier == 0) return;
         int plain = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.REFRACTORY_BRICKS.get());
@@ -316,6 +324,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         if (thermal != null) {
             double buffered = heatBuffer;
             heat(ports, seconds, scale);
+            showLining(ctx);
             if (kelvin != beforeHeating || heatBuffer != buffered) ctx.markDirty();
         }
 
@@ -368,6 +377,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
                     actual.temperature(), actual.pressure(), actual.cleanliness(), current.conditions());
             if (thermal != null && current.heat() > 0) {
                 kelvin += current.heat() * batches * Math.min(1.0, advanced / current.duration()) / (thermal.heatCapacity() * scale);
+                showLining(ctx);
             }
             for (WearPart w : wear) if (!w.perBatch()) w.state().apply(step, w.overheat() ? overheat : 1.0);
             if (done > 0) finished = true;
@@ -492,6 +502,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
                 kelvin = cooled;
                 ctx.markDirty();
             }
+            showLining(ctx);
             overheat = WearState.acceleration(Math.round(kelvin * 10), Math.round(thermal.overheat() * 10));
         }
         if (!wear.isEmpty()) {
