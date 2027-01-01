@@ -106,11 +106,13 @@ static int clamp_i(int v, int lo, int hi) {
 }
 
 void scan(void) {
-    int raw = mi_valid("kiln.TEMP") ? mi_read_i32("kiln.TEMP") : 0;
+    int raw = mi_valid("kiln.TEMPERATURE") ? mi_read_i32("kiln.TEMPERATURE") : 0;
     int pct = clamp_i((raw - 200) / 10, 0, 100);
     mi_write_i32("valve.OPEN", pct);
 }
 ```
+
+Label a brick furnace controller `kiln` and a separate valve `valve`. Wire both to the PLC with data cable. Heat the furnace. Every 10 °C above 200 °C opens the valve one percentage point. Expect about 35% at 550 °C. If the reading disappears, the program commands zero opening.
 
 ### types mi:integrated_circuit Freestanding Data Model & Alignment
 MI-C shares one consistent little-endian layout across all five RISC and CISC CPUs:
@@ -150,8 +152,8 @@ static void swap_i(int *a, int *b) {
 int lo_v, hi_v;
 
 void scan(void) {
-    lo_v = mi_valid("a.TEMP") ? mi_read_i32("a.TEMP") : 0;
-    hi_v = mi_valid("b.TEMP") ? mi_read_i32("b.TEMP") : 0;
+    lo_v = mi_valid("a.TEMPERATURE") ? mi_read_i32("a.TEMPERATURE") : 0;
+    hi_v = mi_valid("b.TEMPERATURE") ? mi_read_i32("b.TEMPERATURE") : 0;
     if (lo_v > hi_v) swap_i(&lo_v, &hi_v);
 }
 ```
@@ -209,7 +211,7 @@ uint32_t raw_ieee;
 
 void scan(void) {
     FloatBits fb;
-    fb.f = mi_valid("boiler.TEMP") ? mi_read("boiler.TEMP") : 0.0f;
+    fb.f = mi_valid("boiler.TEMPERATURE") ? mi_read("boiler.TEMPERATURE") : 0.0f;
     raw_ieee = fb.u;
     m.sum += (int32_t)fb.f;
     m.count++;
@@ -310,6 +312,10 @@ Combine industrial blocks with timeout-safe state machines, O(1) ring buffers, f
 - `mi_rising` / `mi_falling` fire for one scan per transition (dedicated `mi_edge` per signal).
 - `mi_pid` uses `dt = mi_scan_ticks() * 0.05f` seconds and freezes integration while saturated.
 
+Use a RISC III or CISC III for this floating-point PID example. The first PID call after the timer expires can exceed the stock CPU I or CISC II scan budget. The next section shows how to run a furnace on entry-level hardware with integer hysteresis.
+
+Connect the furnace labelled `kiln` and a separate valve labelled `valve` to the data cable. The valve starts regulating after 40 consecutive ticks above 400 °C. If the temperature reading disappears, the PLC closes the valve as long as it is still connected.
+
 ```c
 #include <miplcstd.h>
 MI_SCAN(2);
@@ -318,8 +324,8 @@ static mi_timer warm;
 static mi_pid_state temp_pid;
 
 void scan(void) {
-    bool ok = mi_valid("kiln.TEMP");
-    float pv = ok ? mi_read("kiln.TEMP") : 0.0f;
+    bool ok = mi_valid("kiln.TEMPERATURE");
+    float pv = ok ? mi_read("kiln.TEMPERATURE") : 0.0f;
     bool ready = mi_ton(&warm, ok && pv > 400.0f, 40);
     float cmd = ready
         ? mi_pid(&temp_pid, 900.0f, pv, 0.4f, 0.05f, 0.02f, 0.0f, 100.0f)
@@ -327,6 +333,16 @@ void scan(void) {
     mi_write("valve.OPEN", cmd);
 }
 ```
+
+### kiln mi:brick_furnace_controller Preheat an empty furnace yourself
+
+1. Form a brick furnace. Name the controller `kiln` and run data cable to the PLC. Place a lever beside the PLC and leave it off. Load just four coal. Copy the complete program below and run it.
+2. Switch the lever on. This program owns both run and heat commands. Watch `.temperature` rise with `.auto` at 0. The heater comes on below 1120 °C and cuts out at 1150 °C. Between those marks it keeps its previous state to avoid rapid switching.
+3. While the temperature is below 1100 °C, `.quota` stays at 0 and the empty furnace keeps heating. Once it reaches that threshold the program writes -1. Add crushed iron and check the output for ingots. Switch off the lever to stop the furnace and watch it cool.
+
+@example kiln.c
+
+Turn the lever off and check that `.on` is 0 before removing the cable. The PLC cannot change its last command after disconnection. To restore the thermostat, stop this program, write `.heat := -1`, `.sp := 1150` and `.quota := -1`, then start the furnace when needed.
 
 ### patterns mi:factory_controller FSMs, Ring Buffers & Fixed-Point
 Three hallmarks of rock-solid embedded firmware:

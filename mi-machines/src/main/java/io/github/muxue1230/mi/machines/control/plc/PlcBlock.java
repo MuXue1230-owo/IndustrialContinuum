@@ -1891,6 +1891,10 @@ public class PlcBlock extends ProfiledBlock implements EntityBlock {
 
         /** 设施的数据点（按名字，不分大小写）；没有返回 NaN。 */
         public static double dataPoint(ControllerBlockEntity c, String field) {
+            // Old C and ST books used TEMP for process controllers. Keep saved programs
+            // working without advertising a duplicate point or changing other devices' own TEMP.
+            if ("TEMP".equalsIgnoreCase(field) && c.logic() instanceof io.github.muxue1230.mi.machines.logic.ProcessMachineLogic)
+                field = "temperature";
             return readPoint(sink -> {
                 if (c.logic() != null) c.logic().writeDataPoints(sink);
                 c.machine().writeDataPoints(sink);

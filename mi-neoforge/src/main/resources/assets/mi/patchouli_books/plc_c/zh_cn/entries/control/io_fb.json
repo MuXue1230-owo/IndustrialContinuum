@@ -10,12 +10,16 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(#155A63)mi_pid(&st, sp, pv, kp, ki, kd, lo, hi)$() 自动以 $(#155A63)dt = mi_scan_ticks() * 0.05f$() 秒计算，并内置输出饱和积分冻结。"
+      "text": "$(li)$(#155A63)mi_pid(&st, sp, pv, kp, ki, kd, lo, hi)$() 自动以 $(#155A63)dt = mi_scan_ticks() * 0.05f$() 秒计算，并内置输出饱和积分冻结。$(br2)这个浮点 PID 例子建议装 RISC III 或 CISC III。CPU I 和 CISC II 在延时结束、第一次执行 PID 时可能超出默认扫描预算。用入门硬件控炉，请看下一节的整数回差程序。$(br2)在数据线上接入 $(#155A63)kiln$() 炉和独立阀门 $(#155A63)valve$()。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "炉温连续超过 400 °C 满 40 刻后，阀门才开始调节。测点失联时，只要阀门还连着 PLC，就会收到关闭命令。"
     },
     {
       "type": "mi:plc_code",
       "language": "c",
-      "source": "#include <miplcstd.h>\nMI_SCAN(2);\n\nstatic mi_timer warm;\nstatic mi_pid_state temp_pid;\n\nvoid scan(void) {\n    bool ok = mi_valid(\"kiln.TEMP\");\n    float pv = ok ? mi_read(\"kiln.TEMP\") : 0.0f;\n    bool ready = mi_ton(&warm, ok && pv > 400.0f, 40);\n    float cmd = ready\n        ? mi_pid(&temp_pid, 900.0f, pv, 0.4f, 0.05f, 0.02f, 0.0f, 100.0f)\n        : 0.0f;\n    mi_write(\"valve.OPEN\", cmd);\n}",
+      "source": "#include <miplcstd.h>\nMI_SCAN(2);\n\nstatic mi_timer warm;\nstatic mi_pid_state temp_pid;\n\nvoid scan(void) {\n    bool ok = mi_valid(\"kiln.TEMPERATURE\");\n    float pv = ok ? mi_read(\"kiln.TEMPERATURE\") : 0.0f;\n    bool ready = mi_ton(&warm, ok && pv > 400.0f, 40);\n    float cmd = ready\n        ? mi_pid(&temp_pid, 900.0f, pv, 0.4f, 0.05f, 0.02f, 0.0f, 100.0f)\n        : 0.0f;\n    mi_write(\"valve.OPEN\", cmd);\n}",
       "trace": ""
     }
   ]

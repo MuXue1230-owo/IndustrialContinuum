@@ -14,7 +14,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Next load $(l)3 crushed copper + 1 crushed tin$() together to smelt $(l)4 bronze ingots$() (if a single-metal recipe triggers first, stop and lock the bronze recipe).$(li)Stockpile iron and bronze ingots for casings, ports, the coke oven and the blast furnace."
+      "text": "$(li)Next load $(l)3 crushed copper + 1 crushed tin$() together to smelt $(l)4 bronze ingots$() (if a single-metal recipe triggers first, stop and lock the bronze recipe).$(li)Stockpile iron and bronze ingots for casings, ports, the coke oven and the blast furnace.$(br2)$(l)Optional PLC control$() — The built-in thermostat is enough to move on. To control the heater yourself, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "open “Preheat an empty furnace yourself” in *PLC: Mastering MI-C* and run kiln.c. Start with a lever beside the PLC and a data cable to the furnace labelled $(#155A63)kiln$()."
     }
   ]
 }

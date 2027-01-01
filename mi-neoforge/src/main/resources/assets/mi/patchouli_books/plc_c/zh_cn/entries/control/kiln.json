@@ -1,0 +1,26 @@
+{
+  "name": "亲自控制空炉预热",
+  "icon": "mi:brick_furnace_controller",
+  "category": "mi:control",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)成型砖砌熔炉，给控制器命名 $(#155A63)kiln$()，接数据线到 PLC。在 PLC 旁装拉杆，先保持关闭。只放 4 块煤，复制下面的完整程序并启动。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)拉杆打开后 PLC 持续接管启停和火力。看 $(#155A63).temperature$() 升高，$(#155A63).auto$() 为 0。低于 1120 °C 开全火，到 1150 °C 关火，中间保持上次的火力。这段回差可以减少频繁开关。$(li)到 1100 °C 之前，$(#155A63).quota$() 为 0，空炉继续加热。达到门槛后程序写入 -1，放入碎铁矿，检查出料口的铁锭。关拉杆后火力和新批次配额归零，炉温逐渐下降。"
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "c",
+      "source": "#!MI-PLC 2\n#@language c\n#@name Brick furnace preheat\n#include <miplcstd.h>\nMI_SCAN(2);\n\n/* A lever beside the PLC enables the furnace labelled kiln.\n   The scan drives the heater directly. Stop before disconnecting the cable. */\nstatic bool firing;\n\nvoid scan(void) {\n    bool enabled = mi_read_bool(\"redstone\") && mi_valid(\"kiln.TEMPERATURE\");\n    int c = enabled ? mi_read_i32(\"kiln.TEMPERATURE\") : 0;\n    if (!enabled || c >= 1150) firing = false;\n    else if (c < 1120) firing = true;\n    mi_write_i32(\"kiln.HEAT\", firing ? 100 : 0);\n    mi_write_i32(\"kiln.QUOTA\", enabled && c >= 1100 ? -1 : 0);\n    mi_write_bool(\"kiln.RUN\", enabled);\n}\n",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "拆线前先关拉杆，确认 $(#155A63).on$() 为 0。断线后 PLC 无法改写上一次命令。要交还原机恒温器，先停掉这段程序，再写 $(#155A63).heat := -1$()、$(#155A63).sp := 1150$()、$(#155A63).quota := -1$()，按需开机。"
+    }
+  ]
+}

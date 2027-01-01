@@ -1,0 +1,30 @@
+{
+  "name": "Preheat an empty furnace yourself",
+  "icon": "mi:brick_furnace_controller",
+  "category": "mi:control",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Form a brick furnace. Name the controller $(#155A63)kiln$() and run data cable to the PLC. Place a lever beside the PLC and leave it off. Load just four coal. Copy the complete program below and run it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Switch the lever on. This program owns both run and heat commands. Watch $(#155A63).temperature$() rise with $(#155A63).auto$() at 0. The heater comes on below 1120 °C and cuts out at 1150 °C. Between those marks it keeps its previous state to avoid rapid switching."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)While the temperature is below 1100 °C, $(#155A63).quota$() stays at 0 and the empty furnace keeps heating. Once it reaches that threshold the program writes -1. Add crushed iron and check the output for ingots. Switch off the lever to stop the furnace and watch it cool."
+    },
+    {
+      "type": "mi:plc_code",
+      "language": "c",
+      "source": "#!MI-PLC 2\n#@language c\n#@name Brick furnace preheat\n#include <miplcstd.h>\nMI_SCAN(2);\n\n/* A lever beside the PLC enables the furnace labelled kiln.\n   The scan drives the heater directly. Stop before disconnecting the cable. */\nstatic bool firing;\n\nvoid scan(void) {\n    bool enabled = mi_read_bool(\"redstone\") && mi_valid(\"kiln.TEMPERATURE\");\n    int c = enabled ? mi_read_i32(\"kiln.TEMPERATURE\") : 0;\n    if (!enabled || c >= 1150) firing = false;\n    else if (c < 1120) firing = true;\n    mi_write_i32(\"kiln.HEAT\", firing ? 100 : 0);\n    mi_write_i32(\"kiln.QUOTA\", enabled && c >= 1100 ? -1 : 0);\n    mi_write_bool(\"kiln.RUN\", enabled);\n}\n",
+      "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Turn the lever off and check that $(#155A63).on$() is 0 before removing the cable. The PLC cannot change its last command after disconnection. To restore the thermostat, stop this program, write $(#155A63).heat := -1$(), $(#155A63).sp := 1150$() and $(#155A63).quota := -1$(), then start the furnace when needed."
+    }
+  ]
+}

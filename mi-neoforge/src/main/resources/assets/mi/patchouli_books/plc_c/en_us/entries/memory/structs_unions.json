@@ -15,7 +15,7 @@
     {
       "type": "mi:plc_code",
       "language": "c",
-      "source": "#include <miplcstd.h>\n#include <stdint.h>\nMI_SCAN(2);\n\ntypedef union {\n    float f;\n    uint32_t u;\n} FloatBits;\n\ntypedef struct {\n    int32_t sum;\n    uint16_t count;\n    uint8_t fault;\n} Meter;\n\nstatic Meter m;\nuint32_t raw_ieee;\n\nvoid scan(void) {\n    FloatBits fb;\n    fb.f = mi_valid(\"boiler.TEMP\") ? mi_read(\"boiler.TEMP\") : 0.0f;\n    raw_ieee = fb.u;\n    m.sum += (int32_t)fb.f;\n    m.count++;\n}",
+      "source": "#include <miplcstd.h>\n#include <stdint.h>\nMI_SCAN(2);\n\ntypedef union {\n    float f;\n    uint32_t u;\n} FloatBits;\n\ntypedef struct {\n    int32_t sum;\n    uint16_t count;\n    uint8_t fault;\n} Meter;\n\nstatic Meter m;\nuint32_t raw_ieee;\n\nvoid scan(void) {\n    FloatBits fb;\n    fb.f = mi_valid(\"boiler.TEMPERATURE\") ? mi_read(\"boiler.TEMPERATURE\") : 0.0f;\n    raw_ieee = fb.u;\n    m.sum += (int32_t)fb.f;\n    m.count++;\n}",
       "trace": ""
     }
   ]

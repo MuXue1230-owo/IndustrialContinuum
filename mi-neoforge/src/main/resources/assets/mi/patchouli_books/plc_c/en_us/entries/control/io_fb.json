@@ -10,12 +10,16 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(#155A63)mi_rising$() / $(#155A63)mi_falling$() fire for one scan per transition (dedicated $(#155A63)mi_edge$() per signal).$(li)$(#155A63)mi_pid$() uses $(#155A63)dt = mi_scan_ticks() * 0.05f$() seconds and freezes integration while saturated."
+      "text": "$(li)$(#155A63)mi_rising$() / $(#155A63)mi_falling$() fire for one scan per transition (dedicated $(#155A63)mi_edge$() per signal).$(li)$(#155A63)mi_pid$() uses $(#155A63)dt = mi_scan_ticks() * 0.05f$() seconds and freezes integration while saturated.$(br2)Use a RISC III or CISC III for this floating-point PID example. The first PID call after the timer expires can exceed the stock CPU I or CISC II scan budget. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The next section shows how to run a furnace on entry-level hardware with integer hysteresis.$(br2)Connect the furnace labelled $(#155A63)kiln$() and a separate valve labelled $(#155A63)valve$() to the data cable. The valve starts regulating after 40 consecutive ticks above 400 °C. If the temperature reading disappears, the PLC closes the valve as long as it is still connected."
     },
     {
       "type": "mi:plc_code",
       "language": "c",
-      "source": "#include <miplcstd.h>\nMI_SCAN(2);\n\nstatic mi_timer warm;\nstatic mi_pid_state temp_pid;\n\nvoid scan(void) {\n    bool ok = mi_valid(\"kiln.TEMP\");\n    float pv = ok ? mi_read(\"kiln.TEMP\") : 0.0f;\n    bool ready = mi_ton(&warm, ok && pv > 400.0f, 40);\n    float cmd = ready\n        ? mi_pid(&temp_pid, 900.0f, pv, 0.4f, 0.05f, 0.02f, 0.0f, 100.0f)\n        : 0.0f;\n    mi_write(\"valve.OPEN\", cmd);\n}",
+      "source": "#include <miplcstd.h>\nMI_SCAN(2);\n\nstatic mi_timer warm;\nstatic mi_pid_state temp_pid;\n\nvoid scan(void) {\n    bool ok = mi_valid(\"kiln.TEMPERATURE\");\n    float pv = ok ? mi_read(\"kiln.TEMPERATURE\") : 0.0f;\n    bool ready = mi_ton(&warm, ok && pv > 400.0f, 40);\n    float cmd = ready\n        ? mi_pid(&temp_pid, 900.0f, pv, 0.4f, 0.05f, 0.02f, 0.0f, 100.0f)\n        : 0.0f;\n    mi_write(\"valve.OPEN\", cmd);\n}",
       "trace": ""
     }
   ]

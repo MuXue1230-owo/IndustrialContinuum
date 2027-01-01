@@ -23,7 +23,7 @@
     {
       "type": "mi:plc_code",
       "language": "st",
-      "source": "filt := AVG(IN := boiler.TEMP, T := 1s);\nctrl := PID(PV := filt.OUT, SP := 300, KP := 1.5, KI := 0.08, KD := 0.02, MIN := 0, MAX := 100);\nfuel_valve.OPEN := ctrl.OUT;",
+      "source": "filt := AVG(IN := boiler.TEMPERATURE, T := 1s);\nctrl := PID(PV := filt.OUT, SP := 300, KP := 1.5, KI := 0.08, KD := 0.02, MIN := 0, MAX := 100);\nfuel_valve.OPEN := ctrl.OUT;",
       "trace": ""
     }
   ]

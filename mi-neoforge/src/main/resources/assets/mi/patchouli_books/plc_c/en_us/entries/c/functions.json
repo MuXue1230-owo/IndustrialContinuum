@@ -15,8 +15,12 @@
     {
       "type": "mi:plc_code",
       "language": "c",
-      "source": "#include <miplcstd.h>\nMI_SCAN(2);\n\nstatic int clamp_i(int v, int lo, int hi) {\n    if (v < lo) return lo;\n    if (v > hi) return hi;\n    return v;\n}\n\nvoid scan(void) {\n    int raw = mi_valid(\"kiln.TEMP\") ? mi_read_i32(\"kiln.TEMP\") : 0;\n    int pct = clamp_i((raw - 200) / 10, 0, 100);\n    mi_write_i32(\"valve.OPEN\", pct);\n}",
+      "source": "#include <miplcstd.h>\nMI_SCAN(2);\n\nstatic int clamp_i(int v, int lo, int hi) {\n    if (v < lo) return lo;\n    if (v > hi) return hi;\n    return v;\n}\n\nvoid scan(void) {\n    int raw = mi_valid(\"kiln.TEMPERATURE\") ? mi_read_i32(\"kiln.TEMPERATURE\") : 0;\n    int pct = clamp_i((raw - 200) / 10, 0, 100);\n    mi_write_i32(\"valve.OPEN\", pct);\n}",
       "trace": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Label a brick furnace controller $(#155A63)kiln$() and a separate valve $(#155A63)valve$(). Wire both to the PLC with data cable. Heat the furnace. Every 10 °C above 200 °C opens the valve one percentage point. Expect about 35%% at 550 °C. If the reading disappears, the program commands zero opening."
     }
   ]
 }

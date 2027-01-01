@@ -135,6 +135,8 @@ Smelt 4 iron ingots in a vanilla furnace to craft a **wrench**. Craft the **Bric
 3. Next load **3 crushed copper + 1 crushed tin** together to smelt **4 bronze ingots** (if a single-metal recipe triggers first, stop and lock the bronze recipe).
 4. Stockpile iron and bronze ingots for casings, ports, the coke oven and the blast furnace.
 
+**Optional PLC control** — The built-in thermostat is enough to move on. To control the heater yourself, open “Preheat an empty furnace yourself” in *PLC: Mastering MI-C* and run [kiln.c](../mi-plc/examples/kiln.c). Start with a lever beside the PLC and a data cable to the furnace labelled `kiln`.
+
 ### Step 3: Coke Oven
 
 Craft coke oven bricks from bricks and sand and build a modular **Coke Oven** (head 3×1×5; 1–2 sections are plenty to start) with at least 1 item input, 1 item output and 2 fluid outputs (coal tar and coke oven gas).

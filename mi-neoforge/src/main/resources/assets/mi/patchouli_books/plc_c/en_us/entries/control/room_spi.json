@@ -2,7 +2,7 @@
   "name": "Control Room & SPI Drivers",
   "icon": "mi:network_switch",
   "category": "mi:control",
-  "sortnum": 2,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",

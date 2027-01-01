@@ -2,7 +2,7 @@
   "name": "FSMs, Ring Buffers & Fixed-Point",
   "icon": "mi:factory_controller",
   "category": "mi:control",
-  "sortnum": 1,
+  "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",

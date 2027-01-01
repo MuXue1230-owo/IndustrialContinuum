@@ -18,6 +18,7 @@ drain.sfc
 drain.st
 drain32.mcasm
 include/plant.h
+kiln.c
 media.c
 network.micluster
 rack.micluster

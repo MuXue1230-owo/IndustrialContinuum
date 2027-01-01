@@ -66,7 +66,7 @@ On/off switching oscillates around a target. To hold a valve or heater smoothly 
 **Four-step tuning:** zero `KI` and `KD` → raise `KP` until mild steady oscillation → halve `KP` → slowly raise `KI` to clear droop → add tiny `KD` only if overshoot remains:
 
 ```st
-filt := AVG(IN := boiler.TEMP, T := 1s);
+filt := AVG(IN := boiler.TEMPERATURE, T := 1s);
 ctrl := PID(PV := filt.OUT, SP := 300, KP := 1.5, KI := 0.08, KD := 0.02, MIN := 0, MAX := 100);
 fuel_valve.OPEN := ctrl.OUT;
 ```

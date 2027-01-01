@@ -92,9 +92,109 @@ public final class ControlSurfaceGameTests {
         });
     }
 
+    /** Exercise the same copyable program in both editions, including any package header. */
+    private static String guide(GameTestHelper h, String book, String entry, String language) throws java.io.IOException {
+        String zh = ManualGameTests.program(book, "zh_cn", entry, language, 0);
+        check(h, zh.equals(ManualGameTests.program(book, "en_us", entry, language, 0)), "Guide program drift " + entry);
+        if (language.equals("c") && !zh.startsWith("#!MI-PLC")) return "#!MI-PLC 2\n#@language c\n" + zh;
+        return zh;
+    }
+
+    private static PlcBlock.PlcBlockEntity guidePlc(GameTestHelper h, BlockPos at, String program, net.minecraft.world.item.Item cpu) {
+        h.setBlock(at, MiControl.PLC.get());
+        var p = (PlcBlock.PlcBlockEntity) h.getBlockEntity(at);
+        p.setItem(p.mainRomSlot(), new ItemStack(MiItems.ROM_1.get()));
+        p.setItem(p.ramSlot1(), new ItemStack(MiItems.RAM_1.get()));
+        p.setItem(p.cpuSlot(), new ItemStack(cpu));
+        p.accept(20_000, 0);
+        h.setBlock(at.below(), MiPower.CREATIVE_GENERATOR.get());
+        check(h, p.writeProgramToRom(program), "C guide flash " + p.buildError());
+        p.setRunning(true);
+        return p;
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 5450)
+    public static void copiedKilnProgramFiresFromColdAndAdmitsIron(GameTestHelper h) throws java.io.IOException {
+        var ctrl = new BlockPos(4, 2, 3);
+        var be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        var in = itemIn(h, ctrl, -1, 0, 0);
+        var out = itemOut(h, ctrl, 1, 0, 0);
+        form(h, be, "Brick furnace");
+        var logic = (ProcessMachineLogic) be.logic();
+        be.setLabel("kiln");
+        var enable = new BlockPos(4, 2, 0);
+        h.setBlock(ctrl.north(), MiControl.DATA_CABLE.get());
+        var p = guidePlc(h, ctrl.north(2), guide(h, "plc_c", "control/kiln", "c"), MiItems.CPU_1.get());
+        h.runAfterDelay(60, () -> {
+            check(h, p.scans() > 0 && PlcBlock.PlcBlockEntity.readDevice(be, "ON") == 0,
+                    "Disabled at boot " + p.fault() + " " + p.missing());
+            in.setItem(0, new ItemStack(Items.COAL, 4));
+            h.setBlock(enable, Blocks.REDSTONE_BLOCK);
+        });
+        h.runAfterDelay(260, () -> {
+            double c = Temperature.toCelsius(logic.temperature());
+            check(h, c > 65 && c < 105 && logic.quota() == 0 && PlcBlock.PlcBlockEntity.dataPoint(be, "heat") == 100,
+                    "No manual preheat " + c + " " + p.fault() + " " + p.missing());
+            check(h, Math.abs(PlcBlock.PlcBlockEntity.readDevice(be, "TEMP") - c) < .01, "Old C guide point");
+        });
+        h.runAfterDelay(4800, () -> {
+            double c = Temperature.toCelsius(logic.temperature());
+            check(h, c > 1115 && c < 1155 && logic.quota() == -1 && logic.batchesDone() == 0 && out.isEmpty(),
+                    "Hysteresis or admission failed " + c + " quota " + logic.quota() + " " + p.fault());
+            in.setItem(1, new ItemStack(MiItems.CRUSHED_IRON_ORE.get()));
+        });
+        h.runAfterDelay(5120, () -> {
+            check(h, out.count(s -> s.is(Items.IRON_INGOT)) == 1 && logic.batchesDone() == 1,
+                    "Expected one iron ingot " + be.machine().reason().id());
+            h.setBlock(enable, Blocks.AIR);
+        });
+        h.runAfterDelay(5350, () -> {
+            double c = Temperature.toCelsius(logic.temperature());
+            check(h, c < 1130 && logic.quota() == 0 && PlcBlock.PlcBlockEntity.readDevice(be, "ON") == 0
+                    && PlcBlock.PlcBlockEntity.dataPoint(be, "heat") == 0, "Lever failed to stop " + c);
+            System.out.println("[mi-kiln] C cold start, one ingot, lever off, cooling to " + c
+                    + " C, coal left=" + in.getItem(0).getCount() + " scans=" + p.scans());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 1850)
+    public static void copiedCExamplesReadRealFurnaceAndPositionValve(GameTestHelper h) throws java.io.IOException {
+        var ctrl = new BlockPos(4, 2, 3);
+        var be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        var in = itemIn(h, ctrl, -1, 0, 0);
+        itemOut(h, ctrl, 1, 0, 0);
+        form(h, be, "Valve demo");
+        be.setLabel("kiln");
+        in.setItem(0, new ItemStack(Items.COAL, 4));
+        h.setBlock(ctrl.north(), MiControl.DATA_CABLE.get());
+        var actuator = ctrl.north().east();
+        h.setBlock(actuator, io.github.muxue1230.mi.logistics.MiLogistics.VALVE.get());
+        var valve = (io.github.muxue1230.mi.logistics.pipe.ValveBlock.ValveBlockEntity) h.getBlockEntity(actuator);
+        valve.setLabel("valve");
+        var p = guidePlc(h, ctrl.north(2), guide(h, "plc_c", "c/functions", "c"), MiItems.RISC_CPU_3.get());
+        var pid = guide(h, "plc_c", "control/io_fb", "c");
+        h.runAfterDelay(1500, () -> {
+            double c = PlcBlock.PlcBlockEntity.readDevice(be, "temperature");
+            check(h, c > 425 && Math.abs(valve.opening() - (c - 200) / 10) < 2,
+                    "Proportional opening " + valve.opening() + " at " + c + " " + p.fault() + " " + p.missing());
+            check(h, p.writeProgramToRom(pid), "PID example " + p.buildError());
+        });
+        h.runAfterDelay(1520, () -> check(h, valve.opening() == 0, "Timer must hold the valve closed"));
+        h.runAfterDelay(1650, () -> {
+            check(h, valve.opening() == 100, "PID at high demand " + valve.opening() + " " + p.fault());
+            be.setLabel("detached");
+        });
+        h.runAfterDelay(1790, () -> {
+            check(h, valve.opening() == 0, "A missing measurement must close the connected valve");
+            h.succeed();
+        });
+    }
+
     /** First ignite with fuel only. A real program holds admission, switches to manual and stops the furnace. */
     @GameTest(template = TEMPLATE, timeoutTicks = 760)
-    public static void plcPreheatsEmptyBrickFurnaceAndKeepsTheBatchOnHold(GameTestHelper h) {
+    public static void plcPreheatsEmptyBrickFurnaceAndKeepsTheBatchOnHold(GameTestHelper h) throws java.io.IOException {
+        String ladder = guide(h, "plc_design", "points/surface", "ladder");
         BlockPos ctrl = new BlockPos(4, 2, 3);
         var be = build(h, "brick_furnace", ctrl, F, new int[0]);
         var in = itemIn(h, ctrl, -1, 0, 0);
@@ -109,15 +209,7 @@ public final class ControlSurfaceGameTests {
                     && be.machine().reason().equals(ProcessMachineLogic.PREHEATING), "只放煤冷启动 " + c);
             check(h, logic.batchesDone() == 0 && out.isEmpty(), "空炉不能生成产物");
             put(h, at(h, ctrl, F, 0, 0, -1), MiControl.DATA_CABLE.get().defaultBlockState());
-            plc(h, new BlockPos(4, 2, 1), """
-                    SCAN 2
-                    kiln.quota := 0
-                    kiln.sp := 95
-                    [redstone = 0] -> (kiln.run := 1)
-                    [redstone = 0] -> (kiln.heat := -1)
-                    [redstone > 0] -> (kiln.heat := 50)
-                    [redstone > 0] [kiln.temperature > 115] -> (kiln.run := 0)
-                    """);
+            plc(h, new BlockPos(4, 2, 1), ladder);
         });
         var power = h.absolutePos(new BlockPos(4, 2, 0));
         h.runAfterDelay(310, () -> {

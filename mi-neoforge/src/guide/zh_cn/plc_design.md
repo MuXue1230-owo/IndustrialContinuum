@@ -66,7 +66,7 @@ pump.RUN := pumping;
 **四步工程整定法**：先令 `KI = 0, KD = 0` → 增大 `KP` 至出现轻微等幅震荡 → 将 `KP` 砍半作为基线 → 缓慢加 `KI` 消静差 → 仅在过冲明显时加微量 `KD`。手动切自动时让手控值先贴近当前开度，可避免无扰切换冲击：
 
 ```st
-filt := AVG(IN := boiler.TEMP, T := 1s);
+filt := AVG(IN := boiler.TEMPERATURE, T := 1s);
 ctrl := PID(PV := filt.OUT, SP := 300, KP := 1.5, KI := 0.08, KD := 0.02, MIN := 0, MAX := 100);
 fuel_valve.OPEN := ctrl.OUT;
 ```

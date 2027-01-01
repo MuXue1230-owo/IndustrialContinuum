@@ -106,11 +106,13 @@ static int clamp_i(int v, int lo, int hi) {
 }
 
 void scan(void) {
-    int raw = mi_valid("kiln.TEMP") ? mi_read_i32("kiln.TEMP") : 0;
+    int raw = mi_valid("kiln.TEMPERATURE") ? mi_read_i32("kiln.TEMPERATURE") : 0;
     int pct = clamp_i((raw - 200) / 10, 0, 100);
     mi_write_i32("valve.OPEN", pct);
 }
 ```
+
+试着给砖砌熔炉控制器命名 `kiln`，给单独的阀门命名 `valve`，用数据线把两者接到 PLC。点燃炉子后，每超过 200 °C 十度，阀门多开一个百分点。550 °C 时应在 35% 附近。温度读数失效时阀门收到 0。
 
 ### types mi:integrated_circuit 独立数据模型、对齐与溢出
 MI-C 在全部五款 RISC/CISC CPU 上采用统一小端定宽数据模型：
@@ -150,8 +152,8 @@ static void swap_i(int *a, int *b) {
 int lo_v, hi_v;
 
 void scan(void) {
-    lo_v = mi_valid("a.TEMP") ? mi_read_i32("a.TEMP") : 0;
-    hi_v = mi_valid("b.TEMP") ? mi_read_i32("b.TEMP") : 0;
+    lo_v = mi_valid("a.TEMPERATURE") ? mi_read_i32("a.TEMPERATURE") : 0;
+    hi_v = mi_valid("b.TEMPERATURE") ? mi_read_i32("b.TEMPERATURE") : 0;
     if (lo_v > hi_v) swap_i(&lo_v, &hi_v);
 }
 ```
@@ -209,7 +211,7 @@ uint32_t raw_ieee;
 
 void scan(void) {
     FloatBits fb;
-    fb.f = mi_valid("boiler.TEMP") ? mi_read("boiler.TEMP") : 0.0f;
+    fb.f = mi_valid("boiler.TEMPERATURE") ? mi_read("boiler.TEMPERATURE") : 0.0f;
     raw_ieee = fb.u;
     m.sum += (int32_t)fb.f;
     m.count++;
@@ -315,6 +317,10 @@ void scan(void) { check_sum = sum_all(3, 10, 20, 30); }
 - `mi_rising(&e, in)` / `mi_falling(&e, in)` 每路信号独立持有 `mi_edge`。
 - `mi_pid(&st, sp, pv, kp, ki, kd, lo, hi)` 自动以 `dt = mi_scan_ticks() * 0.05f` 秒计算，并内置输出饱和积分冻结。
 
+这个浮点 PID 例子建议装 RISC III 或 CISC III。CPU I 和 CISC II 在延时结束、第一次执行 PID 时可能超出默认扫描预算。用入门硬件控炉，请看下一节的整数回差程序。
+
+在数据线上接入 `kiln` 炉和独立阀门 `valve`。炉温连续超过 400 °C 满 40 刻后，阀门才开始调节。测点失联时，只要阀门还连着 PLC，就会收到关闭命令。
+
 ```c
 #include <miplcstd.h>
 MI_SCAN(2);
@@ -323,8 +329,8 @@ static mi_timer warm;
 static mi_pid_state temp_pid;
 
 void scan(void) {
-    bool ok = mi_valid("kiln.TEMP");
-    float pv = ok ? mi_read("kiln.TEMP") : 0.0f;
+    bool ok = mi_valid("kiln.TEMPERATURE");
+    float pv = ok ? mi_read("kiln.TEMPERATURE") : 0.0f;
     bool ready = mi_ton(&warm, ok && pv > 400.0f, 40);
     float cmd = ready
         ? mi_pid(&temp_pid, 900.0f, pv, 0.4f, 0.05f, 0.02f, 0.0f, 100.0f)
@@ -332,6 +338,16 @@ void scan(void) {
     mi_write("valve.OPEN", cmd);
 }
 ```
+
+### kiln mi:brick_furnace_controller 亲自控制空炉预热
+
+1. 成型砖砌熔炉，给控制器命名 `kiln`，接数据线到 PLC。在 PLC 旁装拉杆，先保持关闭。只放 4 块煤，复制下面的完整程序并启动。
+2. 拉杆打开后 PLC 持续接管启停和火力。看 `.temperature` 升高，`.auto` 为 0。低于 1120 °C 开全火，到 1150 °C 关火，中间保持上次的火力。这段回差可以减少频繁开关。
+3. 到 1100 °C 之前，`.quota` 为 0，空炉继续加热。达到门槛后程序写入 -1，放入碎铁矿，检查出料口的铁锭。关拉杆后火力和新批次配额归零，炉温逐渐下降。
+
+@example kiln.c
+
+拆线前先关拉杆，确认 `.on` 为 0。断线后 PLC 无法改写上一次命令。要交还原机恒温器，先停掉这段程序，再写 `.heat := -1`、`.sp := 1150`、`.quota := -1`，按需开机。
 
 ### patterns mi:factory_controller 状态机、环形队列与定点数学
 高水平嵌入式固件的三大基石：

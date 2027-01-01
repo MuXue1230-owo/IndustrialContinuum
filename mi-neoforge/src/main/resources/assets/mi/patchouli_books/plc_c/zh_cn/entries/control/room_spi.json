@@ -2,7 +2,7 @@
   "name": "机房运维与 SPI 扩展卡编程",
   "icon": "mi:network_switch",
   "category": "mi:control",
-  "sortnum": 2,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
