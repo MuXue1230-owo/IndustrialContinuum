@@ -65,7 +65,7 @@ public final class UnattendedFactoryGameTests {
             this.helper = helper;
             this.level = helper.getLevel();
             this.ticks = ticks;
-            idle = new FactorySamples("idle", ticks);
+            idle = FactorySamples.idle(ticks);
             active = new FactorySamples("factory", ticks);
         }
 
