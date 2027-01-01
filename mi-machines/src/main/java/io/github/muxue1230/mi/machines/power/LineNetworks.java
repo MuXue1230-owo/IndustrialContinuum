@@ -4,6 +4,7 @@ import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.core.config.MiServerConfig;
 import io.github.muxue1230.mi.energy.ElectricGridSolver;
+import io.github.muxue1230.mi.energy.LineBudget;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -240,6 +241,7 @@ public final class LineNetworks {
         long lastPower;
         long lastLoss;
         private double measuredLoss;
+        private final LineBudget lineBudget = new LineBudget();
         public double lossWatts() { return level.getGameTime() - lastSolve <= 20 ? measuredLoss : 0; }
         /** 平滑后的传输功率 W（断路器判定用）。 */
         double avgPower;
@@ -494,7 +496,6 @@ public final class LineNetworks {
                 lastLoss = Math.round(measuredLoss);
             } else {
                 legacyTransfer(periodTicks, producers, consumers, charging, tier, supply, rpm, governors);
-                measuredLoss = lastLoss;
             }
             // 断路器：按约 1 秒的平均功率判定（躲开端口缓冲刚接上时的冲击），超过整定值就跳闸
             if (equipped && currentType == io.github.muxue1230.mi.api.energy.CurrentType.AC) return;
@@ -514,25 +515,29 @@ public final class LineNetworks {
                                     java.util.Set<EnergyEndpoint> charging, @Nullable VoltageTier tier, long supply, double rpm,
                                     @Nullable IslandGovernors governors) {
             if (governors != null) supply = governors.capacity();
-            // I²R 线损：按本周期平均功率计算，从可送出的能量里扣
-            long loss = 0;
-            // 热管：每格散失一定比例的热（最多一半）
-            if (tier == null && !type.isShaft() && supply > 0) loss = Math.round(supply * Math.min(0.5, lines.size() * type.ohmPerBlock()));
-            if (tier != null && supply > 0) {
-                long watts = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(supply, 20, periodTicks);
-                loss = ElectricGridSolver.lineLoss(watts, tier.ratedVoltage(), lines.size() * type.ohmPerBlock());
-                // 交流线路另乘长度系数 k = 1 + L / L₀（电抗与充电电流，主规格 4.6 直流输电）；直流 k = 1
-                if (currentType == io.github.muxue1230.mi.api.energy.CurrentType.AC) loss = Math.round(loss * (1 + lines.size() / (double) AC_LENGTH_SCALE));
-                loss = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, periodTicks, 20);
-                loss = Math.min(loss, supply);
+            // Offered power is headroom, not current. Limit the line, budget its loss, and
+            // settle again using only the work actually accepted by sinks this period.
+            double seconds = periodTicks / 20.0;
+            boolean electric = tier != null;
+            long ceiling = supply;
+            double rate = 0;
+            if (electric) {
+                ceiling = Math.min(supply, tier.lineCapacity() * periodTicks / 20);
+                double resistance = lines.size() * type.ohmPerBlock();
+                if (currentType == io.github.muxue1230.mi.api.energy.CurrentType.AC)
+                    resistance *= 1 + lines.size() / (double) AC_LENGTH_SCALE;
+                rate = resistance / (seconds * tier.ratedVoltage() * tier.ratedVoltage());
+            } else if (!type.isShaft()) {
+                // Heat pipes lose a fraction of the input, capped at one half.
+                double fraction = Math.min(0.5, lines.size() * type.ohmPerBlock());
+                rate = fraction / (1 - fraction);
             }
             List<ElectricGridSolver.Consumer> req = new ArrayList<>(consumers.size());
             for (int i = 0; i < consumers.size(); i++) {
                 EnergyEndpoint c = consumers.get(i);
                 req.add(new ElectricGridSolver.Consumer(i, charging.contains(c) ? -1 : 0, c.demand()));
             }
-            long deliverable = supply - loss;
-            if (tier != null) deliverable = Math.min(deliverable, io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(tier.lineCapacity(), periodTicks, 20)); // 回路容量
+            long deliverable = lineBudget.affordable(supply, ceiling, lineLoss(ceiling, rate, electric), electric);
             ElectricGridSolver.Result r = ElectricGridSolver.solve(deliverable, req);
             ExternalSupply ticket = null;
             long[] approved = null;
@@ -545,11 +550,10 @@ public final class LineNetworks {
                     approved[a.id()] = accepted;
                     planned = io.github.muxue1230.mi.api.unit.FixedMath.add(planned, accepted);
                 }
-                long quote = legacyCost(planned, supply, loss);
+                long quote = lineBudget.quote(supply, planned, lineLoss(planned, rate, electric));
                 ticket = new ExternalSupply(producers, offers, supply, quote);
                 if (ticket.capacity() < quote) {
-                    long possible = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(
-                            ticket.capacity(), supply - loss, Math.max(1, supply));
+                    long possible = lineBudget.affordable(ticket.capacity(), planned, lineLoss(planned, rate, electric), electric);
                     r = ElectricGridSolver.solve(Math.min(deliverable, possible), req);
                 }
             }
@@ -562,7 +566,10 @@ public final class LineNetworks {
                     delivered += consumers.get(a.id()).accept(grant, rpm);
                 }
             }
-            long toTake = legacyCost(delivered, supply, loss);
+            double loss = lineLoss(delivered, rate, electric);
+            long available = ticket == null ? supply : Math.min(supply, ticket.capacity());
+            long cost = lineBudget.quote(available, delivered, loss);
+            long toTake = cost;
             if (ticket != null) toTake = ticket.settle(toTake);
             if (governors != null) toTake -= governors.settle(toTake);
             for (EnergyEndpoint e : producers) {
@@ -571,11 +578,13 @@ public final class LineNetworks {
                 toTake -= e.extract(Math.min(toTake, e.available()));
             }
             lastPower = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(delivered, 20, periodTicks);
-            lastLoss = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, 20, periodTicks);
+            var payment = lineBudget.settle(Math.max(delivered, cost - toTake), delivered, loss);
+            measuredLoss = payment.heat() / seconds;
+            lastLoss = Math.round(measuredLoss);
         }
 
-        private static long legacyCost(long delivered, long supply, long loss) {
-            return delivered + io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, delivered, Math.max(1, supply - loss));
+        private static double lineLoss(long delivered, double rate, boolean electric) {
+            return electric ? rate * delivered * delivered : rate * delivered;
         }
 
         /**

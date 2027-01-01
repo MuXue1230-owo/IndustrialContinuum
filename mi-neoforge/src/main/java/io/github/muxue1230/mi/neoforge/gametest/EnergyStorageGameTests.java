@@ -1,6 +1,7 @@
 package io.github.muxue1230.mi.neoforge.gametest;
 
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
@@ -8,7 +9,10 @@ import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
 import io.github.muxue1230.mi.machines.power.ChunkLoaderBlock;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
 import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
+import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
 import io.github.muxue1230.mi.machines.power.HeaterBlock;
+import io.github.muxue1230.mi.machines.power.LineNetworks;
+import io.github.muxue1230.mi.machines.power.ServiceProfile;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,6 +52,43 @@ public final class EnergyStorageGameTests {
         put(h, at(h, ctrl, F, -1, 0, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
         h.succeedWhen(() -> check(h, out.buffer().stored() > 100_000,
                 "EHV 出线口应收到降压后的电，实际 " + out.buffer().stored() + "，状态 " + reason(be)));
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void reserveCapacityDoesNotCountAsCurrent(GameTestHelper h) {
+        var lines = LineNetworks.get(h.getLevel());
+        var anchor = h.absolutePos(new BlockPos(1, 1, 1));
+        for (int y = 0; y < 4; y++) for (int z = 0; z < 7; z++) for (int x = 0; x < 7; x++) {
+            put(h, anchor.offset(x, y, z), MiPower.LV_CABLE.get().defaultBlockState());
+        }
+        var banks = new EnergyStorageBlock.StorageBlockEntity[36];
+        for (int i = 0; i < banks.length; i++) {
+            banks[i] = place(h, anchor.offset(i % 6, 4, i / 6), MiPower.LV_SUPERCAPACITOR.get(),
+                    EnergyStorageBlock.StorageBlockEntity.class);
+        }
+        var load = anchor.offset(6, 4, 6);
+        for (int active : new int[]{1, 36}) {
+            for (int i = 0; i < active; i++) banks[i].setStored(100_000);
+            var motor = place(h, load, MiPower.ELECTRIC_MOTOR.get(), ElectricMotorBlock.MotorBlockEntity.class);
+            lines.invalidate(anchor);
+            lines.pump(banks[0].getBlockPos(), EnergyMedium.ELECTRIC);
+            var net = lines.netAt(anchor);
+            check(h, motor.endpoint(EnergyMedium.ELECTRIC).demand() == 0 && net.lastPower() == 20_000,
+                    active + " banks cannot feed a 20 kW motor: " + net.lastPower());
+            // Core's lumped circuit uses all 196 sections. MI-P measures the current in each branch.
+            if (!ServiceProfile.enabled()) {
+                double watts = 50 * 50 * 196 * 0.0008;
+                check(h, Math.abs(net.lossWatts() - watts) < 1e-7, "Loss must follow 50 A, got " + net.lossWatts());
+            }
+            long debit = active * 100_000L;
+            for (var bank : banks) debit -= bank.stored();
+            check(h, Math.abs(debit - 10_000 - net.lossWatts() / 2) < 1.000001, "Wrong source debit " + debit);
+            put(h, load, Blocks.AIR.defaultBlockState());
+        }
+        lines.invalidate(anchor);
+        lines.pump(banks[0].getBlockPos(), EnergyMedium.ELECTRIC);
+        check(h, lines.netAt(anchor).lossWatts() == 0, "Disconnected motor still costs energy");
+        h.succeed();
     }
 
     /** 超级电容：有电时充满余量，断电后给区块加载器供电。 */
